@@ -182,19 +182,13 @@ export class AzureService {
       });
 
       const entries: CloudCostEntry[] = [];
-      const rows = result.rows ?? [];
-      const columns = result.columns ?? [];
-      const costIdx = columns.findIndex(
-        (c: { name: string }) => c.name === "Cost",
+      const rows = result?.rows ?? [];
+      const columns = result?.columns ?? [];
+      const costIdx = columns.findIndex((c) => c.name === "Cost");
+      const envIdx = columns.findIndex((c) =>
+        c.name?.toLowerCase()?.includes("environment"),
       );
-      const envIdx = columns.findIndex(
-        (c: { name: string }) =>
-          typeof c.name === "string" &&
-          c.name.toLowerCase().includes("environment"),
-      );
-      const currencyIdx = columns.findIndex(
-        (c: { name: string }) => c.name === "Currency",
-      );
+      const currencyIdx = columns.findIndex((c) => c.name === "Currency");
 
       for (const row of rows) {
         const cost = costIdx >= 0 ? ((row[costIdx] as number) ?? 0) : 0;
