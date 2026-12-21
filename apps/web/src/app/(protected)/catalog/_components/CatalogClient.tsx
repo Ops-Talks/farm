@@ -200,8 +200,12 @@ export function CatalogClient() {
                 // Row hover effect: subtle muted background transition (FARM-S167)
                 <TableRow key={c.id} className="hover:bg-muted/50 transition-colors">
                   <TableCell>
+                    {/* prefetch disabled: on Next.js 16.3+ an in-flight route
+                        prefetch makes WebKit drop the client-side navigation
+                        (vercel/next.js#96109). */}
                     <Link
                       href={`/catalog/${c.id}`}
+                      prefetch={false}
                       className="font-medium text-primary hover:underline"
                     >
                       {c.name}
