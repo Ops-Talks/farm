@@ -198,11 +198,6 @@ test("authenticated user can click a component to view its detail page", async (
 
   await page.goto("/catalog");
 
-  // Wait for Next.js background prefetch requests (<Link> targets visible in
-  // the viewport) to settle.  If a prefetch is still in-flight when the click
-  // fires, WebKit can silently drop the navigation.
-  await page.waitForLoadState("networkidle");
-
   const link = page.getByRole("link", { name: MOCK_COMPONENT.name });
   await expect(link).toBeVisible();
   const href = await link.getAttribute("href");
@@ -210,8 +205,13 @@ test("authenticated user can click a component to view its detail page", async (
 
   // Click the link to trigger Next.js client-side navigation.
   //
-  // On WebKit the RSC payload fetch fails ("TypeError: Load failed") and
-  // Next.js falls back to full browser navigation, which can take 15-20 s
+  // Do NOT wait for `networkidle` here. On Next.js 16.3+ a background route
+  // prefetch can hold a connection open indefinitely (vercel/next.js#96109),
+  // so `networkidle` never settles and the test times out. Rely on the URL
+  // assertion below instead, which auto-retries.
+  //
+  // On WebKit the RSC payload fetch can fail ("TypeError: Load failed") and
+  // Next.js falls back to a full browser navigation, which can take 15-20 s
   // on slow CI runners.  A generous timeout accommodates that fallback path
   // without issuing a competing page.goto() (which would cause Playwright's
   // "Navigation interrupted by another navigation" error).
