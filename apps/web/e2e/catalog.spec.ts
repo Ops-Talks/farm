@@ -205,20 +205,20 @@ test("authenticated user can click a component to view its detail page", async (
 
   // Click the link to trigger Next.js client-side navigation.
   //
-  // Do NOT wait for `networkidle` here. On Next.js 16.3+ a background route
+  // Do NOT wait for `networkidle` first: on Next.js 16.3+ a background route
   // prefetch can hold a connection open indefinitely (vercel/next.js#96109),
-  // so `networkidle` never settles and the test times out. Rely on the URL
-  // assertion below instead, which auto-retries.
+  // so `networkidle` never settles and the test times out.
   //
-  // On WebKit the RSC payload fetch can fail ("TypeError: Load failed") and
-  // Next.js falls back to a full browser navigation, which can take 15-20 s
-  // on slow CI runners.  A generous timeout accommodates that fallback path
-  // without issuing a competing page.goto() (which would cause Playwright's
-  // "Navigation interrupted by another navigation" error).
-  await link.click();
-
-  await expect(page).toHaveURL(
-    new RegExp(`/catalog/${MOCK_COMPONENT.id}`),
-    { timeout: 30_000 },
-  );
+  // On WebKit, Next.js 16.x can drop or revert a client-side navigation that
+  // starts while a router refresh is in flight (vercel/next.js#103025), so
+  // retry the click until the URL commits.
+  await expect(async () => {
+    if (!page.url().includes(`/catalog/${MOCK_COMPONENT.id}`)) {
+      await link.click();
+    }
+    await expect(page).toHaveURL(
+      new RegExp(`/catalog/${MOCK_COMPONENT.id}`),
+      { timeout: 5_000 },
+    );
+  }).toPass({ timeout: 40_000 });
 });
