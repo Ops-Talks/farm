@@ -55,9 +55,6 @@
     "lodash": "4.18.1",
     "lodash-es": "4.18.1",
     "undici@>=7": "7.30.5",
-    "release-it": {
-      "undici": "6.24.1"
-    },
     "picomatch": "4.0.4",
     "follow-redirects": "1.16.3",
     "protobufjs": "7.6.6",
@@ -67,7 +64,7 @@
     "@bull-board/nestjs": "8.6.1",
     "uuid": "14.0.0",
     "fast-xml-parser": "5.9.2",
-    "brace-expansion@^1": "1.1.13",
+    "brace-expansion@^1": "1.1.22",
     "brace-expansion@>=3": "5.1.6",
     "fast-uri": "3.1.9",
     "sharp": "0.35.6",
@@ -111,7 +108,10 @@
     "engine.io-client": "6.6.9",
     "socket.io-parser": "4.2.8",
     "socket.io-adapter": "2.5.9",
-    "zod@^4": "4.6.7"
+    "zod@^4": "4.6.7",
+    "css-what": "8.1.0",
+    "domutils": "4.1.2",
+    "glob": "14.0.9"
   },
   "knip": {
     "ignoreBinaries": [
