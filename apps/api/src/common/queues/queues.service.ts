@@ -38,13 +38,14 @@ export class QueuesService {
     return queue;
   }
 
+  // BullMQ v6 removed the "paused" job state; paused jobs stay in wait
+  // and queue.isPaused() reports whether the queue is paused.
   private static readonly JOB_COUNT_TYPES = [
     "active",
     "completed",
     "failed",
     "delayed",
     "waiting",
-    "paused",
     "prioritized",
   ] as const;
 
@@ -75,7 +76,7 @@ export class QueuesService {
             failed: counts["failed"] ?? 0,
             delayed: counts["delayed"] ?? 0,
             waiting: counts["waiting"] ?? 0,
-            paused: counts["paused"] ?? 0,
+            paused: 0,
             prioritized: counts["prioritized"] ?? 0,
           },
         });
@@ -119,7 +120,7 @@ export class QueuesService {
         failed: counts["failed"] ?? 0,
         delayed: counts["delayed"] ?? 0,
         waiting: counts["waiting"] ?? 0,
-        paused: counts["paused"] ?? 0,
+        paused: 0,
         prioritized: counts["prioritized"] ?? 0,
       },
     };
