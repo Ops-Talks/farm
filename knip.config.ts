@@ -41,6 +41,9 @@ const config: KnipConfig = {
         // the root, but the workspace-level copies are not visible upward.
         // There is no root entry file that imports eslint directly.
         'eslint',
+        // semver is used only by scripts/check-dependency-consistency.mjs, a
+        // CI guard script rather than an app module.
+        'semver',
       ],
       ignoreBinaries: [
         // tsc is invoked in .github/actions/setup-monorepo/action.yml to
