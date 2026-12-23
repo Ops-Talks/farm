@@ -18,7 +18,8 @@ COPY apps/web/package.json              ./apps/web/
 COPY apps/api/package.json              ./apps/api/
 
 RUN --mount=type=cache,target=/root/.npm,sharing=locked \
-    npm ci --ignore-scripts
+    npm ci --ignore-scripts \
+ && mkdir -p apps/web/node_modules
 
 # Build @farm/types so the workspace symlink target has compiled JS.
 COPY packages/types/src ./packages/types/src
