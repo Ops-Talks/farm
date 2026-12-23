@@ -18,17 +18,20 @@
     "web:lint": "npm run lint -w apps/web",
     "test": "npm run api:test && npm run web:test",
     "build": "npm run api:build && npm run web:build",
-    "lint": "npm run lint -w apps/api && npm run web:lint"
+    "lint": "npm run lint -w apps/api && npm run web:lint",
+    "deps:check": "node scripts/check-dependency-consistency.mjs",
+    "deps:check:test": "node --test scripts/check-dependency-consistency.test.mjs"
   },
   "dependencies": {
-    "pg": "8.22.0"
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.10",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "eslint": "^10.7.0",
-    "knip": "6.26.0"
+    "knip": "6.26.0",
+    "semver": "7.8.6"
   },
   "optionalDependencies": {
     "@next/swc-linux-x64-musl": "16.5.3",
@@ -68,8 +71,6 @@
     "brace-expansion@>=3": "5.1.6",
     "fast-uri": "3.1.9",
     "sharp": "0.35.6",
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
     "vite": "8.4.5",
     "vitest": "4.1.12",
     "ws": "8.23.4",
@@ -102,7 +103,6 @@
     "@hono/node-server": "2.1.13",
     "@modelcontextprotocol/sdk": "1.32.3",
     "@swagger-api/apidom-reference": "1.15.0",
-    "@opentelemetry/auto-instrumentations-node": "0.81.2",
     "systeminformation": "5.33.38",
     "engine.io": "6.6.13",
     "engine.io-client": "6.6.9",
@@ -120,7 +120,8 @@
     "ignoreDependencies": [
       "@pyroscope/nodejs",
       "passport-ldapauth",
-      "pg"
+      "pg",
+      "semver"
     ]
   }
 }

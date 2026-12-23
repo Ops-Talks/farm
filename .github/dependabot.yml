@@ -13,8 +13,64 @@ updates:
       security-patches:
         applies-to: security-updates
         patterns: ["*"]
-      # Non-security minor/patch updates are batched into a single weekly PR
-      # to reduce review noise.
+      # Web UI/runtime changes are kept isolated because React/Next updates
+      # have the widest test/E2E surface and should be revertible alone.
+      web-runtime:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+          - "next"
+          - "next-themes"
+          - "eslint-config-next"
+          - "lucide-react"
+          - "swagger-ui-react"
+          - "@tanstack/react-query"
+          - "@xyflow/react"
+          - "react-hook-form"
+          - "@hookform/resolvers"
+          - "@base-ui/react"
+          - "sonner"
+          - "simple-icons"
+      # Observability packages (OTel Node/browser, Faro, Pyroscope, metrics,
+      # logging) are grouped together as a higher-risk runtime surface.
+      observability:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+        patterns:
+          - "@opentelemetry/*"
+          - "@pyroscope/*"
+          - "@grafana/*"
+          - "prom-client"
+          - "winston"
+      # Build/test/lint toolchain changes are isolated from runtime updates.
+      tooling:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
+        patterns:
+          - "knip"
+          - "eslint"
+          - "@eslint/*"
+          - "eslint-config-*"
+          - "eslint-plugin-*"
+          - "typescript"
+          - "typescript-eslint"
+          - "prettier"
+          - "vitest"
+          - "@vitest/*"
+          - "jest"
+          - "@types/jest"
+          - "ts-jest"
+          - "storybook"
+          - "@storybook/*"
+          - "@playwright/test"
+          - "playwright"
+          - "jsdom"
+          - "@testing-library/*"
+      # Remaining non-security minor/patch updates are batched separately.
       non-critical-updates:
         applies-to: version-updates
         update-types: ["minor", "patch"]

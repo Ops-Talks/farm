@@ -1,0 +1,54 @@
+name: Dependency consistency
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'apps/*/package.json'
+      - 'packages/*/package.json'
+      - 'scripts/check-dependency-consistency.mjs'
+      - 'scripts/check-dependency-consistency.test.mjs'
+      - '.github/workflows/dependency-consistency.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'apps/*/package.json'
+      - 'packages/*/package.json'
+      - 'scripts/check-dependency-consistency.mjs'
+      - 'scripts/check-dependency-consistency.test.mjs'
+      - '.github/workflows/dependency-consistency.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  dependency-consistency:
+    name: Dependency override consistency
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node toolchain
+        uses: ./.github/actions/setup-node-toolchain
+
+      - name: Install dependencies (scripts only)
+        run: npx -y npm@11.21.3 ci --ignore-scripts
+
+      - name: Test dependency consistency guard
+        run: npm run deps:check:test
+
+      - name: Check root overrides against workspace ranges
+        run: npm run deps:check
