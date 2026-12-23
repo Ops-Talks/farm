@@ -100,6 +100,12 @@ updates:
       interval: weekly
       day: tuesday
     open-pull-requests-limit: 5
+    groups:
+      # CodeQL init/analyze/upload-sarif must be upgraded together; separate
+      # PRs break the init/analyze version match check.
+      codeql-action:
+        patterns:
+          - "github/codeql-action/*"
 
   # Docker base images — scanned separately per app to limit blast radius
   - package-ecosystem: docker
