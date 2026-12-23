@@ -53,6 +53,9 @@ updates:
         patterns:
           - "knip"
           - "eslint"
+          - "@eslint/*"
+          - "eslint-config-*"
+          - "eslint-plugin-*"
           - "typescript"
           - "typescript-eslint"
           - "prettier"

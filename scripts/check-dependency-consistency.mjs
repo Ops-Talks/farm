@@ -18,6 +18,17 @@ const DEPENDENCY_FIELDS = [
   'optionalDependencies',
 ];
 
+const PRERELEASE_VERSION = /\d+\.\d+\.\d+-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*/;
+
+/**
+ * Only opt into prerelease matching when the direct range itself mentions a
+ * prerelease version. Otherwise a prerelease override must not silently
+ * satisfy a stable range.
+ */
+function rangeIncludesPrerelease(range) {
+  return PRERELEASE_VERSION.test(range);
+}
+
 /**
  * Expand the simple workspace patterns used in this repository (`apps/*`,
  * `packages/*`) plus explicit workspace paths.
@@ -81,7 +92,10 @@ export function findOverrideConflicts(manifests) {
           if (overrideName !== name) continue;
           if (selector && !semver.validRange(selector)) continue;
           if (selector && !semver.intersects(range, selector)) continue;
-          if (!semver.satisfies(overrideValue, range, { includePrerelease: true })) {
+          const options = rangeIncludesPrerelease(range)
+            ? { includePrerelease: true }
+            : {};
+          if (!semver.satisfies(overrideValue, range, options)) {
             violations.push(
               `${path} ${field}.${name} requires "${range}", but root override "${overrideKey}" pins "${overrideValue}"`,
             );
