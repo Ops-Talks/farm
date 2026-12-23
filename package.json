@@ -21,14 +21,14 @@
     "lint": "npm run lint -w apps/api && npm run web:lint"
   },
   "dependencies": {
-    "pg": "8.22.0"
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.10",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "eslint": "^10.7.0",
-    "knip": "6.26.0"
+    "knip": "6.57.0"
   },
   "optionalDependencies": {
     "@next/swc-linux-x64-musl": "16.5.3",
