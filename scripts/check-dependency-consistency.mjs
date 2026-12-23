@@ -7,7 +7,7 @@
  * PR #310 updated apps/web to react ^19.3.1 while root still pinned 19.2.6,
  * producing a lockfile rejected by `npm ci` in every CI job.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import semver from 'semver';
@@ -50,14 +50,20 @@ export function resolveWorkspaceManifests(rootDir) {
     for (const entry of entries) {
       const manifestPath = join(entry, 'package.json');
       try {
-        if (!statSync(manifestPath).isFile()) continue;
-      } catch {
-        continue;
+        manifests.push({
+          path: relative(rootDir, manifestPath).replaceAll('\\', '/'),
+          manifest: JSON.parse(readFileSync(manifestPath, 'utf8')),
+        });
+      } catch (error) {
+        if (
+          error?.code === 'ENOENT' ||
+          error?.code === 'EISDIR' ||
+          error?.code === 'ENOTDIR'
+        ) {
+          continue;
+        }
+        throw error;
       }
-      manifests.push({
-        path: relative(rootDir, manifestPath).replaceAll('\\', '/'),
-        manifest: JSON.parse(readFileSync(manifestPath, 'utf8')),
-      });
     }
   }
 
