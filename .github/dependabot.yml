@@ -89,6 +89,13 @@ updates:
       # in ROADMAP.md.
       - dependency-name: "typescript"
         versions: [">= 7.0.0"]
+      # cache-manager 7 embeds Keyv v5 and reads expiry via `raw: true`,
+      # which a Keyv v6 store ignores. @keyv/redis v6 therefore breaks
+      # cache-manager ttl() and wrap() refresh until cache-manager supports
+      # Keyv v6. Re-evaluate when cache-manager ships a Keyv v6-compatible
+      # release.
+      - dependency-name: "@keyv/redis"
+        versions: [">= 6.0.0"]
 
   # GitHub Actions — keep action versions and SHA pins up to date
   - package-ecosystem: github-actions

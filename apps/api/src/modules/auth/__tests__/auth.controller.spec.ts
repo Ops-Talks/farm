@@ -27,6 +27,10 @@ const mockKeycloakSyncQueue = {
   add: vi.fn(),
 };
 
+const mockConfigService = {
+  get: vi.fn(),
+};
+
 describe("AuthController", () => {
   let controller: AuthController;
   let service: typeof mockAuthService;
@@ -40,6 +44,7 @@ describe("AuthController", () => {
           provide: KeycloakOidcService,
           useValue: mockKeycloakOidcService,
         },
+        { provide: ConfigService, useValue: mockConfigService },
         {
           provide: getQueueToken(QUEUE_NAMES.KEYCLOAK_SYNC),
           useValue: mockKeycloakSyncQueue,
@@ -231,6 +236,7 @@ describe("AuthController", () => {
         providers: [
           { provide: AuthService, useValue: mockAuthService },
           { provide: KeycloakOidcService, useValue: mockKeycloakOidcService },
+          { provide: ConfigService, useValue: mockConfigService },
           // Queue is intentionally omitted to simulate null optional dependency.
         ],
       }).compile();

@@ -11,9 +11,6 @@
           "introspectComments": true,
           "esmCompatible": true
         }
-      },
-      {
-        "name": "farm/scripts/nest-swagger-esm-plugin.cjs"
       }
     ],
     "assets": [
