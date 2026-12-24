@@ -4,7 +4,7 @@ import { vi } from "vitest";
  *
  * The factory is reproduced here from app.module.ts so it can be tested
  * in isolation without bootstrapping the full NestJS application. The
- * @keyv/redis module is mocked at the top level so Jest can intercept the
+ * @keyv/redis module is mocked at the top level so Vitest can intercept the
  * static import.
  */
 import { Logger } from "@nestjs/common";

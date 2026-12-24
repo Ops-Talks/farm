@@ -14,7 +14,7 @@ import {
 import { AuditLog } from "../../audit-log/entities/audit-log.entity.ts";
 
 /**
- * Returns a Jest mock SelectQueryBuilder whose terminal methods resolve to
+ * Returns a Vitest mock SelectQueryBuilder whose terminal methods resolve to
  * the provided values.
  */
 function createMockQb(overrides: Record<string, unknown> = {}) {

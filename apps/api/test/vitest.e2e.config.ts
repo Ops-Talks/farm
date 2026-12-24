@@ -7,9 +7,6 @@ const coverageDir = fileURLToPath(new URL("../coverage", import.meta.url));
 const globalSetup = fileURLToPath(
   new URL("./helpers/global-setup.ts", import.meta.url),
 );
-const globalTeardown = fileURLToPath(
-  new URL("./helpers/global-teardown.ts", import.meta.url),
-);
 const kubernetesMock = fileURLToPath(
   new URL("./__mocks__/kubernetes-client-node.ts", import.meta.url),
 );
@@ -33,7 +30,6 @@ export default defineConfig({
     testTimeout: 30000,
     fileParallelism: false,
     globalSetup: [globalSetup],
-    globalTeardown: [globalTeardown],
     reporters: [
       "default",
       ["junit", { outputFile: `${coverageDir}/junit-e2e.xml` }],

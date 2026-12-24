@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 // ---------------------------------------------------------------------------
-// Mock @kubernetes/client-node so the module can load in Jest (CJS mode).
+// Mock @kubernetes/client-node so the module can load in Vitest.
 // ---------------------------------------------------------------------------
 
 let mockLoadFromFile: Mock;

@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import swc from "unplugin-swc";
 import { defineConfig } from "vitest/config";
 
+const srcRoot = fileURLToPath(new URL("./src", import.meta.url));
 const coverageDir = fileURLToPath(new URL("./coverage", import.meta.url));
 const kubernetesMock = fileURLToPath(
   new URL("./test/__mocks__/kubernetes-client-node.ts", import.meta.url),
@@ -21,7 +22,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
-    root: "./src",
+    root: srcRoot,
     include: ["**/*.spec.ts"],
     coverage: {
       provider: "v8",
