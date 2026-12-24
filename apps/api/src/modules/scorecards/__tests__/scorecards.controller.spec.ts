@@ -4,10 +4,7 @@ import { NotFoundException } from "@nestjs/common";
 import { ScorecardsController } from "../scorecards.controller";
 import { ScorecardsService } from "../scorecards.service";
 import { ScorecardLevel } from "../entities/scorecard-result.entity";
-import {
-  RefreshScorecardDto,
-  ScorecardOverviewDto,
-} from "../dto/scorecard-result.dto";
+import { ScorecardOverviewDto } from "../dto/scorecard-result.dto";
 
 // ---------------------------------------------------------------------------
 // Service mock
@@ -275,11 +272,9 @@ describe("ScorecardsController", () => {
       });
       service.evaluateAndSave.mockResolvedValue(saved);
 
-      const dto: RefreshScorecardDto = {};
       const result = await controller.refresh(
         makeReq("org-uuid-1"),
         componentId,
-        dto,
       );
 
       expect(result.id).toBe("result-uuid-1");
@@ -291,8 +286,7 @@ describe("ScorecardsController", () => {
     it("passes componentId and organizationId from the request context to the service", async () => {
       service.evaluateAndSave.mockResolvedValue(makeServiceSingleResult());
 
-      const dto: RefreshScorecardDto = {};
-      await controller.refresh(makeReq("org-uuid-1"), componentId, dto);
+      await controller.refresh(makeReq("org-uuid-1"), componentId);
 
       expect(service.evaluateAndSave).toHaveBeenCalledWith(
         componentId,
@@ -303,8 +297,7 @@ describe("ScorecardsController", () => {
     it("passes undefined organizationId when the request context carries no org", async () => {
       service.evaluateAndSave.mockResolvedValue(makeServiceSingleResult());
 
-      const dto: RefreshScorecardDto = {};
-      await controller.refresh(makeReq(), componentId, dto);
+      await controller.refresh(makeReq(), componentId);
 
       expect(service.evaluateAndSave).toHaveBeenCalledWith(
         componentId,

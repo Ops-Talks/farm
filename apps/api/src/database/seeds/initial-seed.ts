@@ -388,6 +388,7 @@ export async function seedOrganizations(
  * single-organization seeding flow; `runInitialSeed` uses
  * `seedOrganizations` instead.
  */
+/** @public */
 export async function seedOrganization(
   dataSource: DataSource,
   users: Record<string, User>,
