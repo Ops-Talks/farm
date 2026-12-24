@@ -41,6 +41,10 @@ const config: KnipConfig = {
         // the root, but the workspace-level copies are not visible upward.
         // There is no root entry file that imports eslint directly.
         'eslint',
+        // jsdom is declared at root so npm hoists it alongside the hoisted
+        // vitest package; Vitest resolves its jsdom environment from the root
+        // node_modules, not from apps/web/node_modules.
+        'jsdom',
         // semver is used only by scripts/check-dependency-consistency.mjs, a
         // CI guard script rather than an app module.
         'semver',

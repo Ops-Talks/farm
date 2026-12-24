@@ -7,7 +7,7 @@ import {
 import { Observable, tap } from "rxjs";
 import { Request, Response } from "express";
 import { InjectMetric } from "@willsoto/nestjs-prometheus";
-import { Counter, Histogram } from "prom-client";
+import { Counter, Histogram } from "@prometheus-io/client";
 import { trace, isValidTraceId } from "@opentelemetry/api";
 
 /**

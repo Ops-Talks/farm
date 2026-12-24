@@ -2,7 +2,7 @@ import { Injectable, Optional, Logger } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { ConfigService } from "@nestjs/config";
 import { InjectMetric } from "@willsoto/nestjs-prometheus";
-import { Counter, Histogram } from "prom-client";
+import { Counter, Histogram } from "@prometheus-io/client";
 import { firstValueFrom } from "rxjs";
 import { ObservabilitySummaryDto } from "./dto/observability-summary.dto";
 

@@ -2,7 +2,7 @@ import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 import { InjectMetric } from "@willsoto/nestjs-prometheus";
-import { Gauge } from "prom-client";
+import { Gauge } from "@prometheus-io/client";
 import { Interval } from "@nestjs/schedule";
 
 /**

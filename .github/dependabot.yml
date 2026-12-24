@@ -44,7 +44,7 @@ updates:
           - "@opentelemetry/*"
           - "@pyroscope/*"
           - "@grafana/*"
-          - "prom-client"
+          - "@prometheus-io/client"
           - "winston"
       # Build/test/lint toolchain changes are isolated from runtime updates.
       tooling:
