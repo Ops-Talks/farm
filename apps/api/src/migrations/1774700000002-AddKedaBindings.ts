@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 export class AddKedaBindings1774700000002 implements MigrationInterface {
   name = "AddKedaBindings1774700000002";

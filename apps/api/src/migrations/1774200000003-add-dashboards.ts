@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 export class AddDashboards1774200000003 implements MigrationInterface {
   name = "AddDashboards1774200000003";

@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 export class AddDocumentationTreeFields1772998186800 implements MigrationInterface {
   name = "AddDocumentationTreeFields1772998186800";

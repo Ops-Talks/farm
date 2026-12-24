@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 export class ConvertSimpleJsonToJsonb1780000000001 implements MigrationInterface {
   name = "ConvertSimpleJsonToJsonb1780000000001";

@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 export class AddTagGovernance1773920000001 implements MigrationInterface {
   name = "AddTagGovernance1773920000001";

@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 export class AddAlertingRules1773684432000 implements MigrationInterface {
   name = "AddAlertingRules1773684432000";
