@@ -11,7 +11,7 @@ import { Repository } from "typeorm";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { InjectMetric } from "@willsoto/nestjs-prometheus";
-import { Counter } from "prom-client";
+import { Counter } from "@prometheus-io/client";
 import { QUEUE_NAMES } from "../../common/queues/queue-names";
 import { EventsGateway } from "../../common/events/events.gateway";
 import {

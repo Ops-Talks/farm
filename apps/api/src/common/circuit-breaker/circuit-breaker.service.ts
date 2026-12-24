@@ -5,7 +5,7 @@ import {
 } from "@nestjs/common";
 import { InjectMetric } from "@willsoto/nestjs-prometheus";
 import CircuitBreaker from "opossum";
-import { Gauge } from "prom-client";
+import { Gauge } from "@prometheus-io/client";
 
 /**
  * Service providing per-integration circuit breakers backed by opossum.
