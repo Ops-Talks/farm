@@ -161,11 +161,3 @@ export class ScorecardOverviewDto {
   })
   byTeam: ScorecardTeamSummaryDto[];
 }
-
-/**
- * Request body for the POST /scorecards/components/:componentId/refresh endpoint.
- * The body is accepted for forward-compatibility but the organization scope is
- * always taken from the validated RequestWithOrg context (X-Organization-Id
- * header), never from client-supplied input.
- */
-export class RefreshScorecardDto {}
