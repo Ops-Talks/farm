@@ -49,7 +49,7 @@
     "@elastic/elasticsearch": "^9.4.2",
     "@farm/types": "*",
     "@grpc/grpc-js": "^1.14.7",
-    "@keyv/redis": "^5.1.6",
+    "@keyv/redis": "^6.2.0",
     "@kubernetes/client-node": "^1.4.0",
     "@nestjs/axios": "^12.0.2",
     "@nestjs/bullmq": "^11.0.4",
