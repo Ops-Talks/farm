@@ -36,7 +36,7 @@
   },
   "optionalDependencies": {
     "@next/swc-linux-x64-musl": "16.5.3",
-    "@rollup/rollup-linux-x64-musl": "4.71.1",
+    "@rollup/rollup-linux-x64-musl": "5.1.0",
     "@tailwindcss/oxide-linux-x64-musl": "4.3.5",
     "@unrs/resolver-binding-linux-x64-musl": "1.13.0",
     "lightningcss-linux-x64-musl": "1.33.0"
