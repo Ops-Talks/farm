@@ -1,12 +1,26 @@
 name: Build and Publish Images
 
 # Builds, pushes, signs, and makes public the farm-api and farm-web container
-# images (linux/amd64) whenever a semver tag is pushed to the repository.
+# images (linux/amd64) for a release tag. Runs on manual tag pushes, manual
+# workflow dispatch, and as a reusable workflow called by release.yml (tags
+# pushed with GITHUB_TOKEN do not trigger push-based workflows).
 
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. v0.28.0)'
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag to publish'
+        required: true
+        type: string
 
 permissions: {}
 
@@ -42,10 +56,12 @@ jobs:
     steps:
       - name: Extract version from tag
         id: tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${RELEASE_TAG#v}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          echo "tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR (check skip)
         # Log in early so the skip check can query GHCR without extra steps.
