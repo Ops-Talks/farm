@@ -36,30 +36,29 @@
   },
   "optionalDependencies": {
     "@next/swc-linux-x64-musl": "16.5.3",
-    "@rollup/rollup-linux-x64-musl": "5.1.0",
+    "@rollup/rollup-linux-x64-musl": "5.2.1",
     "@tailwindcss/oxide-linux-x64-musl": "4.3.5",
     "@unrs/resolver-binding-linux-x64-musl": "1.13.0",
     "lightningcss-linux-x64-musl": "1.33.0"
   },
   "overrides": {
-    "@angular-devkit/core": "19.2.23",
     "@nestjs/core": {
-      "path-to-regexp": "8.4.0"
+      "path-to-regexp": "8.4.2"
     },
     "@nestjs/swagger": {
-      "path-to-regexp": "8.4.0"
+      "path-to-regexp": "8.4.2"
     },
     "@nestjs/platform-express": {
-      "path-to-regexp": "8.4.0"
+      "path-to-regexp": "8.4.2"
     },
     "router": {
-      "path-to-regexp": "8.4.0"
+      "path-to-regexp": "8.4.2"
     },
     "axios": "1.22.0",
     "lodash": "4.18.1",
     "lodash-es": "4.18.1",
     "undici@>=7": "7.30.5",
-    "picomatch": "4.0.4",
+    "picomatch": "4.0.7",
     "follow-redirects": "1.16.3",
     "protobufjs": "7.6.6",
     "js-yaml": "4.3.3",
