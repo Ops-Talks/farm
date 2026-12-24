@@ -5,6 +5,53 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.28.0] - 2026-12-24
+
+### Added
+- **api**: migrate API runtime and tests to native ESM (#350).
+
+### Changed
+- **deps**: upgrade NestJS stack and compatible dependencies (#363).
+- **deps**: bump helm/chart-testing-action from 2.8.0 to 2.9.0 (#352).
+- **deps**: bump actions/download-artifact from 8.0.1 to 8.0.2 (#351).
+- **deps**: bump @bull-board/nestjs from 8.6.1 to 9.15.0 (#343).
+- **deps**: bump @nestjs/mapped-types from 2.1.1 to 12.0.1 (#348).
+- **deps**: bump google-auth-library from 10.9.1 to 11.4.1 (#345).
+- **deps**: bump codecov/codecov-action from 7.0.0 to 7.1.1 (#340).
+- **deps**: bump helm/kind-action from 1.14.0 to 1.15.2 (#338).
+- **deps**: bump actions/upload-artifact from 7.0.1 to 7.0.2 (#337).
+- **deps-dev**: bump knip from 6.26.0 to 6.57.0 in the tooling group (#333).
+- **deps**: bump docker/build-push-action from 7.3.0 to 7.4.0 (#336).
+- **deps**: bump hadolint/hadolint-action from 3.3.0 to 3.5.0 (#339).
+- **deps**: bump @willsoto/nestjs-prometheus from 6.1.1 to 7.0.0 (#335).
+- **deps**: bump @rollup/rollup-linux-x64-musl from 4.71.1 to 5.1.0 (#334).
+- **deps-dev**: bump jsdom from 29.1.1 to 31.3.0 (#324).
+- **deps**: bump @hookform/resolvers from 5.9.2 to 7.0.24 (#323).
+- **deps-dev**: bump @vitest/coverage-v8 from 4.1.12 to 5.1.2 (#321).
+- **deps**: bump @opentelemetry/context-zone from 2.9.0 to 3.2.0 (#318).
+- **deps**: bump treosh/lighthouse-ci-action from 12.6.2 to 13.9.0 (#331).
+- **deps**: bump docker/setup-buildx-action from 4.2.0 to 4.4.1 (#330).
+- **deps**: bump softprops/action-gh-release from 3.0.2 to 3.1.0 (#329).
+- **deps**: bump anchore/sbom-action from 0.24.0 to 0.24.4 (#328).
+- **deps**: bump sigstore/cosign-installer from 4.1.2 to 4.1.4 (#327).
+- **deps**: bump @xyflow/react from 12.12.1 to 13.1.0 (#322).
+- **deps**: bump docker/login-action from 4.5.2 to 4.8.0 (#315).
+- **deps**: update mkdocs-material requirement in /docs (#314).
+- **deps**: bump actions/setup-python from 6.3.0 to 7.1.0 (#312).
+- **deps-dev**: bump @testing-library/jest-dom from 6.9.1 to 8.0.0 (#325).
+- **security**: align CodeQL actions on v4.39.7 (#326).
+- **deps**: bump the security-patches group across 1 directory with 3 updates (#307).
+- **deps**: bump github/codeql-action/upload-sarif (#288).
+- **deps**: bump docker/login-action from 4.4.0 to 4.5.2 (#286).
+- **deps**: bump @azure/arm-resources from 7.0.0 to 8.0.0 (#274).
+- Feat/typescript 6 migration (#281).
+
+### Fixed
+- **deps**: repair PR #310 and add dependency consistency guard (#311).
+- **security**: refresh Node Alpine base image and upgrade OS packages (#309).
+- **security**: resolve remaining npm audit vulnerabilities (#308).
+- **security**: update vulnerable dependencies, regenerate lock, resolve lint error (#306).
+
 ## [0.27.2] - 2026-07-14
 
 ### Fixed
