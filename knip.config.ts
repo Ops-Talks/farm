@@ -66,6 +66,10 @@ const config: KnipConfig = {
         // Standalone seed runner — executed as a Node script, not imported.
         'src/database/seeds/seed-runner.ts',
 
+        // Standalone admin bootstrap runner — executed by the Helm bootstrap
+        // Job as `node dist/database/seeds/bootstrap-admin.js`.
+        'src/database/seeds/bootstrap-admin.ts',
+
         // ── NestJS DI-registered file patterns ──────────────────────────────
         // These files are registered in @Module() decorator arrays and wired
         // by the NestJS runtime. Knip cannot statically trace decorator
@@ -108,6 +112,10 @@ const config: KnipConfig = {
         'src/**/*.entity.ts',
       ],
       project: ['src/**/*.ts', 'src/**/*.js'],
+      // Several classes/functions are exported for co-located tests while
+      // also being referenced inside their own file; Knip otherwise reports
+      // the export keyword itself as unused.
+      ignoreExportsUsedInFile: true,
       ignore: [
         // TypeORM migration files are generated and loaded dynamically by the
         // TypeORM CLI from the compiled dist/. They are never imported.
@@ -206,6 +214,11 @@ const config: KnipConfig = {
         // logger.server.ts to register DailyRotateFile with the winston
         // transport registry for optional file logging deployments.
         'winston-daily-rotate-file',
+
+        // Storybook framework packages are resolved by the Storybook CLI from
+        // .storybook/main.ts rather than imported directly by app modules.
+        '@storybook/nextjs',
+        '@storybook/react',
       ],
     },
 
