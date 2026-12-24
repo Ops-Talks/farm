@@ -4,7 +4,10 @@ import {
   MiddlewareConsumer,
   OnApplicationBootstrap,
 } from "@nestjs/common";
-import { register as promRegister, openMetricsContentType } from "prom-client";
+import {
+  register as promRegister,
+  openMetricsContentType,
+} from "@prometheus-io/client";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_GUARD, APP_INTERCEPTOR, ModuleRef } from "@nestjs/core";
 import { EventEmitterModule } from "@nestjs/event-emitter";
@@ -62,7 +65,7 @@ import { OrgContextInterceptor } from "./common/interceptors/org-context.interce
 
 // Switch the default Prometheus registry to OpenMetrics content type so that
 // histograms with enableExemplars=true can attach OpenTelemetry exemplars.
-// Guarded against prom-client versions that may not expose setContentType.
+// Guarded against @prometheus-io/client versions that may not expose setContentType.
 const _promSetContentType = (
   promRegister as unknown as { setContentType?: (ct: string) => void }
 ).setContentType;

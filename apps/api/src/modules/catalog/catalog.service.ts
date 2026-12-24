@@ -15,7 +15,7 @@ import * as path from "path";
 import { randomUUID } from "crypto";
 import { spawn } from "child_process";
 import { InjectMetric } from "@willsoto/nestjs-prometheus";
-import { Counter } from "prom-client";
+import { Counter } from "@prometheus-io/client";
 import {
   Component,
   ComponentKind,

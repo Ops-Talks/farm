@@ -7,7 +7,7 @@ import { makeCounterProvider, getToken } from "@willsoto/nestjs-prometheus";
  * injectable across all feature modules without requiring explicit imports.
  *
  * Providers use getOrCreateMetric under the hood, so re-importing this module
- * in tests (or registering the same metric name twice) is safe — prom-client
+ * in tests (or registering the same metric name twice) is safe — @prometheus-io/client
  * returns the existing metric instance instead of throwing.
  *
  * Counter values are per-process and are correctly scraped as such in
