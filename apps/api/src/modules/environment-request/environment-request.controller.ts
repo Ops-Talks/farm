@@ -23,17 +23,17 @@ import {
   ApiNoContentResponse,
   ApiBearerAuth,
 } from "@nestjs/swagger";
-import { EnvironmentRequestService } from "./environment-request.service";
-import { CreateEnvironmentRequestDto } from "./dto/create-environment-request.dto";
-import { UpdateEnvironmentRequestDto } from "./dto/update-environment-request.dto";
-import { ListEnvironmentRequestsQueryDto } from "./dto/list-environment-requests-query.dto";
-import { ReviewEnvironmentRequestDto } from "./dto/review-environment-request.dto";
-import { EnvironmentRequest } from "./entities/environment-request.entity";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+import { EnvironmentRequestService } from "./environment-request.service.ts";
+import { CreateEnvironmentRequestDto } from "./dto/create-environment-request.dto.ts";
+import { UpdateEnvironmentRequestDto } from "./dto/update-environment-request.dto.ts";
+import { ListEnvironmentRequestsQueryDto } from "./dto/list-environment-requests-query.dto.ts";
+import { ReviewEnvironmentRequestDto } from "./dto/review-environment-request.dto.ts";
+import { EnvironmentRequest } from "./entities/environment-request.entity.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 /**
  * Controller for managing developer self-service environment requests

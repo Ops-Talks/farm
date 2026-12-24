@@ -10,11 +10,11 @@ import * as crypto from "crypto";
 import {
   IntegrationCredential,
   IntegrationType,
-} from "../integrations/entities/integration-credential.entity";
-import { Team } from "../teams/entities/team.entity";
-import { User } from "./entities/user.entity";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service";
+} from "../integrations/entities/integration-credential.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { User } from "./entities/user.entity.ts";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 
 /**
  * Shape of the decrypted Keycloak credential JSON payload.

@@ -1,11 +1,12 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { ActualCostSyncProcessor } from "./actual-cost-sync.processor";
-import { Component } from "../catalog/entities/component.entity";
-import { ActualCost } from "./entities/actual-cost.entity";
-import { OpenCostService } from "./open-cost.service";
-import { EventsGateway } from "../../common/events/events.gateway";
-import { Deployment } from "../environments/entities/deployment.entity";
+import { ActualCostSyncProcessor } from "./actual-cost-sync.processor.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { ActualCost } from "./entities/actual-cost.entity.ts";
+import { OpenCostService } from "./open-cost.service.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
+import { Deployment } from "../environments/entities/deployment.entity.ts";
 
 /**
  * Unit tests for ActualCostSyncProcessor.
@@ -14,25 +15,25 @@ describe("ActualCostSyncProcessor", () => {
   let processor: ActualCostSyncProcessor;
 
   const mockComponentRepo = {
-    findOne: jest.fn(),
+    findOne: vi.fn(),
   };
   const mockActualCostRepo = {
-    create: jest.fn(),
-    save: jest.fn(),
-    find: jest.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+    find: vi.fn(),
   };
   const mockDeploymentRepo = {
-    find: jest.fn(),
+    find: vi.fn(),
   };
   const mockOpenCostService = {
-    getAllocation: jest.fn(),
+    getAllocation: vi.fn(),
   };
   const mockEventsGateway = {
-    emitCostActualBudgetExceeded: jest.fn(),
+    emitCostActualBudgetExceeded: vi.fn(),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

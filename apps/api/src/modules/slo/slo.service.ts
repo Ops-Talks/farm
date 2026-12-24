@@ -6,10 +6,10 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOptionsWhere, Repository } from "typeorm";
-import { Slo } from "./entities/slo.entity";
-import { CreateSloDto } from "./dto/create-slo.dto";
-import { UpdateSloDto } from "./dto/update-slo.dto";
-import { ListSlosQueryDto } from "./dto/list-slos-query.dto";
+import { Slo } from "./entities/slo.entity.ts";
+import { CreateSloDto } from "./dto/create-slo.dto.ts";
+import { UpdateSloDto } from "./dto/update-slo.dto.ts";
+import { ListSlosQueryDto } from "./dto/list-slos-query.dto.ts";
 
 /**
  * Service responsible for managing Service Level Objectives.

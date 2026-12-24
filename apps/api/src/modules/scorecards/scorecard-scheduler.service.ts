@@ -2,8 +2,8 @@ import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { InjectRepository } from "@nestjs/typeorm";
 import { MoreThan, Repository } from "typeorm";
-import { Component } from "../catalog/entities/component.entity";
-import { ScorecardsService } from "./scorecards.service";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { ScorecardsService } from "./scorecards.service.ts";
 
 /**
  * Scheduled job service that recomputes scorecard results for all components.

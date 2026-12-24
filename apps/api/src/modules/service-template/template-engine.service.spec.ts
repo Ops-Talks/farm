@@ -1,6 +1,7 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { BadRequestException } from "@nestjs/common";
-import { TemplateEngineService } from "./template-engine.service";
+import { TemplateEngineService } from "./template-engine.service.ts";
 
 describe("TemplateEngineService", () => {
   let service: TemplateEngineService;
@@ -13,7 +14,7 @@ describe("TemplateEngineService", () => {
     service = module.get<TemplateEngineService>(TemplateEngineService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();

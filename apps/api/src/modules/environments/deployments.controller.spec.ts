@@ -1,8 +1,9 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { DeploymentsController } from "./deployments.controller";
-import { DeploymentsService } from "./deployments.service";
-import { DeploymentStatus } from "./entities/deployment.entity";
-import { PaginatedResponseDto } from "../../common/dto";
+import { DeploymentsController } from "./deployments.controller.ts";
+import { DeploymentsService } from "./deployments.service.ts";
+import { DeploymentStatus } from "./entities/deployment.entity.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
 
 describe("DeploymentsController", () => {
   let controller: DeploymentsController;
@@ -44,14 +45,12 @@ describe("DeploymentsController", () => {
         {
           provide: DeploymentsService,
           useValue: {
-            create: jest.fn().mockResolvedValue(mockDeployment),
-            findAll: jest.fn().mockResolvedValue([[mockDeployment], 1]),
-            findOne: jest.fn().mockResolvedValue(mockDeployment),
-            update: jest.fn().mockResolvedValue(mockDeployment),
-            findLatestByComponent: jest
-              .fn()
-              .mockResolvedValue([mockDeployment]),
-            getMatrix: jest.fn().mockResolvedValue(mockMatrix),
+            create: vi.fn().mockResolvedValue(mockDeployment),
+            findAll: vi.fn().mockResolvedValue([[mockDeployment], 1]),
+            findOne: vi.fn().mockResolvedValue(mockDeployment),
+            update: vi.fn().mockResolvedValue(mockDeployment),
+            findLatestByComponent: vi.fn().mockResolvedValue([mockDeployment]),
+            getMatrix: vi.fn().mockResolvedValue(mockMatrix),
           },
         },
       ],

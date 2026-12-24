@@ -3,7 +3,7 @@ import {
   ScorecardLevel,
   ScorecardCategoryScores,
   ScorecardCriterionResult,
-} from "../entities/scorecard-result.entity";
+} from "../entities/scorecard-result.entity.ts";
 
 /**
  * Response DTO for a single ScorecardResult record.

@@ -13,17 +13,17 @@ import {
   Deployment,
   DeploymentStatus,
   DEPLOYMENT_STATUS_TRANSITIONS,
-} from "./entities/deployment.entity";
-import { Environment } from "./entities/environment.entity";
+} from "./entities/deployment.entity.ts";
+import { Environment } from "./entities/environment.entity.ts";
 import {
   Component,
   ComponentKindGroup,
   ComponentLifecycle,
   COMPONENT_KIND_GROUPS,
-} from "../catalog/entities/component.entity";
-import { CreateDeploymentDto } from "./dto/create-deployment.dto";
-import { UpdateDeploymentDto } from "./dto/update-deployment.dto";
-import { EventsGateway } from "../../common/events/events.gateway";
+} from "../catalog/entities/component.entity.ts";
+import { CreateDeploymentDto } from "./dto/create-deployment.dto.ts";
+import { UpdateDeploymentDto } from "./dto/update-deployment.dto.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 
 /**

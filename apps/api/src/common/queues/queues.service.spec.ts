@@ -1,14 +1,16 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 import { getQueueToken } from "@nestjs/bullmq";
-import { QueuesService } from "./queues.service";
-import { QUEUE_NAMES } from "./queue-names";
+import { QueuesService } from "./queues.service.ts";
+import { QUEUE_NAMES } from "./queue-names.ts";
 
 describe("QueuesService", () => {
   let service: QueuesService;
 
   const mockCatalogQueue = {
-    getJobCounts: jest.fn().mockResolvedValue({
+    getJobCounts: vi.fn().mockResolvedValue({
       active: 1,
       completed: 10,
       failed: 2,
@@ -17,13 +19,13 @@ describe("QueuesService", () => {
       paused: 0,
       prioritized: 0,
     }),
-    isPaused: jest.fn().mockResolvedValue(false),
-    getJobs: jest.fn().mockResolvedValue([]),
-    getJob: jest.fn(),
+    isPaused: vi.fn().mockResolvedValue(false),
+    getJobs: vi.fn().mockResolvedValue([]),
+    getJob: vi.fn(),
   };
 
   const mockNotificationsQueue = {
-    getJobCounts: jest.fn().mockResolvedValue({
+    getJobCounts: vi.fn().mockResolvedValue({
       active: 0,
       completed: 5,
       failed: 0,
@@ -32,9 +34,9 @@ describe("QueuesService", () => {
       paused: 0,
       prioritized: 0,
     }),
-    isPaused: jest.fn().mockResolvedValue(false),
-    getJobs: jest.fn().mockResolvedValue([]),
-    getJob: jest.fn(),
+    isPaused: vi.fn().mockResolvedValue(false),
+    getJobs: vi.fn().mockResolvedValue([]),
+    getJob: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -53,7 +55,7 @@ describe("QueuesService", () => {
     }).compile();
 
     service = module.get<QueuesService>(QueuesService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -115,7 +117,7 @@ describe("QueuesService", () => {
         processedOn: 1709913601000,
         finishedOn: 1709913602000,
         stacktrace: [],
-        getState: jest.fn().mockResolvedValue("completed"),
+        getState: vi.fn().mockResolvedValue("completed"),
       };
 
       mockCatalogQueue.getJobs.mockResolvedValueOnce([mockJob]);
@@ -161,7 +163,7 @@ describe("QueuesService", () => {
         processedOn: undefined,
         finishedOn: undefined,
         stacktrace: [],
-        getState: jest.fn().mockRejectedValue(new Error("Redis error")),
+        getState: vi.fn().mockRejectedValue(new Error("Redis error")),
       };
 
       mockCatalogQueue.getJobs.mockResolvedValueOnce([mockJob]);
@@ -193,7 +195,7 @@ describe("QueuesService", () => {
         processedOn: undefined,
         finishedOn: undefined,
         stacktrace: ["Error: Connection refused"],
-        getState: jest.fn().mockResolvedValue("failed"),
+        getState: vi.fn().mockResolvedValue("failed"),
       };
 
       mockCatalogQueue.getJob.mockResolvedValueOnce(mockJob);
@@ -226,7 +228,7 @@ describe("QueuesService", () => {
         processedOn: undefined,
         finishedOn: undefined,
         stacktrace: [],
-        getState: jest.fn().mockRejectedValue(new Error("Redis error")),
+        getState: vi.fn().mockRejectedValue(new Error("Redis error")),
       };
 
       mockCatalogQueue.getJob.mockResolvedValueOnce(mockJob);
@@ -241,8 +243,8 @@ describe("QueuesService", () => {
     it("should retry a failed job", async () => {
       const mockJob = {
         id: "42",
-        getState: jest.fn().mockResolvedValue("failed"),
-        retry: jest.fn().mockResolvedValue(undefined),
+        getState: vi.fn().mockResolvedValue("failed"),
+        retry: vi.fn().mockResolvedValue(undefined),
       };
 
       mockCatalogQueue.getJob.mockResolvedValueOnce(mockJob);
@@ -255,7 +257,7 @@ describe("QueuesService", () => {
     it("should throw if job is not in failed state", async () => {
       const mockJob = {
         id: "42",
-        getState: jest.fn().mockResolvedValue("completed"),
+        getState: vi.fn().mockResolvedValue("completed"),
       };
 
       mockCatalogQueue.getJob.mockResolvedValueOnce(mockJob);
@@ -294,14 +296,14 @@ describe("QueuesService", () => {
 
 describe("QueuesService — jobCounts ?? 0 fallback branches", () => {
   let service: QueuesService;
-  let mockQueue: Record<string, jest.Mock>;
+  let mockQueue: Record<string, Mock>;
 
   beforeEach(async () => {
     mockQueue = {
-      getJobCounts: jest.fn().mockResolvedValue({}), // empty object → all counts use ?? 0
-      isPaused: jest.fn().mockResolvedValue(true),
-      getJobs: jest.fn().mockResolvedValue([]),
-      getJob: jest.fn(),
+      getJobCounts: vi.fn().mockResolvedValue({}), // empty object → all counts use ?? 0
+      isPaused: vi.fn().mockResolvedValue(true),
+      getJobs: vi.fn().mockResolvedValue([]),
+      getJob: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -317,7 +319,7 @@ describe("QueuesService — jobCounts ?? 0 fallback branches", () => {
     service = module.get<QueuesService>(QueuesService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("listQueues — missing job count keys use ?? 0 default", () => {
     it("should default all job counts to 0 when getJobCounts returns empty object", async () => {

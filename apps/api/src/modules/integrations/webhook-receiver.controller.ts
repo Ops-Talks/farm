@@ -19,9 +19,9 @@ import {
   ApiHeader,
 } from "@nestjs/swagger";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-import { FarmEvent } from "../../common/events/events.interfaces";
+import { FarmEvent } from "../../common/events/events.interfaces.ts";
 import { createHmac, timingSafeEqual } from "crypto";
-import { Public } from "../../common/decorators/public.decorator";
+import { Public } from "../../common/decorators/public.decorator.ts";
 
 /**
  * Controller for receiving inbound CI/CD webhook payloads.

@@ -1,4 +1,5 @@
-import { MigrationInterface, QueryRunner, Table, TableIndex } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
+import { Table, TableIndex } from "typeorm";
 
 /**
  * Creates the search_configs table used to store per-organization (or global)

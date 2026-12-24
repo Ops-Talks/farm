@@ -4,8 +4,8 @@ import { App } from "supertest/types";
 import { OrgRole } from "@farm/types";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup";
-import { User } from "../src/modules/auth/entities/user.entity";
+import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup.ts";
+import { User } from "../src/modules/auth/entities/user.entity.ts";
 
 describe("Invitations (Phase 37) (e2e)", () => {
   let app: INestApplication<App>;

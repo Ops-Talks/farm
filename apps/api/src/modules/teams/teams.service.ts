@@ -9,11 +9,11 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { InjectMetric } from "@willsoto/nestjs-prometheus";
 import { Counter } from "@prometheus-io/client";
-import { Team } from "./entities/team.entity";
-import { User } from "../auth/entities/user.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { CreateTeamDto } from "./dto/create-team.dto";
-import { UpdateTeamDto } from "./dto/update-team.dto";
+import { Team } from "./entities/team.entity.ts";
+import { User } from "../auth/entities/user.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { CreateTeamDto } from "./dto/create-team.dto.ts";
+import { UpdateTeamDto } from "./dto/update-team.dto.ts";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 
 /**

@@ -1,13 +1,15 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
 import { of, throwError } from "rxjs";
-import { KongAdapter } from "../adapters/kong.adapter";
-import { GatewayType } from "../enums/gateway-type.enum";
-import { HealthStatus } from "../enums/health-status.enum";
+import { KongAdapter } from "../adapters/kong.adapter.ts";
+import { GatewayType } from "../enums/gateway-type.enum.ts";
+import { HealthStatus } from "../enums/health-status.enum.ts";
 
 function mockHttpService(): HttpService {
   return {
-    get: jest.fn().mockReturnValue(
+    get: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -16,7 +18,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    post: jest.fn().mockReturnValue(
+    post: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -25,7 +27,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    put: jest.fn().mockReturnValue(
+    put: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -34,7 +36,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    delete: jest.fn().mockReturnValue(
+    delete: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -43,7 +45,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    patch: jest.fn().mockReturnValue(
+    patch: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -62,13 +64,13 @@ function buildConfigService(
   values: Record<string, string | boolean>,
 ): ConfigService {
   return {
-    get: jest.fn((key: string) => values[key] ?? ""),
+    get: vi.fn((key: string) => values[key] ?? ""),
   } as unknown as ConfigService;
 }
 
 describe("KongAdapter", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should have type KONG", () => {
@@ -89,7 +91,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             data: [
@@ -131,7 +133,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock)
+      (httpService.get as Mock)
         .mockReturnValueOnce(
           of({
             data: {
@@ -188,7 +190,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: { data: [], next: null },
           status: 200,
@@ -211,7 +213,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: { data: [], next: null },
           status: 200,
@@ -241,7 +243,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {},
           status: 500,
@@ -266,7 +268,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock)
+      (httpService.get as Mock)
         .mockReturnValueOnce(
           of({
             data: { data: [{ name: "upstream-1" }] },
@@ -300,7 +302,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock)
+      (httpService.get as Mock)
         .mockReturnValueOnce(
           of({
             data: { data: [{ name: "upstream-1" }] },
@@ -333,7 +335,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock)
+      (httpService.get as Mock)
         .mockReturnValueOnce(
           of({
             data: { data: [{ name: "upstream-1" }] },
@@ -366,7 +368,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {},
           status: 500,
@@ -389,7 +391,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock)
+      (httpService.get as Mock)
         .mockReturnValueOnce(
           of({
             data: { data: [{ name: "upstream-1" }] },
@@ -422,7 +424,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock)
+      (httpService.get as Mock)
         .mockReturnValueOnce(
           of({
             data: { data: [{ name: "upstream-1" }] },
@@ -448,7 +450,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: { data: [] },
           status: 200,
@@ -473,7 +475,7 @@ describe("KongAdapter", () => {
       const httpService = mockHttpService();
       const adapter = new KongAdapter(httpService, config);
 
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             data: [
@@ -505,7 +507,7 @@ describe("KongAdapter", () => {
   describe("constructor null-coalescing branches", () => {
     it("should default baseUrl and apiKey to empty string when config returns undefined", () => {
       const config = {
-        get: jest.fn().mockReturnValue(undefined),
+        get: vi.fn().mockReturnValue(undefined),
       } as unknown as ConfigService;
       const adapter = new KongAdapter(mockHttpService(), config);
       expect(adapter.type).toBe(GatewayType.KONG);

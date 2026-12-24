@@ -1,5 +1,5 @@
 import { Module, Global } from "@nestjs/common";
-import { EventsGateway } from "./events.gateway";
+import { EventsGateway } from "./events.gateway.ts";
 
 /**
  * Global module that provides the WebSocket EventsGateway.

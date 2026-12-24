@@ -1,11 +1,11 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { DashboardService } from "./dashboard.service";
-import { WidgetService } from "./widget.service";
-import { DashboardController } from "./dashboard.controller";
-import { Dashboard } from "./entities/dashboard.entity";
-import { DashboardWidget } from "./entities/dashboard-widget.entity";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { DashboardService } from "./dashboard.service.ts";
+import { WidgetService } from "./widget.service.ts";
+import { DashboardController } from "./dashboard.controller.ts";
+import { Dashboard } from "./entities/dashboard.entity.ts";
+import { DashboardWidget } from "./entities/dashboard-widget.entity.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Module for managing custom dashboards and their widgets.

@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
  * FARM-S390 follow-up — enforces a unique constraint on scorecard_results.component_id.

@@ -1,5 +1,5 @@
-import { GatewayType } from "../enums/gateway-type.enum";
-import { HealthStatus } from "../enums/health-status.enum";
+import { GatewayType } from "../enums/gateway-type.enum.ts";
+import { HealthStatus } from "../enums/health-status.enum.ts";
 
 /**
  * Normalized representation of a gateway route returned by an adapter.

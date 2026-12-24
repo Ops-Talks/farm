@@ -1,11 +1,12 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
-import { GatewayController } from "../gateway.controller";
-import { GatewayService } from "../gateway.service";
-import { GatewayRoute } from "../entities/gateway-route.entity";
-import { ApiHealthCheck } from "../entities/api-health-check.entity";
-import { GatewayType } from "../enums/gateway-type.enum";
-import { HealthStatus } from "../enums/health-status.enum";
+import { GatewayController } from "../gateway.controller.ts";
+import { GatewayService } from "../gateway.service.ts";
+import { GatewayRoute } from "../entities/gateway-route.entity.ts";
+import { ApiHealthCheck } from "../entities/api-health-check.entity.ts";
+import { GatewayType } from "../enums/gateway-type.enum.ts";
+import { HealthStatus } from "../enums/health-status.enum.ts";
 
 const mockRoute: GatewayRoute = {
   id: "route-uuid-1",
@@ -35,11 +36,11 @@ const mockHealthCheck: ApiHealthCheck = {
 };
 
 const mockGatewayService = {
-  findAllRoutes: jest.fn(),
-  findOneRoute: jest.fn(),
-  syncRoutes: jest.fn(),
-  findAllHealthChecks: jest.fn(),
-  triggerHealthCheck: jest.fn(),
+  findAllRoutes: vi.fn(),
+  findOneRoute: vi.fn(),
+  syncRoutes: vi.fn(),
+  findAllHealthChecks: vi.fn(),
+  triggerHealthCheck: vi.fn(),
 };
 
 describe("GatewayController", () => {
@@ -54,7 +55,7 @@ describe("GatewayController", () => {
     controller = module.get<GatewayController>(GatewayController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

@@ -1,10 +1,11 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { TeamsController } from "./teams.controller";
-import { TeamsService } from "./teams.service";
-import { TeamType } from "./entities/team.entity";
-import { PaginatedResponseDto } from "../../common/dto";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { PermissionGuard } from "../../common/guards/permission.guard";
+import { TeamsController } from "./teams.controller.ts";
+import { TeamsService } from "./teams.service.ts";
+import { TeamType } from "./entities/team.entity.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { PermissionGuard } from "../../common/guards/permission.guard.ts";
 
 /** Reusable pass-through guard stub. */
 const mockGuard = { canActivate: () => true };
@@ -48,17 +49,17 @@ describe("TeamsController", () => {
         {
           provide: TeamsService,
           useValue: {
-            create: jest.fn().mockResolvedValue(mockTeam),
-            findAll: jest.fn().mockResolvedValue([[mockTeam], 1]),
-            findOne: jest.fn().mockResolvedValue(mockTeam),
-            update: jest.fn().mockResolvedValue(mockTeam),
-            remove: jest.fn().mockResolvedValue(undefined),
-            addMember: jest
+            create: vi.fn().mockResolvedValue(mockTeam),
+            findAll: vi.fn().mockResolvedValue([[mockTeam], 1]),
+            findOne: vi.fn().mockResolvedValue(mockTeam),
+            update: vi.fn().mockResolvedValue(mockTeam),
+            remove: vi.fn().mockResolvedValue(undefined),
+            addMember: vi
               .fn()
               .mockResolvedValue({ ...mockTeam, members: [mockUser] }),
-            removeMember: jest.fn().mockResolvedValue(mockTeam),
-            getMembers: jest.fn().mockResolvedValue([mockUser]),
-            getComponents: jest.fn().mockResolvedValue([mockComponent]),
+            removeMember: vi.fn().mockResolvedValue(mockTeam),
+            getMembers: vi.fn().mockResolvedValue([mockUser]),
+            getComponents: vi.fn().mockResolvedValue([mockComponent]),
           },
         },
       ],

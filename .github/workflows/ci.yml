@@ -66,13 +66,9 @@ jobs:
 
       - name: Run unit tests with coverage
         run: npm run test:cov -w apps/api
-        env:
-          JEST_JUNIT_CLASSNAME: "{filepath}"
 
       - name: Run E2E tests
         run: npm run test:e2e -w apps/api
-        env:
-          JEST_JUNIT_CLASSNAME: "{filepath}"
 
       - name: Build API
         run: npm run build -w apps/api

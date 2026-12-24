@@ -17,12 +17,12 @@ import {
   ApiQuery,
   ApiBearerAuth,
 } from "@nestjs/swagger";
-import { JwtAuthGuard } from "../guards/jwt-auth.guard";
-import { RolesGuard } from "../guards/roles.guard";
-import { Roles } from "../decorators/roles.decorator";
-import { ErrorResponseDto } from "../dto/error-response.dto";
-import { QueuesService } from "./queues.service";
-import { QueueInfoDto, JobInfoDto } from "./dto/queue-info.dto";
+import { JwtAuthGuard } from "../guards/jwt-auth.guard.ts";
+import { RolesGuard } from "../guards/roles.guard.ts";
+import { Roles } from "../decorators/roles.decorator.ts";
+import { ErrorResponseDto } from "../dto/error-response.dto.ts";
+import { QueuesService } from "./queues.service.ts";
+import { QueueInfoDto, JobInfoDto } from "./dto/queue-info.dto.ts";
 
 /**
  * Controller for BullMQ queue monitoring and job management.

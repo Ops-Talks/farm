@@ -1,8 +1,8 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsUUID, IsEnum, IsBoolean } from "class-validator";
 import { Type } from "class-transformer";
-import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto";
-import { AlertingSeverity } from "../entities/alerting-rule.entity";
+import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto.ts";
+import { AlertingSeverity } from "../entities/alerting-rule.entity.ts";
 
 /**
  * Query parameters for listing alerting rules with optional filters.

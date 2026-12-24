@@ -1,13 +1,15 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { OpaController } from "./opa.controller";
-import { OpaService } from "./opa.service";
-import { OpaResult } from "./entities/opa-result.entity";
-import { EvaluateOpaDto } from "./dto/evaluate-opa.dto";
-import { OpaResultResponseDto } from "./dto/opa-result-response.dto";
+import { OpaController } from "./opa.controller.ts";
+import { OpaService } from "./opa.service.ts";
+import { OpaResult } from "./entities/opa-result.entity.ts";
+import { EvaluateOpaDto } from "./dto/evaluate-opa.dto.ts";
+import { OpaResultResponseDto } from "./dto/opa-result-response.dto.ts";
 
 describe("OpaController", () => {
   let controller: OpaController;
-  let opaService: jest.Mocked<
+  let opaService: Mocked<
     Pick<
       OpaService,
       "isReachable" | "evaluate" | "saveResult" | "listResults" | "getOpaUrl"
@@ -15,15 +17,15 @@ describe("OpaController", () => {
   >;
 
   const mockOpaService = {
-    isReachable: jest.fn().mockResolvedValue(true),
-    getOpaUrl: jest.fn().mockReturnValue("http://localhost:8181"),
-    evaluate: jest.fn().mockResolvedValue({ allowed: true, violations: [] }),
-    saveResult: jest.fn().mockResolvedValue({}),
-    listResults: jest.fn().mockResolvedValue([]),
+    isReachable: vi.fn().mockResolvedValue(true),
+    getOpaUrl: vi.fn().mockReturnValue("http://localhost:8181"),
+    evaluate: vi.fn().mockResolvedValue({ allowed: true, violations: [] }),
+    saveResult: vi.fn().mockResolvedValue({}),
+    listResults: vi.fn().mockResolvedValue([]),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [OpaController],

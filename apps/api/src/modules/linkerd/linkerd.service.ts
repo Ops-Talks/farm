@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import * as k8s from "@kubernetes/client-node";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
 import {
   LinkerdAuthorizationPolicy,
   LinkerdControlPlaneComponent,
@@ -17,7 +17,7 @@ import {
   RawServerAuthorizationList,
   RawServiceProfile,
   RawServiceProfileList,
-} from "./interfaces/linkerd.interfaces";
+} from "./interfaces/linkerd.interfaces.ts";
 
 /** API group for Linkerd policy resources (ServerAuthorization, AuthorizationPolicy). */
 const LINKERD_POLICY_GROUP = "policy.linkerd.io";

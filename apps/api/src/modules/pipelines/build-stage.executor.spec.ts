@@ -1,10 +1,11 @@
+import { vi } from "vitest";
 // ---------------------------------------------------------------------------
 // Mock child_process so no real shell is ever invoked.
 // ---------------------------------------------------------------------------
-const mockExecImpl = jest.fn();
-const mockExecFileImpl = jest.fn();
+const mockExecImpl = vi.fn();
+const mockExecFileImpl = vi.fn();
 
-jest.mock("child_process", () => ({
+vi.mock("child_process", () => ({
   exec: (cmd: string, optsOrCb: unknown, maybeCb?: unknown) => {
     const cb = typeof maybeCb === "function" ? maybeCb : optsOrCb;
     mockExecImpl(cmd, cb);
@@ -20,11 +21,14 @@ jest.mock("child_process", () => ({
   },
 }));
 import { Test, TestingModule } from "@nestjs/testing";
-import { BuildStageExecutor, BuildStageConfig } from "./build-stage.executor";
-import { PipelineRun } from "./entities/pipeline-run.entity";
-import { Pipeline } from "./entities/pipeline.entity";
-import { PipelineStage } from "./entities/pipeline.entity";
-import { PipelineRunStatus } from "./entities/pipeline-run.entity";
+import {
+  BuildStageExecutor,
+  BuildStageConfig,
+} from "./build-stage.executor.ts";
+import { PipelineRun } from "./entities/pipeline-run.entity.ts";
+import { Pipeline } from "./entities/pipeline.entity.ts";
+import { PipelineStage } from "./entities/pipeline.entity.ts";
+import { PipelineRunStatus } from "./entities/pipeline-run.entity.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -78,7 +82,7 @@ describe("BuildStageExecutor", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -239,7 +243,7 @@ describe("BuildStageExecutor", () => {
       await executor.execute(
         buildStage({ push: true }),
         buildRun({ version: "1.0.0", commitSha: "abc1234" }),
-        jest.fn(),
+        vi.fn(),
       );
 
       // capturedCalls[0]: isEngineAvailable ("version" arg)
@@ -264,7 +268,7 @@ describe("BuildStageExecutor", () => {
       await executor.execute(
         buildStage({ engine: "podman" }),
         buildRun({ version: "1.0.0", commitSha: "abc1234" }),
-        jest.fn(),
+        vi.fn(),
       );
 
       // capturedCalls[0]: isEngineAvailable ("podman", ["version"])
@@ -302,7 +306,7 @@ describe("BuildStageExecutor", () => {
       const result = await executor.execute(
         buildStage(),
         buildRun({ version: "1.0.0", commitSha: "abc1234" }),
-        jest.fn(),
+        vi.fn(),
       );
 
       expect(result.success).toBe(false);

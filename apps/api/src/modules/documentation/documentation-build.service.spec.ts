@@ -1,8 +1,9 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
-import { DocumentationBuildService } from "./documentation-build.service";
-import { DocumentationBuild } from "./entities/documentation-build.entity";
+import { DocumentationBuildService } from "./documentation-build.service.ts";
+import { DocumentationBuild } from "./entities/documentation-build.entity.ts";
 
 describe("DocumentationBuildService", () => {
   let service: DocumentationBuildService;
@@ -24,11 +25,11 @@ describe("DocumentationBuildService", () => {
   });
 
   const mockRepository = {
-    create: jest.fn(),
-    save: jest.fn(),
-    update: jest.fn(),
-    findOneBy: jest.fn(),
-    find: jest.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+    update: vi.fn(),
+    findOneBy: vi.fn(),
+    find: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -45,7 +46,7 @@ describe("DocumentationBuildService", () => {
     service = module.get<DocumentationBuildService>(DocumentationBuildService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("create()", () => {
     it("saves a new build record with status building", async () => {

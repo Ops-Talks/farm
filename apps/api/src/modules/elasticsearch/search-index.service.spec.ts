@@ -1,12 +1,13 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { SearchIndexService } from "./search-index.service";
-import { ElasticsearchService } from "./elasticsearch.service";
-import { Component } from "../catalog/entities/component.entity";
-import { Team } from "../teams/entities/team.entity";
-import { Documentation } from "../documentation/entities/documentation.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { Pipeline } from "../pipelines/entities/pipeline.entity";
+import { SearchIndexService } from "./search-index.service.ts";
+import { ElasticsearchService } from "./elasticsearch.service.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { Documentation } from "../documentation/entities/documentation.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { Pipeline } from "../pipelines/entities/pipeline.entity.ts";
 
 /**
  * Unit tests for SearchIndexService.
@@ -15,19 +16,19 @@ describe("SearchIndexService", () => {
   let service: SearchIndexService;
 
   const mockElasticsearchService = {
-    index: jest.fn(),
-    bulkIndex: jest.fn(),
-    isEnabled: jest.fn().mockReturnValue(true),
+    index: vi.fn(),
+    bulkIndex: vi.fn(),
+    isEnabled: vi.fn().mockReturnValue(true),
   };
 
-  const mockComponentRepo = { find: jest.fn() };
-  const mockTeamRepo = { find: jest.fn() };
-  const mockDocRepo = { find: jest.fn() };
-  const mockEnvRepo = { find: jest.fn() };
-  const mockPipelineRepo = { find: jest.fn() };
+  const mockComponentRepo = { find: vi.fn() };
+  const mockTeamRepo = { find: vi.fn() };
+  const mockDocRepo = { find: vi.fn() };
+  const mockEnvRepo = { find: vi.fn() };
+  const mockPipelineRepo = { find: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     // Default: all repos return empty arrays
     mockComponentRepo.find.mockResolvedValue([]);

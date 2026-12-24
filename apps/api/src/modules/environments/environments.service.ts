@@ -6,9 +6,9 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOptionsWhere, Repository } from "typeorm";
-import { Environment } from "./entities/environment.entity";
-import { CreateEnvironmentDto } from "./dto/create-environment.dto";
-import { UpdateEnvironmentDto } from "./dto/update-environment.dto";
+import { Environment } from "./entities/environment.entity.ts";
+import { CreateEnvironmentDto } from "./dto/create-environment.dto.ts";
+import { UpdateEnvironmentDto } from "./dto/update-environment.dto.ts";
 
 /**
  * Service responsible for managing deployment environments.

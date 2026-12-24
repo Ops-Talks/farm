@@ -23,33 +23,33 @@ import {
   ApiTags,
   ApiHeader,
 } from "@nestjs/swagger";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { OrgRequired } from "../../common/decorators/org-required.decorator";
-import { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { RegistryService } from "./registry.service";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { RegistryService } from "./registry.service.ts";
 import {
   RepositoryDto,
   TagDto,
   ManifestDto,
   ScanResultDto,
   HarborReplicationPolicy,
-} from "./interfaces/registry-adapter.interface";
-import { ContainerVulnerability } from "./entities/container-vulnerability.entity";
+} from "./interfaces/registry-adapter.interface.ts";
+import { ContainerVulnerability } from "./entities/container-vulnerability.entity.ts";
 import {
   VulnerabilityService,
   VulnerabilitySummary,
-} from "./vulnerability.service";
-import { VulnerabilitySeverity } from "./enums/vulnerability-severity.enum";
+} from "./vulnerability.service.ts";
+import { VulnerabilitySeverity } from "./enums/vulnerability-severity.enum.ts";
 import {
   VULNERABILITY_SYNC_QUEUE,
   VulnerabilitySyncJobData,
-} from "./processors/vulnerability-sync.processor";
-import { Component } from "../catalog/entities/component.entity";
+} from "./processors/vulnerability-sync.processor.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
 
 /**
  * Controller exposing container registry query endpoints.

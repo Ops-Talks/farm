@@ -9,10 +9,10 @@ import { FindOptionsWhere, Repository } from "typeorm";
 import {
   ServiceTemplate,
   TemplateVariable,
-} from "./entities/service-template.entity";
-import { CreateServiceTemplateDto } from "./dto/create-service-template.dto";
-import { UpdateServiceTemplateDto } from "./dto/update-service-template.dto";
-import { ListTemplatesQueryDto } from "./dto/list-templates-query.dto";
+} from "./entities/service-template.entity.ts";
+import { CreateServiceTemplateDto } from "./dto/create-service-template.dto.ts";
+import { UpdateServiceTemplateDto } from "./dto/update-service-template.dto.ts";
+import { ListTemplatesQueryDto } from "./dto/list-templates-query.dto.ts";
 
 /**
  * Service responsible for managing service templates used to scaffold

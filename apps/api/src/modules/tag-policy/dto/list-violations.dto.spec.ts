@@ -1,5 +1,5 @@
 import { plainToInstance } from "class-transformer";
-import { ListViolationsDto } from "./list-violations.dto";
+import { ListViolationsDto } from "./list-violations.dto.ts";
 
 /**
  * Unit tests for ListViolationsDto transform branches.

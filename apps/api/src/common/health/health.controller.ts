@@ -9,7 +9,7 @@ import {
   HealthCheckResult,
 } from "@nestjs/terminus";
 import { ConfigService } from "@nestjs/config";
-import { Public } from "../decorators/public.decorator";
+import { Public } from "../decorators/public.decorator.ts";
 
 /**
  * Health controller providing advanced monitoring of system resources

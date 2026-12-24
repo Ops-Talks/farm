@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import {
   BadRequestException,
@@ -5,9 +7,9 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { OrgRole } from "@farm/types";
-import { InvitationController } from "../invitation.controller";
-import { InvitationService } from "../invitation.service";
-import { OrgRolesGuard } from "../../../common/guards/org-roles.guard";
+import { InvitationController } from "../invitation.controller.ts";
+import { InvitationService } from "../invitation.service.ts";
+import { OrgRolesGuard } from "../../../common/guards/org-roles.guard.ts";
 
 const mockReq = (userId = "u-1") =>
   ({ user: { userId, username: "admin", roles: ["admin"] } }) as never;
@@ -31,16 +33,16 @@ const makeToken = (overrides = {}) => ({
 
 describe("InvitationController (Phase 37)", () => {
   let controller: InvitationController;
-  let svc: jest.Mocked<InvitationService>;
+  let svc: Mocked<InvitationService>;
 
   beforeEach(async () => {
     svc = {
-      createInvitations: jest.fn(),
-      listInvitations: jest.fn(),
-      getPreview: jest.fn(),
-      acceptInvitation: jest.fn(),
-      resendInvitation: jest.fn(),
-      revokeInvitation: jest.fn(),
+      createInvitations: vi.fn(),
+      listInvitations: vi.fn(),
+      getPreview: vi.fn(),
+      acceptInvitation: vi.fn(),
+      resendInvitation: vi.fn(),
+      revokeInvitation: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -54,7 +56,7 @@ describe("InvitationController (Phase 37)", () => {
     controller = module.get(InvitationController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // ---------------------------------------------------------------------------
   // POST /invitations

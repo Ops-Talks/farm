@@ -1,5 +1,5 @@
 import { Injectable, BadRequestException } from "@nestjs/common";
-import * as nunjucks from "nunjucks";
+import nunjucks from "nunjucks";
 import { camelCase, snakeCase, kebabCase, pascalCase } from "change-case";
 
 /**

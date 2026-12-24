@@ -1,39 +1,41 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { AnalyticsService } from "../analytics.service";
+import { AnalyticsService } from "../analytics.service.ts";
 import {
   Component,
   ComponentLifecycle,
-} from "../../catalog/entities/component.entity";
+} from "../../catalog/entities/component.entity.ts";
 import {
   Deployment,
   DeploymentStatus,
-} from "../../environments/entities/deployment.entity";
-import { AuditLog } from "../../audit-log/entities/audit-log.entity";
+} from "../../environments/entities/deployment.entity.ts";
+import { AuditLog } from "../../audit-log/entities/audit-log.entity.ts";
 
 /**
- * Returns a Jest mock SelectQueryBuilder whose terminal methods resolve to
+ * Returns a Vitest mock SelectQueryBuilder whose terminal methods resolve to
  * the provided values.
  */
 function createMockQb(overrides: Record<string, unknown> = {}) {
-  const qb: Record<string, jest.Mock> = {
-    select: jest.fn().mockReturnThis(),
-    addSelect: jest.fn().mockReturnThis(),
-    where: jest.fn().mockReturnThis(),
-    andWhere: jest.fn().mockReturnThis(),
-    orWhere: jest.fn().mockReturnThis(),
-    groupBy: jest.fn().mockReturnThis(),
-    addGroupBy: jest.fn().mockReturnThis(),
-    having: jest.fn().mockReturnThis(),
-    orderBy: jest.fn().mockReturnThis(),
-    addOrderBy: jest.fn().mockReturnThis(),
-    limit: jest.fn().mockReturnThis(),
-    offset: jest.fn().mockReturnThis(),
-    getCount: jest.fn().mockResolvedValue(0),
-    getMany: jest.fn().mockResolvedValue([]),
-    getOne: jest.fn().mockResolvedValue(null),
-    getRawMany: jest.fn().mockResolvedValue([]),
-    getRawOne: jest.fn().mockResolvedValue(null),
+  const qb: Record<string, Mock> = {
+    select: vi.fn().mockReturnThis(),
+    addSelect: vi.fn().mockReturnThis(),
+    where: vi.fn().mockReturnThis(),
+    andWhere: vi.fn().mockReturnThis(),
+    orWhere: vi.fn().mockReturnThis(),
+    groupBy: vi.fn().mockReturnThis(),
+    addGroupBy: vi.fn().mockReturnThis(),
+    having: vi.fn().mockReturnThis(),
+    orderBy: vi.fn().mockReturnThis(),
+    addOrderBy: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockReturnThis(),
+    offset: vi.fn().mockReturnThis(),
+    getCount: vi.fn().mockResolvedValue(0),
+    getMany: vi.fn().mockResolvedValue([]),
+    getOne: vi.fn().mockResolvedValue(null),
+    getRawMany: vi.fn().mockResolvedValue([]),
+    getRawOne: vi.fn().mockResolvedValue(null),
     ...overrides,
   };
   return qb;
@@ -42,22 +44,22 @@ function createMockQb(overrides: Record<string, unknown> = {}) {
 describe("AnalyticsService", () => {
   let service: AnalyticsService;
 
-  let componentQbFactory: jest.Mock;
-  let deploymentQbFactory: jest.Mock;
-  let auditLogQbFactory: jest.Mock;
+  let componentQbFactory: Mock;
+  let deploymentQbFactory: Mock;
+  let auditLogQbFactory: Mock;
 
-  let mockComponentRepo: Record<string, jest.Mock>;
-  let mockDeploymentRepo: Record<string, jest.Mock>;
-  let mockAuditLogRepo: Record<string, jest.Mock>;
+  let mockComponentRepo: Record<string, Mock>;
+  let mockDeploymentRepo: Record<string, Mock>;
+  let mockAuditLogRepo: Record<string, Mock>;
 
   beforeEach(async () => {
     // Default query builders — tests override per-case as needed
-    componentQbFactory = jest.fn(() => createMockQb());
-    deploymentQbFactory = jest.fn(() => createMockQb());
-    auditLogQbFactory = jest.fn(() => createMockQb());
+    componentQbFactory = vi.fn(() => createMockQb());
+    deploymentQbFactory = vi.fn(() => createMockQb());
+    auditLogQbFactory = vi.fn(() => createMockQb());
 
     mockComponentRepo = {
-      count: jest.fn().mockResolvedValue(0),
+      count: vi.fn().mockResolvedValue(0),
       createQueryBuilder: componentQbFactory,
     };
 
@@ -90,7 +92,7 @@ describe("AnalyticsService", () => {
     service = module.get<AnalyticsService>(AnalyticsService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();
@@ -107,8 +109,8 @@ describe("AnalyticsService", () => {
       // Ownership count query
       componentQbFactory.mockImplementation(() =>
         createMockQb({
-          getCount: jest.fn().mockResolvedValue(0),
-          getRawMany: jest.fn().mockResolvedValue([]),
+          getCount: vi.fn().mockResolvedValue(0),
+          getRawMany: vi.fn().mockResolvedValue([]),
         }),
       );
 
@@ -130,10 +132,10 @@ describe("AnalyticsService", () => {
       //   3. kind distribution (getRawMany)
       //   4. unowned components (getMany)
       const calls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(2) }),
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue([]) }),
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue([]) }),
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }),
+        createMockQb({ getCount: vi.fn().mockResolvedValue(2) }),
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue([]) }),
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue([]) }),
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }),
       ];
       let callIndex = 0;
       componentQbFactory.mockImplementation(() => calls[callIndex++]);
@@ -152,12 +154,12 @@ describe("AnalyticsService", () => {
       const lifecycleRows = [{ lifecycle: "production", count: "5" }];
 
       const calls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(5) }),
+        createMockQb({ getCount: vi.fn().mockResolvedValue(5) }),
         createMockQb({
-          getRawMany: jest.fn().mockResolvedValue(lifecycleRows),
+          getRawMany: vi.fn().mockResolvedValue(lifecycleRows),
         }),
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue([]) }),
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }),
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue([]) }),
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }),
       ];
       let callIndex = 0;
       componentQbFactory.mockImplementation(() => calls[callIndex++]);
@@ -187,10 +189,10 @@ describe("AnalyticsService", () => {
       ];
 
       const calls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(4) }),
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue([]) }),
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue(kindRows) }),
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }),
+        createMockQb({ getCount: vi.fn().mockResolvedValue(4) }),
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue([]) }),
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue(kindRows) }),
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }),
       ];
       let callIndex = 0;
       componentQbFactory.mockImplementation(() => calls[callIndex++]);
@@ -211,11 +213,11 @@ describe("AnalyticsService", () => {
       ];
 
       const calls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(0) }),
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue([]) }),
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue([]) }),
+        createMockQb({ getCount: vi.fn().mockResolvedValue(0) }),
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue([]) }),
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue([]) }),
         createMockQb({
-          getMany: jest.fn().mockResolvedValue(unownedComponents),
+          getMany: vi.fn().mockResolvedValue(unownedComponents),
         }),
       ];
       let callIndex = 0;
@@ -240,8 +242,8 @@ describe("AnalyticsService", () => {
     it("returns safe zero values when there are no deployments", async () => {
       deploymentQbFactory.mockImplementation(() =>
         createMockQb({
-          getCount: jest.fn().mockResolvedValue(0),
-          getMany: jest.fn().mockResolvedValue([]),
+          getCount: vi.fn().mockResolvedValue(0),
+          getMany: vi.fn().mockResolvedValue([]),
         }),
       );
 
@@ -261,10 +263,10 @@ describe("AnalyticsService", () => {
     it("correctly computes deployment frequency rounded to 2 decimals", async () => {
       // 100 succeeded deployments over 30 days = 3.33 per day
       const calls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(100) }), // succeeded
-        createMockQb({ getCount: jest.fn().mockResolvedValue(0) }), // failed
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }), // failed deps for MTTR
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }), // lead time
+        createMockQb({ getCount: vi.fn().mockResolvedValue(100) }), // succeeded
+        createMockQb({ getCount: vi.fn().mockResolvedValue(0) }), // failed
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }), // failed deps for MTTR
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }), // lead time
       ];
       let i = 0;
       deploymentQbFactory.mockImplementation(() => calls[i++]);
@@ -278,10 +280,10 @@ describe("AnalyticsService", () => {
     it("correctly computes change failure rate rounded to 1 decimal", async () => {
       // 10 failed, 90 succeeded → CFR = 10/100 * 100 = 10.0%
       const calls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(90) }), // succeeded
-        createMockQb({ getCount: jest.fn().mockResolvedValue(10) }), // failed
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }), // MTTR
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }), // lead time
+        createMockQb({ getCount: vi.fn().mockResolvedValue(90) }), // succeeded
+        createMockQb({ getCount: vi.fn().mockResolvedValue(10) }), // failed
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }), // MTTR
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }), // lead time
       ];
       let i = 0;
       deploymentQbFactory.mockImplementation(() => calls[i++]);
@@ -314,15 +316,15 @@ describe("AnalyticsService", () => {
       } as Deployment;
 
       const calls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(1) }), // succeeded count
-        createMockQb({ getCount: jest.fn().mockResolvedValue(1) }), // failed count
+        createMockQb({ getCount: vi.fn().mockResolvedValue(1) }), // succeeded count
+        createMockQb({ getCount: vi.fn().mockResolvedValue(1) }), // failed count
         createMockQb({
-          getMany: jest.fn().mockResolvedValue([failedDeployment]),
+          getMany: vi.fn().mockResolvedValue([failedDeployment]),
         }), // failed deps
         createMockQb({
-          getOne: jest.fn().mockResolvedValue(succeededDeployment),
+          getOne: vi.fn().mockResolvedValue(succeededDeployment),
         }), // next succeeded
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }), // lead time
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }), // lead time
       ];
       let i = 0;
       deploymentQbFactory.mockImplementation(() => calls[i++]);
@@ -343,13 +345,13 @@ describe("AnalyticsService", () => {
       } as Deployment;
 
       const calls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(0) }),
-        createMockQb({ getCount: jest.fn().mockResolvedValue(1) }),
+        createMockQb({ getCount: vi.fn().mockResolvedValue(0) }),
+        createMockQb({ getCount: vi.fn().mockResolvedValue(1) }),
         createMockQb({
-          getMany: jest.fn().mockResolvedValue([failedDeployment]),
+          getMany: vi.fn().mockResolvedValue([failedDeployment]),
         }),
-        createMockQb({ getOne: jest.fn().mockResolvedValue(null) }),
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }),
+        createMockQb({ getOne: vi.fn().mockResolvedValue(null) }),
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }),
       ];
       let i = 0;
       deploymentQbFactory.mockImplementation(() => calls[i++]);
@@ -371,10 +373,10 @@ describe("AnalyticsService", () => {
       } as Deployment;
 
       const calls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(1) }),
-        createMockQb({ getCount: jest.fn().mockResolvedValue(0) }),
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }),
-        createMockQb({ getMany: jest.fn().mockResolvedValue([dep]) }),
+        createMockQb({ getCount: vi.fn().mockResolvedValue(1) }),
+        createMockQb({ getCount: vi.fn().mockResolvedValue(0) }),
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }),
+        createMockQb({ getMany: vi.fn().mockResolvedValue([dep]) }),
       ];
       let i = 0;
       deploymentQbFactory.mockImplementation(() => calls[i++]);
@@ -394,12 +396,12 @@ describe("AnalyticsService", () => {
     it("returns safe zero values when there are no audit events", async () => {
       auditLogQbFactory.mockImplementation(() =>
         createMockQb({
-          getCount: jest.fn().mockResolvedValue(0),
-          getRawMany: jest.fn().mockResolvedValue([]),
+          getCount: vi.fn().mockResolvedValue(0),
+          getRawMany: vi.fn().mockResolvedValue([]),
         }),
       );
       componentQbFactory.mockImplementation(() =>
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }),
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }),
       );
 
       const result = await service.getUsageAnalytics(30);
@@ -418,12 +420,12 @@ describe("AnalyticsService", () => {
       ];
 
       const auditCalls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(100) }),
+        createMockQb({ getCount: vi.fn().mockResolvedValue(100) }),
         createMockQb({
-          getRawMany: jest.fn().mockResolvedValue(topComponentRows),
+          getRawMany: vi.fn().mockResolvedValue(topComponentRows),
         }),
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue([]) }), // active users
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue([]) }), // action breakdown
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue([]) }), // active users
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue([]) }), // action breakdown
       ];
       let ai = 0;
       auditLogQbFactory.mockImplementation(() => auditCalls[ai++]);
@@ -433,7 +435,7 @@ describe("AnalyticsService", () => {
         { id: "comp-uuid-2", name: "auth-service" },
       ];
       componentQbFactory.mockImplementation(() =>
-        createMockQb({ getMany: jest.fn().mockResolvedValue(components) }),
+        createMockQb({ getMany: vi.fn().mockResolvedValue(components) }),
       );
 
       const result = await service.getUsageAnalytics(30);
@@ -457,19 +459,19 @@ describe("AnalyticsService", () => {
       ];
 
       const auditCalls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(5) }),
+        createMockQb({ getCount: vi.fn().mockResolvedValue(5) }),
         createMockQb({
-          getRawMany: jest.fn().mockResolvedValue(topComponentRows),
+          getRawMany: vi.fn().mockResolvedValue(topComponentRows),
         }),
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue([]) }),
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue([]) }),
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue([]) }),
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue([]) }),
       ];
       let ai = 0;
       auditLogQbFactory.mockImplementation(() => auditCalls[ai++]);
 
       // Component no longer exists in catalog
       componentQbFactory.mockImplementation(() =>
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }),
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }),
       );
 
       const result = await service.getUsageAnalytics(30);
@@ -489,19 +491,19 @@ describe("AnalyticsService", () => {
       ];
 
       const auditCalls = [
-        createMockQb({ getCount: jest.fn().mockResolvedValue(35) }),
-        createMockQb({ getRawMany: jest.fn().mockResolvedValue([]) }), // top components
+        createMockQb({ getCount: vi.fn().mockResolvedValue(35) }),
+        createMockQb({ getRawMany: vi.fn().mockResolvedValue([]) }), // top components
         createMockQb({
-          getRawMany: jest.fn().mockResolvedValue(activeUserRows),
+          getRawMany: vi.fn().mockResolvedValue(activeUserRows),
         }),
         createMockQb({
-          getRawMany: jest.fn().mockResolvedValue(actionBreakdownRows),
+          getRawMany: vi.fn().mockResolvedValue(actionBreakdownRows),
         }),
       ];
       let ai = 0;
       auditLogQbFactory.mockImplementation(() => auditCalls[ai++]);
       componentQbFactory.mockImplementation(() =>
-        createMockQb({ getMany: jest.fn().mockResolvedValue([]) }),
+        createMockQb({ getMany: vi.fn().mockResolvedValue([]) }),
       );
 
       const result = await service.getUsageAnalytics(30);

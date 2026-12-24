@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import {
   BadGatewayException,
   InternalServerErrorException,
@@ -7,7 +8,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { AxiosError, AxiosHeaders } from "axios";
-import { translateHttpError } from "./http-error";
+import { translateHttpError } from "./http-error.ts";
 
 function makeAxiosError(
   status?: number,
@@ -36,11 +37,11 @@ describe("translateHttpError()", () => {
 
   beforeEach(() => {
     logger = new Logger("test");
-    jest.spyOn(logger, "error").mockImplementation(() => undefined);
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe("fetch() TypeError (network failure)", () => {

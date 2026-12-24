@@ -1,16 +1,16 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { Incident } from "./entities/incident.entity";
-import { IncidentUpdate } from "./entities/incident-update.entity";
-import { PostMortem } from "./entities/post-mortem.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { IncidentService } from "./incident.service";
-import { IncidentUpdateService } from "./incident-update.service";
-import { PostMortemService } from "./post-mortem.service";
-import { IncidentController } from "./incident.controller";
-import { PostMortemController } from "./post-mortem.controller";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { Incident } from "./entities/incident.entity.ts";
+import { IncidentUpdate } from "./entities/incident-update.entity.ts";
+import { PostMortem } from "./entities/post-mortem.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { IncidentService } from "./incident.service.ts";
+import { IncidentUpdateService } from "./incident-update.service.ts";
+import { PostMortemService } from "./post-mortem.service.ts";
+import { IncidentController } from "./incident.controller.ts";
+import { PostMortemController } from "./post-mortem.controller.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Module for incident management, timeline tracking, and post-mortem analysis.

@@ -6,8 +6,8 @@ import {
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { Permission, RolePermissions } from "@farm/types";
-import { REQUIRES_PERMISSION_KEY } from "../decorators/requires-permission.decorator";
-import type { RequestWithOrg } from "../interfaces/request-with-org.interface";
+import { REQUIRES_PERMISSION_KEY } from "../decorators/requires-permission.decorator.ts";
+import type { RequestWithOrg } from "../interfaces/request-with-org.interface.ts";
 import type { Request } from "express";
 
 type OrgRequest = Request & RequestWithOrg;

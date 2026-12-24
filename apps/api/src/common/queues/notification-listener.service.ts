@@ -2,9 +2,9 @@ import { Injectable, Logger, Optional } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
-import { QUEUE_NAMES } from "./queue-names";
-import { NotificationJobData } from "./notification.processor";
-import { DeploymentStatus } from "../../modules/environments/entities/deployment.entity";
+import { QUEUE_NAMES } from "./queue-names.ts";
+import { NotificationJobData } from "./notification.processor.ts";
+import { DeploymentStatus } from "../../modules/environments/entities/deployment.entity.ts";
 
 /**
  * Service that listens to domain events and enqueues notification jobs

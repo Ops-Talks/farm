@@ -2,11 +2,11 @@ import { Injectable, Logger } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
-import { CatalogService } from "../catalog.service";
+import { CatalogService } from "../catalog.service.ts";
 import {
   CONTAINER_IMAGE_SYNC_QUEUE,
   ContainerImageSyncJobData,
-} from "./container-image-sync.processor";
+} from "./container-image-sync.processor.ts";
 
 /**
  * Scheduler that periodically enqueues container image sync jobs

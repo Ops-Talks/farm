@@ -8,7 +8,7 @@ import {
   Length,
 } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
-import { TeamType } from "../entities/team.entity";
+import { TeamType } from "../entities/team.entity.ts";
 
 /**
  * DTO for creating a new team.

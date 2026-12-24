@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import * as k8s from "@kubernetes/client-node";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
 import {
   IstioAuthorizationPolicy,
   IstioPeerAuthentication,
@@ -15,7 +15,7 @@ import {
   RawVirtualService,
   RawVirtualServiceList,
   IstioAuthorizationRule,
-} from "./interfaces/istio.interfaces";
+} from "./interfaces/istio.interfaces.ts";
 
 /** Istio API group for networking resources. */
 const ISTIO_NETWORKING_GROUP = "networking.istio.io";

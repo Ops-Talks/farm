@@ -1,9 +1,11 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { of, throwError } from "rxjs";
-import { LinkerdMetricsService } from "./linkerd-metrics.service";
+import { LinkerdMetricsService } from "./linkerd-metrics.service.ts";
 import type { AxiosResponse } from "axios";
-import type { PrometheusApiResponse } from "./interfaces/linkerd.interfaces";
+import type { PrometheusApiResponse } from "./interfaces/linkerd.interfaces.ts";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -65,10 +67,10 @@ function buildTopologyResponse(): AxiosResponse<PrometheusApiResponse> {
 
 describe("LinkerdMetricsService", () => {
   let service: LinkerdMetricsService;
-  let mockHttpService: { get: jest.Mock };
+  let mockHttpService: { get: Mock };
 
   beforeEach(async () => {
-    mockHttpService = { get: jest.fn() };
+    mockHttpService = { get: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -81,7 +83,7 @@ describe("LinkerdMetricsService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // ---------------------------------------------------------------------------

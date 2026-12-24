@@ -1,25 +1,25 @@
 import { forwardRef, Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { WebhookService } from "./webhook.service";
-import { IntegrationsListenerService } from "./integrations-listener.service";
-import { IntegrationCredential } from "./entities/integration-credential.entity";
-import { IntegrationCredentialService } from "./integration-credential.service";
-import { IntegrationCredentialController } from "./integration-credential.controller";
-import { ArgoCDService } from "./argocd.service";
-import { ArgoCDController } from "./argocd.controller";
-import { CircleCIService } from "./circleci.service";
-import { CircleCIController } from "./circleci.controller";
-import { JenkinsService } from "./jenkins.service";
-import { JenkinsController } from "./jenkins.controller";
-import { TravisCIService } from "./travisci.service";
-import { TravisCIController } from "./travisci.controller";
-import { WebhookReceiverController } from "./webhook-receiver.controller";
-import { GitHubActionsService } from "./github-actions.service";
-import { GitHubActionsController } from "./github-actions.controller";
-import { AzureDevOpsService } from "./azure-devops.service";
-import { AzureDevOpsController } from "./azure-devops.controller";
-import { PipelinesModule } from "../pipelines/pipelines.module";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { WebhookService } from "./webhook.service.ts";
+import { IntegrationsListenerService } from "./integrations-listener.service.ts";
+import { IntegrationCredential } from "./entities/integration-credential.entity.ts";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { IntegrationCredentialController } from "./integration-credential.controller.ts";
+import { ArgoCDService } from "./argocd.service.ts";
+import { ArgoCDController } from "./argocd.controller.ts";
+import { CircleCIService } from "./circleci.service.ts";
+import { CircleCIController } from "./circleci.controller.ts";
+import { JenkinsService } from "./jenkins.service.ts";
+import { JenkinsController } from "./jenkins.controller.ts";
+import { TravisCIService } from "./travisci.service.ts";
+import { TravisCIController } from "./travisci.controller.ts";
+import { WebhookReceiverController } from "./webhook-receiver.controller.ts";
+import { GitHubActionsService } from "./github-actions.service.ts";
+import { GitHubActionsController } from "./github-actions.controller.ts";
+import { AzureDevOpsService } from "./azure-devops.service.ts";
+import { AzureDevOpsController } from "./azure-devops.controller.ts";
+import { PipelinesModule } from "../pipelines/pipelines.module.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Module that registers webhook notification services, domain event listeners,

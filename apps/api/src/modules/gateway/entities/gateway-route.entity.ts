@@ -9,8 +9,9 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { Component } from "../../catalog/entities/component.entity";
-import { GatewayType } from "../enums/gateway-type.enum";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import { GatewayType } from "../enums/gateway-type.enum.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Represents a route entry synchronized from an API gateway (Kong or AWS API Gateway).
@@ -64,7 +65,7 @@ export class GatewayRoute {
 
   @ManyToOne(() => Component, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "component_id" })
-  component: Component | null;
+  component: Relation<Component | null>;
 
   @ApiProperty({
     description: "Timestamp of last successful sync",

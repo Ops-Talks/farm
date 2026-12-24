@@ -1,8 +1,9 @@
+import { vi } from "vitest";
 import {
   PluginValidatorService,
   KNOWN_PERMISSION_SCOPES,
-} from "../services/plugin-validator.service";
-import { PluginManifestV2 } from "../interfaces/plugin-manifest-v2.interface";
+} from "./plugin-validator.service.ts";
+import { PluginManifestV2 } from "../interfaces/plugin-manifest-v2.interface.ts";
 
 describe("PluginValidatorService", () => {
   let service: PluginValidatorService;
@@ -20,7 +21,7 @@ describe("PluginValidatorService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("validate", () => {

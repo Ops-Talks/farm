@@ -3,10 +3,10 @@ import { ConfigService } from "@nestjs/config";
 import { Cron } from "@nestjs/schedule";
 import { existsSync } from "fs";
 import * as k8s from "@kubernetes/client-node";
-import { CatalogService } from "../catalog/catalog.service";
-import { ComponentKind } from "../catalog/entities/component.entity";
-import { EventsGateway } from "../../common/events/events.gateway";
-import { FarmEvent } from "../../common/events/events.interfaces";
+import { CatalogService } from "../catalog/catalog.service.ts";
+import { ComponentKind } from "../catalog/entities/component.entity.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
+import { FarmEvent } from "../../common/events/events.interfaces.ts";
 
 /**
  * Represents a discovered Kubernetes workload (Deployment).

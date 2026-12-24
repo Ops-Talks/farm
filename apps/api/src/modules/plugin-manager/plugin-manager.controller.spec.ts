@@ -1,10 +1,11 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { CacheModule } from "@nestjs/cache-manager";
 import { ConfigService } from "@nestjs/config";
-import { PluginManagerController } from "./plugin-manager.controller";
-import { PluginManagerService } from "./plugin-manager.service";
-import { PluginInstanceService } from "./services/plugin-instance.service";
-import { PluginRegistryService } from "./services/plugin-registry.service";
+import { PluginManagerController } from "./plugin-manager.controller.ts";
+import { PluginManagerService } from "./plugin-manager.service.ts";
+import { PluginInstanceService } from "./services/plugin-instance.service.ts";
+import { PluginRegistryService } from "./services/plugin-registry.service.ts";
 
 describe("PluginManagerController", () => {
   let controller: PluginManagerController;
@@ -38,21 +39,21 @@ describe("PluginManagerController", () => {
   ];
 
   const mockPluginInstanceService = {
-    install: jest.fn(),
-    enable: jest.fn(),
-    disable: jest.fn(),
-    uninstall: jest.fn(),
-    getHealth: jest.fn(),
-    findAll: jest.fn().mockResolvedValue([]),
-    findOne: jest.fn(),
+    install: vi.fn(),
+    enable: vi.fn(),
+    disable: vi.fn(),
+    uninstall: vi.fn(),
+    getHealth: vi.fn(),
+    findAll: vi.fn().mockResolvedValue([]),
+    findOne: vi.fn(),
   };
 
   const mockPluginRegistryService = {
-    search: jest.fn().mockResolvedValue([]),
-    publish: jest.fn(),
-    findOne: jest.fn(),
-    getVersions: jest.fn().mockResolvedValue([]),
-    incrementInstallCount: jest.fn(),
+    search: vi.fn().mockResolvedValue([]),
+    publish: vi.fn(),
+    findOne: vi.fn(),
+    getVersions: vi.fn().mockResolvedValue([]),
+    incrementInstallCount: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -63,15 +64,15 @@ describe("PluginManagerController", () => {
         {
           provide: PluginManagerService,
           useValue: {
-            getPlugins: jest.fn().mockReturnValue(mockPlugins),
-            getMenuItems: jest.fn().mockReturnValue(mockMenuItems),
-            getRoutes: jest.fn().mockReturnValue(mockRoutes),
-            scanDirectory: jest.fn().mockReturnValue([]),
+            getPlugins: vi.fn().mockReturnValue(mockPlugins),
+            getMenuItems: vi.fn().mockReturnValue(mockMenuItems),
+            getRoutes: vi.fn().mockReturnValue(mockRoutes),
+            scanDirectory: vi.fn().mockReturnValue([]),
           },
         },
         {
           provide: ConfigService,
-          useValue: { get: jest.fn().mockReturnValue("./plugins") },
+          useValue: { get: vi.fn().mockReturnValue("./plugins") },
         },
         {
           provide: PluginInstanceService,
@@ -128,12 +129,12 @@ describe("PluginManagerController", () => {
           provide: PluginManagerService,
           useValue: {
             ...service,
-            scanDirectory: jest.fn().mockReturnValue([]),
+            scanDirectory: vi.fn().mockReturnValue([]),
           },
         },
         {
           provide: ConfigService,
-          useValue: { get: jest.fn().mockReturnValue(undefined) },
+          useValue: { get: vi.fn().mockReturnValue(undefined) },
         },
         {
           provide: PluginInstanceService,

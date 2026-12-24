@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock, MockInstance } from "vitest";
 /**
  * Tests for seed-runner.ts.
  *
@@ -7,57 +9,57 @@
  *
  * Strategy: mock both external dependencies (seed.data-source and
  * initial-seed) so no real DB connection is needed. The run() function is
- * exported solely for testability; production entry runs via require.main guard.
+ * exported solely for testability; production entry runs via the ESM entrypoint guard.
  */
 
-import { run } from "./seed-runner";
-import dataSource from "./seed.data-source";
-import { runInitialSeed } from "./initial-seed";
+import { run } from "./seed-runner.ts";
+import dataSource from "./seed.data-source.ts";
+import { runInitialSeed } from "./initial-seed.ts";
 
-jest.mock("./seed.data-source", () => ({
+vi.mock("./seed.data-source", () => ({
   __esModule: true,
   default: {
     isInitialized: true,
-    initialize: jest.fn().mockResolvedValue(undefined),
-    runMigrations: jest.fn().mockResolvedValue([]),
-    destroy: jest.fn().mockResolvedValue(undefined),
+    initialize: vi.fn().mockResolvedValue(undefined),
+    runMigrations: vi.fn().mockResolvedValue([]),
+    destroy: vi.fn().mockResolvedValue(undefined),
   },
 }));
 
-jest.mock("./initial-seed", () => ({
-  runInitialSeed: jest.fn().mockResolvedValue(undefined),
+vi.mock("./initial-seed", () => ({
+  runInitialSeed: vi.fn().mockResolvedValue(undefined),
 }));
 
 const mockedDs = dataSource as {
   isInitialized: boolean;
-  initialize: jest.Mock;
-  runMigrations: jest.Mock;
-  destroy: jest.Mock;
+  initialize: Mock;
+  runMigrations: Mock;
+  destroy: Mock;
 };
-const mockedRunInitialSeed = runInitialSeed as jest.Mock;
+const mockedRunInitialSeed = runInitialSeed as Mock;
 
 describe("seed-runner – run()", () => {
-  let exitSpy: jest.SpyInstance;
-  let errorSpy: jest.SpyInstance;
-  let warnSpy: jest.SpyInstance;
-  let logSpy: jest.SpyInstance;
+  let exitSpy: MockInstance;
+  let errorSpy: MockInstance;
+  let warnSpy: MockInstance;
+  let logSpy: MockInstance;
 
   const origNodeEnv = process.env.NODE_ENV;
 
   beforeEach(() => {
-    exitSpy = jest
+    exitSpy = vi
       .spyOn(process, "exit")
       .mockImplementation(() => undefined as never);
-    errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
-    warnSpy = jest.spyOn(console, "warn").mockImplementation(() => {});
-    logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
-    jest.clearAllMocks();
+    errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    vi.clearAllMocks();
   });
 
   afterEach(() => {
     process.env.NODE_ENV = origNodeEnv;
     delete process.env.SEED_FORCE;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe("environment guard", () => {

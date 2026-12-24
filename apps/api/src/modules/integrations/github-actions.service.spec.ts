@@ -1,25 +1,26 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException, ServiceUnavailableException } from "@nestjs/common";
-import { GitHubActionsService } from "./github-actions.service";
-import { IntegrationCredentialService } from "./integration-credential.service";
-import { IntegrationType } from "./entities/integration-credential.entity";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { GitHubActionsService } from "./github-actions.service.ts";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { IntegrationType } from "./entities/integration-credential.entity.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { HttpService } from "@nestjs/axios";
 import { of, throwError } from "rxjs";
 
 describe("GitHubActionsService", () => {
   let service: GitHubActionsService;
   const mockCredentialService = {
-    findByType: jest.fn(),
-    decrypt: jest.fn(),
+    findByType: vi.fn(),
+    decrypt: vi.fn(),
   };
 
   const mockHttpService = {
-    get: jest.fn(),
-    post: jest.fn(),
-    put: jest.fn(),
-    delete: jest.fn(),
-    patch: jest.fn(),
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
+    patch: vi.fn(),
   };
 
   const encryptedCredential = {
@@ -34,7 +35,7 @@ describe("GitHubActionsService", () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -45,7 +46,7 @@ describe("GitHubActionsService", () => {
         },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
         {
           provide: HttpService,
@@ -238,7 +239,7 @@ describe("GitHubActionsService", () => {
 
   describe("triggerWorkflow()", () => {
     beforeEach(() => {
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       mockCredentialService.findByType.mockResolvedValue(encryptedCredential);
       mockCredentialService.decrypt.mockReturnValue(
         JSON.stringify({
@@ -250,7 +251,7 @@ describe("GitHubActionsService", () => {
     });
 
     afterEach(() => {
-      jest.useRealTimers();
+      vi.useRealTimers();
     });
 
     it("throws NotFoundException when credential is not found", async () => {
@@ -298,7 +299,7 @@ describe("GitHubActionsService", () => {
         "deploy.yml",
         "main",
       );
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       const result = await resultPromise;
 
       expect(result).not.toBeNull();
@@ -360,7 +361,7 @@ describe("GitHubActionsService", () => {
         "deploy.yml",
         "main",
       );
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       const result = await resultPromise;
 
       expect(result).toBeNull();
@@ -391,7 +392,7 @@ describe("GitHubActionsService", () => {
         "deploy.yml",
         "main",
       );
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await resultPromise;
 
       const dispatchCall = mockHttpService.post.mock.calls[0] as [

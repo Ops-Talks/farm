@@ -1,28 +1,30 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getQueueToken } from "@nestjs/bullmq";
 import { ConfigService } from "@nestjs/config";
-import { AuthController } from "../auth.controller";
-import { AuthService } from "../auth.service";
-import { KeycloakOidcService } from "../keycloak-oidc.service";
-import { QUEUE_NAMES } from "../../../common/queues/queue-names";
-import { LoginDto } from "../dto/login.dto";
+import { AuthController } from "../auth.controller.ts";
+import { AuthService } from "../auth.service.ts";
+import { KeycloakOidcService } from "../keycloak-oidc.service.ts";
+import { QUEUE_NAMES } from "../../../common/queues/queue-names.ts";
+import { LoginDto } from "../dto/login.dto.ts";
 
 const mockAuthService = {
-  login: jest.fn(),
-  refresh: jest.fn(),
-  findAll: jest.fn(),
-  findOrCreateOAuthUser: jest.fn(),
-  getProfile: jest.fn(),
-  updateProfile: jest.fn(),
-  changePassword: jest.fn(),
+  login: vi.fn(),
+  refresh: vi.fn(),
+  findAll: vi.fn(),
+  findOrCreateOAuthUser: vi.fn(),
+  getProfile: vi.fn(),
+  updateProfile: vi.fn(),
+  changePassword: vi.fn(),
 };
 
 const mockKeycloakOidcService = {
-  getStrategyForOrg: jest.fn(),
+  getStrategyForOrg: vi.fn(),
 };
 
 const mockKeycloakSyncQueue = {
-  add: jest.fn(),
+  add: vi.fn(),
 };
 
 describe("AuthController", () => {
@@ -47,7 +49,7 @@ describe("AuthController", () => {
 
     controller = module.get<AuthController>(AuthController);
     service = module.get(AuthService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -151,7 +153,7 @@ describe("AuthController", () => {
           username: "test",
         },
       };
-      const mockRes = { json: jest.fn() };
+      const mockRes = { json: vi.fn() };
 
       await controller.githubCallback(mockReq as never, mockRes as never);
 
@@ -184,7 +186,7 @@ describe("AuthController", () => {
           displayName: "Google User",
         },
       };
-      const mockRes = { json: jest.fn() };
+      const mockRes = { json: vi.fn() };
 
       await controller.googleCallback(mockReq as never, mockRes as never);
 
@@ -247,23 +249,23 @@ describe("AuthController", () => {
 
 describe("AuthController — LDAP and providers (with ConfigService)", () => {
   let controller: AuthController;
-  let mockConfig: { get: jest.Mock };
+  let mockConfig: { get: Mock };
   let localMockAuthService: typeof mockAuthService & {
-    generateTokensForUser: jest.Mock;
+    generateTokensForUser: Mock;
   };
 
   beforeEach(async () => {
-    mockConfig = { get: jest.fn().mockReturnValue("") };
+    mockConfig = { get: vi.fn().mockReturnValue("") };
 
     localMockAuthService = {
-      login: jest.fn(),
-      refresh: jest.fn(),
-      findAll: jest.fn(),
-      findOrCreateOAuthUser: jest.fn(),
-      getProfile: jest.fn(),
-      updateProfile: jest.fn(),
-      changePassword: jest.fn(),
-      generateTokensForUser: jest.fn(),
+      login: vi.fn(),
+      refresh: vi.fn(),
+      findAll: vi.fn(),
+      findOrCreateOAuthUser: vi.fn(),
+      getProfile: vi.fn(),
+      updateProfile: vi.fn(),
+      changePassword: vi.fn(),
+      generateTokensForUser: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -280,7 +282,7 @@ describe("AuthController — LDAP and providers (with ConfigService)", () => {
     }).compile();
 
     controller = module.get<AuthController>(AuthController);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("getProviders", () => {

@@ -1,23 +1,34 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
+import { createRequire } from "node:module";
 import { ConfigService } from "@nestjs/config";
-import { PyroscopeInitService } from "./pyroscope-init.service";
+import { PyroscopeInitService } from "./pyroscope-init.service.ts";
 
-const mockPyroscope = {
-  init: jest.fn(),
-  start: jest.fn(),
+const nodeRequire = createRequire(import.meta.url);
+const Pyroscope = nodeRequire("@pyroscope/nodejs") as {
+  init: Mock;
+  start: Mock;
 };
 
-jest.mock("@pyroscope/nodejs", () => mockPyroscope, { virtual: true });
+const mockPyroscope = {
+  init: vi.fn(),
+  start: vi.fn(),
+};
+
+Pyroscope.init = mockPyroscope.init;
+Pyroscope.start = mockPyroscope.start;
 
 describe("PyroscopeInitService", () => {
   let configService: ConfigService;
 
   const createConfig = (overrides: Record<string, string>) =>
     ({
-      get: jest.fn((key: string) => overrides[key] ?? undefined),
+      get: vi.fn((key: string) => overrides[key] ?? undefined),
     }) as unknown as ConfigService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    mockPyroscope.init.mockReset();
+    mockPyroscope.start.mockReset();
   });
 
   it("does not initialize pyroscope when pyroscope.enabled is not true", () => {

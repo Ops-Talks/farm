@@ -1,13 +1,15 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Reflector } from "@nestjs/core";
 import { ExecutionContext, ForbiddenException } from "@nestjs/common";
-import { OrgRolesGuard } from "./org-roles.guard";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
+import { OrgRolesGuard } from "./org-roles.guard.ts";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 import { OrgRole } from "@farm/types";
 
 describe("OrgRolesGuard", () => {
   let guard: OrgRolesGuard;
   let reflector: Reflector;
-  let userOrgRepo: { findOne: jest.Mock };
+  let userOrgRepo: { findOne: Mock };
 
   const userId = "user-uuid-1";
   const organizationId = "org-uuid-1";
@@ -18,10 +20,10 @@ describe("OrgRolesGuard", () => {
     body?: Record<string, unknown>;
   }): ExecutionContext {
     return {
-      getHandler: jest.fn(),
-      getClass: jest.fn(),
-      switchToHttp: jest.fn().mockReturnValue({
-        getRequest: jest.fn().mockReturnValue({
+      getHandler: vi.fn(),
+      getClass: vi.fn(),
+      switchToHttp: vi.fn().mockReturnValue({
+        getRequest: vi.fn().mockReturnValue({
           user: options.user,
           params: options.params ?? {},
           body: options.body ?? {},
@@ -41,7 +43,7 @@ describe("OrgRolesGuard", () => {
 
   beforeEach(() => {
     reflector = new Reflector();
-    userOrgRepo = { findOne: jest.fn() };
+    userOrgRepo = { findOne: vi.fn() };
     guard = new OrgRolesGuard(
       reflector,
       userOrgRepo as unknown as import("typeorm").Repository<UserOrganization>,
@@ -49,7 +51,7 @@ describe("OrgRolesGuard", () => {
   });
 
   it("should allow access when no org roles are required", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue(undefined);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(undefined);
 
     const ctx = createMockContext({
       user: { userId, username: "u", roles: [] },
@@ -58,9 +60,7 @@ describe("OrgRolesGuard", () => {
   });
 
   it("should deny access when user is not authenticated", async () => {
-    jest
-      .spyOn(reflector, "getAllAndOverride")
-      .mockReturnValue([OrgRole.MEMBER]);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.MEMBER]);
 
     const ctx = createMockContext({
       user: undefined,
@@ -70,9 +70,7 @@ describe("OrgRolesGuard", () => {
   });
 
   it("should throw ForbiddenException when organizationId is not present", async () => {
-    jest
-      .spyOn(reflector, "getAllAndOverride")
-      .mockReturnValue([OrgRole.MEMBER]);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.MEMBER]);
 
     const ctx = createMockContext({
       user: { userId, username: "u", roles: [] },
@@ -82,9 +80,7 @@ describe("OrgRolesGuard", () => {
   });
 
   it("should throw ForbiddenException when user is not a member of the organization", async () => {
-    jest
-      .spyOn(reflector, "getAllAndOverride")
-      .mockReturnValue([OrgRole.MEMBER]);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.MEMBER]);
     userOrgRepo.findOne.mockResolvedValue(null);
 
     const ctx = createMockContext({
@@ -95,7 +91,7 @@ describe("OrgRolesGuard", () => {
   });
 
   it("should allow OWNER to access OWNER-required endpoints", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.OWNER]);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.OWNER]);
     userOrgRepo.findOne.mockResolvedValue(mockMembership(OrgRole.OWNER));
 
     const ctx = createMockContext({
@@ -106,7 +102,7 @@ describe("OrgRolesGuard", () => {
   });
 
   it("should allow OWNER to access ADMIN-required endpoints", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.ADMIN]);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.ADMIN]);
     userOrgRepo.findOne.mockResolvedValue(mockMembership(OrgRole.OWNER));
 
     const ctx = createMockContext({
@@ -117,7 +113,7 @@ describe("OrgRolesGuard", () => {
   });
 
   it("should deny MEMBER access to ADMIN-required endpoints", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.ADMIN]);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.ADMIN]);
     userOrgRepo.findOne.mockResolvedValue(mockMembership(OrgRole.MEMBER));
 
     const ctx = createMockContext({
@@ -128,7 +124,7 @@ describe("OrgRolesGuard", () => {
   });
 
   it("should deny ADMIN access to OWNER-required endpoints", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.OWNER]);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.OWNER]);
     userOrgRepo.findOne.mockResolvedValue(mockMembership(OrgRole.ADMIN));
 
     const ctx = createMockContext({
@@ -139,9 +135,7 @@ describe("OrgRolesGuard", () => {
   });
 
   it("should resolve organizationId from request body when not in params", async () => {
-    jest
-      .spyOn(reflector, "getAllAndOverride")
-      .mockReturnValue([OrgRole.MEMBER]);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.MEMBER]);
     userOrgRepo.findOne.mockResolvedValue(mockMembership(OrgRole.MEMBER));
 
     const ctx = createMockContext({
@@ -153,7 +147,7 @@ describe("OrgRolesGuard", () => {
   });
 
   it("should use string role values for lookup (e.g. 'admin')", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue(["admin"]);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(["admin"]);
     userOrgRepo.findOne.mockResolvedValue(mockMembership(OrgRole.ADMIN));
 
     const ctx = createMockContext({

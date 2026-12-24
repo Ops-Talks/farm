@@ -1,4 +1,6 @@
-jest.mock("bcrypt");
+import { vi } from "vitest";
+import type { Mock, Mocked } from "vitest";
+vi.mock("bcrypt");
 
 import { DataSource, Repository } from "typeorm";
 import {
@@ -14,39 +16,39 @@ import {
   seedTagPolicy,
   seedTeams,
   seedComponents,
-} from "./initial-seed";
+} from "./initial-seed.ts";
 import {
   Deployment,
   DeploymentStatus,
-} from "../../modules/environments/entities/deployment.entity";
+} from "../../modules/environments/entities/deployment.entity.ts";
 import {
   Slo,
   SloMetricType,
   SloWindow,
-} from "../../modules/slo/entities/slo.entity";
+} from "../../modules/slo/entities/slo.entity.ts";
 import {
   AlertingRule,
   AlertingSeverity,
-} from "../../modules/alerting/entities/alerting-rule.entity";
-import { ServiceTemplate } from "../../modules/service-template/entities/service-template.entity";
-import { Documentation } from "../../modules/documentation/entities/documentation.entity";
-import { Component } from "../../modules/catalog/entities/component.entity";
-import { Environment } from "../../modules/environments/entities/environment.entity";
-import { Organization } from "../../modules/organization/entities/organization.entity";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
+} from "../../modules/alerting/entities/alerting-rule.entity.ts";
+import { ServiceTemplate } from "../../modules/service-template/entities/service-template.entity.ts";
+import { Documentation } from "../../modules/documentation/entities/documentation.entity.ts";
+import { Component } from "../../modules/catalog/entities/component.entity.ts";
+import { Environment } from "../../modules/environments/entities/environment.entity.ts";
+import { Organization } from "../../modules/organization/entities/organization.entity.ts";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 import {
   Dashboard,
   DashboardVisibility,
-} from "../../modules/dashboard/entities/dashboard.entity";
-import { DashboardWidget } from "../../modules/dashboard/entities/dashboard-widget.entity";
-import { Pipeline } from "../../modules/pipelines/entities/pipeline.entity";
+} from "../../modules/dashboard/entities/dashboard.entity.ts";
+import { DashboardWidget } from "../../modules/dashboard/entities/dashboard-widget.entity.ts";
+import { Pipeline } from "../../modules/pipelines/entities/pipeline.entity.ts";
 import {
   Incident,
   IncidentSeverity,
   IncidentStatus,
-} from "../../modules/incident/entities/incident.entity";
-import { TagPolicy } from "../../modules/tag-policy/entities/tag-policy.entity";
-import { User } from "../../modules/auth/entities/user.entity";
+} from "../../modules/incident/entities/incident.entity.ts";
+import { TagPolicy } from "../../modules/tag-policy/entities/tag-policy.entity.ts";
+import { User } from "../../modules/auth/entities/user.entity.ts";
 // FARM-S355 / FARM-S356 -- additional imports for TEST_USERS matrix tests.
 // These imports are appended (existing imports above are untouched).
 import {
@@ -54,8 +56,8 @@ import {
   seedUsers as seedUsersFn,
   seedOrganizations as seedOrganizationsFn,
   runInitialSeed,
-} from "./initial-seed";
-import { Team } from "../../modules/teams/entities/team.entity";
+} from "./initial-seed.ts";
+import { Team } from "../../modules/teams/entities/team.entity.ts";
 import * as bcryptLib from "bcrypt";
 import { OrgRole } from "@farm/types";
 
@@ -69,14 +71,14 @@ import { OrgRole } from "@farm/types";
  */
 function buildMockRepo<T extends object>(existing: T | null = null) {
   return {
-    findOne: jest.fn().mockResolvedValue(existing),
-    create: jest
+    findOne: vi.fn().mockResolvedValue(existing),
+    create: vi
       .fn()
       .mockImplementation(
         (data: Partial<T>) => ({ id: "test-uuid", ...data }) as T,
       ),
-    save: jest.fn().mockImplementation((entity: T) => Promise.resolve(entity)),
-  } as unknown as jest.Mocked<Repository<T>>;
+    save: vi.fn().mockImplementation((entity: T) => Promise.resolve(entity)),
+  } as unknown as Mocked<Repository<T>>;
 }
 
 /**
@@ -84,10 +86,10 @@ function buildMockRepo<T extends object>(existing: T | null = null) {
  * mock repository regardless of which entity class is passed.
  */
 function buildMockDataSource<T extends object>(
-  repo: jest.Mocked<Repository<T>>,
+  repo: Mocked<Repository<T>>,
 ): DataSource {
   return {
-    getRepository: jest.fn().mockReturnValue(repo),
+    getRepository: vi.fn().mockReturnValue(repo),
   } as unknown as DataSource;
 }
 
@@ -451,7 +453,7 @@ describe("seedOrganization", () => {
     const userOrgRepo = buildMockRepo<UserOrganization>(null);
 
     const dataSource = {
-      getRepository: jest.fn().mockImplementation((entity: unknown) => {
+      getRepository: vi.fn().mockImplementation((entity: unknown) => {
         if (entity === Organization) return orgRepo;
         if (entity === UserOrganization) return userOrgRepo;
         return buildMockRepo(null);
@@ -469,7 +471,7 @@ describe("seedOrganization", () => {
     const userOrgRepo = buildMockRepo<UserOrganization>(null);
 
     const dataSource = {
-      getRepository: jest.fn().mockImplementation((entity: unknown) => {
+      getRepository: vi.fn().mockImplementation((entity: unknown) => {
         if (entity === Organization) return orgRepo;
         if (entity === UserOrganization) return userOrgRepo;
         return buildMockRepo(null);
@@ -491,7 +493,7 @@ describe("seedOrganization", () => {
     const userOrgRepo = buildMockRepo<UserOrganization>(existingMembership);
 
     const dataSource = {
-      getRepository: jest.fn().mockImplementation((entity: unknown) => {
+      getRepository: vi.fn().mockImplementation((entity: unknown) => {
         if (entity === Organization) return orgRepo;
         if (entity === UserOrganization) return userOrgRepo;
         return buildMockRepo(null);
@@ -520,7 +522,7 @@ describe("seedDashboard", () => {
     const widgetRepo = buildMockRepo<DashboardWidget>(null);
 
     const dataSource = {
-      getRepository: jest.fn().mockImplementation((entity: unknown) => {
+      getRepository: vi.fn().mockImplementation((entity: unknown) => {
         if (entity === Dashboard) return dashboardRepo;
         if (entity === DashboardWidget) return widgetRepo;
         return buildMockRepo(null);
@@ -539,7 +541,7 @@ describe("seedDashboard", () => {
     const widgetRepo = buildMockRepo<DashboardWidget>(null);
 
     const dataSource = {
-      getRepository: jest.fn().mockImplementation((entity: unknown) => {
+      getRepository: vi.fn().mockImplementation((entity: unknown) => {
         if (entity === Dashboard) return dashboardRepo;
         if (entity === DashboardWidget) return widgetRepo;
         return buildMockRepo(null);
@@ -559,7 +561,7 @@ describe("seedDashboard", () => {
     const widgetRepo = buildMockRepo<DashboardWidget>(null);
 
     const dataSource = {
-      getRepository: jest.fn().mockImplementation((entity: unknown) => {
+      getRepository: vi.fn().mockImplementation((entity: unknown) => {
         if (entity === Dashboard) return dashboardRepo;
         if (entity === DashboardWidget) return widgetRepo;
         return buildMockRepo(null);
@@ -579,7 +581,7 @@ describe("seedDashboard", () => {
     const widgetRepo = buildMockRepo<DashboardWidget>(null);
 
     const dataSource = {
-      getRepository: jest.fn().mockImplementation((entity: unknown) => {
+      getRepository: vi.fn().mockImplementation((entity: unknown) => {
         if (entity === Dashboard) return dashboardRepo;
         if (entity === DashboardWidget) return widgetRepo;
         return buildMockRepo(null);
@@ -757,11 +759,11 @@ describe("seedTeams", () => {
       id: "team-id",
       name: "platform-team",
       organizationId: "org-id",
-    } as unknown as import("../../modules/teams/entities/team.entity").Team;
+    } as unknown as import("../../modules/teams/entities/team.entity.ts").Team;
     const repo = buildMockRepo(existingTeam);
     const dataSource = buildMockDataSource(repo);
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await seedTeams(dataSource, mockOrg);
     consoleSpy.mockRestore();
 
@@ -774,11 +776,11 @@ describe("seedTeams", () => {
       id: "team-id",
       name: "platform-team",
       organizationId: null,
-    } as unknown as import("../../modules/teams/entities/team.entity").Team;
+    } as unknown as import("../../modules/teams/entities/team.entity.ts").Team;
     const repo = buildMockRepo(existingTeam);
     const dataSource = buildMockDataSource(repo);
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await seedTeams(dataSource, mockOrg);
     consoleSpy.mockRestore();
 
@@ -789,12 +791,12 @@ describe("seedTeams", () => {
 
   it("creates team when it does not exist", async () => {
     const repo =
-      buildMockRepo<import("../../modules/teams/entities/team.entity").Team>(
+      buildMockRepo<import("../../modules/teams/entities/team.entity.ts").Team>(
         null,
       );
     const dataSource = buildMockDataSource(repo);
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await seedTeams(dataSource, mockOrg);
     consoleSpy.mockRestore();
 
@@ -813,11 +815,11 @@ describe("seedComponents", () => {
     "platform-team": {
       id: "platform-id",
       name: "platform-team",
-    } as unknown as import("../../modules/catalog/entities/component.entity").Component,
+    } as unknown as import("../../modules/catalog/entities/component.entity.ts").Component,
     "backend-team": {
       id: "backend-id",
       name: "backend-team",
-    } as unknown as import("../../modules/catalog/entities/component.entity").Component,
+    } as unknown as import("../../modules/catalog/entities/component.entity.ts").Component,
   };
 
   it("skips update and logs 'already exists' when component exists and has an organizationId", async () => {
@@ -825,11 +827,11 @@ describe("seedComponents", () => {
       id: "comp-id",
       name: "user-service",
       organizationId: "org-id",
-    } as unknown as import("../../modules/catalog/entities/component.entity").Component;
+    } as unknown as import("../../modules/catalog/entities/component.entity.ts").Component;
     const repo = buildMockRepo(existingComponent);
     const dataSource = buildMockDataSource(repo);
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await seedComponents(dataSource, mockTeams as never, mockOrg);
     consoleSpy.mockRestore();
 
@@ -841,11 +843,11 @@ describe("seedComponents", () => {
       id: "comp-id",
       name: "user-service",
       organizationId: null,
-    } as unknown as import("../../modules/catalog/entities/component.entity").Component;
+    } as unknown as import("../../modules/catalog/entities/component.entity.ts").Component;
     const repo = buildMockRepo(existingComponent);
     const dataSource = buildMockDataSource(repo);
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await seedComponents(dataSource, mockTeams as never, mockOrg);
     consoleSpy.mockRestore();
 
@@ -857,11 +859,11 @@ describe("seedComponents", () => {
   it("creates component when it does not exist", async () => {
     const repo =
       buildMockRepo<
-        import("../../modules/catalog/entities/component.entity").Component
+        import("../../modules/catalog/entities/component.entity.ts").Component
       >(null);
     const dataSource = buildMockDataSource(repo);
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await seedComponents(dataSource, mockTeams as never, mockOrg);
     consoleSpy.mockRestore();
 
@@ -890,13 +892,13 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
   const bcrypt = bcryptLib;
 
   function buildRoutedDataSource(repos: {
-    user?: jest.Mocked<Repository<User>>;
-    org?: jest.Mocked<Repository<Organization>>;
-    userOrg?: jest.Mocked<Repository<UserOrganization>>;
-    team?: jest.Mocked<Repository<unknown>>;
+    user?: Mocked<Repository<User>>;
+    org?: Mocked<Repository<Organization>>;
+    userOrg?: Mocked<Repository<UserOrganization>>;
+    team?: Mocked<Repository<unknown>>;
   }): DataSource {
     return {
-      getRepository: jest.fn().mockImplementation((entity: unknown) => {
+      getRepository: vi.fn().mockImplementation((entity: unknown) => {
         if (entity === User) return repos.user ?? buildMockRepo(null);
         if (entity === Organization) return repos.org ?? buildMockRepo(null);
         if (entity === UserOrganization)
@@ -929,12 +931,10 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
 
   it("ST416: creates seven personas, OrgRole-correct memberships, and team rows from an empty DB", async () => {
     const userRepo = buildMockRepo<User>(null);
-    (userRepo.create as jest.Mock).mockImplementation((data: Partial<User>) => {
+    (userRepo.create as Mock).mockImplementation((data: Partial<User>) => {
       return { id: `${data.username}-id`, ...data } as User;
     });
-    (userRepo.save as jest.Mock).mockImplementation((u: User) =>
-      Promise.resolve(u),
-    );
+    (userRepo.save as Mock).mockImplementation((u: User) => Promise.resolve(u));
 
     const userOrgRepo = buildMockRepo<UserOrganization>(null);
     const orgRepo = buildMockRepo<Organization>(null);
@@ -950,16 +950,16 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
       members: [] as User[],
     };
     const teamRepo = {
-      findOne: jest
+      findOne: vi
         .fn()
         .mockImplementation((opts: { where: { name: string } }) => {
           if (opts.where.name === "platform-team") return platformTeam;
           if (opts.where.name === "backend-team") return backendTeam;
           return null;
         }),
-      create: jest.fn(),
-      save: jest.fn().mockImplementation((t: unknown) => Promise.resolve(t)),
-    } as unknown as jest.Mocked<Repository<unknown>>;
+      create: vi.fn(),
+      save: vi.fn().mockImplementation((t: unknown) => Promise.resolve(t)),
+    } as unknown as Mocked<Repository<unknown>>;
 
     const orgs: Record<string, Organization> = {
       "farm-demo": { id: "farm-demo-id", slug: "farm-demo" } as Organization,
@@ -973,7 +973,7 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
       team: teamRepo,
     });
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     const result = await seedUsersFn(dataSource, orgs);
     consoleSpy.mockRestore();
 
@@ -1004,8 +1004,9 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
     }
 
     // Spot-check the new OrgRoles that did not exist in the legacy matrix.
-    const userOrgCreateCalls = (userOrgRepo.create as jest.Mock).mock
-      .calls as Array<[{ userId: string; role: OrgRole }]>;
+    const userOrgCreateCalls = (userOrgRepo.create as Mock).mock.calls as Array<
+      [{ userId: string; role: OrgRole }]
+    >;
     expect(userOrgCreateCalls.some((c) => c[0].role === OrgRole.ADMIN)).toBe(
       true,
     );
@@ -1016,7 +1017,7 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
     ).toBe(true);
     expect(userOrgRepo.save).toHaveBeenCalled();
 
-    const teamSaveCalls = (teamRepo.save as jest.Mock).mock.calls as Array<
+    const teamSaveCalls = (teamRepo.save as Mock).mock.calls as Array<
       [unknown]
     >;
     const savedTeamNames = teamSaveCalls.map(
@@ -1043,19 +1044,17 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
 
   it("ST416 (multi-tenant): crossOrgMember receives one UserOrganization per declared membership", async () => {
     const userRepo = buildMockRepo<User>(null);
-    (userRepo.create as jest.Mock).mockImplementation((data: Partial<User>) => {
+    (userRepo.create as Mock).mockImplementation((data: Partial<User>) => {
       return { id: `${data.username}-id`, ...data } as User;
     });
-    (userRepo.save as jest.Mock).mockImplementation((u: User) =>
-      Promise.resolve(u),
-    );
+    (userRepo.save as Mock).mockImplementation((u: User) => Promise.resolve(u));
     const userOrgRepo = buildMockRepo<UserOrganization>(null);
     const orgRepo = buildMockRepo<Organization>(null);
     const teamRepo = {
-      findOne: jest.fn().mockResolvedValue(null),
-      create: jest.fn(),
-      save: jest.fn(),
-    } as unknown as jest.Mocked<Repository<unknown>>;
+      findOne: vi.fn().mockResolvedValue(null),
+      create: vi.fn(),
+      save: vi.fn(),
+    } as unknown as Mocked<Repository<unknown>>;
 
     const orgs: Record<string, Organization> = {
       "farm-demo": { id: "farm-demo-id", slug: "farm-demo" } as Organization,
@@ -1069,12 +1068,11 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
       team: teamRepo,
     });
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await seedUsersFn(dataSource, orgs);
     consoleSpy.mockRestore();
 
-    const userOrgCreateCalls = (userOrgRepo.create as jest.Mock).mock
-      .calls as Array<
+    const userOrgCreateCalls = (userOrgRepo.create as Mock).mock.calls as Array<
       [{ userId: string; organizationId: string; role: OrgRole }]
     >;
     const crossOrgRows = userOrgCreateCalls.filter(
@@ -1096,27 +1094,27 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
     } as User;
 
     const userRepo = {
-      findOne: jest
+      findOne: vi
         .fn()
         .mockImplementation((opts: { where: { username: string } }) =>
           opts.where.username === "org-member" ? existingMember : null,
         ),
-      create: jest
+      create: vi
         .fn()
         .mockImplementation(
           (data: Partial<User>) =>
             ({ id: `${data.username}-id`, ...data }) as User,
         ),
-      save: jest.fn().mockImplementation((u: User) => Promise.resolve(u)),
-    } as unknown as jest.Mocked<Repository<User>>;
+      save: vi.fn().mockImplementation((u: User) => Promise.resolve(u)),
+    } as unknown as Mocked<Repository<User>>;
 
     const userOrgRepo = buildMockRepo<UserOrganization>(null);
     const orgRepo = buildMockRepo<Organization>(null);
     const teamRepo = {
-      findOne: jest.fn().mockResolvedValue(null),
-      create: jest.fn(),
-      save: jest.fn(),
-    } as unknown as jest.Mocked<Repository<unknown>>;
+      findOne: vi.fn().mockResolvedValue(null),
+      create: vi.fn(),
+      save: vi.fn(),
+    } as unknown as Mocked<Repository<unknown>>;
 
     const orgs: Record<string, Organization> = {
       "farm-demo": { id: "farm-demo-id", slug: "farm-demo" } as Organization,
@@ -1130,12 +1128,13 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
       team: teamRepo,
     });
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await seedUsersFn(dataSource, orgs);
     consoleSpy.mockRestore();
 
-    const userOrgCreateCalls = (userOrgRepo.create as jest.Mock).mock
-      .calls as Array<[unknown]>;
+    const userOrgCreateCalls = (userOrgRepo.create as Mock).mock.calls as Array<
+      [unknown]
+    >;
     const memberOrgCreate = userOrgCreateCalls.find(
       (c) => (c[0] as { userId: string }).userId === "existing-org-member-id",
     );
@@ -1168,27 +1167,27 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
     } as User;
 
     const userRepo = {
-      findOne: jest
+      findOne: vi
         .fn()
         .mockImplementation((opts: { where: { username: string } }) =>
           opts.where.username === "admin" ? existingAdmin : null,
         ),
-      create: jest
+      create: vi
         .fn()
         .mockImplementation(
           (data: Partial<User>) =>
             ({ id: `${data.username}-id`, ...data }) as User,
         ),
-      save: jest.fn().mockImplementation((u: User) => Promise.resolve(u)),
-    } as unknown as jest.Mocked<Repository<User>>;
+      save: vi.fn().mockImplementation((u: User) => Promise.resolve(u)),
+    } as unknown as Mocked<Repository<User>>;
 
     const userOrgRepo = buildMockRepo<UserOrganization>(null);
     const orgRepo = buildMockRepo<Organization>(null);
     const teamRepo = {
-      findOne: jest.fn().mockResolvedValue(null),
-      create: jest.fn(),
-      save: jest.fn(),
-    } as unknown as jest.Mocked<Repository<unknown>>;
+      findOne: vi.fn().mockResolvedValue(null),
+      create: vi.fn(),
+      save: vi.fn(),
+    } as unknown as Mocked<Repository<unknown>>;
 
     const orgs: Record<string, Organization> = {
       "farm-demo": { id: "farm-demo-id", slug: "farm-demo" } as Organization,
@@ -1202,7 +1201,7 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
       team: teamRepo,
     });
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await seedUsersFn(dataSource, orgs);
     consoleSpy.mockRestore();
 
@@ -1239,30 +1238,28 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
       } as User;
 
       const userRepo = {
-        findOne: jest
+        findOne: vi
           .fn()
           .mockImplementation((opts: { where: { username: string } }) =>
             opts.where.username === "org-member" ? existingMember : null,
           ),
-        create: jest
+        create: vi
           .fn()
           .mockImplementation(
             (data: Partial<User>) =>
               ({ id: `${data.username}-id`, ...data }) as User,
           ),
-        save: jest.fn().mockImplementation((u: User) => Promise.resolve(u)),
-      } as unknown as jest.Mocked<Repository<User>>;
+        save: vi.fn().mockImplementation((u: User) => Promise.resolve(u)),
+      } as unknown as Mocked<Repository<User>>;
 
       const dataSource = buildRoutedDataSource({ user: userRepo });
 
-      const consoleSpy = jest
-        .spyOn(console, "log")
-        .mockImplementation(() => {});
+      const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
       await seedUsersFn(dataSource);
       consoleSpy.mockRestore();
 
       const memberSaves = (
-        (userRepo.save as jest.Mock).mock.calls as Array<[unknown]>
+        (userRepo.save as Mock).mock.calls as Array<[unknown]>
       ).filter((c) => (c[0] as User).username === "org-member");
       for (const call of memberSaves) {
         expect((call[0] as User).password).toBe(preservedHash);
@@ -1280,30 +1277,28 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
       } as User;
 
       const userRepo = {
-        findOne: jest
+        findOne: vi
           .fn()
           .mockImplementation((opts: { where: { username: string } }) =>
             opts.where.username === "org-member" ? existingMember : null,
           ),
-        create: jest
+        create: vi
           .fn()
           .mockImplementation(
             (data: Partial<User>) =>
               ({ id: `${data.username}-id`, ...data }) as User,
           ),
-        save: jest.fn().mockImplementation((u: User) => Promise.resolve(u)),
-      } as unknown as jest.Mocked<Repository<User>>;
+        save: vi.fn().mockImplementation((u: User) => Promise.resolve(u)),
+      } as unknown as Mocked<Repository<User>>;
 
       const dataSource = buildRoutedDataSource({ user: userRepo });
 
-      const consoleSpy = jest
-        .spyOn(console, "log")
-        .mockImplementation(() => {});
+      const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
       await seedUsersFn(dataSource);
       consoleSpy.mockRestore();
 
       const memberSaves = (
-        (userRepo.save as jest.Mock).mock.calls as Array<[unknown]>
+        (userRepo.save as Mock).mock.calls as Array<[unknown]>
       ).filter((c) => (c[0] as User).username === "org-member");
       expect(memberSaves.length).toBeGreaterThan(0);
       const savedHash = (memberSaves[0][0] as User).password;
@@ -1316,13 +1311,13 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
 
   it("seedOrganizations creates farm-demo and org-b on an empty DB", async () => {
     const orgRepo = buildMockRepo<Organization>(null);
-    (orgRepo.create as jest.Mock).mockImplementation(
+    (orgRepo.create as Mock).mockImplementation(
       (data: Partial<Organization>) =>
         ({ id: `${data.slug}-id`, ...data }) as Organization,
     );
     const dataSource = buildRoutedDataSource({ org: orgRepo });
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     const result = await seedOrganizationsFn(dataSource);
     consoleSpy.mockRestore();
 
@@ -1339,12 +1334,12 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
       description: null,
     } as Organization;
     const orgRepo = buildMockRepo<Organization>(existingOrg);
-    (orgRepo.save as jest.Mock).mockImplementation((o: Organization) =>
+    (orgRepo.save as Mock).mockImplementation((o: Organization) =>
       Promise.resolve(o),
     );
     const dataSource = buildRoutedDataSource({ org: orgRepo });
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await seedOrganizationsFn(dataSource);
     consoleSpy.mockRestore();
 
@@ -1362,7 +1357,7 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
     const orgRepo = buildMockRepo<Organization>(existingOrg);
     const dataSource = buildRoutedDataSource({ org: orgRepo });
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await seedOrganizationsFn(dataSource);
     consoleSpy.mockRestore();
 
@@ -1372,15 +1367,13 @@ describe("TEST_USERS matrix (FARM-S355 / FARM-S356)", () => {
 
   it("runInitialSeed completes without throwing on a fresh empty DB", async () => {
     const repo = buildMockRepo<object>(null);
-    (repo.create as jest.Mock).mockImplementation(
+    (repo.create as Mock).mockImplementation(
       (data: Record<string, unknown>) => ({ id: "seed-uuid", ...data }),
     );
-    (repo.save as jest.Mock).mockImplementation((e: unknown) =>
-      Promise.resolve(e),
-    );
+    (repo.save as Mock).mockImplementation((e: unknown) => Promise.resolve(e));
     const dataSource = buildMockDataSource(repo);
 
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     await expect(runInitialSeed(dataSource)).resolves.toBeUndefined();
     consoleSpy.mockRestore();
   });

@@ -7,9 +7,7 @@ import {
 } from "@testcontainers/postgresql";
 import { Client } from "pg";
 
-declare global {
-  var __PG_CONTAINER__: StartedPostgreSqlContainer | null;
-}
+let container: StartedPostgreSqlContainer | null = null;
 
 function getIPv4Loopback(): string {
   const lo = networkInterfaces().lo;
@@ -75,11 +73,11 @@ async function waitForPostgres(
   );
 }
 
-export default async function globalSetup(): Promise<void> {
+export async function setup(): Promise<void> {
   cleanupStaleContainers();
 
   try {
-    const container = await new PostgreSqlContainer("postgres:16-alpine")
+    container = await new PostgreSqlContainer("postgres:16-alpine")
       .withDatabase("farm_test")
       .withUsername("farm_test")
       .withPassword("farm_test")
@@ -112,11 +110,17 @@ export default async function globalSetup(): Promise<void> {
     process.env.DATABASE_SYNC = "true";
     process.env.NODE_ENV = "test";
     process.env.JWT_SECRET = "e2e-test-secret-that-is-at-least-32-characters";
-
-    global.__PG_CONTAINER__ = container;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    global.__PG_CONTAINER__ = null;
+    container = null;
     throw new Error(`E2E globalSetup failed: ${message}`);
+  }
+}
+
+export async function teardown(): Promise<void> {
+  try {
+    await container?.stop();
+  } finally {
+    container = null;
   }
 }

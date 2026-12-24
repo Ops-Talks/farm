@@ -1,7 +1,7 @@
 import { Global, Module } from "@nestjs/common";
 import { HttpModule as NestHttpModule } from "@nestjs/axios";
 import { ConfigModule, ConfigService } from "@nestjs/config";
-import { HttpCircuitBreakerService } from "./http-circuit-breaker.service";
+import { HttpCircuitBreakerService } from "./http-circuit-breaker.service.ts";
 
 @Global()
 @Module({

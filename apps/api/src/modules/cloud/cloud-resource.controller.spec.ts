@@ -1,12 +1,13 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { CloudResourceController } from "./cloud-resource.controller";
-import { CloudResourceService } from "./cloud-resource.service";
-import { CloudCostService } from "./cloud-cost.service";
-import { CloudSecretsService } from "./cloud-secrets.service";
-import { CloudResource } from "./interfaces/cloud-resource.interface";
-import { DiscoverResourcesDto } from "./dto/discover-resources.dto";
-import { CloudCostDto } from "./dto/cloud-cost.dto";
-import { ResolveSecretDto } from "./dto/resolve-secret.dto";
+import { CloudResourceController } from "./cloud-resource.controller.ts";
+import { CloudResourceService } from "./cloud-resource.service.ts";
+import { CloudCostService } from "./cloud-cost.service.ts";
+import { CloudSecretsService } from "./cloud-secrets.service.ts";
+import { CloudResource } from "./interfaces/cloud-resource.interface.ts";
+import { DiscoverResourcesDto } from "./dto/discover-resources.dto.ts";
+import { CloudCostDto } from "./dto/cloud-cost.dto.ts";
+import { ResolveSecretDto } from "./dto/resolve-secret.dto.ts";
 
 const ORG_ID = "org-uuid-ctrl";
 
@@ -21,19 +22,19 @@ const mockResource: CloudResource = {
 };
 
 const mockCloudResourceService = {
-  discoverAll: jest.fn(),
-  discoverByProvider: jest.fn(),
-  getAggregatedCost: jest.fn(),
-  listConnectedProviders: jest.fn(),
-  resolveSecret: jest.fn(),
+  discoverAll: vi.fn(),
+  discoverByProvider: vi.fn(),
+  getAggregatedCost: vi.fn(),
+  listConnectedProviders: vi.fn(),
+  resolveSecret: vi.fn(),
 };
 
 const mockCloudCostService = {
-  getAggregatedCost: jest.fn(),
+  getAggregatedCost: vi.fn(),
 };
 
 const mockCloudSecretsService = {
-  resolve: jest.fn(),
+  resolve: vi.fn(),
 };
 
 describe("CloudResourceController", () => {
@@ -53,7 +54,7 @@ describe("CloudResourceController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

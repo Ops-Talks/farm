@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 export class SnakeCaseColumns9990000000000 implements MigrationInterface {
   name = "SnakeCaseColumns9990000000000";

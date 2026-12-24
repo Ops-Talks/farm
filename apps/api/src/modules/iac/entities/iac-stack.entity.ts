@@ -8,7 +8,7 @@ import {
   OneToMany,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { IacRun } from "./iac-run.entity";
+import { IacRun } from "./iac-run.entity.ts";
 
 /**
  * Represents an Infrastructure-as-Code stack tracked by Farm.

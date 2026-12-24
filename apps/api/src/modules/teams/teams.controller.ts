@@ -23,21 +23,21 @@ import {
   ApiBearerAuth,
   ApiHeader,
 } from "@nestjs/swagger";
-import { TeamsService } from "./teams.service";
-import { CreateTeamDto } from "./dto/create-team.dto";
-import { UpdateTeamDto } from "./dto/update-team.dto";
-import { ListTeamsQueryDto } from "./dto/list-teams-query.dto";
-import { Team } from "./entities/team.entity";
-import { User } from "../auth/entities/user.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { PermissionGuard } from "../../common/guards/permission.guard";
-import { OrgRequired } from "../../common/decorators/org-required.decorator";
-import { RequiresPermission } from "../../common/decorators/requires-permission.decorator";
-import { Permission } from "../../common/rbac/permissions";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+import { TeamsService } from "./teams.service.ts";
+import { CreateTeamDto } from "./dto/create-team.dto.ts";
+import { UpdateTeamDto } from "./dto/update-team.dto.ts";
+import { ListTeamsQueryDto } from "./dto/list-teams-query.dto.ts";
+import { Team } from "./entities/team.entity.ts";
+import { User } from "../auth/entities/user.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { PermissionGuard } from "../../common/guards/permission.guard.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import { RequiresPermission } from "../../common/decorators/requires-permission.decorator.ts";
+import { Permission } from "../../common/rbac/permissions.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 /**
  * Controller for managing organizational teams and their membership.

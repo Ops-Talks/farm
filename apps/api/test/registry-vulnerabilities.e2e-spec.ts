@@ -3,8 +3,8 @@ import request from "supertest";
 import { App } from "supertest/types";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup";
-import { Component } from "../src/modules/catalog/entities/component.entity";
+import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup.ts";
+import { Component } from "../src/modules/catalog/entities/component.entity.ts";
 
 /**
  * End-to-end tests for the Registry vulnerability endpoints.

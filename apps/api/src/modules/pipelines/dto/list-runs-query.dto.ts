@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { IsEnum, IsInt, IsOptional, Max, Min } from "class-validator";
-import { PipelineRunStatus } from "../entities/pipeline-run.entity";
+import { PipelineRunStatus } from "../entities/pipeline-run.entity.ts";
 
 /**
  * Query parameters for listing pipeline runs with optional status filter and pagination.

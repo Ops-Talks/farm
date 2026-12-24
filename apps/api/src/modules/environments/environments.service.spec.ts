@@ -1,9 +1,10 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { EnvironmentsService } from "./environments.service";
-import { Environment, EnvironmentType } from "./entities/environment.entity";
+import { EnvironmentsService } from "./environments.service.ts";
+import { Environment, EnvironmentType } from "./entities/environment.entity.ts";
 
 describe("EnvironmentsService", () => {
   let service: EnvironmentsService;
@@ -27,13 +28,13 @@ describe("EnvironmentsService", () => {
         {
           provide: getRepositoryToken(Environment),
           useValue: {
-            create: jest.fn(),
-            save: jest.fn(),
-            find: jest.fn(),
-            findAndCount: jest.fn(),
-            findOne: jest.fn(),
-            merge: jest.fn(),
-            remove: jest.fn(),
+            create: vi.fn(),
+            save: vi.fn(),
+            find: vi.fn(),
+            findAndCount: vi.fn(),
+            findOne: vi.fn(),
+            merge: vi.fn(),
+            remove: vi.fn(),
           },
         },
       ],
@@ -51,9 +52,9 @@ describe("EnvironmentsService", () => {
 
   describe("create", () => {
     it("should create an environment", async () => {
-      jest.spyOn(repository, "findOne").mockResolvedValue(null);
-      jest.spyOn(repository, "create").mockReturnValue(mockEnvironment);
-      jest.spyOn(repository, "save").mockResolvedValue(mockEnvironment);
+      vi.spyOn(repository, "findOne").mockResolvedValue(null);
+      vi.spyOn(repository, "create").mockReturnValue(mockEnvironment);
+      vi.spyOn(repository, "save").mockResolvedValue(mockEnvironment);
 
       const result = await service.create({
         name: "production",
@@ -65,9 +66,9 @@ describe("EnvironmentsService", () => {
     });
 
     it("should assign organizationId when provided", async () => {
-      jest.spyOn(repository, "findOne").mockResolvedValue(null);
-      jest.spyOn(repository, "create").mockReturnValue(mockEnvironment);
-      jest.spyOn(repository, "save").mockResolvedValue(mockEnvironment);
+      vi.spyOn(repository, "findOne").mockResolvedValue(null);
+      vi.spyOn(repository, "create").mockReturnValue(mockEnvironment);
+      vi.spyOn(repository, "save").mockResolvedValue(mockEnvironment);
 
       await service.create(
         { name: "production", type: EnvironmentType.PRODUCTION },
@@ -80,7 +81,7 @@ describe("EnvironmentsService", () => {
     });
 
     it("should throw ConflictException if name exists", async () => {
-      jest.spyOn(repository, "findOne").mockResolvedValue(mockEnvironment);
+      vi.spyOn(repository, "findOne").mockResolvedValue(mockEnvironment);
 
       await expect(
         service.create({
@@ -93,9 +94,10 @@ describe("EnvironmentsService", () => {
 
   describe("findAll", () => {
     it("should return all environments ordered", async () => {
-      jest
-        .spyOn(repository, "findAndCount")
-        .mockResolvedValue([[mockEnvironment as Environment], 1]);
+      vi.spyOn(repository, "findAndCount").mockResolvedValue([
+        [mockEnvironment as Environment],
+        1,
+      ]);
 
       const [data, total] = await service.findAll();
 
@@ -112,7 +114,7 @@ describe("EnvironmentsService", () => {
 
   describe("findOne", () => {
     it("should return an environment by ID", async () => {
-      jest.spyOn(repository, "findOne").mockResolvedValue(mockEnvironment);
+      vi.spyOn(repository, "findOne").mockResolvedValue(mockEnvironment);
 
       const result = await service.findOne("env-uuid-1");
 
@@ -120,7 +122,7 @@ describe("EnvironmentsService", () => {
     });
 
     it("should throw NotFoundException if not found", async () => {
-      jest.spyOn(repository, "findOne").mockResolvedValue(null);
+      vi.spyOn(repository, "findOne").mockResolvedValue(null);
 
       await expect(service.findOne("nonexistent")).rejects.toThrow(
         NotFoundException,
@@ -131,9 +133,9 @@ describe("EnvironmentsService", () => {
   describe("update", () => {
     it("should update an environment", async () => {
       const updated = { ...mockEnvironment, description: "Updated" };
-      jest.spyOn(repository, "findOne").mockResolvedValue(mockEnvironment);
-      jest.spyOn(repository, "merge").mockReturnValue(updated);
-      jest.spyOn(repository, "save").mockResolvedValue(updated);
+      vi.spyOn(repository, "findOne").mockResolvedValue(mockEnvironment);
+      vi.spyOn(repository, "merge").mockReturnValue(updated);
+      vi.spyOn(repository, "save").mockResolvedValue(updated);
 
       const result = await service.update("env-uuid-1", {
         description: "Updated",
@@ -148,8 +150,7 @@ describe("EnvironmentsService", () => {
         id: "env-uuid-2",
         name: "staging",
       };
-      jest
-        .spyOn(repository, "findOne")
+      vi.spyOn(repository, "findOne")
         .mockResolvedValueOnce(mockEnvironment)
         .mockResolvedValueOnce(otherEnv);
 
@@ -161,8 +162,8 @@ describe("EnvironmentsService", () => {
 
   describe("remove", () => {
     it("should remove an environment", async () => {
-      jest.spyOn(repository, "findOne").mockResolvedValue(mockEnvironment);
-      jest.spyOn(repository, "remove").mockResolvedValue(mockEnvironment);
+      vi.spyOn(repository, "findOne").mockResolvedValue(mockEnvironment);
+      vi.spyOn(repository, "remove").mockResolvedValue(mockEnvironment);
 
       await service.remove("env-uuid-1");
 

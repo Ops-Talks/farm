@@ -1,9 +1,11 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { WebhookService } from "./webhook.service";
+import { WebhookService } from "./webhook.service.ts";
 import { ConfigService } from "@nestjs/config";
 import { of, throwError } from "rxjs";
 import { AxiosResponse, InternalAxiosRequestConfig } from "axios";
-import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 
 const mockAxiosResponse = (data: unknown): AxiosResponse => ({
   data,
@@ -19,7 +21,7 @@ const mockAxiosResponse = (data: unknown): AxiosResponse => ({
 async function buildModule(
   slackUrl: string,
   teamsUrl: string,
-  httpPost: jest.Mock,
+  httpPost: Mock,
 ): Promise<WebhookService> {
   const module: TestingModule = await Test.createTestingModule({
     providers: [
@@ -44,16 +46,16 @@ async function buildModule(
 describe("WebhookService", () => {
   const SLACK_URL = "https://hooks.slack.com/test";
   const TEAMS_URL = "https://outlook.office.com/test";
-  let httpPost: jest.Mock;
+  let httpPost: Mock;
   let service: WebhookService;
 
   beforeEach(async () => {
-    httpPost = jest.fn().mockReturnValue(of(mockAxiosResponse("ok")));
+    httpPost = vi.fn().mockReturnValue(of(mockAxiosResponse("ok")));
     service = await buildModule(SLACK_URL, TEAMS_URL, httpPost);
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -133,7 +135,7 @@ describe("WebhookService", () => {
 
   describe("notify - error handling", () => {
     it("should not throw when Slack webhook fails", async () => {
-      const failingPost = jest
+      const failingPost = vi
         .fn()
         .mockReturnValueOnce(throwError(() => new Error("Network error")))
         .mockReturnValueOnce(of(mockAxiosResponse("ok")));
@@ -145,7 +147,7 @@ describe("WebhookService", () => {
     });
 
     it("should not throw when Teams webhook fails", async () => {
-      const failingPost = jest
+      const failingPost = vi
         .fn()
         .mockReturnValueOnce(of(mockAxiosResponse("ok")))
         .mockReturnValueOnce(throwError(() => new Error("Teams error")));
@@ -159,7 +161,7 @@ describe("WebhookService", () => {
 
   describe("notify - unconfigured webhooks", () => {
     it("should skip Slack when slackUrl is empty", async () => {
-      const post = jest.fn().mockReturnValue(of(mockAxiosResponse("ok")));
+      const post = vi.fn().mockReturnValue(of(mockAxiosResponse("ok")));
       const svc = await buildModule("", TEAMS_URL, post);
 
       await svc.notify("component.created", { name: "svc", kind: "service" });
@@ -172,7 +174,7 @@ describe("WebhookService", () => {
     });
 
     it("should skip Teams when teamsUrl is empty", async () => {
-      const post = jest.fn().mockReturnValue(of(mockAxiosResponse("ok")));
+      const post = vi.fn().mockReturnValue(of(mockAxiosResponse("ok")));
       const svc = await buildModule(SLACK_URL, "", post);
 
       await svc.notify("component.created", { name: "svc", kind: "service" });
@@ -185,7 +187,7 @@ describe("WebhookService", () => {
     });
 
     it("should make no HTTP calls when both URLs are empty", async () => {
-      const post = jest.fn();
+      const post = vi.fn();
       const svc = await buildModule("", "", post);
 
       await svc.notify("component.created", { name: "svc", kind: "service" });
@@ -202,7 +204,7 @@ describe("WebhookService", () => {
 describe("WebhookService — formatMessage fallback branches", () => {
   let svc: WebhookService;
   const SLACK_URL = "https://hooks.slack.com/test";
-  const mockPost = jest.fn();
+  const mockPost = vi.fn();
 
   beforeEach(async () => {
     mockPost.mockReturnValue(
@@ -217,7 +219,7 @@ describe("WebhookService — formatMessage fallback branches", () => {
     svc = await buildModule(SLACK_URL, "", mockPost);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should use 'unknown' for deployment name when payload.name is missing", async () => {
     await svc.notify("deployment.status.changed", {

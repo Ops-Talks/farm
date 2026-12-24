@@ -3,11 +3,11 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { execFile } from "child_process";
 import { promisify } from "util";
-import { PipelineStage } from "./entities/pipeline.entity";
-import { PipelineRun } from "./entities/pipeline-run.entity";
-import { EventsGateway } from "../../common/events/events.gateway";
-import { Component } from "../catalog/entities/component.entity";
-import { FinOpsService } from "../finops/finops.service";
+import { PipelineStage } from "./entities/pipeline.entity.ts";
+import { PipelineRun } from "./entities/pipeline-run.entity.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { FinOpsService } from "../finops/finops.service.ts";
 
 const execFileAsync = promisify(execFile);
 

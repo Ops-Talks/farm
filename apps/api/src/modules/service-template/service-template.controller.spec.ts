@@ -1,28 +1,29 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { ServiceTemplateController } from "./service-template.controller";
-import { ServiceTemplateService } from "./service-template.service";
-import { ScaffoldService } from "./scaffold.service";
-import { ServiceTemplate } from "./entities/service-template.entity";
+import { ServiceTemplateController } from "./service-template.controller.ts";
+import { ServiceTemplateService } from "./service-template.service.ts";
+import { ScaffoldService } from "./scaffold.service.ts";
+import { ServiceTemplate } from "./entities/service-template.entity.ts";
 import {
   ScaffoldRequest,
   ScaffoldRequestStatus,
-} from "./entities/scaffold-request.entity";
-import { CreateServiceTemplateDto } from "./dto/create-service-template.dto";
-import { UpdateServiceTemplateDto } from "./dto/update-service-template.dto";
-import { DryRunResultDto } from "./dto/dry-run-result.dto";
-import { PaginatedResponseDto } from "../../common/dto";
+} from "./entities/scaffold-request.entity.ts";
+import { CreateServiceTemplateDto } from "./dto/create-service-template.dto.ts";
+import { UpdateServiceTemplateDto } from "./dto/update-service-template.dto.ts";
+import { DryRunResultDto } from "./dto/dry-run-result.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
 
 const mockTemplateService = {
-  create: jest.fn(),
-  findAll: jest.fn(),
-  findOne: jest.fn(),
-  update: jest.fn(),
-  remove: jest.fn(),
+  create: vi.fn(),
+  findAll: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
 };
 
 const mockScaffoldService = {
-  scaffold: jest.fn(),
-  dryRun: jest.fn(),
+  scaffold: vi.fn(),
+  dryRun: vi.fn(),
 };
 
 describe("ServiceTemplateController", () => {
@@ -88,7 +89,7 @@ describe("ServiceTemplateController", () => {
     scaffoldService = module.get(ScaffoldService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

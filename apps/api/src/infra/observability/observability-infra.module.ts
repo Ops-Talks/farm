@@ -5,10 +5,10 @@ import {
   makeCounterProvider,
   makeHistogramProvider,
 } from "@willsoto/nestjs-prometheus";
-import { BusinessMetricsModule } from "../../common/metrics/business-metrics.module";
-import { DatabaseMetricsModule } from "../../common/metrics/database-metrics.module";
-import { ObservabilityModule } from "../../common/observability/observability.module";
-import { MetricsInterceptor } from "../../common/interceptors/metrics.interceptor";
+import { BusinessMetricsModule } from "../../common/metrics/business-metrics.module.ts";
+import { DatabaseMetricsModule } from "../../common/metrics/database-metrics.module.ts";
+import { ObservabilityModule } from "../../common/observability/observability.module.ts";
+import { MetricsInterceptor } from "../../common/interceptors/metrics.interceptor.ts";
 
 @Global()
 @Module({

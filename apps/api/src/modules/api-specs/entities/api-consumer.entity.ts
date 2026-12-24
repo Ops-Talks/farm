@@ -7,8 +7,9 @@ import {
   Unique,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { Component } from "../../catalog/entities/component.entity";
-import { ApiSpec } from "./api-spec.entity";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import { ApiSpec } from "./api-spec.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Represents a consumer relationship between a catalog component (or team)
@@ -27,7 +28,7 @@ export class ApiConsumer {
 
   @ManyToOne(() => ApiSpec, { onDelete: "CASCADE" })
   @JoinColumn({ name: "api_spec_id" })
-  apiSpec: ApiSpec;
+  apiSpec: Relation<ApiSpec>;
 
   @ApiProperty({
     description: "ID of the consuming catalog component",
@@ -38,7 +39,7 @@ export class ApiConsumer {
 
   @ManyToOne(() => Component, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "consumer_component_id" })
-  consumerComponent: Component | null;
+  consumerComponent: Relation<Component | null>;
 
   @ApiProperty({
     description: "ID of the consuming team",

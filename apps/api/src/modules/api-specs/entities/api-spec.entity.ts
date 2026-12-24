@@ -9,9 +9,10 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { Component } from "../../catalog/entities/component.entity";
-import { ApiSpecFormat } from "../enums/api-spec-format.enum";
-import { ApiSpecStatus } from "../enums/api-spec-status.enum";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import { ApiSpecFormat } from "../enums/api-spec-format.enum.ts";
+import { ApiSpecStatus } from "../enums/api-spec-status.enum.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Represents a versioned API specification (OpenAPI or AsyncAPI) associated
@@ -29,7 +30,7 @@ export class ApiSpec {
 
   @ManyToOne(() => Component, { onDelete: "CASCADE" })
   @JoinColumn({ name: "component_id" })
-  component: Component;
+  component: Relation<Component>;
 
   @ApiProperty({ description: "Human-readable name of the spec" })
   @Column()

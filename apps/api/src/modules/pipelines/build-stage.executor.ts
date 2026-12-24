@@ -1,8 +1,8 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { execFile } from "child_process";
 import { promisify } from "util";
-import { PipelineStage } from "./entities/pipeline.entity";
-import { PipelineRun } from "./entities/pipeline-run.entity";
+import { PipelineStage } from "./entities/pipeline.entity.ts";
+import { PipelineRun } from "./entities/pipeline-run.entity.ts";
 
 const execFileAsync = promisify(execFile);
 

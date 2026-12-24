@@ -1,4 +1,4 @@
-import { ElasticsearchIndexModule } from "./elasticsearch-index.module";
+import { ElasticsearchIndexModule } from "./elasticsearch-index.module.ts";
 
 /**
  * Minimal compilation test for ElasticsearchIndexModule.

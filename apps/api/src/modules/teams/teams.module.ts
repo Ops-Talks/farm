@@ -1,11 +1,11 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { TeamsService } from "./teams.service";
-import { TeamsController } from "./teams.controller";
-import { Team } from "./entities/team.entity";
-import { User } from "../auth/entities/user.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { TeamsService } from "./teams.service.ts";
+import { TeamsController } from "./teams.controller.ts";
+import { Team } from "./entities/team.entity.ts";
+import { User } from "../auth/entities/user.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 @Module({
   imports: [TypeOrmModule.forFeature([Team, User, Component])],

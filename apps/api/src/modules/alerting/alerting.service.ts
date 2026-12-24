@@ -6,10 +6,10 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOptionsWhere, Repository } from "typeorm";
-import { AlertingRule } from "./entities/alerting-rule.entity";
-import { CreateAlertingRuleDto } from "./dto/create-alerting-rule.dto";
-import { UpdateAlertingRuleDto } from "./dto/update-alerting-rule.dto";
-import { ListAlertingRulesQueryDto } from "./dto/list-alerting-rules-query.dto";
+import { AlertingRule } from "./entities/alerting-rule.entity.ts";
+import { CreateAlertingRuleDto } from "./dto/create-alerting-rule.dto.ts";
+import { UpdateAlertingRuleDto } from "./dto/update-alerting-rule.dto.ts";
+import { ListAlertingRulesQueryDto } from "./dto/list-alerting-rules-query.dto.ts";
 
 /**
  * Service responsible for managing PromQL-based alerting rules.

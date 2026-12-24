@@ -1,12 +1,14 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
-import { TagPolicyController } from "./tag-policy.controller";
-import { TagPolicyService } from "./tag-policy.service";
-import { KyvernoExportService } from "./kyverno-export.service";
-import { TagPolicy } from "./entities/tag-policy.entity";
-import { ResourceViolation } from "./entities/resource-violation.entity";
-import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto";
-import { ListViolationsDto } from "./dto/list-violations.dto";
+import { TagPolicyController } from "./tag-policy.controller.ts";
+import { TagPolicyService } from "./tag-policy.service.ts";
+import { KyvernoExportService } from "./kyverno-export.service.ts";
+import { TagPolicy } from "./entities/tag-policy.entity.ts";
+import { ResourceViolation } from "./entities/resource-violation.entity.ts";
+import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto.ts";
+import { ListViolationsDto } from "./dto/list-violations.dto.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -40,26 +42,25 @@ const mockViolation: ResourceViolation = {
 
 describe("TagPolicyController", () => {
   let controller: TagPolicyController;
-  let service: jest.Mocked<TagPolicyService>;
-  let kyvernoExportService: jest.Mocked<KyvernoExportService>;
+  let service: Mocked<TagPolicyService>;
+  let kyvernoExportService: Mocked<KyvernoExportService>;
 
   beforeEach(async () => {
-    const mockService: Partial<jest.Mocked<TagPolicyService>> = {
-      create: jest.fn(),
-      findAll: jest.fn(),
-      findOne: jest.fn(),
-      update: jest.fn(),
-      remove: jest.fn(),
-      findViolations: jest.fn(),
-      findViolation: jest.fn(),
-      resolveViolation: jest.fn(),
-      getComplianceSummary: jest.fn(),
+    const mockService: Partial<Mocked<TagPolicyService>> = {
+      create: vi.fn(),
+      findAll: vi.fn(),
+      findOne: vi.fn(),
+      update: vi.fn(),
+      remove: vi.fn(),
+      findViolations: vi.fn(),
+      findViolation: vi.fn(),
+      resolveViolation: vi.fn(),
+      getComplianceSummary: vi.fn(),
     };
 
-    const mockKyvernoExportService: Partial<jest.Mocked<KyvernoExportService>> =
-      {
-        exportTagPolicyAsClusterPolicy: jest.fn(),
-      };
+    const mockKyvernoExportService: Partial<Mocked<KyvernoExportService>> = {
+      exportTagPolicyAsClusterPolicy: vi.fn(),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TagPolicyController],
@@ -74,7 +75,7 @@ describe("TagPolicyController", () => {
     kyvernoExportService = module.get(KyvernoExportService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

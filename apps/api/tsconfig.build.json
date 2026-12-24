@@ -1,11 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "module": "commonjs",
-    "moduleResolution": "node10",
     "rootDir": "./src",
-    "ignoreDeprecations": "6.0",
-    "resolvePackageJsonExports": false
+    "outDir": "./dist"
   },
   "include": ["src/**/*.ts"],
   "exclude": [

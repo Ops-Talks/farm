@@ -1,18 +1,20 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
-import { IncidentUpdateService } from "./incident-update.service";
-import { IncidentUpdate } from "./entities/incident-update.entity";
+import { IncidentUpdateService } from "./incident-update.service.ts";
+import { IncidentUpdate } from "./entities/incident-update.entity.ts";
 import {
   Incident,
   IncidentSeverity,
   IncidentStatus,
-} from "./entities/incident.entity";
+} from "./entities/incident.entity.ts";
 
 describe("IncidentUpdateService", () => {
   let service: IncidentUpdateService;
-  let mockIncidentUpdateRepo: Record<string, jest.Mock>;
-  let mockIncidentRepo: Record<string, jest.Mock>;
+  let mockIncidentUpdateRepo: Record<string, Mock>;
+  let mockIncidentRepo: Record<string, Mock>;
 
   const mockIncident: Partial<Incident> = {
     id: "incident-uuid-1",
@@ -33,13 +35,13 @@ describe("IncidentUpdateService", () => {
 
   beforeEach(async () => {
     mockIncidentUpdateRepo = {
-      create: jest.fn(),
-      save: jest.fn(),
-      find: jest.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      find: vi.fn(),
     };
 
     mockIncidentRepo = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -60,7 +62,7 @@ describe("IncidentUpdateService", () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe("create", () => {

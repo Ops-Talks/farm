@@ -1,7 +1,10 @@
 import "reflect-metadata";
 import { plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
-import { DocsWebhookDto, DocsWebhookRepositoryDto } from "./docs-webhook.dto";
+import {
+  DocsWebhookDto,
+  DocsWebhookRepositoryDto,
+} from "./docs-webhook.dto.ts";
 
 describe("DocsWebhookDto", () => {
   it("transforms a plain object into a validated DocsWebhookDto with nested repository", async () => {

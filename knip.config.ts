@@ -144,6 +144,11 @@ const config: KnipConfig = {
         // excluded from Knip's project files. They are legitimate test-only deps.
         'supertest',
         '@types/supertest',
+
+        // Required peer of unplugin-swc; imported indirectly by the SWC plugin.
+        '@swc/core',
+        // Used by Vitest's coverage provider, not directly imported by app code.
+        '@vitest/coverage-v8',
       ],
       ignoreMembers: [
         // GenderEnum members FEMALE and NON_BINARY are legitimate validation

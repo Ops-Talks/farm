@@ -1,14 +1,16 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { SloService } from "./slo.service";
-import { Slo, SloMetricType, SloWindow } from "./entities/slo.entity";
-import { CreateSloDto } from "./dto/create-slo.dto";
-import { ListSlosQueryDto } from "./dto/list-slos-query.dto";
+import { SloService } from "./slo.service.ts";
+import { Slo, SloMetricType, SloWindow } from "./entities/slo.entity.ts";
+import { CreateSloDto } from "./dto/create-slo.dto.ts";
+import { ListSlosQueryDto } from "./dto/list-slos-query.dto.ts";
 
 describe("SloService", () => {
   let service: SloService;
-  let repo: Record<string, jest.Mock>;
+  let repo: Record<string, Mock>;
 
   const mockSlo: Slo = {
     id: "slo-uuid-1",
@@ -37,12 +39,12 @@ describe("SloService", () => {
 
   beforeEach(async () => {
     repo = {
-      findOne: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
-      remove: jest.fn(),
+      findOne: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
+      remove: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -55,7 +57,7 @@ describe("SloService", () => {
     service = module.get<SloService>(SloService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();

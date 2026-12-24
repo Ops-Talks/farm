@@ -1,49 +1,61 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 // ---------------------------------------------------------------------------
-// Mock all @aws-sdk/* modules using inline jest.fn() factories.
-// Variables declared with const cannot be referenced inside jest.mock()
-// factories because jest.mock() is hoisted above const declarations.
+// Mock all @aws-sdk/* modules using inline vi.fn() factories.
+// Variables declared with const cannot be referenced inside vi.mock()
+// factories because vi.mock() is hoisted above const declarations.
 // ---------------------------------------------------------------------------
-jest.mock("@aws-sdk/client-resource-groups-tagging-api", () => ({
-  ResourceGroupsTaggingAPIClient: jest.fn().mockImplementation(() => ({
-    send: jest.fn(),
-  })),
-  GetResourcesCommand: jest.fn(),
+vi.mock("@aws-sdk/client-resource-groups-tagging-api", () => ({
+  ResourceGroupsTaggingAPIClient: vi.fn().mockImplementation(function () {
+    return {
+      send: vi.fn(),
+    };
+  }),
+  GetResourcesCommand: vi.fn(),
 }));
 
-jest.mock("@aws-sdk/client-cost-explorer", () => ({
-  CostExplorerClient: jest.fn().mockImplementation(() => ({
-    send: jest.fn(),
-  })),
-  GetCostAndUsageCommand: jest.fn(),
+vi.mock("@aws-sdk/client-cost-explorer", () => ({
+  CostExplorerClient: vi.fn().mockImplementation(function () {
+    return {
+      send: vi.fn(),
+    };
+  }),
+  GetCostAndUsageCommand: vi.fn(),
   GroupDefinitionType: { TAG: "TAG" },
 }));
 
-jest.mock("@aws-sdk/client-secrets-manager", () => ({
-  SecretsManagerClient: jest.fn().mockImplementation(() => ({
-    send: jest.fn(),
-  })),
-  GetSecretValueCommand: jest.fn(),
+vi.mock("@aws-sdk/client-secrets-manager", () => ({
+  SecretsManagerClient: vi.fn().mockImplementation(function () {
+    return {
+      send: vi.fn(),
+    };
+  }),
+  GetSecretValueCommand: vi.fn(),
 }));
 
-jest.mock("@aws-sdk/client-ecs", () => ({
-  ECSClient: jest.fn().mockImplementation(() => ({
-    send: jest.fn(),
-  })),
-  UpdateServiceCommand: jest.fn(),
-  DescribeServicesCommand: jest.fn(),
+vi.mock("@aws-sdk/client-ecs", () => ({
+  ECSClient: vi.fn().mockImplementation(function () {
+    return {
+      send: vi.fn(),
+    };
+  }),
+  UpdateServiceCommand: vi.fn(),
+  DescribeServicesCommand: vi.fn(),
 }));
 
-jest.mock("@aws-sdk/client-lambda", () => ({
-  LambdaClient: jest.fn().mockImplementation(() => ({
-    send: jest.fn(),
-  })),
-  UpdateFunctionCodeCommand: jest.fn(),
+vi.mock("@aws-sdk/client-lambda", () => ({
+  LambdaClient: vi.fn().mockImplementation(function () {
+    return {
+      send: vi.fn(),
+    };
+  }),
+  UpdateFunctionCodeCommand: vi.fn(),
 }));
 
 import { Test, TestingModule } from "@nestjs/testing";
-import { AwsService } from "./aws.service";
-import { IntegrationCredentialService } from "../../integrations/integration-credential.service";
-import { IntegrationType } from "../../integrations/entities/integration-credential.entity";
+import { AwsService } from "./aws.service.ts";
+import { IntegrationCredentialService } from "../../integrations/integration-credential.service.ts";
+import { IntegrationType } from "../../integrations/entities/integration-credential.entity.ts";
 import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
 import { CostExplorerClient } from "@aws-sdk/client-cost-explorer";
 import { SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
@@ -61,8 +73,8 @@ const CREDENTIAL_PAYLOAD = JSON.stringify({
 });
 
 const mockCredentialService = {
-  findByType: jest.fn(),
-  decrypt: jest.fn(),
+  findByType: vi.fn(),
+  decrypt: vi.fn(),
 };
 
 describe("AwsService", () => {
@@ -70,7 +82,7 @@ describe("AwsService", () => {
 
   beforeEach(async () => {
     // Clear all mock state between tests.
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -91,7 +103,7 @@ describe("AwsService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -103,7 +115,7 @@ describe("AwsService", () => {
   // ---------------------------------------------------------------------------
   describe("discoverResources", () => {
     it("should return resources when credentials are configured", async () => {
-      const sendMock = jest.fn().mockResolvedValue({
+      const sendMock = vi.fn().mockResolvedValue({
         ResourceTagMappingList: [
           {
             ResourceARN: "arn:aws:ecs:us-east-1:123:service/cluster/my-svc",
@@ -115,9 +127,11 @@ describe("AwsService", () => {
         ],
         PaginationToken: undefined,
       });
-      (ResourceGroupsTaggingAPIClient as jest.Mock).mockImplementation(() => ({
-        send: sendMock,
-      }));
+      (ResourceGroupsTaggingAPIClient as Mock).mockImplementation(function () {
+        return {
+          send: sendMock,
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID);
 
@@ -135,9 +149,11 @@ describe("AwsService", () => {
     });
 
     it("should return empty array when SDK throws", async () => {
-      (ResourceGroupsTaggingAPIClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockRejectedValue(new Error("Access denied")),
-      }));
+      (ResourceGroupsTaggingAPIClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockRejectedValue(new Error("Access denied")),
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID);
 
@@ -146,7 +162,7 @@ describe("AwsService", () => {
 
     it("should deduplicate resources found by multiple tag keys", async () => {
       const sameArn = "arn:aws:ecs:us-east-1:123:service/cluster/svc";
-      const sendMock = jest.fn().mockResolvedValue({
+      const sendMock = vi.fn().mockResolvedValue({
         ResourceTagMappingList: [
           {
             ResourceARN: sameArn,
@@ -154,9 +170,11 @@ describe("AwsService", () => {
           },
         ],
       });
-      (ResourceGroupsTaggingAPIClient as jest.Mock).mockImplementation(() => ({
-        send: sendMock,
-      }));
+      (ResourceGroupsTaggingAPIClient as Mock).mockImplementation(function () {
+        return {
+          send: sendMock,
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID);
 
@@ -171,22 +189,24 @@ describe("AwsService", () => {
   // ---------------------------------------------------------------------------
   describe("getMonthlyCost", () => {
     it("should return cost entries when credentials are configured", async () => {
-      (CostExplorerClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({
-          ResultsByTime: [
-            {
-              Groups: [
-                {
-                  Keys: ["farm:environment$production"],
-                  Metrics: {
-                    UnblendedCost: { Amount: "123.45", Unit: "USD" },
+      (CostExplorerClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({
+            ResultsByTime: [
+              {
+                Groups: [
+                  {
+                    Keys: ["farm:environment$production"],
+                    Metrics: {
+                      UnblendedCost: { Amount: "123.45", Unit: "USD" },
+                    },
                   },
-                },
-              ],
-            },
-          ],
-        }),
-      }));
+                ],
+              },
+            ],
+          }),
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -205,9 +225,11 @@ describe("AwsService", () => {
     });
 
     it("should return empty array when SDK throws", async () => {
-      (CostExplorerClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockRejectedValue(new Error("Service unavailable")),
-      }));
+      (CostExplorerClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockRejectedValue(new Error("Service unavailable")),
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -220,12 +242,14 @@ describe("AwsService", () => {
   // ---------------------------------------------------------------------------
   describe("deployToEcs", () => {
     it("should return success when deployment succeeds", async () => {
-      (ECSClient as jest.Mock).mockImplementation(() => ({
-        send: jest
-          .fn()
-          .mockResolvedValueOnce({}) // UpdateServiceCommand
-          .mockResolvedValueOnce({ services: [{ status: "ACTIVE" }] }), // DescribeServicesCommand
-      }));
+      (ECSClient as Mock).mockImplementation(function () {
+        return {
+          send: vi
+            .fn()
+            .mockResolvedValueOnce({}) // UpdateServiceCommand
+            .mockResolvedValueOnce({ services: [{ status: "ACTIVE" }] }), // DescribeServicesCommand
+        };
+      });
 
       const result = await service.deployToEcs(ORG_ID, {
         cluster: "my-cluster",
@@ -251,9 +275,11 @@ describe("AwsService", () => {
     });
 
     it("should return failure when SDK throws", async () => {
-      (ECSClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockRejectedValue(new Error("Cluster not found")),
-      }));
+      (ECSClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockRejectedValue(new Error("Cluster not found")),
+        };
+      });
 
       const result = await service.deployToEcs(ORG_ID, {
         cluster: "c",
@@ -271,9 +297,11 @@ describe("AwsService", () => {
   // ---------------------------------------------------------------------------
   describe("deployToLambda", () => {
     it("should return success when deployment succeeds", async () => {
-      (LambdaClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({ Version: "5" }),
-      }));
+      (LambdaClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({ Version: "5" }),
+        };
+      });
 
       const result = await service.deployToLambda(ORG_ID, {
         functionName: "my-lambda",
@@ -295,9 +323,11 @@ describe("AwsService", () => {
     });
 
     it("should return failure when SDK throws", async () => {
-      (LambdaClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockRejectedValue(new Error("Function not found")),
-      }));
+      (LambdaClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockRejectedValue(new Error("Function not found")),
+        };
+      });
 
       const result = await service.deployToLambda(ORG_ID, {
         functionName: "fn",
@@ -314,9 +344,11 @@ describe("AwsService", () => {
   // ---------------------------------------------------------------------------
   describe("resolveSecret", () => {
     it("should return the secret string value", async () => {
-      (SecretsManagerClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({ SecretString: "my-super-secret" }),
-      }));
+      (SecretsManagerClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({ SecretString: "my-super-secret" }),
+        };
+      });
 
       const value = await service.resolveSecret(
         ORG_ID,
@@ -338,11 +370,13 @@ describe("AwsService", () => {
     });
 
     it("should throw when SDK throws", async () => {
-      (SecretsManagerClient as jest.Mock).mockImplementation(() => ({
-        send: jest
-          .fn()
-          .mockRejectedValue(new Error("ResourceNotFoundException")),
-      }));
+      (SecretsManagerClient as Mock).mockImplementation(function () {
+        return {
+          send: vi
+            .fn()
+            .mockRejectedValue(new Error("ResourceNotFoundException")),
+        };
+      });
 
       await expect(
         service.resolveSecret(
@@ -353,9 +387,11 @@ describe("AwsService", () => {
     });
 
     it("should return empty string when SecretString is absent", async () => {
-      (SecretsManagerClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({ SecretString: undefined }),
-      }));
+      (SecretsManagerClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({ SecretString: undefined }),
+        };
+      });
 
       const value = await service.resolveSecret(
         ORG_ID,
@@ -371,20 +407,22 @@ describe("AwsService", () => {
   // ---------------------------------------------------------------------------
   describe("getMonthlyCost edge cases", () => {
     it("should use 'untagged' when environment tag is empty", async () => {
-      (CostExplorerClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({
-          ResultsByTime: [
-            {
-              Groups: [
-                {
-                  Keys: [""],
-                  Metrics: { UnblendedCost: { Amount: "10", Unit: "USD" } },
-                },
-              ],
-            },
-          ],
-        }),
-      }));
+      (CostExplorerClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({
+            ResultsByTime: [
+              {
+                Groups: [
+                  {
+                    Keys: [""],
+                    Metrics: { UnblendedCost: { Amount: "10", Unit: "USD" } },
+                  },
+                ],
+              },
+            ],
+          }),
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -392,11 +430,13 @@ describe("AwsService", () => {
     });
 
     it("should handle missing Groups in ResultsByTime", async () => {
-      (CostExplorerClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({
-          ResultsByTime: [{ Groups: undefined }],
-        }),
-      }));
+      (CostExplorerClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({
+            ResultsByTime: [{ Groups: undefined }],
+          }),
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -404,20 +444,22 @@ describe("AwsService", () => {
     });
 
     it("should handle tag value without farm:environment$ prefix", async () => {
-      (CostExplorerClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({
-          ResultsByTime: [
-            {
-              Groups: [
-                {
-                  Keys: ["production"],
-                  Metrics: { UnblendedCost: { Amount: "50", Unit: "USD" } },
-                },
-              ],
-            },
-          ],
-        }),
-      }));
+      (CostExplorerClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({
+            ResultsByTime: [
+              {
+                Groups: [
+                  {
+                    Keys: ["production"],
+                    Metrics: { UnblendedCost: { Amount: "50", Unit: "USD" } },
+                  },
+                ],
+              },
+            ],
+          }),
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -430,12 +472,14 @@ describe("AwsService", () => {
   // ---------------------------------------------------------------------------
   describe("deployToEcs edge cases", () => {
     it("should use 'unknown' status when services array is empty", async () => {
-      (ECSClient as jest.Mock).mockImplementation(() => ({
-        send: jest
-          .fn()
-          .mockResolvedValueOnce({})
-          .mockResolvedValueOnce({ services: [] }),
-      }));
+      (ECSClient as Mock).mockImplementation(function () {
+        return {
+          send: vi
+            .fn()
+            .mockResolvedValueOnce({})
+            .mockResolvedValueOnce({ services: [] }),
+        };
+      });
 
       const result = await service.deployToEcs(ORG_ID, {
         cluster: "c",
@@ -453,7 +497,7 @@ describe("AwsService", () => {
   // ---------------------------------------------------------------------------
   describe("credential parsing error", () => {
     it("discoverResources should return empty array when decrypt fails", async () => {
-      mockCredentialService.decrypt.mockImplementation(() => {
+      mockCredentialService.decrypt.mockImplementation(function () {
         throw new Error("Decryption failed");
       });
 
@@ -463,7 +507,7 @@ describe("AwsService", () => {
     });
 
     it("getMonthlyCost should return empty array when decrypt fails", async () => {
-      mockCredentialService.decrypt.mockImplementation(() => {
+      mockCredentialService.decrypt.mockImplementation(function () {
         throw new Error("Decryption failed");
       });
 
@@ -473,7 +517,7 @@ describe("AwsService", () => {
     });
 
     it("deployToEcs should return failure when decrypt fails", async () => {
-      mockCredentialService.decrypt.mockImplementation(() => {
+      mockCredentialService.decrypt.mockImplementation(function () {
         throw new Error("Decryption failed");
       });
 
@@ -502,11 +546,11 @@ describe("AwsService — additional branches", () => {
   });
 
   const mockCredentialService2 = {
-    findByType: jest.fn().mockResolvedValue({
+    findByType: vi.fn().mockResolvedValue({
       id: "cred-aws-1",
       encryptedValue: "encrypted",
     }),
-    decrypt: jest.fn().mockReturnValue(CREDENTIAL_PAYLOAD_2),
+    decrypt: vi.fn().mockReturnValue(CREDENTIAL_PAYLOAD_2),
   };
 
   beforeEach(async () => {
@@ -523,33 +567,37 @@ describe("AwsService — additional branches", () => {
     service = module.get<AwsService>(AwsService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("discoverResources — null ResourceTagMappingList fallback", () => {
     it("should return empty when ResourceTagMappingList is null", async () => {
-      (ResourceGroupsTaggingAPIClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({
-          ResourceTagMappingList: null, // null fallback → empty array via ?? []
-          PaginationToken: undefined,
-        }),
-      }));
+      (ResourceGroupsTaggingAPIClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({
+            ResourceTagMappingList: null, // null fallback → empty array via ?? []
+            PaginationToken: undefined,
+          }),
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID_2);
       expect(result).toEqual([]);
     });
 
     it("should use farm.io/component tag as linkedComponentId fallback", async () => {
-      (ResourceGroupsTaggingAPIClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({
-          ResourceTagMappingList: [
-            {
-              ResourceARN: "arn:aws:ecs:us-east-1:123:cluster/my-cluster",
-              Tags: [{ Key: "farm.io/component", Value: "legacy-comp" }],
-            },
-          ],
-          PaginationToken: undefined,
-        }),
-      }));
+      (ResourceGroupsTaggingAPIClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({
+            ResourceTagMappingList: [
+              {
+                ResourceARN: "arn:aws:ecs:us-east-1:123:cluster/my-cluster",
+                Tags: [{ Key: "farm.io/component", Value: "legacy-comp" }],
+              },
+            ],
+            PaginationToken: undefined,
+          }),
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID_2);
 
@@ -557,20 +605,22 @@ describe("AwsService — additional branches", () => {
     });
 
     it("should skip tags with undefined value", async () => {
-      (ResourceGroupsTaggingAPIClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({
-          ResourceTagMappingList: [
-            {
-              ResourceARN: "arn:aws:ecs:us-east-1:123:cluster/my-cluster",
-              Tags: [
-                { Key: "farm:component", Value: undefined }, // undefined value — skipped
-                { Key: "Name", Value: "my-cluster" },
-              ],
-            },
-          ],
-          PaginationToken: undefined,
-        }),
-      }));
+      (ResourceGroupsTaggingAPIClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({
+            ResourceTagMappingList: [
+              {
+                ResourceARN: "arn:aws:ecs:us-east-1:123:cluster/my-cluster",
+                Tags: [
+                  { Key: "farm:component", Value: undefined }, // undefined value — skipped
+                  { Key: "Name", Value: "my-cluster" },
+                ],
+              },
+            ],
+            PaginationToken: undefined,
+          }),
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID_2);
 
@@ -581,18 +631,20 @@ describe("AwsService — additional branches", () => {
 
   describe("discoverResources — skip ARN with no ResourceARN", () => {
     it("should skip mappings where ResourceARN is undefined", async () => {
-      (ResourceGroupsTaggingAPIClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({
-          ResourceTagMappingList: [
-            { ResourceARN: undefined, Tags: [] }, // no ARN
-            {
-              ResourceARN: "arn:aws:ecs:us-east-1:123:cluster/valid-cluster",
-              Tags: [],
-            },
-          ],
-          PaginationToken: undefined,
-        }),
-      }));
+      (ResourceGroupsTaggingAPIClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({
+            ResourceTagMappingList: [
+              { ResourceARN: undefined, Tags: [] }, // no ARN
+              {
+                ResourceARN: "arn:aws:ecs:us-east-1:123:cluster/valid-cluster",
+                Tags: [],
+              },
+            ],
+            PaginationToken: undefined,
+          }),
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID_2);
 
@@ -605,11 +657,13 @@ describe("AwsService — additional branches", () => {
 
   describe("getMonthlyCost — null ResultsByTime fallback", () => {
     it("should return empty array when ResultsByTime is null", async () => {
-      (CostExplorerClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({
-          ResultsByTime: null, // null fallback → [] via ?? []
-        }),
-      }));
+      (CostExplorerClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({
+            ResultsByTime: null, // null fallback → [] via ?? []
+          }),
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID_2, 30);
 
@@ -617,13 +671,15 @@ describe("AwsService — additional branches", () => {
     });
 
     it("should return empty array when Groups is null in a time slice", async () => {
-      (CostExplorerClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({
-          ResultsByTime: [
-            { Groups: null }, // null Groups fallback → [] via ?? []
-          ],
-        }),
-      }));
+      (CostExplorerClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({
+            ResultsByTime: [
+              { Groups: null }, // null Groups fallback → [] via ?? []
+            ],
+          }),
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID_2, 30);
 
@@ -631,20 +687,22 @@ describe("AwsService — additional branches", () => {
     });
 
     it("should use '0' amount and 'USD' currency when Metrics are absent", async () => {
-      (CostExplorerClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({
-          ResultsByTime: [
-            {
-              Groups: [
-                {
-                  Keys: ["farm:environment$production"],
-                  Metrics: undefined, // no Metrics
-                },
-              ],
-            },
-          ],
-        }),
-      }));
+      (CostExplorerClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({
+            ResultsByTime: [
+              {
+                Groups: [
+                  {
+                    Keys: ["farm:environment$production"],
+                    Metrics: undefined, // no Metrics
+                  },
+                ],
+              },
+            ],
+          }),
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID_2, 30);
 
@@ -655,9 +713,11 @@ describe("AwsService — additional branches", () => {
 
   describe("deployToLambda — S3 source branch (no imageUri)", () => {
     it("should deploy using S3Bucket and S3Key when imageUri is not provided", async () => {
-      (LambdaClient as jest.Mock).mockImplementation(() => ({
-        send: jest.fn().mockResolvedValue({ Version: undefined }), // undefined Version → "latest"
-      }));
+      (LambdaClient as Mock).mockImplementation(function () {
+        return {
+          send: vi.fn().mockResolvedValue({ Version: undefined }), // undefined Version → "latest"
+        };
+      });
 
       const result = await service.deployToLambda(ORG_ID_2, {
         functionName: "my-fn",

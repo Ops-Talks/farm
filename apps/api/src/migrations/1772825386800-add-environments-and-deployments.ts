@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 export class AddEnvironmentsAndDeployments1772825386800 implements MigrationInterface {
   name = "AddEnvironmentsAndDeployments1772825386800";

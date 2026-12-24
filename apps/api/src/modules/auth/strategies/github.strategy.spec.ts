@@ -1,11 +1,12 @@
-import { GithubStrategy } from "./github.strategy";
+import { vi } from "vitest";
+import { GithubStrategy } from "./github.strategy.ts";
 import { ConfigService } from "@nestjs/config";
-import { AuthService } from "../auth.service";
-import { User } from "../entities/user.entity";
+import { AuthService } from "../auth.service.ts";
+import { User } from "../entities/user.entity.ts";
 import type { Profile } from "passport-github2";
 
 const mockConfigService = {
-  get: jest.fn((key: string) => {
+  get: vi.fn((key: string) => {
     const config: Record<string, string> = {
       "oauth.github.clientId": "test-client-id",
       "oauth.github.clientSecret": "test-client-secret",
@@ -17,7 +18,7 @@ const mockConfigService = {
 };
 
 const mockAuthService = {
-  findOrCreateOAuthUser: jest.fn(),
+  findOrCreateOAuthUser: vi.fn(),
 };
 
 describe("GithubStrategy", () => {
@@ -28,11 +29,11 @@ describe("GithubStrategy", () => {
       mockConfigService as unknown as ConfigService,
       mockAuthService as unknown as AuthService,
     );
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   afterEach(() => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
   });
 
   it("should be defined", () => {
@@ -60,7 +61,7 @@ describe("GithubStrategy", () => {
       emails: [{ value: "octocat@github.com" }],
     };
 
-    const done = jest.fn();
+    const done = vi.fn();
     await strategy.validate(
       "access-token",
       "refresh-token",
@@ -98,7 +99,7 @@ describe("GithubStrategy", () => {
       emails: [],
     };
 
-    const done = jest.fn();
+    const done = vi.fn();
     await strategy.validate(
       "access-token",
       "refresh-token",
@@ -125,7 +126,7 @@ describe("GithubStrategy", () => {
       emails: [{ value: "octocat@github.com" }],
     };
 
-    const done = jest.fn();
+    const done = vi.fn();
     await strategy.validate(
       "access-token",
       "refresh-token",

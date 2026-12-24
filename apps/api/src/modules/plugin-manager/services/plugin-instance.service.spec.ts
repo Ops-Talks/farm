@@ -1,29 +1,31 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
-import { PluginInstanceService } from "./plugin-instance.service";
+import { PluginInstanceService } from "./plugin-instance.service.ts";
 import {
   PluginInstance,
   PluginStatus,
   PluginHealthStatus,
-} from "../entities/plugin-instance.entity";
-import { PluginRegistryEntry } from "../entities/plugin-registry-entry.entity";
+} from "../entities/plugin-instance.entity.ts";
+import { PluginRegistryEntry } from "../entities/plugin-registry-entry.entity.ts";
 
 describe("PluginInstanceService", () => {
   let service: PluginInstanceService;
   let instanceRepo: {
-    findOne: jest.Mock;
-    find: jest.Mock;
-    create: jest.Mock;
-    save: jest.Mock;
-    update: jest.Mock;
-    delete: jest.Mock;
-    increment: jest.Mock;
+    findOne: Mock;
+    find: Mock;
+    create: Mock;
+    save: Mock;
+    update: Mock;
+    delete: Mock;
+    increment: Mock;
   };
   let registryRepo: {
-    findOne: jest.Mock;
-    increment: jest.Mock;
+    findOne: Mock;
+    increment: Mock;
   };
-  let validator: { validate: jest.Mock };
-  let pluginManagerService: { getPlugins: jest.Mock };
+  let validator: { validate: Mock };
+  let pluginManagerService: { getPlugins: Mock };
 
   const mockManifest = {
     id: "farm-plugin-slack",
@@ -55,20 +57,20 @@ describe("PluginInstanceService", () => {
 
   beforeEach(() => {
     instanceRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      update: jest.fn(),
-      delete: jest.fn(),
-      increment: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+      increment: vi.fn(),
     };
     registryRepo = {
-      findOne: jest.fn(),
-      increment: jest.fn(),
+      findOne: vi.fn(),
+      increment: vi.fn(),
     };
-    validator = { validate: jest.fn() };
-    pluginManagerService = { getPlugins: jest.fn() };
+    validator = { validate: vi.fn() };
+    pluginManagerService = { getPlugins: vi.fn() };
 
     service = new PluginInstanceService(
       instanceRepo as never,
@@ -79,7 +81,7 @@ describe("PluginInstanceService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("install", () => {

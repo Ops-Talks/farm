@@ -16,13 +16,13 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { ScorecardLevel } from "./entities/scorecard-result.entity";
-import { ScorecardsService } from "./scorecards.service";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { ScorecardLevel } from "./entities/scorecard-result.entity.ts";
+import { ScorecardsService } from "./scorecards.service.ts";
 import {
   ScorecardOverviewDto,
   ScorecardResultDto,
-} from "./dto/scorecard-result.dto";
+} from "./dto/scorecard-result.dto.ts";
 
 /**
  * REST controller for the scorecards module.

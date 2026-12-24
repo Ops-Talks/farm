@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import type { IacRunStatus, IacRunType } from "../entities/iac-run.entity";
+import type { IacRunStatus, IacRunType } from "../entities/iac-run.entity.ts";
 
 /**
  * Summary of a single IaC stack shown on the dashboard.

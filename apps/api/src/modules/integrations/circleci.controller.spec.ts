@@ -1,10 +1,12 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { CircleCIController } from "./circleci.controller";
-import { CircleCIService } from "./circleci.service";
+import { CircleCIController } from "./circleci.controller.ts";
+import { CircleCIService } from "./circleci.service.ts";
 
 describe("CircleCIController", () => {
   let controller: CircleCIController;
-  let circleCIService: { listPipelines: jest.Mock; triggerPipeline: jest.Mock };
+  let circleCIService: { listPipelines: Mock; triggerPipeline: Mock };
 
   const mockPipeline = {
     id: "pipe-1",
@@ -16,8 +18,8 @@ describe("CircleCIController", () => {
 
   beforeEach(async () => {
     circleCIService = {
-      listPipelines: jest.fn().mockResolvedValue([mockPipeline]),
-      triggerPipeline: jest
+      listPipelines: vi.fn().mockResolvedValue([mockPipeline]),
+      triggerPipeline: vi
         .fn()
         .mockResolvedValue({ id: "pipe-new", state: "pending" }),
     };
@@ -30,7 +32,7 @@ describe("CircleCIController", () => {
     controller = module.get<CircleCIController>(CircleCIController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

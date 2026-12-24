@@ -1,11 +1,12 @@
-import { GoogleStrategy } from "./google.strategy";
+import { vi } from "vitest";
+import { GoogleStrategy } from "./google.strategy.ts";
 import { ConfigService } from "@nestjs/config";
-import { AuthService } from "../auth.service";
-import { User } from "../entities/user.entity";
+import { AuthService } from "../auth.service.ts";
+import { User } from "../entities/user.entity.ts";
 import type { Profile } from "passport-google-oauth20";
 
 const mockConfigService = {
-  get: jest.fn((key: string) => {
+  get: vi.fn((key: string) => {
     const config: Record<string, string> = {
       "oauth.google.clientId": "test-client-id",
       "oauth.google.clientSecret": "test-client-secret",
@@ -17,7 +18,7 @@ const mockConfigService = {
 };
 
 const mockAuthService = {
-  findOrCreateOAuthUser: jest.fn(),
+  findOrCreateOAuthUser: vi.fn(),
 };
 
 describe("GoogleStrategy", () => {
@@ -28,11 +29,11 @@ describe("GoogleStrategy", () => {
       mockConfigService as unknown as ConfigService,
       mockAuthService as unknown as AuthService,
     );
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   afterEach(() => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
   });
 
   it("should be defined", () => {
@@ -60,7 +61,7 @@ describe("GoogleStrategy", () => {
       emails: [{ value: "john@gmail.com" }],
     };
 
-    const done = jest.fn();
+    const done = vi.fn();
     await strategy.validate(
       "access-token",
       "refresh-token",
@@ -93,7 +94,7 @@ describe("GoogleStrategy", () => {
       emails: [],
     };
 
-    const done = jest.fn();
+    const done = vi.fn();
     await strategy.validate(
       "access-token",
       "refresh-token",
@@ -119,7 +120,7 @@ describe("GoogleStrategy", () => {
       emails: [{ value: "jane@gmail.com" }],
     };
 
-    const done = jest.fn();
+    const done = vi.fn();
     await strategy.validate(
       "access-token",
       "refresh-token",
@@ -141,7 +142,7 @@ describe("GoogleStrategy", () => {
       emails: [{ value: "bob@gmail.com" }],
     };
 
-    const done = jest.fn();
+    const done = vi.fn();
     await strategy.validate(
       "token",
       "refresh",
@@ -165,7 +166,7 @@ describe("GoogleStrategy", () => {
       emails: [{ value: "fn@gmail.com" }],
     };
 
-    const done = jest.fn();
+    const done = vi.fn();
     await strategy.validate(
       "token",
       "refresh",
@@ -191,7 +192,7 @@ describe("GoogleStrategy", () => {
       emails: [{ value: "iduser@gmail.com" }],
     };
 
-    const done = jest.fn();
+    const done = vi.fn();
     await strategy.validate(
       "token",
       "refresh",

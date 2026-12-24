@@ -1,13 +1,15 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { JenkinsController } from "./jenkins.controller";
-import { JenkinsService } from "./jenkins.service";
+import { JenkinsController } from "./jenkins.controller.ts";
+import { JenkinsService } from "./jenkins.service.ts";
 
 describe("JenkinsController", () => {
   let controller: JenkinsController;
   let jenkinsService: {
-    listJobs: jest.Mock;
-    getBuildHistory: jest.Mock;
-    triggerBuild: jest.Mock;
+    listJobs: Mock;
+    getBuildHistory: Mock;
+    triggerBuild: Mock;
   };
 
   const mockJob = {
@@ -26,9 +28,9 @@ describe("JenkinsController", () => {
 
   beforeEach(async () => {
     jenkinsService = {
-      listJobs: jest.fn().mockResolvedValue([mockJob]),
-      getBuildHistory: jest.fn().mockResolvedValue([mockBuild]),
-      triggerBuild: jest.fn().mockResolvedValue(undefined),
+      listJobs: vi.fn().mockResolvedValue([mockJob]),
+      getBuildHistory: vi.fn().mockResolvedValue([mockBuild]),
+      triggerBuild: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -39,7 +41,7 @@ describe("JenkinsController", () => {
     controller = module.get<JenkinsController>(JenkinsController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

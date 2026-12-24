@@ -1,4 +1,5 @@
-import { MigrationInterface, QueryRunner, TableIndex } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
+import { TableIndex } from "typeorm";
 
 export class AddMissingIndexes1773084586800 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {

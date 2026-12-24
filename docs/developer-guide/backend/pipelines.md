@@ -147,7 +147,7 @@ All executors are injected as `@Optional()` dependencies in `PipelineProcessor`.
 
 ## Testing
 
-- `PipelinesService` is tested with mock TypeORM repositories and a mock BullMQ queue (`{ add: jest.fn() }`)
+- `PipelinesService` is tested with mock TypeORM repositories and a mock BullMQ queue (`{ add: vi.fn() }`)
 - `PipelineProcessor` receives a mock `EventsGateway` and mock repository
 - The queue is excluded in test environments (`NODE_ENV=test`) via the existing `QueuesModule.register()` guard
 

@@ -3,26 +3,26 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { BullModule } from "@nestjs/bullmq";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
-import { RegistryController } from "./registry.controller";
-import { RegistryService } from "./registry.service";
-import { VulnerabilityService } from "./vulnerability.service";
-import { EcrAdapter } from "./adapters/ecr.adapter";
-import { GcrAdapter } from "./adapters/gcr.adapter";
-import { DockerHubAdapter } from "./adapters/docker-hub.adapter";
-import { HarborAdapter } from "./adapters/harbor.adapter";
-import { IRegistryAdapter } from "./interfaces/registry-adapter.interface";
-import { REGISTRY_ADAPTER } from "./registry.constants";
-import { ContainerVulnerability } from "./entities/container-vulnerability.entity";
-import { Component } from "../catalog/entities/component.entity";
+import { RegistryController } from "./registry.controller.ts";
+import { RegistryService } from "./registry.service.ts";
+import { VulnerabilityService } from "./vulnerability.service.ts";
+import { EcrAdapter } from "./adapters/ecr.adapter.ts";
+import { GcrAdapter } from "./adapters/gcr.adapter.ts";
+import { DockerHubAdapter } from "./adapters/docker-hub.adapter.ts";
+import { HarborAdapter } from "./adapters/harbor.adapter.ts";
+import { IRegistryAdapter } from "./interfaces/registry-adapter.interface.ts";
+import { REGISTRY_ADAPTER } from "./registry.constants.ts";
+import { ContainerVulnerability } from "./entities/container-vulnerability.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
 import {
   VulnerabilitySyncProcessor,
   VULNERABILITY_SYNC_QUEUE,
-} from "./processors/vulnerability-sync.processor";
-import { VulnerabilitySyncScheduler } from "./processors/vulnerability-sync.scheduler";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+} from "./processors/vulnerability-sync.processor.ts";
+import { VulnerabilitySyncScheduler } from "./processors/vulnerability-sync.scheduler.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
-export { REGISTRY_ADAPTER } from "./registry.constants";
+export { REGISTRY_ADAPTER } from "./registry.constants.ts";
 
 const isTest = process.env.NODE_ENV === "test";
 

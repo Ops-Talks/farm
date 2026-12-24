@@ -2,10 +2,10 @@ import { Injectable, Logger } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { KubernetesService } from "./kubernetes.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
-import { validateResponse } from "../../common/http/validate-response";
-import { ElasticsearchClusterHealth } from "../../common/http/external-response.dto";
+import { KubernetesService } from "./kubernetes.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { validateResponse } from "../../common/http/validate-response.ts";
+import { ElasticsearchClusterHealth } from "../../common/http/external-response.dto.ts";
 
 // ---------------------------------------------------------------------------
 // Public interfaces

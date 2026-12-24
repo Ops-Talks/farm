@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { EnvironmentRequestService } from "./environment-request.service";
-import { EnvironmentRequestController } from "./environment-request.controller";
-import { EnvironmentRequest } from "./entities/environment-request.entity";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { EnvironmentRequestService } from "./environment-request.service.ts";
+import { EnvironmentRequestController } from "./environment-request.controller.ts";
+import { EnvironmentRequest } from "./entities/environment-request.entity.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Module for managing developer self-service environment requests,

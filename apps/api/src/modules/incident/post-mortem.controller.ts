@@ -21,13 +21,13 @@ import {
   ApiBearerAuth,
 } from "@nestjs/swagger";
 import { Request } from "express";
-import { PostMortemService } from "./post-mortem.service";
-import { CreatePostMortemDto } from "./dto/create-post-mortem.dto";
-import { UpdatePostMortemDto } from "./dto/update-post-mortem.dto";
-import { PostMortem } from "./entities/post-mortem.entity";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
+import { PostMortemService } from "./post-mortem.service.ts";
+import { CreatePostMortemDto } from "./dto/create-post-mortem.dto.ts";
+import { UpdatePostMortemDto } from "./dto/update-post-mortem.dto.ts";
+import { PostMortem } from "./entities/post-mortem.entity.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
 
 /**
  * Controller for managing post-mortem analyses.

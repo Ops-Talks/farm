@@ -3,13 +3,9 @@ import * as semver from "semver";
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
-import { PluginManifestV2 } from "../interfaces/plugin-manifest-v2.interface";
+import { PluginManifestV2 } from "../interfaces/plugin-manifest-v2.interface.ts";
 
-const _filename =
-  typeof __filename !== "undefined"
-    ? __filename
-    : /* istanbul ignore next -- ESM fallback */
-      fileURLToPath(eval("import.meta.url") as string);
+const _filename = fileURLToPath(import.meta.url);
 
 /**
  * Known permission scopes that plugins may declare.

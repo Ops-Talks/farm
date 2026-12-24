@@ -1,19 +1,21 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
-import { EnvironmentRequestService } from "./environment-request.service";
+import { EnvironmentRequestService } from "./environment-request.service.ts";
 import {
   EnvironmentRequest,
   EnvironmentRequestStatus,
   EnvironmentType,
   EnvironmentTier,
-} from "./entities/environment-request.entity";
-import { CreateEnvironmentRequestDto } from "./dto/create-environment-request.dto";
-import { ListEnvironmentRequestsQueryDto } from "./dto/list-environment-requests-query.dto";
+} from "./entities/environment-request.entity.ts";
+import { CreateEnvironmentRequestDto } from "./dto/create-environment-request.dto.ts";
+import { ListEnvironmentRequestsQueryDto } from "./dto/list-environment-requests-query.dto.ts";
 
 describe("EnvironmentRequestService", () => {
   let service: EnvironmentRequestService;
-  let repo: Record<string, jest.Mock>;
+  let repo: Record<string, Mock>;
 
   const mockRequest: EnvironmentRequest = {
     id: "req-uuid-1",
@@ -46,12 +48,12 @@ describe("EnvironmentRequestService", () => {
 
   beforeEach(async () => {
     repo = {
-      findOne: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
-      remove: jest.fn(),
+      findOne: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
+      remove: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -67,7 +69,7 @@ describe("EnvironmentRequestService", () => {
     service = module.get<EnvironmentRequestService>(EnvironmentRequestService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();

@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import {
@@ -5,18 +7,18 @@ import {
   ForbiddenException,
   NotFoundException,
 } from "@nestjs/common";
-import { OrganizationService } from "./organization.service";
-import { Organization } from "./entities/organization.entity";
-import { UserOrganization } from "./entities/user-organization.entity";
-import { User } from "../auth/entities/user.entity";
-import { OrgInvitation } from "./entities/org-invitation.entity";
+import { OrganizationService } from "./organization.service.ts";
+import { Organization } from "./entities/organization.entity.ts";
+import { UserOrganization } from "./entities/user-organization.entity.ts";
+import { User } from "../auth/entities/user.entity.ts";
+import { OrgInvitation } from "./entities/org-invitation.entity.ts";
 import { OrgRole } from "@farm/types";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
 
 describe("OrganizationService", () => {
   let service: OrganizationService;
-  let orgRepo: Record<string, jest.Mock>;
-  let userOrgRepo: Record<string, jest.Mock>;
+  let orgRepo: Record<string, Mock>;
+  let userOrgRepo: Record<string, Mock>;
 
   const ownerId = "owner-uuid-1";
 
@@ -39,29 +41,29 @@ describe("OrganizationService", () => {
 
   beforeEach(async () => {
     orgRepo = {
-      findOne: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
-      remove: jest.fn(),
+      findOne: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
+      remove: vi.fn(),
     };
 
     userOrgRepo = {
-      findOne: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     const userRepo = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     const invitationRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({

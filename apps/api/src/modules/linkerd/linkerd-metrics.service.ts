@@ -7,7 +7,7 @@ import {
   PrometheusApiResponse,
   PrometheusRangeResult,
   PrometheusTimeseries,
-} from "./interfaces/linkerd.interfaces";
+} from "./interfaces/linkerd.interfaces.ts";
 
 /** Default Prometheus base URL when PROMETHEUS_URL is not set. */
 const DEFAULT_PROMETHEUS_URL = "http://prometheus:9090";

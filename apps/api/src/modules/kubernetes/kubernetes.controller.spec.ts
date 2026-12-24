@@ -1,24 +1,26 @@
+import { vi } from "vitest";
+import type { Mock, Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { KubernetesController } from "./kubernetes.controller";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { KubernetesController } from "./kubernetes.controller.ts";
 import {
   KubernetesService,
   OperatorInfo,
   CustomResourceInstance,
   NodeRuntimeInfo,
   CrioStorageMetrics,
-} from "./kubernetes.service";
-import { KyvernoPolicyReportService } from "./kyverno-policy-report.service";
-import { GatekeeperService } from "./gatekeeper.service";
-import { OperatorBindingService } from "./operator-binding.service";
-import { OperatorBinding } from "./entities/operator-binding.entity";
-import { CreateOperatorBindingBodyDto } from "./dto/create-operator-binding-body.dto";
-import { FluxBindingService } from "./flux-binding.service";
-import { KedaBindingService } from "./keda-binding.service";
+} from "./kubernetes.service.ts";
+import { KyvernoPolicyReportService } from "./kyverno-policy-report.service.ts";
+import { GatekeeperService } from "./gatekeeper.service.ts";
+import { OperatorBindingService } from "./operator-binding.service.ts";
+import { OperatorBinding } from "./entities/operator-binding.entity.ts";
+import { CreateOperatorBindingBodyDto } from "./dto/create-operator-binding-body.dto.ts";
+import { FluxBindingService } from "./flux-binding.service.ts";
+import { KedaBindingService } from "./keda-binding.service.ts";
 
 describe("KubernetesController", () => {
   let controller: KubernetesController;
-  let kubernetesService: jest.Mocked<
+  let kubernetesService: Mocked<
     Pick<
       KubernetesService,
       | "discoverWorkloads"
@@ -31,19 +33,19 @@ describe("KubernetesController", () => {
       | "getCrioMetrics"
     >
   >;
-  let kyvernoService: jest.Mocked<
+  let kyvernoService: Mocked<
     Pick<
       KyvernoPolicyReportService,
       "listPolicyReports" | "listClusterPolicyReports"
     >
   >;
-  let gatekeeperService: jest.Mocked<
+  let gatekeeperService: Mocked<
     Pick<
       GatekeeperService,
       "isGatekeeperEnabled" | "listConstraintTemplates" | "listViolations"
     >
   >;
-  let bindingService: jest.Mocked<
+  let bindingService: Mocked<
     Pick<
       OperatorBindingService,
       "create" | "findByOperator" | "findByComponent" | "remove"
@@ -140,32 +142,32 @@ describe("KubernetesController", () => {
 
   beforeEach(async () => {
     kubernetesService = {
-      discoverWorkloads: jest.fn().mockResolvedValue([mockWorkload]),
-      matchComponent: jest.fn().mockResolvedValue([mockWorkload]),
-      listCRDs: jest.fn().mockResolvedValue([mockCrd]),
-      listRollouts: jest.fn().mockResolvedValue([mockRollout]),
-      listOperators: jest.fn().mockResolvedValue([mockOperator]),
-      listOperatorCustomResources: jest.fn().mockResolvedValue([mockCR]),
-      listNodeRuntimes: jest.fn().mockResolvedValue([mockRuntime]),
-      getCrioMetrics: jest.fn().mockResolvedValue(mockCrioMetrics),
-      isEnabled: jest.fn().mockReturnValue(false),
+      discoverWorkloads: vi.fn().mockResolvedValue([mockWorkload]),
+      matchComponent: vi.fn().mockResolvedValue([mockWorkload]),
+      listCRDs: vi.fn().mockResolvedValue([mockCrd]),
+      listRollouts: vi.fn().mockResolvedValue([mockRollout]),
+      listOperators: vi.fn().mockResolvedValue([mockOperator]),
+      listOperatorCustomResources: vi.fn().mockResolvedValue([mockCR]),
+      listNodeRuntimes: vi.fn().mockResolvedValue([mockRuntime]),
+      getCrioMetrics: vi.fn().mockResolvedValue(mockCrioMetrics),
+      isEnabled: vi.fn().mockReturnValue(false),
     };
     kyvernoService = {
-      listPolicyReports: jest.fn().mockResolvedValue([mockPolicyReport]),
-      listClusterPolicyReports: jest.fn().mockResolvedValue([mockPolicyReport]),
+      listPolicyReports: vi.fn().mockResolvedValue([mockPolicyReport]),
+      listClusterPolicyReports: vi.fn().mockResolvedValue([mockPolicyReport]),
     };
 
     gatekeeperService = {
-      isGatekeeperEnabled: jest.fn().mockResolvedValue(false),
-      listConstraintTemplates: jest.fn().mockResolvedValue([]),
-      listViolations: jest.fn().mockResolvedValue([]),
+      isGatekeeperEnabled: vi.fn().mockResolvedValue(false),
+      listConstraintTemplates: vi.fn().mockResolvedValue([]),
+      listViolations: vi.fn().mockResolvedValue([]),
     };
 
     bindingService = {
-      create: jest.fn().mockResolvedValue(mockBinding),
-      findByOperator: jest.fn().mockResolvedValue([mockBinding]),
-      findByComponent: jest.fn().mockResolvedValue([mockBinding]),
-      remove: jest.fn().mockResolvedValue(undefined),
+      create: vi.fn().mockResolvedValue(mockBinding),
+      findByOperator: vi.fn().mockResolvedValue([mockBinding]),
+      findByComponent: vi.fn().mockResolvedValue([mockBinding]),
+      remove: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -397,10 +399,10 @@ describe("KubernetesController", () => {
   describe("getFluxStatus", () => {
     it("should return flux status from the service", async () => {
       (
-        kubernetesService as jest.Mocked<typeof kubernetesService> & {
-          getFluxStatus: jest.Mock;
+        kubernetesService as Mocked<typeof kubernetesService> & {
+          getFluxStatus: Mock;
         }
-      ).getFluxStatus = jest.fn().mockResolvedValue({
+      ).getFluxStatus = vi.fn().mockResolvedValue({
         installed: true,
         controllers: [],
       });
@@ -412,10 +414,10 @@ describe("KubernetesController", () => {
   describe("listFluxKustomizations", () => {
     it("should return kustomizations from the service", async () => {
       (
-        kubernetesService as jest.Mocked<typeof kubernetesService> & {
-          listFluxKustomizations: jest.Mock;
+        kubernetesService as Mocked<typeof kubernetesService> & {
+          listFluxKustomizations: Mock;
         }
-      ).listFluxKustomizations = jest.fn().mockResolvedValue([]);
+      ).listFluxKustomizations = vi.fn().mockResolvedValue([]);
       const result = await controller.listFluxKustomizations();
       expect(Array.isArray(result)).toBe(true);
     });
@@ -424,10 +426,10 @@ describe("KubernetesController", () => {
   describe("listFluxHelmReleases", () => {
     it("should return helm releases from the service", async () => {
       (
-        kubernetesService as jest.Mocked<typeof kubernetesService> & {
-          listFluxHelmReleases: jest.Mock;
+        kubernetesService as Mocked<typeof kubernetesService> & {
+          listFluxHelmReleases: Mock;
         }
-      ).listFluxHelmReleases = jest.fn().mockResolvedValue([]);
+      ).listFluxHelmReleases = vi.fn().mockResolvedValue([]);
       const result = await controller.listFluxHelmReleases();
       expect(Array.isArray(result)).toBe(true);
     });
@@ -436,10 +438,10 @@ describe("KubernetesController", () => {
   describe("listFluxSources", () => {
     it("should return sources from the service", async () => {
       (
-        kubernetesService as jest.Mocked<typeof kubernetesService> & {
-          listFluxSources: jest.Mock;
+        kubernetesService as Mocked<typeof kubernetesService> & {
+          listFluxSources: Mock;
         }
-      ).listFluxSources = jest.fn().mockResolvedValue([]);
+      ).listFluxSources = vi.fn().mockResolvedValue([]);
       const result = await controller.listFluxSources();
       expect(Array.isArray(result)).toBe(true);
     });
@@ -481,7 +483,7 @@ describe("KubernetesController", () => {
 
   describe("getAvailability", () => {
     it("should return available: true when Kubernetes is enabled", () => {
-      (kubernetesService as unknown as Record<string, unknown>).isEnabled = jest
+      (kubernetesService as unknown as Record<string, unknown>).isEnabled = vi
         .fn()
         .mockReturnValue(true);
       const result = controller.getAvailability();
@@ -489,7 +491,7 @@ describe("KubernetesController", () => {
     });
 
     it("should return available: false with reason when Kubernetes is not enabled", () => {
-      (kubernetesService as unknown as Record<string, unknown>).isEnabled = jest
+      (kubernetesService as unknown as Record<string, unknown>).isEnabled = vi
         .fn()
         .mockReturnValue(false);
       const result = controller.getAvailability();
@@ -508,43 +510,43 @@ describe("KubernetesController", () => {
 describe("KubernetesController (with FluxBindingService)", () => {
   let controller: KubernetesController;
   let fluxBindingService: {
-    create: jest.Mock;
-    remove: jest.Mock;
-    findByComponent: jest.Mock;
+    create: Mock;
+    remove: Mock;
+    findByComponent: Mock;
   };
 
   beforeEach(async () => {
     const kubernetesService = {
-      discoverWorkloads: jest.fn().mockResolvedValue([]),
-      matchComponent: jest.fn().mockResolvedValue([]),
-      listCRDs: jest.fn().mockResolvedValue([]),
-      listRollouts: jest.fn().mockResolvedValue([]),
-      listOperators: jest.fn().mockResolvedValue([]),
-      listOperatorCustomResources: jest.fn().mockResolvedValue([]),
-      listNodeRuntimes: jest.fn().mockResolvedValue([]),
-      getCrioMetrics: jest.fn().mockResolvedValue({}),
-      getFluxStatus: jest
+      discoverWorkloads: vi.fn().mockResolvedValue([]),
+      matchComponent: vi.fn().mockResolvedValue([]),
+      listCRDs: vi.fn().mockResolvedValue([]),
+      listRollouts: vi.fn().mockResolvedValue([]),
+      listOperators: vi.fn().mockResolvedValue([]),
+      listOperatorCustomResources: vi.fn().mockResolvedValue([]),
+      listNodeRuntimes: vi.fn().mockResolvedValue([]),
+      getCrioMetrics: vi.fn().mockResolvedValue({}),
+      getFluxStatus: vi
         .fn()
         .mockResolvedValue({ installed: false, controllers: [] }),
-      listFluxKustomizations: jest.fn().mockResolvedValue([]),
-      listFluxHelmReleases: jest.fn().mockResolvedValue([]),
-      listFluxSources: jest.fn().mockResolvedValue([]),
+      listFluxKustomizations: vi.fn().mockResolvedValue([]),
+      listFluxHelmReleases: vi.fn().mockResolvedValue([]),
+      listFluxSources: vi.fn().mockResolvedValue([]),
     };
 
     const kyvernoService = {
-      listPolicyReports: jest.fn().mockResolvedValue([]),
-      listClusterPolicyReports: jest.fn().mockResolvedValue([]),
+      listPolicyReports: vi.fn().mockResolvedValue([]),
+      listClusterPolicyReports: vi.fn().mockResolvedValue([]),
     };
 
     const operatorBindingService = {
-      create: jest.fn().mockResolvedValue({}),
-      findByOperator: jest.fn().mockResolvedValue([]),
-      findByComponent: jest.fn().mockResolvedValue([]),
-      remove: jest.fn().mockResolvedValue(undefined),
+      create: vi.fn().mockResolvedValue({}),
+      findByOperator: vi.fn().mockResolvedValue([]),
+      findByComponent: vi.fn().mockResolvedValue([]),
+      remove: vi.fn().mockResolvedValue(undefined),
     };
 
     fluxBindingService = {
-      create: jest.fn().mockResolvedValue({
+      create: vi.fn().mockResolvedValue({
         id: "flux-binding-uuid",
         resourceKind: "Kustomization",
         resourceName: "my-app",
@@ -553,8 +555,8 @@ describe("KubernetesController (with FluxBindingService)", () => {
         boundAt: new Date(),
         organizationId: null,
       }),
-      remove: jest.fn().mockResolvedValue(undefined),
-      findByComponent: jest.fn().mockResolvedValue([]),
+      remove: vi.fn().mockResolvedValue(undefined),
+      findByComponent: vi.fn().mockResolvedValue([]),
     };
 
     const module = await Test.createTestingModule({
@@ -618,56 +620,56 @@ describe("KubernetesController (with FluxBindingService)", () => {
 
 describe("KubernetesController (KEDA and Dragonfly coverage)", () => {
   let controller: KubernetesController;
-  let kubernetesService: Record<string, jest.Mock>;
+  let kubernetesService: Record<string, Mock>;
 
   beforeEach(async () => {
     kubernetesService = {
-      discoverWorkloads: jest.fn().mockResolvedValue([]),
-      matchComponent: jest.fn().mockResolvedValue([]),
-      listCRDs: jest.fn().mockResolvedValue([]),
-      listRollouts: jest.fn().mockResolvedValue([]),
-      listOperators: jest.fn().mockResolvedValue([]),
-      listOperatorCustomResources: jest.fn().mockResolvedValue([]),
-      listNodeRuntimes: jest.fn().mockResolvedValue([]),
-      getCrioMetrics: jest.fn().mockResolvedValue({}),
-      getDragonflyStatus: jest.fn().mockResolvedValue({
+      discoverWorkloads: vi.fn().mockResolvedValue([]),
+      matchComponent: vi.fn().mockResolvedValue([]),
+      listCRDs: vi.fn().mockResolvedValue([]),
+      listRollouts: vi.fn().mockResolvedValue([]),
+      listOperators: vi.fn().mockResolvedValue([]),
+      listOperatorCustomResources: vi.fn().mockResolvedValue([]),
+      listNodeRuntimes: vi.fn().mockResolvedValue([]),
+      getCrioMetrics: vi.fn().mockResolvedValue({}),
+      getDragonflyStatus: vi.fn().mockResolvedValue({
         status: "not-installed",
         version: null,
         components: [],
       }),
-      getDragonflyTasks: jest.fn().mockResolvedValue([]),
-      getDragonflyPeers: jest.fn().mockResolvedValue([]),
-      getDragonflyMetrics: jest.fn().mockResolvedValue({
+      getDragonflyTasks: vi.fn().mockResolvedValue([]),
+      getDragonflyPeers: vi.fn().mockResolvedValue([]),
+      getDragonflyMetrics: vi.fn().mockResolvedValue({
         totalTasks: 0,
         succeededTasks: 0,
         failedTasks: 0,
         activeTasks: 0,
         totalPeers: 0,
       }),
-      getFluxStatus: jest
+      getFluxStatus: vi
         .fn()
         .mockResolvedValue({ installed: false, controllers: [] }),
-      listFluxKustomizations: jest.fn().mockResolvedValue([]),
-      listFluxHelmReleases: jest.fn().mockResolvedValue([]),
-      listFluxSources: jest.fn().mockResolvedValue([]),
-      getKedaStatus: jest
+      listFluxKustomizations: vi.fn().mockResolvedValue([]),
+      listFluxHelmReleases: vi.fn().mockResolvedValue([]),
+      listFluxSources: vi.fn().mockResolvedValue([]),
+      getKedaStatus: vi
         .fn()
         .mockResolvedValue({ installed: false, version: "" }),
-      listKedaScaledObjects: jest.fn().mockResolvedValue([]),
-      listKedaScaledJobs: jest.fn().mockResolvedValue([]),
-      getKedaScaledObjectTriggers: jest.fn().mockResolvedValue([]),
+      listKedaScaledObjects: vi.fn().mockResolvedValue([]),
+      listKedaScaledJobs: vi.fn().mockResolvedValue([]),
+      getKedaScaledObjectTriggers: vi.fn().mockResolvedValue([]),
     };
 
     const kyvernoService = {
-      listPolicyReports: jest.fn().mockResolvedValue([]),
-      listClusterPolicyReports: jest.fn().mockResolvedValue([]),
+      listPolicyReports: vi.fn().mockResolvedValue([]),
+      listClusterPolicyReports: vi.fn().mockResolvedValue([]),
     };
 
     const operatorBindingService = {
-      create: jest.fn().mockResolvedValue({}),
-      findByOperator: jest.fn().mockResolvedValue([]),
-      findByComponent: jest.fn().mockResolvedValue([]),
-      remove: jest.fn().mockResolvedValue(undefined),
+      create: vi.fn().mockResolvedValue({}),
+      findByOperator: vi.fn().mockResolvedValue([]),
+      findByComponent: vi.fn().mockResolvedValue([]),
+      remove: vi.fn().mockResolvedValue(undefined),
     };
 
     const module = await Test.createTestingModule({
@@ -679,9 +681,9 @@ describe("KubernetesController (KEDA and Dragonfly coverage)", () => {
         {
           provide: FluxBindingService,
           useValue: {
-            create: jest.fn(),
-            remove: jest.fn(),
-            findByComponent: jest.fn().mockResolvedValue([]),
+            create: vi.fn(),
+            remove: vi.fn(),
+            findByComponent: vi.fn().mockResolvedValue([]),
           },
         },
         // KedaBindingService intentionally omitted to test null guard
@@ -774,51 +776,51 @@ describe("KubernetesController (KEDA and Dragonfly coverage)", () => {
 describe("KubernetesController (with KedaBindingService)", () => {
   let controller: KubernetesController;
   let kedaBindingService: {
-    create: jest.Mock;
-    remove: jest.Mock;
-    findByComponent: jest.Mock;
+    create: Mock;
+    remove: Mock;
+    findByComponent: Mock;
   };
 
   beforeEach(async () => {
     const kubernetesService = {
-      discoverWorkloads: jest.fn().mockResolvedValue([]),
-      matchComponent: jest.fn().mockResolvedValue([]),
-      listCRDs: jest.fn().mockResolvedValue([]),
-      listRollouts: jest.fn().mockResolvedValue([]),
-      listOperators: jest.fn().mockResolvedValue([]),
-      listOperatorCustomResources: jest.fn().mockResolvedValue([]),
-      listNodeRuntimes: jest.fn().mockResolvedValue([]),
-      getCrioMetrics: jest.fn().mockResolvedValue({}),
-      getDragonflyStatus: jest.fn().mockResolvedValue({
+      discoverWorkloads: vi.fn().mockResolvedValue([]),
+      matchComponent: vi.fn().mockResolvedValue([]),
+      listCRDs: vi.fn().mockResolvedValue([]),
+      listRollouts: vi.fn().mockResolvedValue([]),
+      listOperators: vi.fn().mockResolvedValue([]),
+      listOperatorCustomResources: vi.fn().mockResolvedValue([]),
+      listNodeRuntimes: vi.fn().mockResolvedValue([]),
+      getCrioMetrics: vi.fn().mockResolvedValue({}),
+      getDragonflyStatus: vi.fn().mockResolvedValue({
         status: "not-installed",
         version: null,
         components: [],
       }),
-      getDragonflyTasks: jest.fn().mockResolvedValue([]),
-      getDragonflyPeers: jest.fn().mockResolvedValue([]),
-      getDragonflyMetrics: jest.fn().mockResolvedValue({
+      getDragonflyTasks: vi.fn().mockResolvedValue([]),
+      getDragonflyPeers: vi.fn().mockResolvedValue([]),
+      getDragonflyMetrics: vi.fn().mockResolvedValue({
         totalTasks: 0,
         succeededTasks: 0,
         failedTasks: 0,
         activeTasks: 0,
         totalPeers: 0,
       }),
-      getFluxStatus: jest
+      getFluxStatus: vi
         .fn()
         .mockResolvedValue({ installed: false, controllers: [] }),
-      listFluxKustomizations: jest.fn().mockResolvedValue([]),
-      listFluxHelmReleases: jest.fn().mockResolvedValue([]),
-      listFluxSources: jest.fn().mockResolvedValue([]),
-      getKedaStatus: jest
+      listFluxKustomizations: vi.fn().mockResolvedValue([]),
+      listFluxHelmReleases: vi.fn().mockResolvedValue([]),
+      listFluxSources: vi.fn().mockResolvedValue([]),
+      getKedaStatus: vi
         .fn()
         .mockResolvedValue({ installed: false, version: "" }),
-      listKedaScaledObjects: jest.fn().mockResolvedValue([]),
-      listKedaScaledJobs: jest.fn().mockResolvedValue([]),
-      getKedaScaledObjectTriggers: jest.fn().mockResolvedValue([]),
+      listKedaScaledObjects: vi.fn().mockResolvedValue([]),
+      listKedaScaledJobs: vi.fn().mockResolvedValue([]),
+      getKedaScaledObjectTriggers: vi.fn().mockResolvedValue([]),
     };
 
     kedaBindingService = {
-      create: jest.fn().mockResolvedValue({
+      create: vi.fn().mockResolvedValue({
         id: "keda-binding-uuid",
         scaledObjectName: "my-scaler",
         scaledObjectNamespace: "default",
@@ -826,8 +828,8 @@ describe("KubernetesController (with KedaBindingService)", () => {
         boundAt: new Date(),
         organizationId: null,
       }),
-      remove: jest.fn().mockResolvedValue(undefined),
-      findByComponent: jest.fn().mockResolvedValue([]),
+      remove: vi.fn().mockResolvedValue(undefined),
+      findByComponent: vi.fn().mockResolvedValue([]),
     };
 
     const module = await Test.createTestingModule({
@@ -837,25 +839,25 @@ describe("KubernetesController (with KedaBindingService)", () => {
         {
           provide: KyvernoPolicyReportService,
           useValue: {
-            listPolicyReports: jest.fn(),
-            listClusterPolicyReports: jest.fn(),
+            listPolicyReports: vi.fn(),
+            listClusterPolicyReports: vi.fn(),
           },
         },
         {
           provide: OperatorBindingService,
           useValue: {
-            create: jest.fn(),
-            findByOperator: jest.fn(),
-            findByComponent: jest.fn(),
-            remove: jest.fn(),
+            create: vi.fn(),
+            findByOperator: vi.fn(),
+            findByComponent: vi.fn(),
+            remove: vi.fn(),
           },
         },
         {
           provide: FluxBindingService,
           useValue: {
-            create: jest.fn(),
-            remove: jest.fn(),
-            findByComponent: jest.fn().mockResolvedValue([]),
+            create: vi.fn(),
+            remove: vi.fn(),
+            findByComponent: vi.fn().mockResolvedValue([]),
           },
         },
         { provide: KedaBindingService, useValue: kedaBindingService },
@@ -919,28 +921,28 @@ describe("KubernetesController (with KedaBindingService)", () => {
 describe("KubernetesController (Gatekeeper)", () => {
   let controller: KubernetesController;
   let gatekeeperService: {
-    isGatekeeperEnabled: jest.Mock;
-    listConstraintTemplates: jest.Mock;
-    listViolations: jest.Mock;
+    isGatekeeperEnabled: Mock;
+    listConstraintTemplates: Mock;
+    listViolations: Mock;
   };
 
   beforeEach(async () => {
     gatekeeperService = {
-      isGatekeeperEnabled: jest.fn().mockResolvedValue(false),
-      listConstraintTemplates: jest.fn().mockResolvedValue([]),
-      listViolations: jest.fn().mockResolvedValue([]),
+      isGatekeeperEnabled: vi.fn().mockResolvedValue(false),
+      listConstraintTemplates: vi.fn().mockResolvedValue([]),
+      listViolations: vi.fn().mockResolvedValue([]),
     };
 
     const kubernetesService = {
-      discoverWorkloads: jest.fn().mockResolvedValue([]),
-      matchComponent: jest.fn().mockResolvedValue([]),
-      listCRDs: jest.fn().mockResolvedValue([]),
-      listRollouts: jest.fn().mockResolvedValue([]),
-      listOperators: jest.fn().mockResolvedValue([]),
-      listOperatorCustomResources: jest.fn().mockResolvedValue([]),
-      listNodeRuntimes: jest.fn().mockResolvedValue([]),
-      getCrioMetrics: jest.fn().mockResolvedValue({}),
-      isEnabled: jest.fn().mockReturnValue(false),
+      discoverWorkloads: vi.fn().mockResolvedValue([]),
+      matchComponent: vi.fn().mockResolvedValue([]),
+      listCRDs: vi.fn().mockResolvedValue([]),
+      listRollouts: vi.fn().mockResolvedValue([]),
+      listOperators: vi.fn().mockResolvedValue([]),
+      listOperatorCustomResources: vi.fn().mockResolvedValue([]),
+      listNodeRuntimes: vi.fn().mockResolvedValue([]),
+      getCrioMetrics: vi.fn().mockResolvedValue({}),
+      isEnabled: vi.fn().mockReturnValue(false),
     };
 
     const module = await Test.createTestingModule({
@@ -950,17 +952,17 @@ describe("KubernetesController (Gatekeeper)", () => {
         {
           provide: KyvernoPolicyReportService,
           useValue: {
-            listPolicyReports: jest.fn(),
-            listClusterPolicyReports: jest.fn(),
+            listPolicyReports: vi.fn(),
+            listClusterPolicyReports: vi.fn(),
           },
         },
         {
           provide: OperatorBindingService,
           useValue: {
-            create: jest.fn(),
-            findByOperator: jest.fn(),
-            findByComponent: jest.fn(),
-            remove: jest.fn(),
+            create: vi.fn(),
+            findByOperator: vi.fn(),
+            findByComponent: vi.fn(),
+            remove: vi.fn(),
           },
         },
         { provide: GatekeeperService, useValue: gatekeeperService },
@@ -1044,22 +1046,22 @@ describe("KubernetesController (Gatekeeper)", () => {
         providers: [
           {
             provide: KubernetesService,
-            useValue: { isEnabled: jest.fn().mockReturnValue(false) },
+            useValue: { isEnabled: vi.fn().mockReturnValue(false) },
           },
           {
             provide: KyvernoPolicyReportService,
             useValue: {
-              listPolicyReports: jest.fn(),
-              listClusterPolicyReports: jest.fn(),
+              listPolicyReports: vi.fn(),
+              listClusterPolicyReports: vi.fn(),
             },
           },
           {
             provide: OperatorBindingService,
             useValue: {
-              create: jest.fn(),
-              findByOperator: jest.fn(),
-              findByComponent: jest.fn(),
-              remove: jest.fn(),
+              create: vi.fn(),
+              findByOperator: vi.fn(),
+              findByComponent: vi.fn(),
+              remove: vi.fn(),
             },
           },
           // GatekeeperService intentionally omitted — @Optional() → undefined
@@ -1109,7 +1111,7 @@ describe("KubernetesController (Gatekeeper)", () => {
         externalElasticsearch: null,
       };
       const mockElasticStackService = {
-        getAll: jest.fn().mockResolvedValue(mockResult),
+        getAll: vi.fn().mockResolvedValue(mockResult),
       };
       (
         controller as unknown as {
@@ -1139,7 +1141,7 @@ describe("KubernetesController (Gatekeeper)", () => {
         longTermEnabled: false,
       };
       const mockThanosService = {
-        getAll: jest.fn().mockResolvedValue(mockResult),
+        getAll: vi.fn().mockResolvedValue(mockResult),
       };
       (
         controller as unknown as {

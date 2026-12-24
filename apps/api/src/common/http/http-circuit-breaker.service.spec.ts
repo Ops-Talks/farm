@@ -1,8 +1,10 @@
+import { vi } from "vitest";
+import type { Mock, Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { ServiceUnavailableException } from "@nestjs/common";
-import { HttpCircuitBreakerService } from "./http-circuit-breaker.service";
-import { CircuitBreakerService } from "../circuit-breaker/circuit-breaker.service";
+import { HttpCircuitBreakerService } from "./http-circuit-breaker.service.ts";
+import { CircuitBreakerService } from "../circuit-breaker/circuit-breaker.service.ts";
 import { of, throwError, firstValueFrom } from "rxjs";
 
 const CIRCUIT_STATE_TOKEN = "PROM_METRIC_INTEGRATION_CIRCUIT_STATE";
@@ -19,12 +21,12 @@ function mockAxiosResponse(data: unknown, status = 200) {
 
 describe("HttpCircuitBreakerService", () => {
   let service: HttpCircuitBreakerService;
-  let httpService: jest.Mocked<HttpService>;
+  let httpService: Mocked<HttpService>;
   let circuitBreaker: CircuitBreakerService;
-  let mockGauge: { set: jest.Mock };
+  let mockGauge: { set: Mock };
 
   beforeEach(async () => {
-    mockGauge = { set: jest.fn() };
+    mockGauge = { set: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -32,11 +34,11 @@ describe("HttpCircuitBreakerService", () => {
         {
           provide: HttpService,
           useValue: {
-            get: jest.fn(),
-            post: jest.fn(),
-            put: jest.fn(),
-            patch: jest.fn(),
-            delete: jest.fn(),
+            get: vi.fn(),
+            post: vi.fn(),
+            put: vi.fn(),
+            patch: vi.fn(),
+            delete: vi.fn(),
           },
         },
         CircuitBreakerService,

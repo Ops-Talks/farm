@@ -1,11 +1,13 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import * as crypto from "crypto";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { getQueueToken } from "@nestjs/bullmq";
 import { ForbiddenException, UnauthorizedException } from "@nestjs/common";
-import { DocsWebhookController } from "./docs-webhook.controller";
-import { DocsWebhookDto } from "./dto/docs-webhook.dto";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
+import { DocsWebhookController } from "./docs-webhook.controller.ts";
+import { DocsWebhookDto } from "./dto/docs-webhook.dto.ts";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
 
 const SECRET = "test-hmac-secret";
 
@@ -34,12 +36,12 @@ function makeReq(body: object): { rawBody: Buffer } {
 
 describe("DocsWebhookController", () => {
   let controller: DocsWebhookController;
-  let buildQueue: { add: jest.Mock };
-  let configService: { get: jest.Mock };
+  let buildQueue: { add: Mock };
+  let configService: { get: Mock };
 
   beforeEach(async () => {
-    buildQueue = { add: jest.fn().mockResolvedValue({ id: "job-1" }) };
-    configService = { get: jest.fn().mockReturnValue(SECRET) };
+    buildQueue = { add: vi.fn().mockResolvedValue({ id: "job-1" }) };
+    configService = { get: vi.fn().mockReturnValue(SECRET) };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [DocsWebhookController],
@@ -58,7 +60,7 @@ describe("DocsWebhookController", () => {
     controller = module.get<DocsWebhookController>(DocsWebhookController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // FARM-ST374
   it("returns 401 when X-Hub-Signature-256 is invalid", async () => {

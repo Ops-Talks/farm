@@ -1,14 +1,16 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { ServiceTemplateService } from "./service-template.service";
-import { ServiceTemplate } from "./entities/service-template.entity";
-import { CreateServiceTemplateDto } from "./dto/create-service-template.dto";
-import { ListTemplatesQueryDto } from "./dto/list-templates-query.dto";
+import { ServiceTemplateService } from "./service-template.service.ts";
+import { ServiceTemplate } from "./entities/service-template.entity.ts";
+import { CreateServiceTemplateDto } from "./dto/create-service-template.dto.ts";
+import { ListTemplatesQueryDto } from "./dto/list-templates-query.dto.ts";
 
 describe("ServiceTemplateService", () => {
   let service: ServiceTemplateService;
-  let repo: Record<string, jest.Mock>;
+  let repo: Record<string, Mock>;
 
   const mockTemplate: ServiceTemplate = {
     id: "tpl-uuid-1",
@@ -50,13 +52,13 @@ describe("ServiceTemplateService", () => {
 
   beforeEach(async () => {
     repo = {
-      findOne: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
-      remove: jest.fn(),
-      count: jest.fn(),
+      findOne: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
+      remove: vi.fn(),
+      count: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -69,7 +71,7 @@ describe("ServiceTemplateService", () => {
     service = module.get<ServiceTemplateService>(ServiceTemplateService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();

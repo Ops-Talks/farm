@@ -1,10 +1,10 @@
 import { Injectable, Logger, Optional } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOptionsWhere, Repository } from "typeorm";
-import { AuditLog } from "./entities/audit-log.entity";
-import { CreateAuditLogDto } from "./dto/create-audit-log.dto";
-import { EventsGateway } from "../../common/events/events.gateway";
-import { FarmEvent } from "../../common/events/events.interfaces";
+import { AuditLog } from "./entities/audit-log.entity.ts";
+import { CreateAuditLogDto } from "./dto/create-audit-log.dto.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
+import { FarmEvent } from "../../common/events/events.interfaces.ts";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 
 /**

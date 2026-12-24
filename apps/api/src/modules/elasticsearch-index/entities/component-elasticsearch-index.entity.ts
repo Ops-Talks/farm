@@ -9,7 +9,8 @@ import {
   JoinColumn,
 } from "typeorm";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { Component } from "../../catalog/entities/component.entity";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Links an Elasticsearch index pattern to a catalog component.
@@ -47,7 +48,7 @@ export class ComponentElasticsearchIndex {
    */
   @ManyToOne(() => Component, { onDelete: "CASCADE" })
   @JoinColumn({ name: "component_id" })
-  component?: Component;
+  component?: Relation<Component>;
 
   @ApiProperty({
     example: "logs-app-*",

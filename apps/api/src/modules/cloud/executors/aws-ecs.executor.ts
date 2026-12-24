@@ -1,5 +1,5 @@
 import { Injectable, Logger, Optional } from "@nestjs/common";
-import { AwsService } from "../aws/aws.service";
+import { AwsService } from "../aws/aws.service.ts";
 
 /**
  * Configuration for an ECS deploy stage in a pipeline.

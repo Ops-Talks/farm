@@ -16,10 +16,10 @@ import { Queue } from "bullmq";
 import { ConfigService } from "@nestjs/config";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Request } from "express";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { DocsWebhookDto } from "./dto/docs-webhook.dto";
-import { DocsBuildJobData } from "./docs-build.processor";
-import { Public } from "../../common/decorators/public.decorator";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { DocsWebhookDto } from "./dto/docs-webhook.dto.ts";
+import { DocsBuildJobData } from "./docs-build.processor.ts";
+import { Public } from "../../common/decorators/public.decorator.ts";
 
 /**
  * Regex that identifies file paths relevant to documentation builds.

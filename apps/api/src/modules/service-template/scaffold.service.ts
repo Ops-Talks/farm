@@ -4,12 +4,12 @@ import { DeepPartial, Repository } from "typeorm";
 import {
   ScaffoldRequest,
   ScaffoldRequestStatus,
-} from "./entities/scaffold-request.entity";
-import { ServiceTemplate } from "./entities/service-template.entity";
-import { CreateScaffoldRequestDto } from "./dto/scaffold-request.dto";
-import { DryRunResultDto } from "./dto/dry-run-result.dto";
-import { ServiceTemplateService } from "./service-template.service";
-import { TemplateEngineService } from "./template-engine.service";
+} from "./entities/scaffold-request.entity.ts";
+import { ServiceTemplate } from "./entities/service-template.entity.ts";
+import { CreateScaffoldRequestDto } from "./dto/scaffold-request.dto.ts";
+import { DryRunResultDto } from "./dto/dry-run-result.dto.ts";
+import { ServiceTemplateService } from "./service-template.service.ts";
+import { TemplateEngineService } from "./template-engine.service.ts";
 
 /** Maximum character length for the rendered preview string. */
 const PREVIEW_MAX_LENGTH = 8192;

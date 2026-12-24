@@ -1,6 +1,7 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
-import { TracesIngestController } from "./traces-ingest.controller";
+import { TracesIngestController } from "./traces-ingest.controller.ts";
 import { of, throwError } from "rxjs";
 
 // ---------------------------------------------------------------------------
@@ -45,11 +46,11 @@ function makeRes(): MockRes {
 // ---------------------------------------------------------------------------
 
 const mockHttpService = {
-  get: jest.fn(),
-  post: jest.fn(),
-  put: jest.fn(),
-  delete: jest.fn(),
-  patch: jest.fn(),
+  get: vi.fn(),
+  post: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
+  patch: vi.fn(),
 };
 
 describe("TracesIngestController", () => {
@@ -70,7 +71,7 @@ describe("TracesIngestController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     delete process.env.OTEL_EXPORTER_ENDPOINT;
   });
 

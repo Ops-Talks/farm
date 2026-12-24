@@ -4,32 +4,32 @@ import { Repository } from "typeorm";
 import {
   Component,
   ComponentLifecycle,
-} from "../catalog/entities/component.entity";
+} from "../catalog/entities/component.entity.ts";
 import {
   Deployment,
   DeploymentStatus,
-} from "../environments/entities/deployment.entity";
-import { AuditLog } from "../audit-log/entities/audit-log.entity";
+} from "../environments/entities/deployment.entity.ts";
+import { AuditLog } from "../audit-log/entities/audit-log.entity.ts";
 import {
   CatalogAnalyticsDto,
   KindCountDto,
   LifecycleCountDto,
   OwnershipCoverageDto,
   UnownedComponentDto,
-} from "./dto/catalog-analytics.dto";
+} from "./dto/catalog-analytics.dto.ts";
 import {
   ChangeFailureRateDto,
   DeploymentFrequencyDto,
   DoraAnalyticsDto,
   LeadTimeForChangesDto,
   MeanTimeToRecoveryDto,
-} from "./dto/dora-analytics.dto";
+} from "./dto/dora-analytics.dto.ts";
 import {
   ActionBreakdownDto,
   ActiveUserDto,
   TopComponentDto,
   UsageAnalyticsDto,
-} from "./dto/usage-analytics.dto";
+} from "./dto/usage-analytics.dto.ts";
 
 /**
  * Service that computes analytics reports for catalog health, DORA metrics,

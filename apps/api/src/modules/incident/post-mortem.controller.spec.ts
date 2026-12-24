@@ -1,12 +1,13 @@
+import { vi } from "vitest";
 // Import incident-update.entity before incident.entity so the circular
 // reference between the two files resolves the IncidentStatus enum before
 // the decorator in incident-update.entity.ts evaluates it.
-import "./entities/incident-update.entity";
+import "./entities/incident-update.entity.ts";
 
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
-import { PostMortemController } from "./post-mortem.controller";
-import { PostMortemService } from "./post-mortem.service";
+import { PostMortemController } from "./post-mortem.controller.ts";
+import { PostMortemService } from "./post-mortem.service.ts";
 
 describe("PostMortemController", () => {
   let controller: PostMortemController;
@@ -34,14 +35,14 @@ describe("PostMortemController", () => {
         {
           provide: PostMortemService,
           useValue: {
-            create: jest.fn().mockResolvedValue(mockPostMortem),
-            findOne: jest.fn().mockResolvedValue(mockPostMortem),
-            findByIncident: jest.fn().mockResolvedValue(mockPostMortem),
-            update: jest.fn().mockResolvedValue({
+            create: vi.fn().mockResolvedValue(mockPostMortem),
+            findOne: vi.fn().mockResolvedValue(mockPostMortem),
+            findByIncident: vi.fn().mockResolvedValue(mockPostMortem),
+            update: vi.fn().mockResolvedValue({
               ...mockPostMortem,
               rootCause: "Updated root cause",
             }),
-            approve: jest.fn().mockResolvedValue({
+            approve: vi.fn().mockResolvedValue({
               ...mockPostMortem,
               approvedBy: "user-uuid-1",
               approvedAt: new Date(),
@@ -88,7 +89,7 @@ describe("PostMortemController", () => {
   });
 
   it("should throw 404 when no post-mortem exists for incident", async () => {
-    jest.spyOn(postMortemService, "findByIncident").mockResolvedValue(null);
+    vi.spyOn(postMortemService, "findByIncident").mockResolvedValue(null);
 
     await expect(controller.findByIncident("incident-uuid-1")).rejects.toThrow(
       NotFoundException,

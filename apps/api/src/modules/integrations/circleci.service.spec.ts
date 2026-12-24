@@ -1,13 +1,15 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { of } from "rxjs";
 import { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import * as crypto from "crypto";
-import { CircleCIService, CircleCIPipeline } from "./circleci.service";
-import { IntegrationCredentialService } from "./integration-credential.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
-import { IntegrationType } from "./entities/integration-credential.entity";
+import { CircleCIService, CircleCIPipeline } from "./circleci.service.ts";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { IntegrationType } from "./entities/integration-credential.entity.ts";
 
 function makeAxiosResponse<T>(data: T): AxiosResponse<T> {
   return {
@@ -33,19 +35,19 @@ const SAMPLE_PIPELINE: CircleCIPipeline = {
 
 describe("CircleCIService", () => {
   let service: CircleCIService;
-  let mockHttpGet: jest.Mock;
-  let mockHttpPost: jest.Mock;
+  let mockHttpGet: Mock;
+  let mockHttpPost: Mock;
   let mockCredentialService: {
-    findByType: jest.Mock;
-    decrypt: jest.Mock;
+    findByType: Mock;
+    decrypt: Mock;
   };
 
   beforeEach(async () => {
-    mockHttpGet = jest.fn();
-    mockHttpPost = jest.fn();
+    mockHttpGet = vi.fn();
+    mockHttpPost = vi.fn();
     mockCredentialService = {
-      findByType: jest.fn(),
-      decrypt: jest.fn().mockReturnValue(CREDENTIAL_PAYLOAD),
+      findByType: vi.fn(),
+      decrypt: vi.fn().mockReturnValue(CREDENTIAL_PAYLOAD),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -61,7 +63,7 @@ describe("CircleCIService", () => {
         },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
       ],
     }).compile();
@@ -70,7 +72,7 @@ describe("CircleCIService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

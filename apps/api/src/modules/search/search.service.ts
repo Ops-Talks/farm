@@ -1,23 +1,23 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { IsNull, Repository } from "typeorm";
-import { Component } from "../catalog/entities/component.entity";
-import { Team } from "../teams/entities/team.entity";
-import { Documentation } from "../documentation/entities/documentation.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { Pipeline } from "../pipelines/entities/pipeline.entity";
-import { ElasticsearchService } from "../elasticsearch/elasticsearch.service";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { Documentation } from "../documentation/entities/documentation.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { Pipeline } from "../pipelines/entities/pipeline.entity.ts";
+import { ElasticsearchService } from "../elasticsearch/elasticsearch.service.ts";
 import type {
   SearchBoostConfig,
   SearchFilters,
-} from "../elasticsearch/elasticsearch.types";
-import { SearchConfig } from "./entities/search-config.entity";
-import { AdvancedSearchQueryDto } from "./dto/advanced-search-query.dto";
-import { UpdateSearchConfigDto } from "./dto/update-search-config.dto";
+} from "../elasticsearch/elasticsearch.types.ts";
+import { SearchConfig } from "./entities/search-config.entity.ts";
+import { AdvancedSearchQueryDto } from "./dto/advanced-search-query.dto.ts";
+import { UpdateSearchConfigDto } from "./dto/update-search-config.dto.ts";
 import type {
   AdvancedSearchHit,
   AdvancedSearchResult,
-} from "./interfaces/advanced-search-result.interface";
+} from "./interfaces/advanced-search-result.interface.ts";
 
 export interface QuickSearchResult {
   type: "component" | "team" | "documentation" | "environment" | "pipeline";

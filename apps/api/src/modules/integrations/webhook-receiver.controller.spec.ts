@@ -1,14 +1,17 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
+import { createHmac } from "node:crypto";
 import { Test, TestingModule } from "@nestjs/testing";
 import { UnauthorizedException } from "@nestjs/common";
-import { WebhookReceiverController } from "./webhook-receiver.controller";
+import { WebhookReceiverController } from "./webhook-receiver.controller.ts";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 
 describe("WebhookReceiverController", () => {
   let controller: WebhookReceiverController;
-  let eventEmitter: { emit: jest.Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    eventEmitter = { emit: jest.fn() };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [WebhookReceiverController],
@@ -20,7 +23,7 @@ describe("WebhookReceiverController", () => {
     );
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();
@@ -118,13 +121,13 @@ describe("WebhookReceiverController — without EventEmitter2", () => {
 
 describe("WebhookReceiverController — receiveGitHubActions", () => {
   let controller: WebhookReceiverController;
-  let eventEmitter: { emit: jest.Mock };
+  let eventEmitter: { emit: Mock };
 
   const WEBHOOK_SECRET = "test-webhook-secret";
 
   beforeEach(async () => {
     process.env.GITHUB_WEBHOOK_SECRET = WEBHOOK_SECRET;
-    eventEmitter = { emit: jest.fn() };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [WebhookReceiverController],
@@ -138,12 +141,10 @@ describe("WebhookReceiverController — receiveGitHubActions", () => {
 
   afterEach(() => {
     delete process.env.GITHUB_WEBHOOK_SECRET;
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   function buildSignature(body: string, secret: string): string {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { createHmac } = require("crypto") as typeof import("crypto");
     return "sha256=" + createHmac("sha256", secret).update(body).digest("hex");
   }
 
@@ -224,10 +225,10 @@ describe("WebhookReceiverController — receiveGitHubActions", () => {
 
 describe("WebhookReceiverController — receiveArgoCDWebhook", () => {
   let controller: WebhookReceiverController;
-  let eventEmitter: { emit: jest.Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    eventEmitter = { emit: jest.fn() };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [WebhookReceiverController],
@@ -239,7 +240,7 @@ describe("WebhookReceiverController — receiveArgoCDWebhook", () => {
     );
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should emit CI_BUILD_UPDATED and return ok=true for a sync-succeeded event", () => {
     const payload = {

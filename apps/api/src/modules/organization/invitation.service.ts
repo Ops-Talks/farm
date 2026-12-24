@@ -14,14 +14,14 @@ import { ConfigService } from "@nestjs/config";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { randomBytes } from "crypto";
 import { OrgRole } from "@farm/types";
-import { InvitationToken } from "./entities/invitation-token.entity";
-import { Organization } from "./entities/organization.entity";
-import { UserOrganization } from "./entities/user-organization.entity";
-import { User } from "../auth/entities/user.entity";
-import { CreateInvitationDto } from "./dto/create-invitation.dto";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { NotificationJobData } from "../../common/queues/notification.processor";
-import { AuditLogService } from "../audit-log/audit-log.service";
+import { InvitationToken } from "./entities/invitation-token.entity.ts";
+import { Organization } from "./entities/organization.entity.ts";
+import { UserOrganization } from "./entities/user-organization.entity.ts";
+import { User } from "../auth/entities/user.entity.ts";
+import { CreateInvitationDto } from "./dto/create-invitation.dto.ts";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { NotificationJobData } from "../../common/queues/notification.processor.ts";
+import { AuditLogService } from "../audit-log/audit-log.service.ts";
 
 /**
  * Public preview returned for unauthenticated invitation lookups.

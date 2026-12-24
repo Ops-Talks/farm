@@ -1,10 +1,11 @@
-import dataSource from "./seed.data-source";
-import { runInitialSeed } from "./initial-seed";
+import dataSource from "./seed.data-source.ts";
+import { runInitialSeed } from "./initial-seed.ts";
+import { runIfEntrypoint } from "./run-if-entrypoint.ts";
 
 const ALLOWED_ENVIRONMENTS = ["development", "test", undefined];
 
-// Exported for unit testing. The require.main guard below prevents
-// auto-execution when this module is imported by Jest or other test runners.
+// Exported for unit testing. The ESM entrypoint guard below prevents
+// auto-execution when this module is imported by Vitest or other modules.
 export async function run(): Promise<void> {
   const nodeEnv = process.env.NODE_ENV;
   const seedForce = process.env.SEED_FORCE === "true";
@@ -49,6 +50,4 @@ export async function run(): Promise<void> {
 
 // Auto-execute only when this file is the Node.js entry point, not when
 // imported by tests or other modules.
-if (require.main === module) {
-  void run();
-}
+runIfEntrypoint(import.meta.url, run);

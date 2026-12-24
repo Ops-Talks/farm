@@ -1,6 +1,8 @@
-// Mock passport-ldapauth BEFORE any imports that trigger the require() call.
+import { vi } from "vitest";
+import type { Mock } from "vitest";
+// Mock passport-ldapauth BEFORE any imports that trigger the module load.
 // This prevents the strategy from attempting a real LDAP connection during tests.
-jest.mock("passport-ldapauth", () => {
+vi.mock("passport-ldapauth", () => {
   class MockLdapStrategy {
     options: Record<string, unknown>;
     _verify: ((user: unknown, done: unknown) => void) | undefined;
@@ -15,17 +17,17 @@ jest.mock("passport-ldapauth", () => {
   return MockLdapStrategy;
 });
 
-import { LdapAuthStrategy } from "./ldap.strategy";
+import { LdapAuthStrategy } from "./ldap.strategy.ts";
 import { ConfigService } from "@nestjs/config";
-import { AuthService } from "../auth.service";
-import { User } from "../entities/user.entity";
+import { AuthService } from "../auth.service.ts";
+import { User } from "../entities/user.entity.ts";
 
 // ---------------------------------------------------------------------------
 // Shared mock helpers
 // ---------------------------------------------------------------------------
 
 const buildMockConfigService = (overrides: Record<string, string> = {}) => ({
-  get: jest.fn((key: string): string => {
+  get: vi.fn((key: string): string => {
     const defaults: Record<string, string> = {
       "ldap.url": "ldap://localhost:389",
       "ldap.bindDn": "cn=admin,dc=example,dc=com",
@@ -40,7 +42,7 @@ const buildMockConfigService = (overrides: Record<string, string> = {}) => ({
 });
 
 const mockAuthService = {
-  findOrCreateOAuthUser: jest.fn(),
+  findOrCreateOAuthUser: vi.fn(),
 };
 
 const mockUser: Partial<User> = {
@@ -61,11 +63,11 @@ describe("LdapAuthStrategy", () => {
       configService as unknown as ConfigService,
       mockAuthService as unknown as AuthService,
     );
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   afterEach(() => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
   });
 
   it("should be defined", () => {
@@ -197,11 +199,11 @@ describe("LdapAuthStrategy", () => {
 
   it("should log a warn when LDAP_URL is not set", () => {
     const noUrlConfigService = buildMockConfigService({ "ldap.url": "" });
-    const warnSpy = jest
+    const warnSpy = vi
       .spyOn(
         (
           LdapAuthStrategy.prototype as unknown as {
-            logger: { warn: jest.Mock };
+            logger: { warn: Mock };
           }
         ).logger ?? console,
         "warn",

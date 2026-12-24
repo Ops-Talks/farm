@@ -6,10 +6,10 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { PostMortem } from "./entities/post-mortem.entity";
-import { Incident } from "./entities/incident.entity";
-import { CreatePostMortemDto } from "./dto/create-post-mortem.dto";
-import { UpdatePostMortemDto } from "./dto/update-post-mortem.dto";
+import { PostMortem } from "./entities/post-mortem.entity.ts";
+import { Incident } from "./entities/incident.entity.ts";
+import { CreatePostMortemDto } from "./dto/create-post-mortem.dto.ts";
+import { UpdatePostMortemDto } from "./dto/update-post-mortem.dto.ts";
 
 /**
  * Service responsible for managing post-mortem analyses linked to incidents.

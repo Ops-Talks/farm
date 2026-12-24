@@ -32,30 +32,30 @@ import {
 import { Cache, CACHE_MANAGER } from "@nestjs/cache-manager";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
-import { CatalogService } from "./catalog.service";
-import { CreateComponentDto } from "./dto/create-component.dto";
-import { UpdateComponentDto } from "./dto/update-component.dto";
-import { RegisterComponentYamlDto } from "./dto/register-component-yaml.dto";
-import { CreateLocationDto } from "./dto/create-location.dto";
-import { SetContainerImageDto } from "./dto/set-container-image.dto";
-import { Component, ComponentKindGroup } from "./entities/component.entity";
-import { ListComponentsQueryDto } from "./dto/list-components-query.dto";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { PermissionGuard } from "../../common/guards/permission.guard";
-import { OrgRequired } from "../../common/decorators/org-required.decorator";
-import { RequiresPermission } from "../../common/decorators/requires-permission.decorator";
-import { Permission } from "../../common/rbac/permissions";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { FinOpsService } from "../finops/finops.service";
-import { CostEstimateResponseDto } from "../finops/dto/cost-estimate-response.dto";
+import { CatalogService } from "./catalog.service.ts";
+import { CreateComponentDto } from "./dto/create-component.dto.ts";
+import { UpdateComponentDto } from "./dto/update-component.dto.ts";
+import { RegisterComponentYamlDto } from "./dto/register-component-yaml.dto.ts";
+import { CreateLocationDto } from "./dto/create-location.dto.ts";
+import { SetContainerImageDto } from "./dto/set-container-image.dto.ts";
+import { Component, ComponentKindGroup } from "./entities/component.entity.ts";
+import { ListComponentsQueryDto } from "./dto/list-components-query.dto.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { PermissionGuard } from "../../common/guards/permission.guard.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import { RequiresPermission } from "../../common/decorators/requires-permission.decorator.ts";
+import { Permission } from "../../common/rbac/permissions.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { FinOpsService } from "../finops/finops.service.ts";
+import { CostEstimateResponseDto } from "../finops/dto/cost-estimate-response.dto.ts";
 import {
   CATALOG_DISCOVERY_QUEUE,
   CatalogDiscoveryJobData,
-} from "./processors/catalog-discovery.processor";
-import { PipelinesService } from "../pipelines/pipelines.service";
-import { Pipeline } from "../pipelines/entities/pipeline.entity";
+} from "./processors/catalog-discovery.processor.ts";
+import { PipelinesService } from "../pipelines/pipelines.service.ts";
+import { Pipeline } from "../pipelines/entities/pipeline.entity.ts";
 
 /**
  * Controller for the software component catalog.

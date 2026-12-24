@@ -6,28 +6,28 @@ import {
   ScorecardLevel,
   ScorecardCategoryScores,
   ScorecardCriterionResult,
-} from "./entities/scorecard-result.entity";
+} from "./entities/scorecard-result.entity.ts";
 import {
   Component,
   ComponentKind,
   ComponentLifecycle,
-} from "../catalog/entities/component.entity";
-import { Documentation } from "../documentation/entities/documentation.entity";
-import { ApiSpec } from "../api-specs/entities/api-spec.entity";
-import { ApiHealthCheck } from "../gateway/entities/api-health-check.entity";
-import { Slo } from "../slo/entities/slo.entity";
+} from "../catalog/entities/component.entity.ts";
+import { Documentation } from "../documentation/entities/documentation.entity.ts";
+import { ApiSpec } from "../api-specs/entities/api-spec.entity.ts";
+import { ApiHealthCheck } from "../gateway/entities/api-health-check.entity.ts";
+import { Slo } from "../slo/entities/slo.entity.ts";
 import {
   Deployment,
   DeploymentStatus,
-} from "../environments/entities/deployment.entity";
-import { ContainerVulnerability } from "../registry/entities/container-vulnerability.entity";
-import { VulnerabilitySeverity } from "../registry/enums/vulnerability-severity.enum";
-import { ResourceViolation } from "../tag-policy/entities/resource-violation.entity";
-import { OpaResult } from "../opa/entities/opa-result.entity";
-import { IacModule } from "../iac/entities/iac-module.entity";
-import { IacStack } from "../iac/entities/iac-stack.entity";
-import { FluxBinding } from "../kubernetes/entities/flux-binding.entity";
-import { ActualCost } from "../finops/entities/actual-cost.entity";
+} from "../environments/entities/deployment.entity.ts";
+import { ContainerVulnerability } from "../registry/entities/container-vulnerability.entity.ts";
+import { VulnerabilitySeverity } from "../registry/enums/vulnerability-severity.enum.ts";
+import { ResourceViolation } from "../tag-policy/entities/resource-violation.entity.ts";
+import { OpaResult } from "../opa/entities/opa-result.entity.ts";
+import { IacModule } from "../iac/entities/iac-module.entity.ts";
+import { IacStack } from "../iac/entities/iac-stack.entity.ts";
+import { FluxBinding } from "../kubernetes/entities/flux-binding.entity.ts";
+import { ActualCost } from "../finops/entities/actual-cost.entity.ts";
 
 /** Weighted contribution of each category to the overall scorecard score. */
 const CATEGORY_WEIGHTS: Record<keyof ScorecardCategoryScores, number> = {

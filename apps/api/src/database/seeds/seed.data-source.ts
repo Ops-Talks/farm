@@ -3,12 +3,9 @@ import { fileURLToPath } from "url";
 import path from "path";
 import { DataSource } from "typeorm";
 import { config } from "dotenv";
-import { SnakeNamingStrategy } from "../../common/database/snake-naming.strategy";
+import { SnakeNamingStrategy } from "../../common/database/snake-naming.strategy.ts";
 
-const _filename =
-  typeof __filename !== "undefined"
-    ? __filename
-    : fileURLToPath(eval("import.meta.url") as string);
+const _filename = fileURLToPath(import.meta.url);
 
 // Compiled output lives at apps/api/dist/database/seeds/.
 // Search for .env in apps/api/ first, then monorepo root as fallback.

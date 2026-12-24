@@ -29,7 +29,9 @@
     "importHelpers": true,
     "ignoreDeprecations": "6.0",
     "strictPropertyInitialization": false,
-    "types": ["node", "jest"]
+    "types": ["node", "vitest/globals"],
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true
   },
   "exclude": [
     "web"

@@ -2,16 +2,12 @@ import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import * as nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
-import * as Handlebars from "handlebars";
+import Handlebars from "handlebars";
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
 
-const _filename =
-  typeof __filename !== "undefined"
-    ? __filename
-    : /* istanbul ignore next -- ESM fallback */
-      fileURLToPath(eval("import.meta.url") as string);
+const _filename = fileURLToPath(import.meta.url);
 
 export interface SendMailOptions {
   to: string;

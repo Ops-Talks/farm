@@ -1,4 +1,4 @@
-import { SetupModule } from "./setup.module";
+import { SetupModule } from "./setup.module.ts";
 
 /**
  * Minimal spec for SetupModule.

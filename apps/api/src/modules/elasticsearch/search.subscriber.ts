@@ -7,13 +7,13 @@ import {
   UpdateEvent,
   RemoveEvent,
 } from "typeorm";
-import { Component } from "../catalog/entities/component.entity";
-import { Team } from "../teams/entities/team.entity";
-import { Documentation } from "../documentation/entities/documentation.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { Pipeline } from "../pipelines/entities/pipeline.entity";
-import { SearchIndexService } from "./search-index.service";
-import type { SearchDocumentType } from "./elasticsearch.types";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { Documentation } from "../documentation/entities/documentation.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { Pipeline } from "../pipelines/entities/pipeline.entity.ts";
+import { SearchIndexService } from "./search-index.service.ts";
+import type { SearchDocumentType } from "./elasticsearch.types.ts";
 
 /**
  * TypeORM entity subscriber that keeps the Elasticsearch index in sync with

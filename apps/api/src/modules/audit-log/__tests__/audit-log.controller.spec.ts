@@ -1,8 +1,9 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { AuditLogController } from "../audit-log.controller";
-import { AuditLogService } from "../audit-log.service";
-import { AuditLog } from "../entities/audit-log.entity";
-import type { RequestWithOrg } from "../../../common/interfaces/request-with-org.interface";
+import { AuditLogController } from "../audit-log.controller.ts";
+import { AuditLogService } from "../audit-log.service.ts";
+import { AuditLog } from "../entities/audit-log.entity.ts";
+import type { RequestWithOrg } from "../../../common/interfaces/request-with-org.interface.ts";
 
 describe("AuditLogController", () => {
   let controller: AuditLogController;
@@ -34,8 +35,8 @@ describe("AuditLogController", () => {
   ];
 
   const mockAuditLogService = {
-    findAll: jest.fn().mockResolvedValue(mockAuditLogs),
-    log: jest.fn(),
+    findAll: vi.fn().mockResolvedValue(mockAuditLogs),
+    log: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -53,7 +54,7 @@ describe("AuditLogController", () => {
     service = module.get<AuditLogService>(AuditLogService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

@@ -1,12 +1,14 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
 import { of } from "rxjs";
-import { HarborAdapter } from "../adapters/harbor.adapter";
-import { RegistryType } from "../enums/registry-type.enum";
+import { HarborAdapter } from "../adapters/harbor.adapter.ts";
+import { RegistryType } from "../enums/registry-type.enum.ts";
 
 function mockHttpService(): HttpService {
   return {
-    get: jest.fn().mockReturnValue(
+    get: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -15,7 +17,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    post: jest.fn().mockReturnValue(
+    post: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -24,7 +26,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    put: jest.fn().mockReturnValue(
+    put: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -33,7 +35,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    delete: jest.fn().mockReturnValue(
+    delete: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -42,7 +44,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    patch: jest.fn().mockReturnValue(
+    patch: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -68,7 +70,7 @@ describe("HarborAdapter", () => {
   beforeEach(() => {
     httpService = mockHttpService();
     configService = {
-      get: jest.fn((key: string) => {
+      get: vi.fn((key: string) => {
         if (key === "registry.credentials") return mockCredentials;
         if (key === "registry.url") return mockBaseUrl;
         return "";
@@ -79,7 +81,7 @@ describe("HarborAdapter", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should have type HARBOR", () => {
@@ -92,7 +94,7 @@ describe("HarborAdapter", () => {
 
   describe("listRepositories()", () => {
     it("should list projects then repos and return mapped RepositoryDto array", async () => {
-      (httpService.get as jest.Mock)
+      (httpService.get as Mock)
         // projects
         .mockReturnValueOnce(
           of({
@@ -135,7 +137,7 @@ describe("HarborAdapter", () => {
     });
 
     it("should propagate fetch error from projects endpoint", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {},
           status: 403,
@@ -158,7 +160,7 @@ describe("HarborAdapter", () => {
   describe("listTags()", () => {
     it("should split project/repo and return tags from artifacts", async () => {
       const pushTime = "2024-06-01T12:00:00Z";
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: [
             {
@@ -188,7 +190,7 @@ describe("HarborAdapter", () => {
     });
 
     it("should fall back to digest-based tag when artifact has no tags", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: [
             {
@@ -219,7 +221,7 @@ describe("HarborAdapter", () => {
   describe("getManifest()", () => {
     it("should return ManifestDto from artifact response", async () => {
       const pushTime = "2024-07-15T08:30:00Z";
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             digest: "sha256:cafebabe",
@@ -247,7 +249,7 @@ describe("HarborAdapter", () => {
     });
 
     it("should use default media type when media_type is absent", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             digest: "sha256:00112233",
@@ -303,7 +305,7 @@ describe("HarborAdapter", () => {
           },
       };
 
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: report,
           status: 200,
@@ -330,7 +332,7 @@ describe("HarborAdapter", () => {
     });
 
     it("should return PENDING when vulnerabilities key is absent", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             "application/vnd.scanner.adapter.vuln.report.harbor+json; version=1.0":
@@ -352,7 +354,7 @@ describe("HarborAdapter", () => {
     });
 
     it("should return FAILED on fetch error", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {},
           status: 404,
@@ -374,7 +376,7 @@ describe("HarborAdapter", () => {
 
   describe("listReplicationPolicies()", () => {
     it("should return mapped policies with last execution status", async () => {
-      (httpService.get as jest.Mock)
+      (httpService.get as Mock)
         // policies
         .mockReturnValueOnce(
           of({
@@ -432,7 +434,7 @@ describe("HarborAdapter", () => {
     });
 
     it("should handle missing execution history gracefully and set lastExecutionStatus to null", async () => {
-      (httpService.get as jest.Mock)
+      (httpService.get as Mock)
         // policies
         .mockReturnValueOnce(
           of({
@@ -486,7 +488,7 @@ describe("HarborAdapter", () => {
 
   describe("mapSeverity edge cases", () => {
     it("should map NEGLIGIBLE to INFORMATIONAL", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             "report/v1": {
@@ -508,7 +510,7 @@ describe("HarborAdapter", () => {
     });
 
     it("should map unknown severity to UNDEFINED", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             "report/v1": {
@@ -530,7 +532,7 @@ describe("HarborAdapter", () => {
     });
 
     it("should map MEDIUM severity correctly", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             "report/v1": {
@@ -552,7 +554,7 @@ describe("HarborAdapter", () => {
     });
 
     it("should map LOW severity correctly", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             "report/v1": {
@@ -577,7 +579,7 @@ describe("HarborAdapter", () => {
   describe("invalid JSON credentials", () => {
     it("uses empty credentials when credentials JSON is invalid", () => {
       const badConfigService = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === "registry.credentials") return "NOT_VALID_JSON{{{";
           if (key === "registry.url") return mockBaseUrl;
           return "";

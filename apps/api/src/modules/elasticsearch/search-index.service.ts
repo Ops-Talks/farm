@@ -1,13 +1,16 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { Component } from "../catalog/entities/component.entity";
-import { Team } from "../teams/entities/team.entity";
-import { Documentation } from "../documentation/entities/documentation.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { Pipeline } from "../pipelines/entities/pipeline.entity";
-import { ElasticsearchService } from "./elasticsearch.service";
-import type { SearchDocument, SearchDocumentType } from "./elasticsearch.types";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { Documentation } from "../documentation/entities/documentation.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { Pipeline } from "../pipelines/entities/pipeline.entity.ts";
+import { ElasticsearchService } from "./elasticsearch.service.ts";
+import type {
+  SearchDocument,
+  SearchDocumentType,
+} from "./elasticsearch.types.ts";
 
 /**
  * Service responsible for mapping domain entities to SearchDocument objects

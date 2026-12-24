@@ -1,8 +1,10 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Request, Response, NextFunction } from "express";
 import {
   RequestIdMiddleware,
   REQUEST_ID_HEADER,
-} from "./request-id.middleware";
+} from "./request-id.middleware.ts";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -19,7 +21,7 @@ function buildReq(header?: string | string[]): Request & {
 
 function buildRes(): Response {
   return {
-    setHeader: jest.fn(),
+    setHeader: vi.fn(),
   } as unknown as Response;
 }
 
@@ -29,7 +31,7 @@ describe("RequestIdMiddleware", () => {
 
   beforeEach(() => {
     middleware = new RequestIdMiddleware();
-    next = jest.fn();
+    next = vi.fn();
   });
 
   it("generates a UUID when no X-Request-Id header is present", () => {
@@ -59,7 +61,7 @@ describe("RequestIdMiddleware", () => {
 
     middleware.use(req, res, next);
 
-    expect(res.setHeader as jest.Mock).toHaveBeenCalledWith(
+    expect(res.setHeader as Mock).toHaveBeenCalledWith(
       "X-Request-Id",
       clientId,
     );

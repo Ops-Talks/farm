@@ -1,13 +1,15 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { ArgoCDController } from "./argocd.controller";
-import { ArgoCDService } from "./argocd.service";
+import { ArgoCDController } from "./argocd.controller.ts";
+import { ArgoCDService } from "./argocd.service.ts";
 
 describe("ArgoCDController", () => {
   let controller: ArgoCDController;
   let argoCDService: {
-    listApplications: jest.Mock;
-    getApplication: jest.Mock;
-    syncApplication: jest.Mock;
+    listApplications: Mock;
+    getApplication: Mock;
+    syncApplication: Mock;
   };
 
   const mockApp = {
@@ -21,9 +23,9 @@ describe("ArgoCDController", () => {
 
   beforeEach(async () => {
     argoCDService = {
-      listApplications: jest.fn().mockResolvedValue([mockApp]),
-      getApplication: jest.fn().mockResolvedValue(mockApp),
-      syncApplication: jest.fn().mockResolvedValue({ operation: {} }),
+      listApplications: vi.fn().mockResolvedValue([mockApp]),
+      getApplication: vi.fn().mockResolvedValue(mockApp),
+      syncApplication: vi.fn().mockResolvedValue({ operation: {} }),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -34,7 +36,7 @@ describe("ArgoCDController", () => {
     controller = module.get<ArgoCDController>(ArgoCDController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

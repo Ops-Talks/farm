@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { getRepositoryToken } from "@nestjs/typeorm";
@@ -8,22 +10,22 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { OrgRole } from "@farm/types";
-import { UserManagementService } from "../user-management.service";
-import { User } from "../entities/user.entity";
-import { PasswordReset } from "../entities/password-reset.entity";
-import { Organization } from "../../organization/entities/organization.entity";
-import { UserOrganization } from "../../organization/entities/user-organization.entity";
-import { AuditLogService } from "../../audit-log/audit-log.service";
+import { UserManagementService } from "../user-management.service.ts";
+import { User } from "../entities/user.entity.ts";
+import { PasswordReset } from "../entities/password-reset.entity.ts";
+import { Organization } from "../../organization/entities/organization.entity.ts";
+import { UserOrganization } from "../../organization/entities/user-organization.entity.ts";
+import { AuditLogService } from "../../audit-log/audit-log.service.ts";
 
 const repoMock = () => ({
-  findOne: jest.fn(),
-  find: jest.fn().mockResolvedValue([]),
-  findAndCount: jest.fn().mockResolvedValue([[], 0]),
-  save: jest.fn((e: unknown) => Promise.resolve(e)),
-  create: jest.fn((d: unknown) => d),
-  delete: jest.fn().mockResolvedValue({ affected: 0 }),
-  update: jest.fn().mockResolvedValue({ affected: 1 }),
-  count: jest.fn().mockResolvedValue(0),
+  findOne: vi.fn(),
+  find: vi.fn().mockResolvedValue([]),
+  findAndCount: vi.fn().mockResolvedValue([[], 0]),
+  save: vi.fn((e: unknown) => Promise.resolve(e)),
+  create: vi.fn((d: unknown) => d),
+  delete: vi.fn().mockResolvedValue({ affected: 0 }),
+  update: vi.fn().mockResolvedValue({ affected: 1 }),
+  count: vi.fn().mockResolvedValue(0),
 });
 
 describe("UserManagementService", () => {
@@ -32,7 +34,7 @@ describe("UserManagementService", () => {
   let resets: ReturnType<typeof repoMock>;
   let orgs: ReturnType<typeof repoMock>;
   let userOrgs: ReturnType<typeof repoMock>;
-  let queue: { add: jest.Mock };
+  let queue: { add: Mock };
 
   const platformAdmin = {
     userId: "admin-1",
@@ -50,7 +52,7 @@ describe("UserManagementService", () => {
     resets = repoMock();
     orgs = repoMock();
     userOrgs = repoMock();
-    queue = { add: jest.fn().mockResolvedValue(undefined) };
+    queue = { add: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -62,12 +64,12 @@ describe("UserManagementService", () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn((k: string) => (k === "smtp.host" ? "" : "http://x")),
+            get: vi.fn((k: string) => (k === "smtp.host" ? "" : "http://x")),
           },
         },
         {
           provide: AuditLogService,
-          useValue: { log: jest.fn().mockResolvedValue(undefined) },
+          useValue: { log: vi.fn().mockResolvedValue(undefined) },
         },
         { provide: "BullQueue_notifications", useValue: queue },
       ],
@@ -516,7 +518,7 @@ describe("UserManagementService", () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn((k: string) => {
+              get: vi.fn((k: string) => {
                 if (k === "smtp.host") return "smtp.example.com";
                 return "http://x";
               }),
@@ -524,7 +526,7 @@ describe("UserManagementService", () => {
           },
           {
             provide: AuditLogService,
-            useValue: { log: jest.fn().mockResolvedValue(undefined) },
+            useValue: { log: vi.fn().mockResolvedValue(undefined) },
           },
           { provide: "BullQueue_notifications", useValue: queue },
         ],
@@ -556,14 +558,14 @@ describe("UserManagementService", () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn((k: string) =>
+              get: vi.fn((k: string) =>
                 k === "smtp.host" ? "smtp.example.com" : "http://x",
               ),
             },
           },
           {
             provide: AuditLogService,
-            useValue: { log: jest.fn().mockResolvedValue(undefined) },
+            useValue: { log: vi.fn().mockResolvedValue(undefined) },
           },
           { provide: "BullQueue_notifications", useValue: queue },
         ],
@@ -739,14 +741,14 @@ describe("UserManagementService", () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn((k: string) =>
+              get: vi.fn((k: string) =>
                 k === "smtp.host" ? "smtp.example.com" : "http://x",
               ),
             },
           },
           {
             provide: AuditLogService,
-            useValue: { log: jest.fn().mockResolvedValue(undefined) },
+            useValue: { log: vi.fn().mockResolvedValue(undefined) },
           },
           { provide: "BullQueue_notifications", useValue: queue },
         ],
@@ -766,7 +768,7 @@ describe("UserManagementService", () => {
     });
 
     it("(12) audit log USER_CREATED emitted", async () => {
-      const auditSpy = jest.fn().mockResolvedValue(undefined);
+      const auditSpy = vi.fn().mockResolvedValue(undefined);
       const mod2 = await Test.createTestingModule({
         providers: [
           UserManagementService,
@@ -776,7 +778,7 @@ describe("UserManagementService", () => {
           { provide: getRepositoryToken(UserOrganization), useValue: userOrgs },
           {
             provide: ConfigService,
-            useValue: { get: jest.fn(() => "") },
+            useValue: { get: vi.fn(() => "") },
           },
           {
             provide: AuditLogService,

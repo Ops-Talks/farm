@@ -24,22 +24,22 @@ import {
   ApiHeader,
 } from "@nestjs/swagger";
 import { Request } from "express";
-import { DashboardService } from "./dashboard.service";
-import { WidgetService, WidgetDataResponse } from "./widget.service";
-import { CreateDashboardDto } from "./dto/create-dashboard.dto";
-import { UpdateDashboardDto } from "./dto/update-dashboard.dto";
-import { UpdateLayoutDto } from "./dto/update-layout.dto";
-import { ListDashboardsQueryDto } from "./dto/list-dashboards-query.dto";
-import { CreateWidgetDto } from "./dto/create-widget.dto";
-import { UpdateWidgetDto } from "./dto/update-widget.dto";
-import { Dashboard } from "./entities/dashboard.entity";
-import { DashboardWidget } from "./entities/dashboard-widget.entity";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { OrgRequired } from "../../common/decorators/org-required.decorator";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+import { DashboardService } from "./dashboard.service.ts";
+import { WidgetService, WidgetDataResponse } from "./widget.service.ts";
+import { CreateDashboardDto } from "./dto/create-dashboard.dto.ts";
+import { UpdateDashboardDto } from "./dto/update-dashboard.dto.ts";
+import { UpdateLayoutDto } from "./dto/update-layout.dto.ts";
+import { ListDashboardsQueryDto } from "./dto/list-dashboards-query.dto.ts";
+import { CreateWidgetDto } from "./dto/create-widget.dto.ts";
+import { UpdateWidgetDto } from "./dto/update-widget.dto.ts";
+import { Dashboard } from "./entities/dashboard.entity.ts";
+import { DashboardWidget } from "./entities/dashboard-widget.entity.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 /**
  * Controller for managing custom dashboards and their widgets.

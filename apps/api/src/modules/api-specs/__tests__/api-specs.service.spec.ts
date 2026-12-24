@@ -1,13 +1,14 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { ApiSpecsService } from "../api-specs.service";
-import { ApiSpec } from "../entities/api-spec.entity";
-import { ApiConsumer } from "../entities/api-consumer.entity";
-import { ApiSpecStatus } from "../enums/api-spec-status.enum";
-import { ApiSpecFormat } from "../enums/api-spec-format.enum";
-import { EventsGateway } from "../../../common/events/events.gateway";
-import { SpecDiffService, SpecDiffResult } from "../spec-diff.service";
+import { ApiSpecsService } from "../api-specs.service.ts";
+import { ApiSpec } from "../entities/api-spec.entity.ts";
+import { ApiConsumer } from "../entities/api-consumer.entity.ts";
+import { ApiSpecStatus } from "../enums/api-spec-status.enum.ts";
+import { ApiSpecFormat } from "../enums/api-spec-format.enum.ts";
+import { EventsGateway } from "../../../common/events/events.gateway.ts";
+import { SpecDiffService, SpecDiffResult } from "../spec-diff.service.ts";
 
 const SAMPLE_SPEC = `
 openapi: "3.0.0"
@@ -47,24 +48,24 @@ describe("ApiSpecsService", () => {
   };
 
   const mockApiSpecRepo = {
-    create: jest.fn(),
-    save: jest.fn(),
-    find: jest.fn(),
-    findOne: jest.fn(),
-    findOneBy: jest.fn(),
-    remove: jest.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+    find: vi.fn(),
+    findOne: vi.fn(),
+    findOneBy: vi.fn(),
+    remove: vi.fn(),
   };
 
   const mockApiConsumerRepo = {
-    create: jest.fn(),
-    save: jest.fn(),
-    find: jest.fn(),
-    findOne: jest.fn(),
-    remove: jest.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+    find: vi.fn(),
+    findOne: vi.fn(),
+    remove: vi.fn(),
   };
 
   const mockEventsGateway = {
-    server: { emit: jest.fn() },
+    server: { emit: vi.fn() },
   };
 
   const mockDiffResult: SpecDiffResult = {
@@ -74,7 +75,7 @@ describe("ApiSpecsService", () => {
   };
 
   const mockSpecDiffService = {
-    diff: jest.fn().mockReturnValue(mockDiffResult),
+    diff: vi.fn().mockReturnValue(mockDiffResult),
   };
 
   beforeEach(async () => {
@@ -104,7 +105,7 @@ describe("ApiSpecsService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

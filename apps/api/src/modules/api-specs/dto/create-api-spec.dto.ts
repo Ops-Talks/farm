@@ -1,6 +1,6 @@
 import { IsEnum, IsNotEmpty, IsString } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
-import { ApiSpecFormat } from "../enums/api-spec-format.enum";
+import { ApiSpecFormat } from "../enums/api-spec-format.enum.ts";
 
 /**
  * Data transfer object for creating a new API specification.

@@ -1,13 +1,15 @@
+import { vi } from "vitest";
+import type { Mock, Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { HelmService } from "./helm.service";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
+import { HelmService } from "./helm.service.ts";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
 import {
   Deployment,
   DeploymentStatus,
-} from "../environments/entities/deployment.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { Environment } from "../environments/entities/environment.entity";
+} from "../environments/entities/deployment.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
 import * as zlib from "zlib";
 import { promisify } from "util";
 
@@ -65,44 +67,42 @@ const sampleRelease = {
 
 describe("HelmService", () => {
   let service: HelmService;
-  let mockKubernetesService: Partial<jest.Mocked<KubernetesService>>;
-  let mockDeploymentRepo: Record<string, jest.Mock>;
-  let mockComponentRepo: Record<string, jest.Mock>;
-  let mockEnvironmentRepo: Record<string, jest.Mock>;
+  let mockKubernetesService: Partial<Mocked<KubernetesService>>;
+  let mockDeploymentRepo: Record<string, Mock>;
+  let mockComponentRepo: Record<string, Mock>;
+  let mockEnvironmentRepo: Record<string, Mock>;
   let mockCoreV1Api: {
-    listSecretForAllNamespaces: jest.Mock;
-    listNamespacedSecret: jest.Mock;
+    listSecretForAllNamespaces: Mock;
+    listNamespacedSecret: Mock;
   };
 
   beforeEach(async () => {
     mockCoreV1Api = {
-      listSecretForAllNamespaces: jest.fn().mockResolvedValue({ items: [] }),
-      listNamespacedSecret: jest.fn().mockResolvedValue({ items: [] }),
+      listSecretForAllNamespaces: vi.fn().mockResolvedValue({ items: [] }),
+      listNamespacedSecret: vi.fn().mockResolvedValue({ items: [] }),
     };
 
     mockKubernetesService = {
-      isEnabled: jest.fn().mockReturnValue(true),
-      getCoreV1Api: jest.fn().mockReturnValue(mockCoreV1Api),
+      isEnabled: vi.fn().mockReturnValue(true),
+      getCoreV1Api: vi.fn().mockReturnValue(mockCoreV1Api),
     };
 
     mockDeploymentRepo = {
-      createQueryBuilder: jest.fn().mockReturnValue({
-        where: jest.fn().mockReturnThis(),
-        andWhere: jest.fn().mockReturnThis(),
-        getOne: jest.fn().mockResolvedValue(null),
+      createQueryBuilder: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnThis(),
+        andWhere: vi.fn().mockReturnThis(),
+        getOne: vi.fn().mockResolvedValue(null),
       }),
-      create: jest.fn().mockImplementation((d) => d as Deployment),
-      save: jest
-        .fn()
-        .mockImplementation((d) => Promise.resolve(d as Deployment)),
+      create: vi.fn().mockImplementation((d) => d as Deployment),
+      save: vi.fn().mockImplementation((d) => Promise.resolve(d as Deployment)),
     };
 
     mockComponentRepo = {
-      findOne: jest.fn().mockResolvedValue(null),
+      findOne: vi.fn().mockResolvedValue(null),
     };
 
     mockEnvironmentRepo = {
-      findOne: jest.fn().mockResolvedValue(null),
+      findOne: vi.fn().mockResolvedValue(null),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -125,7 +125,7 @@ describe("HelmService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -137,13 +137,13 @@ describe("HelmService", () => {
   // -------------------------------------------------------------------------
   describe("listReleases", () => {
     it("should return empty array when Kubernetes is disabled", async () => {
-      (mockKubernetesService.isEnabled as jest.Mock).mockReturnValue(false);
+      (mockKubernetesService.isEnabled as Mock).mockReturnValue(false);
       const releases = await service.listReleases();
       expect(releases).toEqual([]);
     });
 
     it("should return empty array when CoreV1Api is not available", async () => {
-      (mockKubernetesService.getCoreV1Api as jest.Mock).mockReturnValue(null);
+      (mockKubernetesService.getCoreV1Api as Mock).mockReturnValue(null);
       const releases = await service.listReleases();
       expect(releases).toEqual([]);
     });
@@ -266,7 +266,7 @@ describe("HelmService", () => {
   // -------------------------------------------------------------------------
   describe("syncReleases", () => {
     it("should return zero synced when Kubernetes is disabled", async () => {
-      (mockKubernetesService.isEnabled as jest.Mock).mockReturnValue(false);
+      (mockKubernetesService.isEnabled as Mock).mockReturnValue(false);
       const result = await service.syncReleases();
       expect(result).toEqual({ synced: 0, errors: [] });
     });
@@ -345,9 +345,9 @@ describe("HelmService", () => {
       mockComponentRepo.findOne.mockResolvedValue(fakeComponent);
       mockEnvironmentRepo.findOne.mockResolvedValue(fakeEnvironment);
       mockDeploymentRepo.createQueryBuilder.mockReturnValue({
-        where: jest.fn().mockReturnThis(),
-        andWhere: jest.fn().mockReturnThis(),
-        getOne: jest.fn().mockResolvedValue(fakeExistingDeployment),
+        where: vi.fn().mockReturnThis(),
+        andWhere: vi.fn().mockReturnThis(),
+        getOne: vi.fn().mockResolvedValue(fakeExistingDeployment),
       });
 
       const result = await service.syncReleases();
@@ -386,40 +386,38 @@ describe("HelmService", () => {
 
 describe("HelmService — additional branches", () => {
   let service: HelmService;
-  let mockKubernetesService: Partial<jest.Mocked<KubernetesService>>;
-  let mockDeploymentRepo: Record<string, jest.Mock>;
-  let mockComponentRepo: Record<string, jest.Mock>;
-  let mockEnvironmentRepo: Record<string, jest.Mock>;
+  let mockKubernetesService: Partial<Mocked<KubernetesService>>;
+  let mockDeploymentRepo: Record<string, Mock>;
+  let mockComponentRepo: Record<string, Mock>;
+  let mockEnvironmentRepo: Record<string, Mock>;
   let mockCoreV1Api: {
-    listSecretForAllNamespaces: jest.Mock;
-    listNamespacedSecret: jest.Mock;
+    listSecretForAllNamespaces: Mock;
+    listNamespacedSecret: Mock;
   };
 
   beforeEach(async () => {
     mockCoreV1Api = {
-      listSecretForAllNamespaces: jest.fn().mockResolvedValue({ items: [] }),
-      listNamespacedSecret: jest.fn().mockResolvedValue({ items: [] }),
+      listSecretForAllNamespaces: vi.fn().mockResolvedValue({ items: [] }),
+      listNamespacedSecret: vi.fn().mockResolvedValue({ items: [] }),
     };
 
     mockKubernetesService = {
-      isEnabled: jest.fn().mockReturnValue(true),
-      getCoreV1Api: jest.fn().mockReturnValue(mockCoreV1Api),
+      isEnabled: vi.fn().mockReturnValue(true),
+      getCoreV1Api: vi.fn().mockReturnValue(mockCoreV1Api),
     };
 
     mockDeploymentRepo = {
-      createQueryBuilder: jest.fn().mockReturnValue({
-        where: jest.fn().mockReturnThis(),
-        andWhere: jest.fn().mockReturnThis(),
-        getOne: jest.fn().mockResolvedValue(null),
+      createQueryBuilder: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnThis(),
+        andWhere: vi.fn().mockReturnThis(),
+        getOne: vi.fn().mockResolvedValue(null),
       }),
-      create: jest.fn().mockImplementation((d) => d as Deployment),
-      save: jest
-        .fn()
-        .mockImplementation((d) => Promise.resolve(d as Deployment)),
+      create: vi.fn().mockImplementation((d) => d as Deployment),
+      save: vi.fn().mockImplementation((d) => Promise.resolve(d as Deployment)),
     };
 
-    mockComponentRepo = { findOne: jest.fn().mockResolvedValue(null) };
-    mockEnvironmentRepo = { findOne: jest.fn().mockResolvedValue(null) };
+    mockComponentRepo = { findOne: vi.fn().mockResolvedValue(null) };
+    mockEnvironmentRepo = { findOne: vi.fn().mockResolvedValue(null) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -441,7 +439,7 @@ describe("HelmService — additional branches", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // -------------------------------------------------------------------------
@@ -638,40 +636,38 @@ describe("HelmService — additional branches", () => {
 
 describe("HelmService — deeper branch coverage", () => {
   let service: HelmService;
-  let mockKubernetesService: Partial<jest.Mocked<KubernetesService>>;
-  let mockDeploymentRepo: Record<string, jest.Mock>;
-  let mockComponentRepo: Record<string, jest.Mock>;
-  let mockEnvironmentRepo: Record<string, jest.Mock>;
+  let mockKubernetesService: Partial<Mocked<KubernetesService>>;
+  let mockDeploymentRepo: Record<string, Mock>;
+  let mockComponentRepo: Record<string, Mock>;
+  let mockEnvironmentRepo: Record<string, Mock>;
   let mockCoreV1Api: {
-    listSecretForAllNamespaces: jest.Mock;
-    listNamespacedSecret: jest.Mock;
+    listSecretForAllNamespaces: Mock;
+    listNamespacedSecret: Mock;
   };
 
   beforeEach(async () => {
     mockCoreV1Api = {
-      listSecretForAllNamespaces: jest.fn().mockResolvedValue({ items: [] }),
-      listNamespacedSecret: jest.fn().mockResolvedValue({ items: [] }),
+      listSecretForAllNamespaces: vi.fn().mockResolvedValue({ items: [] }),
+      listNamespacedSecret: vi.fn().mockResolvedValue({ items: [] }),
     };
 
     mockKubernetesService = {
-      isEnabled: jest.fn().mockReturnValue(true),
-      getCoreV1Api: jest.fn().mockReturnValue(mockCoreV1Api),
+      isEnabled: vi.fn().mockReturnValue(true),
+      getCoreV1Api: vi.fn().mockReturnValue(mockCoreV1Api),
     };
 
     mockDeploymentRepo = {
-      createQueryBuilder: jest.fn().mockReturnValue({
-        where: jest.fn().mockReturnThis(),
-        andWhere: jest.fn().mockReturnThis(),
-        getOne: jest.fn().mockResolvedValue(null),
+      createQueryBuilder: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnThis(),
+        andWhere: vi.fn().mockReturnThis(),
+        getOne: vi.fn().mockResolvedValue(null),
       }),
-      create: jest.fn().mockImplementation((d) => d as Deployment),
-      save: jest
-        .fn()
-        .mockImplementation((d) => Promise.resolve(d as Deployment)),
+      create: vi.fn().mockImplementation((d) => d as Deployment),
+      save: vi.fn().mockImplementation((d) => Promise.resolve(d as Deployment)),
     };
 
-    mockComponentRepo = { findOne: jest.fn().mockResolvedValue(null) };
-    mockEnvironmentRepo = { findOne: jest.fn().mockResolvedValue(null) };
+    mockComponentRepo = { findOne: vi.fn().mockResolvedValue(null) };
+    mockEnvironmentRepo = { findOne: vi.fn().mockResolvedValue(null) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -692,7 +688,7 @@ describe("HelmService — deeper branch coverage", () => {
     service = module.get<HelmService>(HelmService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // -------------------------------------------------------------------------
   // listReleases — null items in response
@@ -800,7 +796,7 @@ describe("HelmService — deeper branch coverage", () => {
       });
 
       // Mock decodeHelmRelease to return null
-      jest.spyOn(service, "decodeHelmRelease").mockResolvedValue(null);
+      vi.spyOn(service, "decodeHelmRelease").mockResolvedValue(null);
 
       const releases = await service.listReleases();
 
@@ -814,7 +810,7 @@ describe("HelmService — deeper branch coverage", () => {
 
   describe("syncReleases — k8s disabled", () => {
     it("should return 0 synced and no errors when kubernetes is disabled", async () => {
-      (mockKubernetesService.isEnabled as jest.Mock).mockReturnValue(false);
+      (mockKubernetesService.isEnabled as Mock).mockReturnValue(false);
 
       const result = await service.syncReleases();
 
@@ -908,9 +904,9 @@ describe("HelmService — deeper branch coverage", () => {
       mockComponentRepo.findOne.mockResolvedValue(fakeComponent);
       mockEnvironmentRepo.findOne.mockResolvedValue(fakeEnvironment);
       mockDeploymentRepo.createQueryBuilder.mockReturnValue({
-        where: jest.fn().mockReturnThis(),
-        andWhere: jest.fn().mockReturnThis(),
-        getOne: jest.fn().mockResolvedValue(existingDeployment),
+        where: vi.fn().mockReturnThis(),
+        andWhere: vi.fn().mockReturnThis(),
+        getOne: vi.fn().mockResolvedValue(existingDeployment),
       });
 
       const result = await service.syncReleases();

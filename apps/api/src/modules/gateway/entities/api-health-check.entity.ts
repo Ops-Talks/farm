@@ -7,8 +7,9 @@ import {
   CreateDateColumn,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { ApiSpec } from "../../api-specs/entities/api-spec.entity";
-import { HealthStatus } from "../enums/health-status.enum";
+import { ApiSpec } from "../../api-specs/entities/api-spec.entity.ts";
+import { HealthStatus } from "../enums/health-status.enum.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Stores the result of a health check performed against an API endpoint.
@@ -40,7 +41,7 @@ export class ApiHealthCheck {
 
   @ManyToOne(() => ApiSpec, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "api_spec_id" })
-  apiSpec: ApiSpec | null;
+  apiSpec: Relation<ApiSpec | null>;
 
   @ApiProperty({ description: "Timestamp when the check was performed" })
   @Column({ type: "timestamp" })

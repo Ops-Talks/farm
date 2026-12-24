@@ -1,13 +1,14 @@
+import { vi } from "vitest";
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { App } from "supertest/types";
-import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup";
+import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup.ts";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { CostEstimate } from "../src/modules/finops/entities/cost-estimate.entity";
-import { ActualCost } from "../src/modules/finops/entities/actual-cost.entity";
-import { Team } from "../src/modules/teams/entities/team.entity";
-import { OpenCostService } from "../src/modules/finops/open-cost.service";
+import { CostEstimate } from "../src/modules/finops/entities/cost-estimate.entity.ts";
+import { ActualCost } from "../src/modules/finops/entities/actual-cost.entity.ts";
+import { Team } from "../src/modules/teams/entities/team.entity.ts";
+import { OpenCostService } from "../src/modules/finops/open-cost.service.ts";
 
 /**
  * Response shape for cost-estimate endpoint.
@@ -99,7 +100,7 @@ describe("FinOps (e2e)", () => {
 
     // Override OpenCostService to avoid real HTTP calls in E2E tests.
     const openCostService = app.get(OpenCostService);
-    jest.spyOn(openCostService, "getAllocation").mockResolvedValue(null);
+    vi.spyOn(openCostService, "getAllocation").mockResolvedValue(null);
 
     ({ token, organizationId } = await registerAndLogin(app));
 

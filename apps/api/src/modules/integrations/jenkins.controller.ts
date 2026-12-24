@@ -16,11 +16,11 @@ import {
   ApiBearerAuth,
   ApiQuery,
 } from "@nestjs/swagger";
-import { JenkinsService, JenkinsJob, JenkinsBuild } from "./jenkins.service";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
+import { JenkinsService, JenkinsJob, JenkinsBuild } from "./jenkins.service.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 /**
  * Controller exposing Jenkins job and build management endpoints.

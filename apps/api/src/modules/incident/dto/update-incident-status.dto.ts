@@ -1,6 +1,6 @@
 import { IsEnum, IsOptional, IsString } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IncidentStatus } from "../entities/incident.entity";
+import { IncidentStatus } from "../entities/incident.entity.ts";
 
 /**
  * DTO for transitioning an incident to a new status.

@@ -1,10 +1,12 @@
+import { vi } from "vitest";
+import type { Mock, MockInstance } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Logger } from "@nestjs/common";
 
-import { ScorecardSchedulerService } from "../scorecard-scheduler.service";
-import { ScorecardsService } from "../scorecards.service";
-import { Component } from "../../catalog/entities/component.entity";
+import { ScorecardSchedulerService } from "../scorecard-scheduler.service.ts";
+import { ScorecardsService } from "../scorecards.service.ts";
+import { Component } from "../../catalog/entities/component.entity.ts";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -23,15 +25,15 @@ function makeComponent(
 
 describe("ScorecardSchedulerService", () => {
   let service: ScorecardSchedulerService;
-  let loggerErrorSpy: jest.SpyInstance;
-  let mockComponentRepo: { find: jest.Mock };
-  let mockScorecardsService: { evaluateAndSave: jest.Mock };
+  let loggerErrorSpy: MockInstance;
+  let mockComponentRepo: { find: Mock };
+  let mockScorecardsService: { evaluateAndSave: Mock };
 
   beforeEach(async () => {
     // Create fresh mocks per test to avoid cross-test contamination from
     // unconsumed mockResolvedValueOnce queue entries.
-    mockComponentRepo = { find: jest.fn() };
-    mockScorecardsService = { evaluateAndSave: jest.fn() };
+    mockComponentRepo = { find: vi.fn() };
+    mockScorecardsService = { evaluateAndSave: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -50,13 +52,13 @@ describe("ScorecardSchedulerService", () => {
     service = module.get<ScorecardSchedulerService>(ScorecardSchedulerService);
 
     // Spy on the Logger prototype to capture error calls
-    loggerErrorSpy = jest
+    loggerErrorSpy = vi
       .spyOn(Logger.prototype, "error")
       .mockImplementation(() => undefined);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   // ── Empty catalog ──────────────────────────────────────────────────────────

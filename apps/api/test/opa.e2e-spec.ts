@@ -1,8 +1,10 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { App } from "supertest/types";
-import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup";
-import { OpaService } from "../src/modules/opa/opa.service";
+import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup.ts";
+import { OpaService } from "../src/modules/opa/opa.service.ts";
 
 /**
  * E2E tests for the OPA integration module.
@@ -22,10 +24,10 @@ describe("OPA (e2e)", () => {
   // ---------------------------------------------------------------------------
 
   const mockOpaService: Partial<OpaService> = {
-    isReachable: jest.fn().mockResolvedValue(false),
-    getOpaUrl: jest.fn().mockReturnValue("http://localhost:8181"),
-    evaluate: jest.fn().mockResolvedValue({ allowed: true, violations: [] }),
-    saveResult: jest.fn().mockResolvedValue({
+    isReachable: vi.fn().mockResolvedValue(false),
+    getOpaUrl: vi.fn().mockReturnValue("http://localhost:8181"),
+    evaluate: vi.fn().mockResolvedValue({ allowed: true, violations: [] }),
+    saveResult: vi.fn().mockResolvedValue({
       id: "result-uuid-1",
       componentId: "comp-uuid-1",
       policyPath: "app/allow",
@@ -35,7 +37,7 @@ describe("OPA (e2e)", () => {
       createdAt: new Date(),
       updatedAt: new Date(),
     }),
-    listResults: jest.fn().mockResolvedValue([]),
+    listResults: vi.fn().mockResolvedValue([]),
   };
 
   beforeAll(async () => {
@@ -82,7 +84,7 @@ describe("OPA (e2e)", () => {
 
   describe("POST /api/v1/opa/evaluate", () => {
     it("returns 201 with evaluation result", async () => {
-      (mockOpaService.evaluate as jest.Mock).mockResolvedValueOnce({
+      (mockOpaService.evaluate as Mock).mockResolvedValueOnce({
         allowed: true,
         violations: [],
       });
@@ -100,7 +102,7 @@ describe("OPA (e2e)", () => {
     });
 
     it("returns 201 and persists result when componentId provided", async () => {
-      (mockOpaService.evaluate as jest.Mock).mockResolvedValueOnce({
+      (mockOpaService.evaluate as Mock).mockResolvedValueOnce({
         allowed: false,
         violations: ["missing label env"],
       });
@@ -136,7 +138,7 @@ describe("OPA (e2e)", () => {
 
   describe("GET /api/v1/opa/results/:componentId", () => {
     it("returns 200 with array of results", async () => {
-      (mockOpaService.listResults as jest.Mock).mockResolvedValueOnce([]);
+      (mockOpaService.listResults as Mock).mockResolvedValueOnce([]);
 
       const res = await request(app.getHttpServer())
         .get("/api/v1/opa/results/comp-uuid-1")

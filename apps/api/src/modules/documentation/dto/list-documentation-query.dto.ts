@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsUUID } from "class-validator";
-import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto";
+import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto.ts";
 
 export class ListDocumentationQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({

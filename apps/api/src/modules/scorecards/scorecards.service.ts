@@ -4,9 +4,9 @@ import { In, Repository } from "typeorm";
 import {
   ScorecardResult,
   ScorecardLevel,
-} from "./entities/scorecard-result.entity";
-import { ScorecardEvaluatorService } from "./scorecard-evaluator.service";
-import { Team } from "../teams/entities/team.entity";
+} from "./entities/scorecard-result.entity.ts";
+import { ScorecardEvaluatorService } from "./scorecard-evaluator.service.ts";
+import { Team } from "../teams/entities/team.entity.ts";
 
 /**
  * Extends ScorecardResult with component metadata fields populated by the

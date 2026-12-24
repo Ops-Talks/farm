@@ -10,7 +10,7 @@ import {
   Length,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { WidgetType } from "../entities/dashboard-widget.entity";
+import { WidgetType } from "../entities/dashboard-widget.entity.ts";
 
 /**
  * DTO for creating a new widget on a dashboard.

@@ -1,10 +1,12 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ExecutionContext } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { IstioController } from "./istio.controller";
-import { IstioService } from "./istio.service";
-import { IstioMetricsService } from "./istio-metrics.service";
-import { RolesGuard } from "../../common/guards/roles.guard";
+import { IstioController } from "./istio.controller.ts";
+import { IstioService } from "./istio.service.ts";
+import { IstioMetricsService } from "./istio-metrics.service.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -58,19 +60,19 @@ const fakeLatency = {
 // ---------------------------------------------------------------------------
 
 const mockIstioService = {
-  isIstioEnabled: jest.fn(),
-  getVirtualServices: jest.fn(),
-  getVirtualService: jest.fn(),
-  patchVirtualServiceWeights: jest.fn(),
-  getPeerAuthentications: jest.fn(),
-  getAuthorizationPolicies: jest.fn(),
-  buildTopology: jest.fn(),
+  isIstioEnabled: vi.fn(),
+  getVirtualServices: vi.fn(),
+  getVirtualService: vi.fn(),
+  patchVirtualServiceWeights: vi.fn(),
+  getPeerAuthentications: vi.fn(),
+  getAuthorizationPolicies: vi.fn(),
+  buildTopology: vi.fn(),
 };
 
 const mockIstioMetricsService = {
-  getServiceRps: jest.fn(),
-  getServiceErrorRate: jest.fn(),
-  getServiceLatency: jest.fn(),
+  getServiceRps: vi.fn(),
+  getServiceErrorRate: vi.fn(),
+  getServiceLatency: vi.fn(),
 };
 
 // ---------------------------------------------------------------------------
@@ -81,7 +83,7 @@ describe("IstioController", () => {
   let controller: IstioController;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [IstioController],
@@ -335,24 +337,24 @@ describe("IstioController", () => {
 
 describe("IstioController — additional branch coverage", () => {
   let controller: IstioController;
-  let mockIstioService: Record<string, jest.Mock>;
-  let mockIstioMetricsService: Record<string, jest.Mock>;
+  let mockIstioService: Record<string, Mock>;
+  let mockIstioMetricsService: Record<string, Mock>;
 
   beforeEach(async () => {
     mockIstioService = {
-      isIstioEnabled: jest.fn().mockResolvedValue(false),
-      getVirtualServices: jest.fn().mockResolvedValue([]),
-      getVirtualService: jest.fn().mockResolvedValue({}),
-      patchVirtualServiceWeights: jest.fn().mockResolvedValue(undefined),
-      getPeerAuthentications: jest.fn().mockResolvedValue([]),
-      getAuthorizationPolicies: jest.fn().mockResolvedValue([]),
-      buildTopology: jest.fn().mockResolvedValue([]),
+      isIstioEnabled: vi.fn().mockResolvedValue(false),
+      getVirtualServices: vi.fn().mockResolvedValue([]),
+      getVirtualService: vi.fn().mockResolvedValue({}),
+      patchVirtualServiceWeights: vi.fn().mockResolvedValue(undefined),
+      getPeerAuthentications: vi.fn().mockResolvedValue([]),
+      getAuthorizationPolicies: vi.fn().mockResolvedValue([]),
+      buildTopology: vi.fn().mockResolvedValue([]),
     };
 
     mockIstioMetricsService = {
-      getServiceRps: jest.fn().mockResolvedValue({ data: [] }),
-      getServiceErrorRate: jest.fn().mockResolvedValue({ data: [] }),
-      getServiceLatency: jest
+      getServiceRps: vi.fn().mockResolvedValue({ data: [] }),
+      getServiceErrorRate: vi.fn().mockResolvedValue({ data: [] }),
+      getServiceLatency: vi
         .fn()
         .mockResolvedValue({ p50: [], p95: [], p99: [] }),
     };
@@ -366,7 +368,7 @@ describe("IstioController — additional branch coverage", () => {
     }).compile();
 
     controller = module.get<IstioController>(IstioController);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("listVirtualServices — namespace ?? 'default' branch", () => {

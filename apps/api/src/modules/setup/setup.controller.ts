@@ -6,8 +6,8 @@ import {
   ApiResponse,
   ApiParam,
 } from "@nestjs/swagger";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { SetupService, SetupChecklistItem } from "./setup.service";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { SetupService, SetupChecklistItem } from "./setup.service.ts";
 
 /**
  * Controller exposing the admin setup checklist endpoints.

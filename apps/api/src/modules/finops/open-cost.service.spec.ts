@@ -1,27 +1,29 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { ConfigService } from "@nestjs/config";
-import { OpenCostService } from "./open-cost.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { OpenCostService } from "./open-cost.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { of } from "rxjs";
 
 describe("OpenCostService", () => {
   let service: OpenCostService;
   let mockHttpService: {
-    get: jest.Mock;
-    post: jest.Mock;
-    put: jest.Mock;
-    delete: jest.Mock;
-    patch: jest.Mock;
+    get: Mock;
+    post: Mock;
+    put: Mock;
+    delete: Mock;
+    patch: Mock;
   };
 
   beforeEach(async () => {
     mockHttpService = {
-      get: jest.fn(),
-      post: jest.fn(),
-      put: jest.fn(),
-      delete: jest.fn(),
-      patch: jest.fn(),
+      get: vi.fn(),
+      post: vi.fn(),
+      put: vi.fn(),
+      delete: vi.fn(),
+      patch: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -31,7 +33,7 @@ describe("OpenCostService", () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn((key: string, defaultVal?: string) => {
+            get: vi.fn((key: string, defaultVal?: string) => {
               if (key === "OPENCOST_URL") return "http://opencost.test:9090";
               return defaultVal ?? "";
             }),
@@ -39,7 +41,7 @@ describe("OpenCostService", () => {
         },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
       ],
     }).compile();

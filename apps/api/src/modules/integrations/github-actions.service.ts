@@ -6,10 +6,10 @@ import {
 } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
-import { IntegrationCredentialService } from "./integration-credential.service";
-import { IntegrationType } from "./entities/integration-credential.entity";
-import { translateHttpError } from "./http-error";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { IntegrationType } from "./entities/integration-credential.entity.ts";
+import { translateHttpError } from "./http-error.ts";
 
 export interface GitHubActionsWorkflowRun {
   id: number;

@@ -1,11 +1,13 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { CloudResourceService } from "./cloud-resource.service";
-import { AwsService } from "./aws/aws.service";
-import { GcpService } from "./gcp/gcp.service";
-import { AzureService } from "./azure/azure.service";
-import { CloudResource } from "./interfaces/cloud-resource.interface";
-import { IntegrationCredentialService } from "../integrations/integration-credential.service";
-import { IntegrationType } from "../integrations/entities/integration-credential.entity";
+import { CloudResourceService } from "./cloud-resource.service.ts";
+import { AwsService } from "./aws/aws.service.ts";
+import { GcpService } from "./gcp/gcp.service.ts";
+import { AzureService } from "./azure/azure.service.ts";
+import { CloudResource } from "./interfaces/cloud-resource.interface.ts";
+import { IntegrationCredentialService } from "../integrations/integration-credential.service.ts";
+import { IntegrationType } from "../integrations/entities/integration-credential.entity.ts";
 
 const ORG_ID = "org-uuid-resource";
 
@@ -23,22 +25,22 @@ const makeResource = (
 });
 
 const mockAwsService = {
-  discoverResources: jest.fn(),
-  getMonthlyCost: jest.fn(),
-  resolveSecret: jest.fn(),
+  discoverResources: vi.fn(),
+  getMonthlyCost: vi.fn(),
+  resolveSecret: vi.fn(),
 };
 const mockGcpService = {
-  discoverResources: jest.fn(),
-  getMonthlyCost: jest.fn(),
-  resolveSecret: jest.fn(),
+  discoverResources: vi.fn(),
+  getMonthlyCost: vi.fn(),
+  resolveSecret: vi.fn(),
 };
 const mockAzureService = {
-  discoverResources: jest.fn(),
-  getMonthlyCost: jest.fn(),
-  resolveSecret: jest.fn(),
+  discoverResources: vi.fn(),
+  getMonthlyCost: vi.fn(),
+  resolveSecret: vi.fn(),
 };
 const mockCredentialService = {
-  findByType: jest.fn(),
+  findByType: vi.fn(),
 };
 
 describe("CloudResourceService", () => {
@@ -62,7 +64,7 @@ describe("CloudResourceService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -275,7 +277,7 @@ describe("CloudResourceService — without optional providers", () => {
         CloudResourceService,
         {
           provide: IntegrationCredentialService,
-          useValue: { findByType: jest.fn().mockResolvedValue(null) },
+          useValue: { findByType: vi.fn().mockResolvedValue(null) },
         },
         // No AWS, GCP, or Azure providers — all optional
       ],
@@ -357,30 +359,30 @@ describe("CloudResourceService — without optional providers", () => {
 describe("CloudResourceService — cost with rejected providers", () => {
   let service: CloudResourceService;
   let mockAwsService: {
-    getMonthlyCost: jest.Mock;
-    discoverResources: jest.Mock;
+    getMonthlyCost: Mock;
+    discoverResources: Mock;
   };
   let mockGcpService: {
-    getMonthlyCost: jest.Mock;
-    discoverResources: jest.Mock;
+    getMonthlyCost: Mock;
+    discoverResources: Mock;
   };
   let mockAzureService: {
-    getMonthlyCost: jest.Mock;
-    discoverResources: jest.Mock;
+    getMonthlyCost: Mock;
+    discoverResources: Mock;
   };
 
   beforeEach(async () => {
     mockAwsService = {
-      getMonthlyCost: jest.fn(),
-      discoverResources: jest.fn(),
+      getMonthlyCost: vi.fn(),
+      discoverResources: vi.fn(),
     };
     mockGcpService = {
-      getMonthlyCost: jest.fn(),
-      discoverResources: jest.fn(),
+      getMonthlyCost: vi.fn(),
+      discoverResources: vi.fn(),
     };
     mockAzureService = {
-      getMonthlyCost: jest.fn(),
-      discoverResources: jest.fn(),
+      getMonthlyCost: vi.fn(),
+      discoverResources: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -388,7 +390,7 @@ describe("CloudResourceService — cost with rejected providers", () => {
         CloudResourceService,
         {
           provide: IntegrationCredentialService,
-          useValue: { findByType: jest.fn().mockResolvedValue(null) },
+          useValue: { findByType: vi.fn().mockResolvedValue(null) },
         },
         { provide: AwsService, useValue: mockAwsService },
         { provide: GcpService, useValue: mockGcpService },

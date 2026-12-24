@@ -15,12 +15,12 @@ import {
   ApiParam,
   ApiQuery,
 } from "@nestjs/swagger";
-import { JwtAuthGuard } from "../guards/jwt-auth.guard";
-import { RolesGuard } from "../guards/roles.guard";
-import { Roles } from "../decorators/roles.decorator";
-import { ErrorResponseDto } from "../dto/error-response.dto";
-import { ObservabilityService } from "./observability.service";
-import { ObservabilitySummaryDto } from "./dto/observability-summary.dto";
+import { JwtAuthGuard } from "../guards/jwt-auth.guard.ts";
+import { RolesGuard } from "../guards/roles.guard.ts";
+import { Roles } from "../decorators/roles.decorator.ts";
+import { ErrorResponseDto } from "../dto/error-response.dto.ts";
+import { ObservabilityService } from "./observability.service.ts";
+import { ObservabilitySummaryDto } from "./dto/observability-summary.dto.ts";
 
 /**
  * Controller for application observability data.

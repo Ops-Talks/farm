@@ -1,12 +1,14 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
-import { KeycloakOidcService } from "../keycloak-oidc.service";
-import { AuthService } from "../auth.service";
+import { KeycloakOidcService } from "../keycloak-oidc.service.ts";
+import { AuthService } from "../auth.service.ts";
 import {
   IntegrationCredential,
   IntegrationType,
-} from "../../integrations/entities/integration-credential.entity";
+} from "../../integrations/entities/integration-credential.entity.ts";
 import * as crypto from "crypto";
 
 /**
@@ -35,17 +37,17 @@ const mockCredentialPayload = {
 
 describe("KeycloakOidcService", () => {
   let service: KeycloakOidcService;
-  let mockCredentialRepo: Record<string, jest.Mock>;
-  let mockAuthService: Record<string, jest.Mock>;
-  let mockConfigService: { get: jest.Mock };
+  let mockCredentialRepo: Record<string, Mock>;
+  let mockAuthService: Record<string, Mock>;
+  let mockConfigService: { get: Mock };
 
   beforeEach(async () => {
     mockCredentialRepo = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     mockAuthService = {
-      findOrCreateOAuthUser: jest.fn().mockResolvedValue({
+      findOrCreateOAuthUser: vi.fn().mockResolvedValue({
         user: { id: "user-1", email: "alice@example.com" },
         token: "jwt-token",
         refreshToken: "refresh-token",
@@ -53,7 +55,7 @@ describe("KeycloakOidcService", () => {
     };
 
     mockConfigService = {
-      get: jest.fn((key: string) => {
+      get: vi.fn((key: string) => {
         if (key === "auth.jwtSecret") return JWT_SECRET;
         if (key === "app.url") return "http://localhost:3000";
         if (key === "port") return 3000;
@@ -188,7 +190,7 @@ describe("KeycloakOidcService", () => {
       done: (err: Error | null, user?: unknown) => void,
     ) => void;
 
-    const doneMock = jest.fn();
+    const doneMock = vi.fn();
     const profile: Record<string, unknown> = {
       id: "keycloak-user-123",
       emails: [{ value: "alice@example.com" }],
@@ -245,7 +247,7 @@ describe("KeycloakOidcService", () => {
       done: (err: Error | null, user?: unknown) => void,
     ) => void;
 
-    const doneMock = jest.fn();
+    const doneMock = vi.fn();
     const profile: Record<string, unknown> = {
       id: "keycloak-user-err",
       emails: [{ value: "error@example.com" }],

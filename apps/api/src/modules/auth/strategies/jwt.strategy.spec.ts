@@ -1,6 +1,7 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
-import { JwtStrategy } from "./jwt.strategy";
+import { JwtStrategy } from "./jwt.strategy.ts";
 
 describe("JwtStrategy", () => {
   let strategy: JwtStrategy;
@@ -12,7 +13,7 @@ describe("JwtStrategy", () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn().mockReturnValue("test-secret"),
+            get: vi.fn().mockReturnValue("test-secret"),
           },
         },
       ],
@@ -68,7 +69,7 @@ describe("JwtStrategy — fallback secret", () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn().mockReturnValue(undefined),
+            get: vi.fn().mockReturnValue(undefined),
           },
         },
       ],

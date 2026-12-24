@@ -6,8 +6,8 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { KedaBinding } from "./entities/keda-binding.entity";
-import { CreateKedaBindingDto } from "./dto/create-keda-binding.dto";
+import { KedaBinding } from "./entities/keda-binding.entity.ts";
+import { CreateKedaBindingDto } from "./dto/create-keda-binding.dto.ts";
 
 /**
  * Service for managing KEDA ScaledObject-to-component bindings.

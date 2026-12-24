@@ -1,11 +1,12 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import {
   GcpCloudRunExecutor,
   GcpCloudRunDeployConfig,
-} from "./gcp-cloud-run.executor";
-import { GcpService } from "../gcp/gcp.service";
+} from "./gcp-cloud-run.executor.ts";
+import { GcpService } from "../gcp/gcp.service.ts";
 
-const mockGcpService = { deployToCloudRun: jest.fn() };
+const mockGcpService = { deployToCloudRun: vi.fn() };
 
 const BASE_CONFIG: GcpCloudRunDeployConfig = {
   engine: "gcp-cloud-run",
@@ -17,7 +18,7 @@ const BASE_CONFIG: GcpCloudRunDeployConfig = {
 
 describe("GcpCloudRunExecutor", () => {
   let executor: GcpCloudRunExecutor;
-  const logFn = jest.fn();
+  const logFn = vi.fn();
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -31,7 +32,7 @@ describe("GcpCloudRunExecutor", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

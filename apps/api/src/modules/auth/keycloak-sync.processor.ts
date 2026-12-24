@@ -1,12 +1,12 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
 import {
   KeycloakSyncService,
   KeycloakSyncJobData,
   KeycloakSyncResult,
-} from "./keycloak-sync.service";
+} from "./keycloak-sync.service.ts";
 
 /**
  * BullMQ processor that executes Keycloak group synchronization jobs.

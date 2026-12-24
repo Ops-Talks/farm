@@ -3,10 +3,11 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import KeyvRedis from "@keyv/redis";
 import { CacheModule } from "@nestjs/cache-manager";
-import { DatabaseModule } from "../../common/database/database.module";
-import { SnakeNamingStrategy } from "../../common/database/snake-naming.strategy";
-import { QueuesModule } from "../../common/queues/queues.module";
-import { join } from "path";
+import { DatabaseModule } from "../../common/database/database.module.ts";
+import { SnakeNamingStrategy } from "../../common/database/snake-naming.strategy.ts";
+import { QueuesModule } from "../../common/queues/queues.module.ts";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 @Global()
 @Module({})
@@ -38,7 +39,12 @@ export class DataInfraModule {
               synchronize,
               dropSchema: synchronize,
               autoLoadEntities: true,
-              migrations: [join(__dirname, "../../migrations/*.{ts,js}")],
+              migrations: [
+                join(
+                  dirname(fileURLToPath(import.meta.url)),
+                  "../../migrations/*.{ts,js}",
+                ),
+              ],
               migrationsRun: false,
               extra: {
                 max: configService.get<number>("database.poolSize") ?? 10,

@@ -1,11 +1,13 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Job } from "bullmq";
-import { KeycloakSyncProcessor } from "./keycloak-sync.processor";
+import { KeycloakSyncProcessor } from "./keycloak-sync.processor.ts";
 import {
   KeycloakSyncService,
   KeycloakSyncJobData,
   KeycloakSyncResult,
-} from "./keycloak-sync.service";
+} from "./keycloak-sync.service.ts";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -32,11 +34,11 @@ function buildResult(
 
 describe("KeycloakSyncProcessor", () => {
   let processor: KeycloakSyncProcessor;
-  let mockKeycloakSyncService: { syncOrgGroups: jest.Mock };
+  let mockKeycloakSyncService: { syncOrgGroups: Mock };
 
   beforeEach(async () => {
     mockKeycloakSyncService = {
-      syncOrgGroups: jest.fn().mockResolvedValue(buildResult()),
+      syncOrgGroups: vi.fn().mockResolvedValue(buildResult()),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -49,7 +51,7 @@ describe("KeycloakSyncProcessor", () => {
     processor = module.get<KeycloakSyncProcessor>(KeycloakSyncProcessor);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(processor).toBeDefined();

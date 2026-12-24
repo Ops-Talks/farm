@@ -24,21 +24,21 @@ import {
   ApiQuery,
 } from "@nestjs/swagger";
 import { Request } from "express";
-import { ServiceTemplateService } from "./service-template.service";
-import { ScaffoldService } from "./scaffold.service";
-import { CreateServiceTemplateDto } from "./dto/create-service-template.dto";
-import { UpdateServiceTemplateDto } from "./dto/update-service-template.dto";
-import { ListTemplatesQueryDto } from "./dto/list-templates-query.dto";
-import { CreateScaffoldRequestDto } from "./dto/scaffold-request.dto";
-import { DryRunRequestDto } from "./dto/dry-run-request.dto";
-import { DryRunResultDto } from "./dto/dry-run-result.dto";
-import { PreviewQueryDto } from "./dto/preview-query.dto";
-import { ServiceTemplate } from "./entities/service-template.entity";
-import { ScaffoldRequest } from "./entities/scaffold-request.entity";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
+import { ServiceTemplateService } from "./service-template.service.ts";
+import { ScaffoldService } from "./scaffold.service.ts";
+import { CreateServiceTemplateDto } from "./dto/create-service-template.dto.ts";
+import { UpdateServiceTemplateDto } from "./dto/update-service-template.dto.ts";
+import { ListTemplatesQueryDto } from "./dto/list-templates-query.dto.ts";
+import { CreateScaffoldRequestDto } from "./dto/scaffold-request.dto.ts";
+import { DryRunRequestDto } from "./dto/dry-run-request.dto.ts";
+import { DryRunResultDto } from "./dto/dry-run-result.dto.ts";
+import { PreviewQueryDto } from "./dto/preview-query.dto.ts";
+import { ServiceTemplate } from "./entities/service-template.entity.ts";
+import { ScaffoldRequest } from "./entities/scaffold-request.entity.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
 
 /**
  * Controller for managing service templates and triggering scaffold

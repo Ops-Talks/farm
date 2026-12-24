@@ -1,31 +1,34 @@
-jest.mock("child_process", () => ({ spawnSync: jest.fn() }));
-jest.mock("fs", () => ({
-  ...jest.requireActual<typeof import("fs")>("fs"),
-  existsSync: jest.fn(),
-  readFileSync: jest.fn(),
-  mkdtempSync: jest.fn().mockReturnValue("/tmp/farm-iac-sync-test"),
-  rmSync: jest.fn(),
-}));
+import { vi } from "vitest";
+import type { Mock, MockedFunction } from "vitest";
+vi.mock("child_process", () => ({ spawnSync: vi.fn() }));
+vi.mock("fs", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("fs")>();
+  return {
+    ...actual,
+    existsSync: vi.fn(),
+    readFileSync: vi.fn(),
+    mkdtempSync: vi.fn().mockReturnValue("/tmp/farm-iac-sync-test"),
+    rmSync: vi.fn(),
+  };
+});
 import {
   parseVariables,
   parseOutputs,
   IacModuleSyncService,
-} from "./iac-module-sync.service";
+} from "./iac-module-sync.service.ts";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import {
   IacModule as IacModuleEntity,
   IacProvider,
-} from "./entities/iac-module.entity";
-import { IacModuleVersion } from "./entities/iac-module-version.entity";
+} from "./entities/iac-module.entity.ts";
+import { IacModuleVersion } from "./entities/iac-module-version.entity.ts";
 import { spawnSync } from "child_process";
 import { existsSync, readFileSync } from "fs";
 
-const mockSpawnSync = spawnSync as jest.MockedFunction<typeof spawnSync>;
-const mockExistsSync = existsSync as jest.MockedFunction<typeof existsSync>;
-const mockReadFileSync = readFileSync as jest.MockedFunction<
-  typeof readFileSync
->;
+const mockSpawnSync = spawnSync as MockedFunction<typeof spawnSync>;
+const mockExistsSync = existsSync as MockedFunction<typeof existsSync>;
+const mockReadFileSync = readFileSync as MockedFunction<typeof readFileSync>;
 
 // ---------------------------------------------------------------------------
 // HCL parser unit tests
@@ -182,8 +185,8 @@ output "igw_id" {
 
 describe("IacModuleSyncService", () => {
   let service: IacModuleSyncService;
-  let moduleRepo: Record<string, jest.Mock>;
-  let versionRepo: Record<string, jest.Mock>;
+  let moduleRepo: Record<string, Mock>;
+  let versionRepo: Record<string, Mock>;
 
   const mockModule: IacModuleEntity = {
     id: "module-uuid-1",
@@ -201,16 +204,16 @@ describe("IacModuleSyncService", () => {
 
   beforeEach(async () => {
     moduleRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      save: vi.fn(),
     };
 
     versionRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -227,7 +230,7 @@ describe("IacModuleSyncService", () => {
     service = module.get<IacModuleSyncService>(IacModuleSyncService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("resolveLatest", () => {
     it("returns the highest semver tag from a list", () => {
@@ -384,7 +387,7 @@ output "bucket_arn" {
 
   describe("sync", () => {
     it("returns zero new versions when no remote tags are found", async () => {
-      jest.spyOn(service, "listRemoteTags").mockReturnValue([]);
+      vi.spyOn(service, "listRemoteTags").mockReturnValue([]);
 
       const result = await service.sync(mockModule);
 
@@ -393,9 +396,7 @@ output "bucket_arn" {
     });
 
     it("skips tags that are already persisted", async () => {
-      jest
-        .spyOn(service, "listRemoteTags")
-        .mockReturnValue(["v1.0.0", "v2.0.0"]);
+      vi.spyOn(service, "listRemoteTags").mockReturnValue(["v1.0.0", "v2.0.0"]);
       versionRepo.find.mockResolvedValue([
         { version: "v1.0.0" },
         { version: "v2.0.0" },
@@ -408,10 +409,11 @@ output "bucket_arn" {
     });
 
     it("persists a new version and updates latestVersion", async () => {
-      jest.spyOn(service, "listRemoteTags").mockReturnValue(["v1.0.0"]);
-      jest
-        .spyOn(service, "cloneAndParse")
-        .mockReturnValue({ variables: [], outputs: [] });
+      vi.spyOn(service, "listRemoteTags").mockReturnValue(["v1.0.0"]);
+      vi.spyOn(service, "cloneAndParse").mockReturnValue({
+        variables: [],
+        outputs: [],
+      });
       versionRepo.find.mockResolvedValue([]);
       versionRepo.create.mockImplementation(
         (v: unknown) => v as IacModuleVersion,
@@ -444,10 +446,11 @@ output "bucket_arn" {
       const outs = [
         { name: "arn", description: "Resource ARN", value: "aws_resource.arn" },
       ];
-      jest.spyOn(service, "listRemoteTags").mockReturnValue(["v1.0.0"]);
-      jest
-        .spyOn(service, "cloneAndParse")
-        .mockReturnValue({ variables: vars, outputs: outs });
+      vi.spyOn(service, "listRemoteTags").mockReturnValue(["v1.0.0"]);
+      vi.spyOn(service, "cloneAndParse").mockReturnValue({
+        variables: vars,
+        outputs: outs,
+      });
       versionRepo.find.mockResolvedValue([]);
       versionRepo.create.mockImplementation(
         (v: unknown) => v as IacModuleVersion,
@@ -469,10 +472,11 @@ output "bucket_arn" {
 
     it("does not update module when latestVersion is already current", async () => {
       const moduleWithVersion = { ...mockModule, latestVersion: "v1.0.0" };
-      jest.spyOn(service, "listRemoteTags").mockReturnValue(["v1.0.0"]);
-      jest
-        .spyOn(service, "cloneAndParse")
-        .mockReturnValue({ variables: [], outputs: [] });
+      vi.spyOn(service, "listRemoteTags").mockReturnValue(["v1.0.0"]);
+      vi.spyOn(service, "cloneAndParse").mockReturnValue({
+        variables: [],
+        outputs: [],
+      });
       versionRepo.find.mockResolvedValue([]);
       versionRepo.create.mockImplementation(
         (v: unknown) => v as IacModuleVersion,
@@ -489,7 +493,7 @@ output "bucket_arn" {
       // reduces them it calls compareSemver, whose inner parse() accesses
       // parts[1] ?? 0 and parts[2] ?? 0 (line 305) — the nullish-coalescing
       // fallback that is otherwise dead code for full X.Y.Z tags.
-      jest.spyOn(service, "listRemoteTags").mockReturnValue(["v1", "v2"]);
+      vi.spyOn(service, "listRemoteTags").mockReturnValue(["v1", "v2"]);
       versionRepo.find.mockResolvedValue([]);
       versionRepo.create.mockImplementation(
         (v: unknown) => v as IacModuleVersion,

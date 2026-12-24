@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { KubernetesService } from "./kubernetes.service";
+import { KubernetesService } from "./kubernetes.service.ts";
 
 /**
  * Represents a mapped Gatekeeper ConstraintTemplate resource.

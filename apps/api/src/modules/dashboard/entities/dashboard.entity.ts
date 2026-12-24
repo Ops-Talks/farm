@@ -8,7 +8,7 @@ import {
   OneToMany,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { DashboardWidget } from "./dashboard-widget.entity";
+import { DashboardWidget } from "./dashboard-widget.entity.ts";
 
 /**
  * Visibility levels for dashboards.

@@ -1,12 +1,12 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, IsNull, Not, FindOptionsWhere } from "typeorm";
-import { TagPolicy } from "./entities/tag-policy.entity";
-import { ResourceViolation } from "./entities/resource-violation.entity";
-import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto";
-import { UpdateTagPolicyDto } from "./dto/update-tag-policy.dto";
-import { ListViolationsDto } from "./dto/list-violations.dto";
-import { ComplianceSummaryDto } from "./dto/compliance-summary.dto";
+import { TagPolicy } from "./entities/tag-policy.entity.ts";
+import { ResourceViolation } from "./entities/resource-violation.entity.ts";
+import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto.ts";
+import { UpdateTagPolicyDto } from "./dto/update-tag-policy.dto.ts";
+import { ListViolationsDto } from "./dto/list-violations.dto.ts";
+import { ComplianceSummaryDto } from "./dto/compliance-summary.dto.ts";
 
 /**
  * Data shape accepted by upsertViolation.

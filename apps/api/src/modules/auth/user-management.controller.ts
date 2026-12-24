@@ -30,12 +30,12 @@ import {
   ManagedUserView,
   UserListResult,
   UserManagementService,
-} from "./user-management.service";
-import { UpdateUserRoleDto } from "./dto/update-user-role.dto";
-import { SuspendUserDto } from "./dto/suspend-user.dto";
-import { AdminCreateUserDto } from "./dto/admin-create-user.dto";
-import { AuditLogService } from "../audit-log/audit-log.service";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
+} from "./user-management.service.ts";
+import { UpdateUserRoleDto } from "./dto/update-user-role.dto.ts";
+import { SuspendUserDto } from "./dto/suspend-user.dto.ts";
+import { AdminCreateUserDto } from "./dto/admin-create-user.dto.ts";
+import { AuditLogService } from "../audit-log/audit-log.service.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 interface AuthenticatedRequest extends ExpressRequest {
   user: { userId: string; username: string; roles: string[] };

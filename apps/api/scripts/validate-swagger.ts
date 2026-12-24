@@ -6,13 +6,13 @@
  *  2. Every controller route has @ApiResponse for 200/201/401/403
  *  3. Every request DTO body property has @ApiProperty with description
  *
- * Usage: npx ts-node --project tsconfig.scripts.json scripts/validate-swagger.ts
+ * Usage: npm run swagger:validate -w apps/api
  * Exit: 0 if all checks pass, 1 if violations found.
  */
 import { Test } from "@nestjs/testing";
 import { SwaggerModule } from "@nestjs/swagger";
-import { AppModule } from "../src/app.module";
-import { createSwaggerConfig } from "../src/common/swagger/swagger-config";
+import { AppModule } from "../src/app.module.ts";
+import { createSwaggerConfig } from "../src/common/swagger/swagger-config.ts";
 import { DataSource } from "typeorm";
 
 interface Violation {

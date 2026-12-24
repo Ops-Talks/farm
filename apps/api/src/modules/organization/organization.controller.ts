@@ -25,23 +25,26 @@ import {
   ApiQuery,
 } from "@nestjs/swagger";
 import { Request as ExpressRequest } from "express";
-import { OrganizationService } from "./organization.service";
-import { CreateOrganizationDto } from "./dto/create-organization.dto";
-import { UpdateOrganizationDto } from "./dto/update-organization.dto";
-import { AddMemberDto } from "./dto/add-member.dto";
-import { UpdateMemberRoleDto } from "./dto/update-member-role.dto";
-import { MemberResponseDto } from "./dto/member-response.dto";
-import { InviteMemberDto } from "./dto/invite-member.dto";
-import { InvitationResponseDto } from "./dto/invitation-response.dto";
-import { Organization } from "./entities/organization.entity";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PaginationQueryDto, PaginatedResponseDto } from "../../common/dto";
-import { OrgRolesGuard } from "../../common/guards/org-roles.guard";
-import { PermissionGuard } from "../../common/guards/permission.guard";
-import { OrgRoles } from "../../common/decorators/org-roles.decorator";
-import { RequiresPermission } from "../../common/decorators/requires-permission.decorator";
-import { Permission } from "../../common/rbac/permissions";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+import { OrganizationService } from "./organization.service.ts";
+import { CreateOrganizationDto } from "./dto/create-organization.dto.ts";
+import { UpdateOrganizationDto } from "./dto/update-organization.dto.ts";
+import { AddMemberDto } from "./dto/add-member.dto.ts";
+import { UpdateMemberRoleDto } from "./dto/update-member-role.dto.ts";
+import { MemberResponseDto } from "./dto/member-response.dto.ts";
+import { InviteMemberDto } from "./dto/invite-member.dto.ts";
+import { InvitationResponseDto } from "./dto/invitation-response.dto.ts";
+import { Organization } from "./entities/organization.entity.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import {
+  PaginationQueryDto,
+  PaginatedResponseDto,
+} from "../../common/dto/index.ts";
+import { OrgRolesGuard } from "../../common/guards/org-roles.guard.ts";
+import { PermissionGuard } from "../../common/guards/permission.guard.ts";
+import { OrgRoles } from "../../common/decorators/org-roles.decorator.ts";
+import { RequiresPermission } from "../../common/decorators/requires-permission.decorator.ts";
+import { Permission } from "../../common/rbac/permissions.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 interface AuthenticatedRequest extends ExpressRequest {
   user: {

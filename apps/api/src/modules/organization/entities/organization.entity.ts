@@ -8,7 +8,7 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { UserOrganization } from "./user-organization.entity";
+import { UserOrganization } from "./user-organization.entity.ts";
 
 /**
  * Represents a multi-tenant organization in the Farm system.

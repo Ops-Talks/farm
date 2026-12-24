@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { getQueueToken } from "@nestjs/bullmq";
@@ -7,19 +9,22 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { getToken } from "@willsoto/nestjs-prometheus";
-import { PipelinesService } from "./pipelines.service";
-import { Pipeline } from "./entities/pipeline.entity";
-import { PipelineRun, PipelineRunStatus } from "./entities/pipeline-run.entity";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { EventsGateway } from "../../common/events/events.gateway";
+import { PipelinesService } from "./pipelines.service.ts";
+import { Pipeline } from "./entities/pipeline.entity.ts";
+import {
+  PipelineRun,
+  PipelineRunStatus,
+} from "./entities/pipeline-run.entity.ts";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 
 describe("PipelinesService", () => {
   let service: PipelinesService;
-  let pipelineRepo: Record<string, jest.Mock>;
-  let runRepo: Record<string, jest.Mock>;
-  let executionQueue: Record<string, jest.Mock>;
-  let eventsGateway: Record<string, jest.Mock>;
-  let mockPipelineExecutionsCounter: { inc: jest.Mock };
+  let pipelineRepo: Record<string, Mock>;
+  let runRepo: Record<string, Mock>;
+  let executionQueue: Record<string, Mock>;
+  let eventsGateway: Record<string, Mock>;
+  let mockPipelineExecutionsCounter: { inc: Mock };
 
   const mockPipeline: Partial<Pipeline> = {
     id: "pipeline-uuid-1",
@@ -48,34 +53,34 @@ describe("PipelinesService", () => {
 
   beforeEach(async () => {
     pipelineRepo = {
-      findOne: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
-      remove: jest.fn(),
+      findOne: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
+      remove: vi.fn(),
     };
 
     runRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     executionQueue = {
-      add: jest.fn().mockResolvedValue({ id: "job-1" }),
-      getJob: jest.fn().mockResolvedValue(null),
+      add: vi.fn().mockResolvedValue({ id: "job-1" }),
+      getJob: vi.fn().mockResolvedValue(null),
     };
 
     eventsGateway = {
-      emitPipelineRunUpdated: jest.fn(),
-      emitPipelineLog: jest.fn(),
-      server: { emit: jest.fn() },
+      emitPipelineRunUpdated: vi.fn(),
+      emitPipelineLog: vi.fn(),
+      server: { emit: vi.fn() },
     };
 
-    mockPipelineExecutionsCounter = { inc: jest.fn() };
+    mockPipelineExecutionsCounter = { inc: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -959,8 +964,8 @@ describe("PipelinesService", () => {
 
 describe("PipelinesService — additional branches", () => {
   let service: PipelinesService;
-  let pipelineRepo: Record<string, jest.Mock>;
-  let runRepo: Record<string, jest.Mock>;
+  let pipelineRepo: Record<string, Mock>;
+  let runRepo: Record<string, Mock>;
 
   const mockPipeline: Partial<Pipeline> = {
     id: "pipeline-uuid-1",
@@ -988,20 +993,20 @@ describe("PipelinesService — additional branches", () => {
 
   beforeEach(async () => {
     pipelineRepo = {
-      findOne: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
-      remove: jest.fn(),
+      findOne: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
+      remove: vi.fn(),
     };
 
     runRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -1016,7 +1021,7 @@ describe("PipelinesService — additional branches", () => {
     service = module.get<PipelinesService>(PipelinesService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // -------------------------------------------------------------------------
   // create — with stages provided (exercises dto.stages ?? [])
@@ -1506,14 +1511,14 @@ describe("PipelinesService — additional branches", () => {
     });
 
     it("emits PIPELINE_STAGE_UPDATED via eventsGateway when a stage is updated", async () => {
-      const mockServerEmit = jest.fn();
+      const mockServerEmit = vi.fn();
       const mockEventsGateway = {
-        emitPipelineRunUpdated: jest.fn(),
+        emitPipelineRunUpdated: vi.fn(),
         server: { emit: mockServerEmit },
       };
       const mockRunRepo = {
-        find: jest.fn(),
-        save: jest.fn(),
+        find: vi.fn(),
+        save: vi.fn(),
       };
       const module: TestingModule = await Test.createTestingModule({
         providers: [
@@ -1521,10 +1526,10 @@ describe("PipelinesService — additional branches", () => {
           {
             provide: getRepositoryToken(Pipeline),
             useValue: {
-              findOne: jest.fn(),
-              findAndCount: jest.fn(),
-              create: jest.fn(),
-              save: jest.fn(),
+              findOne: vi.fn(),
+              findAndCount: vi.fn(),
+              create: vi.fn(),
+              save: vi.fn(),
             },
           },
           { provide: getRepositoryToken(PipelineRun), useValue: mockRunRepo },

@@ -6,15 +6,15 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { EventsGateway } from "../../common/events/events.gateway";
-import { FarmEvent } from "../../common/events/events.interfaces";
-import { ApiSpec } from "./entities/api-spec.entity";
-import { ApiConsumer } from "./entities/api-consumer.entity";
-import { ApiSpecStatus } from "./enums/api-spec-status.enum";
-import { CreateApiSpecDto } from "./dto/create-api-spec.dto";
-import { UpdateApiSpecDto } from "./dto/update-api-spec.dto";
-import { AddConsumerDto } from "./dto/add-consumer.dto";
-import { SpecDiffService, SpecDiffResult } from "./spec-diff.service";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
+import { FarmEvent } from "../../common/events/events.interfaces.ts";
+import { ApiSpec } from "./entities/api-spec.entity.ts";
+import { ApiConsumer } from "./entities/api-consumer.entity.ts";
+import { ApiSpecStatus } from "./enums/api-spec-status.enum.ts";
+import { CreateApiSpecDto } from "./dto/create-api-spec.dto.ts";
+import { UpdateApiSpecDto } from "./dto/update-api-spec.dto.ts";
+import { AddConsumerDto } from "./dto/add-consumer.dto.ts";
+import { SpecDiffService, SpecDiffResult } from "./spec-diff.service.ts";
 
 /**
  * Service responsible for managing API catalog entries, consumer registrations,

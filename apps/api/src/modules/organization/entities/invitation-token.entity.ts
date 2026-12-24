@@ -7,7 +7,7 @@ import {
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
 import { OrgRole } from "@farm/types";
-import { dateTransformer } from "../../../common/transformers/date.transformer";
+import { dateTransformer } from "../../../common/transformers/date.transformer.ts";
 
 /**
  * Status of an invitation token.

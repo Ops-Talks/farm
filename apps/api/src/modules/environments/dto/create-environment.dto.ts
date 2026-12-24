@@ -9,7 +9,7 @@ import {
   Min,
 } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
-import { EnvironmentType } from "../entities/environment.entity";
+import { EnvironmentType } from "../entities/environment.entity.ts";
 
 /**
  * Data Transfer Object for creating a new environment.

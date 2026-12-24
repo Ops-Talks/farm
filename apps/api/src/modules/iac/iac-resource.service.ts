@@ -9,11 +9,11 @@ import {
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ConfigService } from "@nestjs/config";
-import { IacStack } from "./entities/iac-stack.entity";
-import { IacResource } from "./entities/iac-resource.entity";
-import { IacResourceDependency } from "./entities/iac-resource-dependency.entity";
-import { IngestResourcesDto } from "./dto/ingest-resources.dto";
-import { ResourceMapDto } from "./dto/resource-map.dto";
+import { IacStack } from "./entities/iac-stack.entity.ts";
+import { IacResource } from "./entities/iac-resource.entity.ts";
+import { IacResourceDependency } from "./entities/iac-resource-dependency.entity.ts";
+import { IngestResourcesDto } from "./dto/ingest-resources.dto.ts";
+import { ResourceMapDto } from "./dto/resource-map.dto.ts";
 
 /**
  * Service responsible for IaC resource topology ingest and retrieval.

@@ -6,10 +6,10 @@ import {
 } from "@nestjs/common";
 import { GoogleAuth } from "google-auth-library";
 import axios from "axios";
-import { IntegrationCredentialService } from "../../integrations/integration-credential.service";
-import { IntegrationType } from "../../integrations/entities/integration-credential.entity";
-import { CloudResource } from "../interfaces/cloud-resource.interface";
-import { CloudCostEntry } from "../dto/cloud-cost.dto";
+import { IntegrationCredentialService } from "../../integrations/integration-credential.service.ts";
+import { IntegrationType } from "../../integrations/entities/integration-credential.entity.ts";
+import { CloudResource } from "../interfaces/cloud-resource.interface.ts";
+import { CloudCostEntry } from "../dto/cloud-cost.dto.ts";
 
 const ALLOWED_GCP_DOMAINS = [
   "cloudasset.googleapis.com",

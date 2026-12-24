@@ -1,15 +1,16 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { SearchService } from "./search.service";
-import { Component } from "../catalog/entities/component.entity";
-import { Team } from "../teams/entities/team.entity";
-import { Documentation } from "../documentation/entities/documentation.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { Pipeline } from "../pipelines/entities/pipeline.entity";
-import { ElasticsearchService } from "../elasticsearch/elasticsearch.service";
-import { SearchConfig } from "./entities/search-config.entity";
-import type { EsSearchResponse } from "../elasticsearch/elasticsearch.types";
-import type { AdvancedSearchQueryDto } from "./dto/advanced-search-query.dto";
+import { SearchService } from "./search.service.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { Documentation } from "../documentation/entities/documentation.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { Pipeline } from "../pipelines/entities/pipeline.entity.ts";
+import { ElasticsearchService } from "../elasticsearch/elasticsearch.service.ts";
+import { SearchConfig } from "./entities/search-config.entity.ts";
+import type { EsSearchResponse } from "../elasticsearch/elasticsearch.types.ts";
+import type { AdvancedSearchQueryDto } from "./dto/advanced-search-query.dto.ts";
 
 /**
  * Unit tests for SearchService.
@@ -18,29 +19,29 @@ describe("SearchService", () => {
   let service: SearchService;
 
   const createQb = (results: unknown[]) => ({
-    where: jest.fn().mockReturnThis(),
-    andWhere: jest.fn().mockReturnThis(),
-    limit: jest.fn().mockReturnThis(),
-    getMany: jest.fn().mockResolvedValue(results),
+    where: vi.fn().mockReturnThis(),
+    andWhere: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockReturnThis(),
+    getMany: vi.fn().mockResolvedValue(results),
   });
 
-  const mockComponentRepo = { createQueryBuilder: jest.fn() };
-  const mockTeamRepo = { createQueryBuilder: jest.fn() };
-  const mockDocRepo = { createQueryBuilder: jest.fn() };
-  const mockEnvRepo = { createQueryBuilder: jest.fn() };
-  const mockPipelineRepo = { createQueryBuilder: jest.fn() };
+  const mockComponentRepo = { createQueryBuilder: vi.fn() };
+  const mockTeamRepo = { createQueryBuilder: vi.fn() };
+  const mockDocRepo = { createQueryBuilder: vi.fn() };
+  const mockEnvRepo = { createQueryBuilder: vi.fn() };
+  const mockPipelineRepo = { createQueryBuilder: vi.fn() };
   const mockElasticsearchService = {
-    isEnabled: jest.fn(),
-    search: jest.fn(),
+    isEnabled: vi.fn(),
+    search: vi.fn(),
   };
   const mockSearchConfigRepo = {
-    findOne: jest.fn(),
-    create: jest.fn(),
-    save: jest.fn(),
+    findOne: vi.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     mockComponentRepo.createQueryBuilder.mockReturnValue(createQb([]));
     mockTeamRepo.createQueryBuilder.mockReturnValue(createQb([]));
@@ -75,7 +76,7 @@ describe("SearchService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -338,7 +339,7 @@ describe("SearchService", () => {
       mockComponentRepo.createQueryBuilder.mockReturnValue(
         (() => {
           const qb = createQb([]);
-          qb.getRawMany = jest.fn().mockRejectedValue(new Error("DB error"));
+          qb.getRawMany = vi.fn().mockRejectedValue(new Error("DB error"));
           return qb;
         })(),
       );

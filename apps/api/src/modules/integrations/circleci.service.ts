@@ -2,10 +2,10 @@ import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import * as crypto from "crypto";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
-import { IntegrationCredentialService } from "./integration-credential.service";
-import { IntegrationType } from "./entities/integration-credential.entity";
-import { translateHttpError } from "./http-error";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { IntegrationType } from "./entities/integration-credential.entity.ts";
+import { translateHttpError } from "./http-error.ts";
 
 /**
  * Minimal shape of a CircleCI pipeline object.

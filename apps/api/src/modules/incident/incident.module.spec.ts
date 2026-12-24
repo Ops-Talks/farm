@@ -1,4 +1,4 @@
-import { IncidentModule } from "./incident.module";
+import { IncidentModule } from "./incident.module.ts";
 
 describe("IncidentModule", () => {
   it("is defined as a NestJS module", () => {

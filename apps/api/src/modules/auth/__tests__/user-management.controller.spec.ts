@@ -1,9 +1,11 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException, ForbiddenException } from "@nestjs/common";
 import { OrgRole } from "@farm/types";
-import { UserManagementController } from "../user-management.controller";
-import { UserManagementService } from "../user-management.service";
-import { AuditLogService } from "../../audit-log/audit-log.service";
+import { UserManagementController } from "../user-management.controller.ts";
+import { UserManagementService } from "../user-management.service.ts";
+import { AuditLogService } from "../../audit-log/audit-log.service.ts";
 
 const mockUser = {
   userId: "admin-1",
@@ -28,24 +30,24 @@ const makeView = (overrides = {}) => ({
 
 describe("UserManagementController", () => {
   let controller: UserManagementController;
-  let svc: jest.Mocked<UserManagementService>;
-  let auditLog: jest.Mocked<AuditLogService>;
+  let svc: Mocked<UserManagementService>;
+  let auditLog: Mocked<AuditLogService>;
 
   beforeEach(async () => {
     svc = {
-      listUsers: jest.fn(),
-      getUser: jest.fn(),
-      updateRole: jest.fn(),
-      setSuspended: jest.fn(),
-      resetPassword: jest.fn(),
-      deleteUser: jest.fn(),
-      isPlatformAdmin: jest.fn(),
-      getAdminOrgIds: jest.fn(),
+      listUsers: vi.fn(),
+      getUser: vi.fn(),
+      updateRole: vi.fn(),
+      setSuspended: vi.fn(),
+      resetPassword: vi.fn(),
+      deleteUser: vi.fn(),
+      isPlatformAdmin: vi.fn(),
+      getAdminOrgIds: vi.fn(),
     };
 
     auditLog = {
-      findAll: jest.fn().mockResolvedValue([]),
-      log: jest.fn(),
+      findAll: vi.fn().mockResolvedValue([]),
+      log: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -59,7 +61,7 @@ describe("UserManagementController", () => {
     controller = module.get(UserManagementController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // ---------------------------------------------------------------------------
   // GET /users

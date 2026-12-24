@@ -19,17 +19,17 @@ import {
 } from "@nestjs/swagger";
 import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ConfigService } from "@nestjs/config";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { OrgRequired } from "../../common/decorators/org-required.decorator";
-import { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { Component } from "../catalog/entities/component.entity";
-import { ActualCost } from "./entities/actual-cost.entity";
-import { OpenCostService } from "./open-cost.service";
-import { Team } from "../teams/entities/team.entity";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { ActualCost } from "./entities/actual-cost.entity.ts";
+import { OpenCostService } from "./open-cost.service.ts";
+import { Team } from "../teams/entities/team.entity.ts";
 
 /**
  * REST endpoints for FinOps cost data: OpenCost actuals, history, and summaries.

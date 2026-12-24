@@ -1,15 +1,17 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { IntegrationsListenerService } from "./integrations-listener.service";
-import { WebhookService } from "./webhook.service";
-import { PipelinesService } from "../pipelines/pipelines.service";
+import { IntegrationsListenerService } from "./integrations-listener.service.ts";
+import { WebhookService } from "./webhook.service.ts";
+import { PipelinesService } from "../pipelines/pipelines.service.ts";
 
 describe("IntegrationsListenerService", () => {
   let service: IntegrationsListenerService;
-  let webhookService: { notify: jest.Mock };
+  let webhookService: { notify: Mock };
 
   beforeEach(async () => {
     webhookService = {
-      notify: jest.fn().mockResolvedValue(undefined),
+      notify: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -24,7 +26,7 @@ describe("IntegrationsListenerService", () => {
     );
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();
@@ -86,13 +88,13 @@ describe("IntegrationsListenerService", () => {
 
 describe("IntegrationsListenerService — with PipelinesService", () => {
   let service: IntegrationsListenerService;
-  let webhookService: { notify: jest.Mock };
-  let pipelinesService: { updateStageFromExternalEvent: jest.Mock };
+  let webhookService: { notify: Mock };
+  let pipelinesService: { updateStageFromExternalEvent: Mock };
 
   beforeEach(async () => {
-    webhookService = { notify: jest.fn().mockResolvedValue(undefined) };
+    webhookService = { notify: vi.fn().mockResolvedValue(undefined) };
     pipelinesService = {
-      updateStageFromExternalEvent: jest.fn().mockResolvedValue(undefined),
+      updateStageFromExternalEvent: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -108,7 +110,7 @@ describe("IntegrationsListenerService — with PipelinesService", () => {
     );
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("onCIBuildUpdated", () => {
     it("calls updateStageFromExternalEvent for a completed github-actions workflow_run", async () => {

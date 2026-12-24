@@ -1,4 +1,4 @@
-import { FeaturesModule } from "./features.module";
+import { FeaturesModule } from "./features.module.ts";
 
 /**
  * Minimal spec for FeaturesModule.

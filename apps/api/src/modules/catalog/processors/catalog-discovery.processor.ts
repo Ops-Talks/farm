@@ -1,7 +1,7 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { CatalogService } from "../catalog.service";
+import { CatalogService } from "../catalog.service.ts";
 
 export const CATALOG_DISCOVERY_QUEUE = "catalog-discovery";
 

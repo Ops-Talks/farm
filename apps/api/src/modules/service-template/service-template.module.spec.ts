@@ -1,5 +1,6 @@
-import { ServiceTemplateModule } from "./service-template.module";
-import { ServiceTemplateService } from "./service-template.service";
+import { vi } from "vitest";
+import { ServiceTemplateModule } from "./service-template.module.ts";
+import { ServiceTemplateService } from "./service-template.service.ts";
 
 describe("ServiceTemplateModule", () => {
   it("is defined as a NestJS module", () => {
@@ -9,7 +10,7 @@ describe("ServiceTemplateModule", () => {
   describe("OnModuleInit", () => {
     it("should call seedBuiltInTemplates on module init", async () => {
       const mockService = {
-        seedBuiltInTemplates: jest.fn().mockResolvedValue(undefined),
+        seedBuiltInTemplates: vi.fn().mockResolvedValue(undefined),
       };
 
       const moduleInstance = new ServiceTemplateModule(

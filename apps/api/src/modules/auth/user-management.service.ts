@@ -15,14 +15,14 @@ import { ConfigService } from "@nestjs/config";
 import { randomBytes } from "crypto";
 import * as bcrypt from "bcrypt";
 import { OrgRole } from "@farm/types";
-import { User } from "./entities/user.entity";
-import { PasswordReset } from "./entities/password-reset.entity";
-import { Organization } from "../organization/entities/organization.entity";
-import { UserOrganization } from "../organization/entities/user-organization.entity";
-import { AuditLogService } from "../audit-log/audit-log.service";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { NotificationJobData } from "../../common/queues/notification.processor";
-import { AdminCreateUserDto } from "./dto/admin-create-user.dto";
+import { User } from "./entities/user.entity.ts";
+import { PasswordReset } from "./entities/password-reset.entity.ts";
+import { Organization } from "../organization/entities/organization.entity.ts";
+import { UserOrganization } from "../organization/entities/user-organization.entity.ts";
+import { AuditLogService } from "../audit-log/audit-log.service.ts";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { NotificationJobData } from "../../common/queues/notification.processor.ts";
+import { AdminCreateUserDto } from "./dto/admin-create-user.dto.ts";
 
 const TEMP_PASSWORD_TTL_MS = 24 * 60 * 60 * 1000;
 

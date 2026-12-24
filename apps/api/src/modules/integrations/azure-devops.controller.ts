@@ -5,8 +5,8 @@ import {
   ApiOperation,
   ApiResponse,
 } from "@nestjs/swagger";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { AzureDevOpsService } from "./azure-devops.service";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { AzureDevOpsService } from "./azure-devops.service.ts";
 
 /**
  * Controller exposing Azure DevOps pipeline endpoints.

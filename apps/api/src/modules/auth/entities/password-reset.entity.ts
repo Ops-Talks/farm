@@ -5,7 +5,7 @@ import {
   CreateDateColumn,
   Index,
 } from "typeorm";
-import { dateTransformer } from "../../../common/transformers/date.transformer";
+import { dateTransformer } from "../../../common/transformers/date.transformer.ts";
 
 /**
  * Records a temporary password reset issued by a platform admin.

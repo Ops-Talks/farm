@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
-import { CircuitBreakerService } from "../circuit-breaker/circuit-breaker.service";
+import { CircuitBreakerService } from "../circuit-breaker/circuit-breaker.service.ts";
 import { AxiosRequestConfig, AxiosResponse } from "axios";
 import { Observable, from } from "rxjs";
 import { firstValueFrom } from "rxjs";

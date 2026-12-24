@@ -10,10 +10,10 @@ import {
   EnvironmentRequest,
   EnvironmentRequestStatus,
   EnvironmentType,
-} from "./entities/environment-request.entity";
-import { CreateEnvironmentRequestDto } from "./dto/create-environment-request.dto";
-import { UpdateEnvironmentRequestDto } from "./dto/update-environment-request.dto";
-import { ListEnvironmentRequestsQueryDto } from "./dto/list-environment-requests-query.dto";
+} from "./entities/environment-request.entity.ts";
+import { CreateEnvironmentRequestDto } from "./dto/create-environment-request.dto.ts";
+import { UpdateEnvironmentRequestDto } from "./dto/update-environment-request.dto.ts";
+import { ListEnvironmentRequestsQueryDto } from "./dto/list-environment-requests-query.dto.ts";
 
 /**
  * Service responsible for managing environment requests including

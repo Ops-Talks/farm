@@ -1,17 +1,18 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import {
   NotificationProcessor,
   NotificationJobData,
-} from "./notification.processor";
-import { EmailService } from "../email/email.service";
+} from "./notification.processor.ts";
+import { EmailService } from "../email/email.service.ts";
 import { Job } from "bullmq";
 
 describe("NotificationProcessor", () => {
   let processor: NotificationProcessor;
 
   const mockEmailService = {
-    sendMail: jest.fn().mockResolvedValue(true),
-    isEnabled: jest.fn().mockReturnValue(true),
+    sendMail: vi.fn().mockResolvedValue(true),
+    isEnabled: vi.fn().mockReturnValue(true),
   };
 
   beforeEach(async () => {
@@ -26,7 +27,7 @@ describe("NotificationProcessor", () => {
     }).compile();
 
     processor = module.get<NotificationProcessor>(NotificationProcessor);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

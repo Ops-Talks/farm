@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { DocumentationBuild } from "./entities/documentation-build.entity";
+import { DocumentationBuild } from "./entities/documentation-build.entity.ts";
 
 /**
  * Service responsible for creating and managing documentation build records.

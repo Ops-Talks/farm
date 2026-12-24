@@ -2,10 +2,10 @@ import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { OpaResult } from "./entities/opa-result.entity";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
-import { validateResponse } from "../../common/http/validate-response";
-import { OpaDataResponseDto } from "../../common/http/external-response.dto";
+import { OpaResult } from "./entities/opa-result.entity.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { validateResponse } from "../../common/http/validate-response.ts";
+import { OpaDataResponseDto } from "../../common/http/external-response.dto.ts";
 
 /**
  * Shape of the raw response body returned by the OPA /v1/data/:path endpoint.

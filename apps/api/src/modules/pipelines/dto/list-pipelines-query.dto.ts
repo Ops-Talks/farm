@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsUUID } from "class-validator";
-import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto";
+import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto.ts";
 
 /**
  * Query parameters for listing pipelines with optional organization and component filters.

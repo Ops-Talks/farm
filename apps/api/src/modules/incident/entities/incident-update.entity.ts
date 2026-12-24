@@ -8,8 +8,9 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { Incident } from "./incident.entity";
-import { IncidentStatus } from "./incident.enums";
+import { Incident } from "./incident.entity.ts";
+import { IncidentStatus } from "./incident.enums.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Represents a single timeline entry for an incident.
@@ -72,7 +73,7 @@ export class IncidentUpdate {
     onDelete: "CASCADE",
   })
   @JoinColumn({ name: "incident_id" })
-  incident: Incident;
+  incident: Relation<Incident>;
 
   @ApiProperty({
     example: "2024-06-15T10:05:00.000Z",

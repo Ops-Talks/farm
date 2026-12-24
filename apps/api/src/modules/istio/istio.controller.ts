@@ -18,11 +18,11 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import { IstioService } from "./istio.service";
-import { IstioMetricsService } from "./istio-metrics.service";
-import { PatchWeightsDto } from "./dto/patch-weights.dto";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { IstioService } from "./istio.service.ts";
+import { IstioMetricsService } from "./istio-metrics.service.ts";
+import { PatchWeightsDto } from "./dto/patch-weights.dto.ts";
 import {
   IstioAuthorizationPolicy,
   IstioLatency,
@@ -30,7 +30,7 @@ import {
   IstioTopologyEdge,
   IstioVirtualService,
   PrometheusRangeResult,
-} from "./interfaces/istio.interfaces";
+} from "./interfaces/istio.interfaces.ts";
 
 /**
  * Controller for Istio service mesh integration endpoints.

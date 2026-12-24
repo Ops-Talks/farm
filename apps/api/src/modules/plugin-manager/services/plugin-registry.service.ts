@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { PluginRegistryEntry } from "../entities/plugin-registry-entry.entity";
-import { PluginManifestV2 } from "../interfaces/plugin-manifest-v2.interface";
-import { PluginValidatorService } from "./plugin-validator.service";
+import { PluginRegistryEntry } from "../entities/plugin-registry-entry.entity.ts";
+import { PluginManifestV2 } from "../interfaces/plugin-manifest-v2.interface.ts";
+import { PluginValidatorService } from "./plugin-validator.service.ts";
 import { BadRequestException } from "@nestjs/common";
 
 /**

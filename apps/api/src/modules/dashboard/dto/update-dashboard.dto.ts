@@ -1,5 +1,5 @@
 import { PartialType } from "@nestjs/swagger";
-import { CreateDashboardDto } from "./create-dashboard.dto";
+import { CreateDashboardDto } from "./create-dashboard.dto.ts";
 
 /**
  * DTO for updating an existing dashboard.

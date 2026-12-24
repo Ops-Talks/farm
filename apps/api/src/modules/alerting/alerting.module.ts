@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { AlertingService } from "./alerting.service";
-import { AlertingController } from "./alerting.controller";
-import { AlertingRule } from "./entities/alerting-rule.entity";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { AlertingService } from "./alerting.service.ts";
+import { AlertingController } from "./alerting.controller.ts";
+import { AlertingRule } from "./entities/alerting-rule.entity.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Module for managing PromQL-based alerting rules.

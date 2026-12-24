@@ -2,10 +2,10 @@ import { Logger } from "@nestjs/common";
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Job } from "bullmq";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { DocumentationBuildService } from "./documentation-build.service";
-import { DocBuilderFactory } from "./builders/doc-builder.factory";
-import { MkDocsBuilder } from "./builders/mkdocs.builder";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { DocumentationBuildService } from "./documentation-build.service.ts";
+import { DocBuilderFactory } from "./builders/doc-builder.factory.ts";
+import { MkDocsBuilder } from "./builders/mkdocs.builder.ts";
 
 /**
  * Payload enqueued when a documentation build is triggered via webhook or API.

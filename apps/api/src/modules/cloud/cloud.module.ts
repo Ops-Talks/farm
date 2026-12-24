@@ -1,17 +1,17 @@
 import { Module } from "@nestjs/common";
-import { AwsService } from "./aws/aws.service";
-import { GcpService } from "./gcp/gcp.service";
-import { AzureService } from "./azure/azure.service";
-import { CloudResourceService } from "./cloud-resource.service";
-import { CloudCostService } from "./cloud-cost.service";
-import { CloudSecretsService } from "./cloud-secrets.service";
-import { CloudResourceController } from "./cloud-resource.controller";
-import { AwsEcsExecutor } from "./executors/aws-ecs.executor";
-import { AwsLambdaExecutor } from "./executors/aws-lambda.executor";
-import { GcpCloudRunExecutor } from "./executors/gcp-cloud-run.executor";
-import { AzureContainerAppsExecutor } from "./executors/azure-container-apps.executor";
-import { IntegrationsModule } from "../integrations/integrations.module";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { AwsService } from "./aws/aws.service.ts";
+import { GcpService } from "./gcp/gcp.service.ts";
+import { AzureService } from "./azure/azure.service.ts";
+import { CloudResourceService } from "./cloud-resource.service.ts";
+import { CloudCostService } from "./cloud-cost.service.ts";
+import { CloudSecretsService } from "./cloud-secrets.service.ts";
+import { CloudResourceController } from "./cloud-resource.controller.ts";
+import { AwsEcsExecutor } from "./executors/aws-ecs.executor.ts";
+import { AwsLambdaExecutor } from "./executors/aws-lambda.executor.ts";
+import { GcpCloudRunExecutor } from "./executors/gcp-cloud-run.executor.ts";
+import { AzureContainerAppsExecutor } from "./executors/azure-container-apps.executor.ts";
+import { IntegrationsModule } from "../integrations/integrations.module.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Feature module for cloud provider integrations.

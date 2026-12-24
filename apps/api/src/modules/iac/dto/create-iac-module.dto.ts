@@ -7,7 +7,7 @@ import {
   MaxLength,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IacEngine, IacProvider } from "../entities/iac-module.entity";
+import { IacEngine, IacProvider } from "../entities/iac-module.entity.ts";
 
 /**
  * Payload for creating a new IaC module catalog entry.

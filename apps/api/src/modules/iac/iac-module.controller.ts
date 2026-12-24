@@ -23,18 +23,18 @@ import {
   ApiParam,
   ApiQuery,
 } from "@nestjs/swagger";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { IacModuleService } from "./iac-module.service";
-import { IacModuleSyncService } from "./iac-module-sync.service";
-import { CreateIacModuleDto } from "./dto/create-iac-module.dto";
-import { UpdateIacModuleDto } from "./dto/update-iac-module.dto";
-import { LinkComponentDto } from "./dto/link-component.dto";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { IacModuleService } from "./iac-module.service.ts";
+import { IacModuleSyncService } from "./iac-module-sync.service.ts";
+import { CreateIacModuleDto } from "./dto/create-iac-module.dto.ts";
+import { UpdateIacModuleDto } from "./dto/update-iac-module.dto.ts";
+import { LinkComponentDto } from "./dto/link-component.dto.ts";
 import {
   IacModule,
   IacEngine,
   IacProvider,
-} from "./entities/iac-module.entity";
-import { IacModuleVersion } from "./entities/iac-module-version.entity";
+} from "./entities/iac-module.entity.ts";
+import { IacModuleVersion } from "./entities/iac-module-version.entity.ts";
 
 /**
  * REST controller for the IaC Module Catalog (FARM-E68).

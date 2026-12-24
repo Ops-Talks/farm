@@ -19,14 +19,14 @@ import {
   ApiBearerAuth,
   ApiQuery,
 } from "@nestjs/swagger";
-import { IntegrationCredentialService } from "./integration-credential.service";
-import { CreateIntegrationCredentialDto } from "./dto/create-integration-credential.dto";
-import { UpdateIntegrationCredentialDto } from "./dto/update-integration-credential.dto";
-import { IntegrationCredential } from "./entities/integration-credential.entity";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { CreateIntegrationCredentialDto } from "./dto/create-integration-credential.dto.ts";
+import { UpdateIntegrationCredentialDto } from "./dto/update-integration-credential.dto.ts";
+import { IntegrationCredential } from "./entities/integration-credential.entity.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 /**
  * Controller for managing integration credentials.

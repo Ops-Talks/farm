@@ -3,14 +3,14 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import * as zlib from "zlib";
 import { promisify } from "util";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
 import {
   Deployment,
   DeploymentStatus,
-} from "../environments/entities/deployment.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { HelmRelease } from "./helm-release.interface";
+} from "../environments/entities/deployment.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { HelmRelease } from "./helm-release.interface.ts";
 
 const gunzip = promisify(zlib.gunzip);
 

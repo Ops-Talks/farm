@@ -1,11 +1,11 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { AnalyticsController } from "./analytics.controller";
-import { AnalyticsService } from "./analytics.service";
-import { Component } from "../catalog/entities/component.entity";
-import { Deployment } from "../environments/entities/deployment.entity";
-import { AuditLog } from "../audit-log/entities/audit-log.entity";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { AnalyticsController } from "./analytics.controller.ts";
+import { AnalyticsService } from "./analytics.service.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Deployment } from "../environments/entities/deployment.entity.ts";
+import { AuditLog } from "../audit-log/entities/audit-log.entity.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Module for platform analytics including catalog health, DORA metrics,

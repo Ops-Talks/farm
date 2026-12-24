@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { SloService } from "./slo.service";
-import { SloCalculatorService } from "./slo-calculator.service";
-import { SloController } from "./slo.controller";
-import { Slo } from "./entities/slo.entity";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { SloService } from "./slo.service.ts";
+import { SloCalculatorService } from "./slo-calculator.service.ts";
+import { SloController } from "./slo.controller.ts";
+import { Slo } from "./entities/slo.entity.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Module for managing Service Level Objectives and error budget calculations.

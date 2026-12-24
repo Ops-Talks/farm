@@ -1,28 +1,29 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ForbiddenException } from "@nestjs/common";
-import { EnvironmentRequestController } from "./environment-request.controller";
-import { EnvironmentRequestService } from "./environment-request.service";
+import { EnvironmentRequestController } from "./environment-request.controller.ts";
+import { EnvironmentRequestService } from "./environment-request.service.ts";
 import {
   EnvironmentRequest,
   EnvironmentRequestStatus,
   EnvironmentType,
   EnvironmentTier,
-} from "./entities/environment-request.entity";
-import { CreateEnvironmentRequestDto } from "./dto/create-environment-request.dto";
-import { UpdateEnvironmentRequestDto } from "./dto/update-environment-request.dto";
-import { ListEnvironmentRequestsQueryDto } from "./dto/list-environment-requests-query.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+} from "./entities/environment-request.entity.ts";
+import { CreateEnvironmentRequestDto } from "./dto/create-environment-request.dto.ts";
+import { UpdateEnvironmentRequestDto } from "./dto/update-environment-request.dto.ts";
+import { ListEnvironmentRequestsQueryDto } from "./dto/list-environment-requests-query.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 const mockService = {
-  create: jest.fn(),
-  findAll: jest.fn(),
-  findOne: jest.fn(),
-  update: jest.fn(),
-  remove: jest.fn(),
-  approve: jest.fn(),
-  reject: jest.fn(),
-  expire: jest.fn(),
+  create: vi.fn(),
+  findAll: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  approve: vi.fn(),
+  reject: vi.fn(),
+  expire: vi.fn(),
 };
 
 describe("EnvironmentRequestController", () => {
@@ -69,7 +70,7 @@ describe("EnvironmentRequestController", () => {
     envService = module.get(EnvironmentRequestService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

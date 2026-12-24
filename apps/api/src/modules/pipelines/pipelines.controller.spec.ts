@@ -1,10 +1,11 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { BadRequestException } from "@nestjs/common";
-import { PipelinesController } from "./pipelines.controller";
-import { PipelinesService } from "./pipelines.service";
-import { PipelineRunStatus } from "./entities/pipeline-run.entity";
-import { PaginatedResponseDto } from "../../common/dto";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
+import { PipelinesController } from "./pipelines.controller.ts";
+import { PipelinesService } from "./pipelines.service.ts";
+import { PipelineRunStatus } from "./entities/pipeline-run.entity.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 
 describe("PipelinesController", () => {
   let controller: PipelinesController;
@@ -38,7 +39,7 @@ describe("PipelinesController", () => {
   const mockRequest = {
     user: { userId: "user-uuid-1" },
     organizationId: "org-uuid",
-  } as unknown as import("../../common/interfaces/request-with-org.interface").RequestWithOrg;
+  } as unknown as import("../../common/interfaces/request-with-org.interface.ts").RequestWithOrg;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -47,34 +48,34 @@ describe("PipelinesController", () => {
         {
           provide: PipelinesService,
           useValue: {
-            create: jest.fn().mockResolvedValue(mockPipeline),
-            findAll: jest.fn().mockResolvedValue([[mockPipeline], 1]),
-            findOne: jest.fn().mockResolvedValue(mockPipeline),
-            update: jest.fn().mockResolvedValue(mockPipeline),
-            remove: jest.fn().mockResolvedValue(undefined),
-            triggerRun: jest.fn().mockResolvedValue(mockRun),
-            findRuns: jest.fn().mockResolvedValue([[mockRun], 1]),
-            findRun: jest.fn().mockResolvedValue(mockRun),
-            approveRun: jest.fn().mockResolvedValue({
+            create: vi.fn().mockResolvedValue(mockPipeline),
+            findAll: vi.fn().mockResolvedValue([[mockPipeline], 1]),
+            findOne: vi.fn().mockResolvedValue(mockPipeline),
+            update: vi.fn().mockResolvedValue(mockPipeline),
+            remove: vi.fn().mockResolvedValue(undefined),
+            triggerRun: vi.fn().mockResolvedValue(mockRun),
+            findRuns: vi.fn().mockResolvedValue([[mockRun], 1]),
+            findRun: vi.fn().mockResolvedValue(mockRun),
+            approveRun: vi.fn().mockResolvedValue({
               ...mockRun,
               status: PipelineRunStatus.RUNNING,
             }),
-            rejectRun: jest.fn().mockResolvedValue({
+            rejectRun: vi.fn().mockResolvedValue({
               ...mockRun,
               status: PipelineRunStatus.FAILED,
             }),
-            cancelRun: jest.fn().mockResolvedValue({
+            cancelRun: vi.fn().mockResolvedValue({
               ...mockRun,
               status: PipelineRunStatus.CANCELLED,
             }),
-            getRunStats: jest.fn().mockResolvedValue({
+            getRunStats: vi.fn().mockResolvedValue({
               total: 0,
               byStatus: {},
               successRate: 0,
               avgDurationMs: null,
               lastRunAt: null,
             }),
-            compareRuns: jest
+            compareRuns: vi
               .fn()
               .mockResolvedValue({ runA: {}, runB: {}, stageDiff: [] }),
           },
@@ -272,7 +273,7 @@ describe("PipelinesController", () => {
         avgDurationMs: 30000,
         lastRunAt: new Date(),
       };
-      jest.spyOn(service, "getRunStats").mockResolvedValue(mockStats);
+      vi.spyOn(service, "getRunStats").mockResolvedValue(mockStats);
 
       const result = await controller.getRunStats("pipeline-uuid-1");
 
@@ -287,7 +288,7 @@ describe("PipelinesController", () => {
         runB: { id: "run-b", status: PipelineRunStatus.FAILED },
         stageDiff: [],
       };
-      jest.spyOn(service, "compareRuns").mockResolvedValue(mockComparison);
+      vi.spyOn(service, "compareRuns").mockResolvedValue(mockComparison);
 
       const result = await controller.compareRuns(
         "pipeline-uuid-1",
@@ -314,7 +315,7 @@ describe("PipelinesController", () => {
   describe("create — req.user missing (anonymous fallback)", () => {
     it("should use 'anonymous' when req.user is undefined", async () => {
       const requestWithNoUser =
-        {} as unknown as import("../../common/interfaces/request-with-org.interface").RequestWithOrg;
+        {} as unknown as import("../../common/interfaces/request-with-org.interface.ts").RequestWithOrg;
       await controller.create({ name: "new-pipeline" }, requestWithNoUser);
       expect(service.create).toHaveBeenCalledWith(
         { name: "new-pipeline" },
@@ -327,7 +328,7 @@ describe("PipelinesController", () => {
   describe("trigger — req.user missing (anonymous fallback)", () => {
     it("should use 'anonymous' when req.user is undefined", async () => {
       const requestWithNoUser =
-        {} as unknown as import("../../common/interfaces/request-with-org.interface").RequestWithOrg;
+        {} as unknown as import("../../common/interfaces/request-with-org.interface.ts").RequestWithOrg;
       await controller.trigger("pipeline-uuid-1", {}, requestWithNoUser);
       expect(service.triggerRun).toHaveBeenCalledWith(
         "pipeline-uuid-1",

@@ -1,4 +1,4 @@
-import { PluginMenuItem, PluginRouteContribution } from "./plugin.interface";
+import { PluginMenuItem, PluginRouteContribution } from "./plugin.interface.ts";
 
 /**
  * Manifest v2 schema for Farm plugins.

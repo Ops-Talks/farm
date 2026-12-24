@@ -8,10 +8,10 @@ import { Reflector } from "@nestjs/core";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Request } from "express";
-import { ORG_ROLES_KEY } from "../decorators/org-roles.decorator";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
+import { ORG_ROLES_KEY } from "../decorators/org-roles.decorator.ts";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 import { OrgRole } from "@farm/types";
-import type { RequestWithOrg } from "../interfaces/request-with-org.interface";
+import type { RequestWithOrg } from "../interfaces/request-with-org.interface.ts";
 
 type OrgRequest = Request & RequestWithOrg;
 

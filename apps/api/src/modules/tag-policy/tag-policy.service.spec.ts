@@ -1,12 +1,14 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
 import { IsNull, Not } from "typeorm";
-import { TagPolicyService } from "./tag-policy.service";
-import { TagPolicy } from "./entities/tag-policy.entity";
-import { ResourceViolation } from "./entities/resource-violation.entity";
-import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto";
-import { ListViolationsDto } from "./dto/list-violations.dto";
+import { TagPolicyService } from "./tag-policy.service.ts";
+import { TagPolicy } from "./entities/tag-policy.entity.ts";
+import { ResourceViolation } from "./entities/resource-violation.entity.ts";
+import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto.ts";
+import { ListViolationsDto } from "./dto/list-violations.dto.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -40,26 +42,26 @@ const mockViolation: ResourceViolation = {
 
 describe("TagPolicyService", () => {
   let service: TagPolicyService;
-  let policyRepo: Record<string, jest.Mock>;
-  let violationRepo: Record<string, jest.Mock>;
+  let policyRepo: Record<string, Mock>;
+  let violationRepo: Record<string, Mock>;
 
   beforeEach(async () => {
     policyRepo = {
-      find: jest.fn(),
-      findOne: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      remove: jest.fn(),
-      createQueryBuilder: jest.fn(),
+      find: vi.fn(),
+      findOne: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      remove: vi.fn(),
+      createQueryBuilder: vi.fn(),
     };
 
     violationRepo = {
-      find: jest.fn(),
-      findOne: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
+      find: vi.fn(),
+      findOne: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -76,7 +78,7 @@ describe("TagPolicyService", () => {
     service = module.get<TagPolicyService>(TagPolicyService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();
@@ -441,8 +443,8 @@ describe("TagPolicyService", () => {
   describe("findAllOrgIds", () => {
     it("should return distinct orgIds from the policy table", async () => {
       const qb = {
-        select: jest.fn().mockReturnThis(),
-        getRawMany: jest
+        select: vi.fn().mockReturnThis(),
+        getRawMany: vi
           .fn()
           .mockResolvedValue([{ orgId: "org-1" }, { orgId: "org-2" }]),
       };

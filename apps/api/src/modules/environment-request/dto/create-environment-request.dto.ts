@@ -13,7 +13,7 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import {
   EnvironmentType,
   EnvironmentTier,
-} from "../entities/environment-request.entity";
+} from "../entities/environment-request.entity.ts";
 
 /**
  * DTO for creating a new environment request.

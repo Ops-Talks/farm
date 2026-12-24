@@ -7,7 +7,7 @@ import {
   DescribeImageScanFindingsCommand,
   ImageDetail,
 } from "@aws-sdk/client-ecr";
-import { RegistryType } from "../enums/registry-type.enum";
+import { RegistryType } from "../enums/registry-type.enum.ts";
 import {
   IRegistryAdapter,
   RepositoryDto,
@@ -15,7 +15,7 @@ import {
   ManifestDto,
   ScanResultDto,
   VulnerabilityDto,
-} from "../interfaces/registry-adapter.interface";
+} from "../interfaces/registry-adapter.interface.ts";
 
 /**
  * Parsed ECR credentials from the registry.credentials config value.

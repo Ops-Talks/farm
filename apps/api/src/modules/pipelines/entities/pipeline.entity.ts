@@ -10,8 +10,9 @@ import {
   JoinColumn,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { PipelineRun } from "./pipeline-run.entity";
-import { Component } from "../../catalog/entities/component.entity";
+import { PipelineRun } from "./pipeline-run.entity.ts";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Configuration for delegating a stage to an external CI/CD backend.
@@ -172,7 +173,7 @@ export class Pipeline {
     eager: false,
   })
   @JoinColumn()
-  component: Component | null;
+  component: Relation<Component | null>;
 
   @OneToMany(() => PipelineRun, (run) => run.pipeline)
   runs: PipelineRun[];

@@ -1,31 +1,32 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { DashboardController } from "./dashboard.controller";
-import { DashboardService } from "./dashboard.service";
-import { WidgetService } from "./widget.service";
-import { Dashboard, DashboardVisibility } from "./entities/dashboard.entity";
+import { DashboardController } from "./dashboard.controller.ts";
+import { DashboardService } from "./dashboard.service.ts";
+import { WidgetService } from "./widget.service.ts";
+import { Dashboard, DashboardVisibility } from "./entities/dashboard.entity.ts";
 import {
   DashboardWidget,
   WidgetType,
-} from "./entities/dashboard-widget.entity";
-import { PaginatedResponseDto } from "../../common/dto";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
+} from "./entities/dashboard-widget.entity.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 
 const mockDashboardService = {
-  create: jest.fn(),
-  findAll: jest.fn(),
-  findOne: jest.fn(),
-  update: jest.fn(),
-  updateLayout: jest.fn(),
-  remove: jest.fn(),
+  create: vi.fn(),
+  findAll: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  updateLayout: vi.fn(),
+  remove: vi.fn(),
 };
 
 const mockWidgetService = {
-  create: jest.fn(),
-  findOne: jest.fn(),
-  update: jest.fn(),
-  remove: jest.fn(),
-  getWidgetData: jest.fn(),
+  create: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  getWidgetData: vi.fn(),
 };
 
 describe("DashboardController", () => {
@@ -74,7 +75,7 @@ describe("DashboardController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

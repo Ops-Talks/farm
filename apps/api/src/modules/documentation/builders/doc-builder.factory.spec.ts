@@ -1,23 +1,25 @@
-jest.mock("child_process", () => ({
-  execFile: jest.fn(),
+import { vi } from "vitest";
+import type { Mocked, MockedFunction } from "vitest";
+vi.mock("child_process", () => ({
+  execFile: vi.fn(),
 }));
-jest.mock("fs/promises", () => ({
-  readFile: jest.fn(),
-  readdir: jest.fn(),
-  rm: jest.fn(),
-  access: jest.fn(),
-  mkdir: jest.fn(),
-  mkdtemp: jest.fn(),
-  writeFile: jest.fn(),
+vi.mock("fs/promises", () => ({
+  readFile: vi.fn(),
+  readdir: vi.fn(),
+  rm: vi.fn(),
+  access: vi.fn(),
+  mkdir: vi.fn(),
+  mkdtemp: vi.fn(),
+  writeFile: vi.fn(),
 }));
 import { execFile } from "child_process";
 import * as fs from "fs/promises";
-import { DocBuilderFactory } from "./doc-builder.factory";
-import { MarkdownBuilder } from "./markdown.builder";
-import { MkDocsBuilder } from "./mkdocs.builder";
+import { DocBuilderFactory } from "./doc-builder.factory.ts";
+import { MarkdownBuilder } from "./markdown.builder.ts";
+import { MkDocsBuilder } from "./mkdocs.builder.ts";
 
-const mockedExecFile = execFile as jest.MockedFunction<typeof execFile>;
-const mockedFs = fs as jest.Mocked<typeof fs>;
+const mockedExecFile = execFile as MockedFunction<typeof execFile>;
+const mockedFs = fs as Mocked<typeof fs>;
 
 function mockExecFileSuccess(): void {
   mockedExecFile.mockImplementation(
@@ -37,7 +39,7 @@ describe("DocBuilderFactory", () => {
   const originalEnv = process.env.MKDOCS_ENABLED;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     delete process.env.MKDOCS_ENABLED;
   });
 
@@ -132,10 +134,10 @@ describe("DocBuilderFactory", () => {
     mockExecFileSuccess();
     mockedFs.rm.mockResolvedValue(undefined);
 
-    const mkdocsSpy = jest
+    const mkdocsSpy = vi
       .spyOn(MkDocsBuilder.prototype, "supports")
       .mockResolvedValueOnce(false);
-    const markdownSpy = jest
+    const markdownSpy = vi
       .spyOn(MarkdownBuilder.prototype, "supports")
       .mockResolvedValueOnce(false);
 

@@ -1,11 +1,13 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { FeaturesController } from "./features.controller";
-import { FeaturesService } from "./features.service";
-import { FeatureAvailabilityMap } from "./features.service";
+import { FeaturesController } from "./features.controller.ts";
+import { FeaturesService } from "./features.service.ts";
+import { FeatureAvailabilityMap } from "./features.service.ts";
 
 describe("FeaturesController", () => {
   let controller: FeaturesController;
-  let featuresService: jest.Mocked<Pick<FeaturesService, "getAvailability">>;
+  let featuresService: Mocked<Pick<FeaturesService, "getAvailability">>;
 
   const fullAvailability: FeatureAvailabilityMap = {
     kubernetes: { available: true },
@@ -18,7 +20,7 @@ describe("FeaturesController", () => {
 
   beforeEach(async () => {
     featuresService = {
-      getAvailability: jest.fn().mockResolvedValue(fullAvailability),
+      getAvailability: vi.fn().mockResolvedValue(fullAvailability),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -30,7 +32,7 @@ describe("FeaturesController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

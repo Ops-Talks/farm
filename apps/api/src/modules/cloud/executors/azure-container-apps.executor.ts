@@ -1,5 +1,5 @@
 import { Injectable, Logger, Optional } from "@nestjs/common";
-import { AzureService } from "../azure/azure.service";
+import { AzureService } from "../azure/azure.service.ts";
 
 /**
  * Configuration for an Azure Container Apps deploy stage in a pipeline.

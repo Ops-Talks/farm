@@ -9,7 +9,8 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { IacStack } from "./iac-stack.entity";
+import { IacStack } from "./iac-stack.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Allowed run types for an IaC operation.
@@ -59,7 +60,7 @@ export class IacRun {
 
   @ManyToOne(() => IacStack, (stack) => stack.runs, { onDelete: "CASCADE" })
   @JoinColumn({ name: "stack_id" })
-  stack: IacStack;
+  stack: Relation<IacStack>;
 
   @ApiProperty({
     example: "550e8400-e29b-41d4-a716-446655440010",

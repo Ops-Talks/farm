@@ -1,23 +1,25 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
 import { NotFoundException } from "@nestjs/common";
-import { IntegrationCredentialService } from "./integration-credential.service";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
 import {
   IntegrationCredential,
   IntegrationType,
-} from "./entities/integration-credential.entity";
-import { CreateIntegrationCredentialDto } from "./dto/create-integration-credential.dto";
-import { UpdateIntegrationCredentialDto } from "./dto/update-integration-credential.dto";
+} from "./entities/integration-credential.entity.ts";
+import { CreateIntegrationCredentialDto } from "./dto/create-integration-credential.dto.ts";
+import { UpdateIntegrationCredentialDto } from "./dto/update-integration-credential.dto.ts";
 
 describe("IntegrationCredentialService", () => {
   let service: IntegrationCredentialService;
   let mockRepo: {
-    create: jest.Mock;
-    save: jest.Mock;
-    find: jest.Mock;
-    findOne: jest.Mock;
-    remove: jest.Mock;
+    create: Mock;
+    save: Mock;
+    find: Mock;
+    findOne: Mock;
+    remove: Mock;
   };
 
   const ORG_ID = "550e8400-e29b-41d4-a716-446655440100";
@@ -40,11 +42,11 @@ describe("IntegrationCredentialService", () => {
 
   beforeEach(async () => {
     mockRepo = {
-      create: jest.fn(),
-      save: jest.fn(),
-      find: jest.fn(),
-      findOne: jest.fn(),
-      remove: jest.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      find: vi.fn(),
+      findOne: vi.fn(),
+      remove: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -73,7 +75,7 @@ describe("IntegrationCredentialService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

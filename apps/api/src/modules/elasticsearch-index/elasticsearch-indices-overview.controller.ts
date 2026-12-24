@@ -6,15 +6,15 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service.ts";
 import {
   ElasticsearchIndexStatsService,
   IndexStats,
-} from "./elasticsearch-index-stats.service";
+} from "./elasticsearch-index-stats.service.ts";
 
 /**
  * Per-index entry returned inside an {@link OverviewComponentGroup}.

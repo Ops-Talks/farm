@@ -1,16 +1,17 @@
+import { vi } from "vitest";
 import { ExecutionContext, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { LdapAuthGuard } from "./ldap-auth.guard";
+import { LdapAuthGuard } from "./ldap-auth.guard.ts";
 
 // Mock passport strategy to avoid real LDAP connection attempts.
-jest.mock("passport-ldapauth", () => {
+vi.mock("passport-ldapauth", () => {
   class MockLdapStrategy {}
   return MockLdapStrategy;
 });
 
 const buildConfigService = (ldapUrl: string | undefined) =>
   ({
-    get: jest.fn((key: string) => (key === "ldap.url" ? ldapUrl : undefined)),
+    get: vi.fn((key: string) => (key === "ldap.url" ? ldapUrl : undefined)),
   }) as unknown as ConfigService;
 
 const mockContext = {} as ExecutionContext;
@@ -39,7 +40,7 @@ describe("LdapAuthGuard", () => {
     const guard = new LdapAuthGuard(buildConfigService("ldap://localhost:389"));
 
     // Spy on the parent AuthGuard's canActivate — stub it to return true.
-    const superSpy = jest
+    const superSpy = vi
       .spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), "canActivate")
       .mockReturnValue(true);
 

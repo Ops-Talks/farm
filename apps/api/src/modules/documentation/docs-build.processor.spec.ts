@@ -1,12 +1,17 @@
-import { MkDocsBuilder } from "./builders/mkdocs.builder";
-import { DocBuilder } from "./builders/doc-builder.interface";
+import { vi } from "vitest";
+import type { Mock, Mocked } from "vitest";
+import { MkDocsBuilder } from "./builders/mkdocs.builder.ts";
+import { DocBuilder } from "./builders/doc-builder.interface.ts";
 import { Test, TestingModule } from "@nestjs/testing";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { Job } from "bullmq";
-import { DocsBuildProcessor, DocsBuildJobData } from "./docs-build.processor";
-import { DocumentationBuildService } from "./documentation-build.service";
-import { DocBuilderFactory } from "./builders/doc-builder.factory";
-import { DocumentationBuild } from "./entities/documentation-build.entity";
+import {
+  DocsBuildProcessor,
+  DocsBuildJobData,
+} from "./docs-build.processor.ts";
+import { DocumentationBuildService } from "./documentation-build.service.ts";
+import { DocBuilderFactory } from "./builders/doc-builder.factory.ts";
+import { DocumentationBuild } from "./entities/documentation-build.entity.ts";
 
 const makeBuild = (
   overrides: Partial<DocumentationBuild> = {},
@@ -29,17 +34,17 @@ const makeJob = (data: DocsBuildJobData): Job<DocsBuildJobData> =>
 
 describe("DocsBuildProcessor", () => {
   let processor: DocsBuildProcessor;
-  let buildService: jest.Mocked<
+  let buildService: Mocked<
     Pick<DocumentationBuildService, "create" | "updateStatus">
   >;
-  let eventEmitter: { emit: jest.Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
     buildService = {
-      create: jest.fn(),
-      updateStatus: jest.fn(),
+      create: vi.fn(),
+      updateStatus: vi.fn(),
     };
-    eventEmitter = { emit: jest.fn() };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -52,7 +57,7 @@ describe("DocsBuildProcessor", () => {
     processor = module.get<DocsBuildProcessor>(DocsBuildProcessor);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("creates a build record, resolves the correct builder, and marks it ready on success", async () => {
     const build = makeBuild();
@@ -60,14 +65,14 @@ describe("DocsBuildProcessor", () => {
     buildService.updateStatus.mockResolvedValue(makeBuild({ status: "ready" }));
 
     const mockBuilder: DocBuilder = {
-      supports: jest.fn().mockReturnValue(true),
-      build: jest.fn().mockResolvedValue({
+      supports: vi.fn().mockReturnValue(true),
+      build: vi.fn().mockResolvedValue({
         status: "ready",
         artifactsPath: "/artifacts/acme/main",
         buildLog: "Build completed successfully",
       }),
     };
-    jest.spyOn(DocBuilderFactory, "resolve").mockResolvedValue(mockBuilder);
+    vi.spyOn(DocBuilderFactory, "resolve").mockResolvedValue(mockBuilder);
 
     const job = makeJob({
       repoUrl: "https://github.com/acme/docs.git",
@@ -113,13 +118,13 @@ describe("DocsBuildProcessor", () => {
     );
 
     const mockBuilder: DocBuilder = {
-      supports: jest.fn().mockReturnValue(true),
-      build: jest.fn().mockResolvedValue({
+      supports: vi.fn().mockReturnValue(true),
+      build: vi.fn().mockResolvedValue({
         status: "failed",
         buildLog: "mkdocs command not found",
       }),
     };
-    jest.spyOn(DocBuilderFactory, "resolve").mockResolvedValue(mockBuilder);
+    vi.spyOn(DocBuilderFactory, "resolve").mockResolvedValue(mockBuilder);
 
     const job = makeJob({
       repoUrl: "https://github.com/acme/docs.git",
@@ -146,14 +151,14 @@ describe("DocsBuildProcessor", () => {
     buildService.updateStatus.mockResolvedValue(makeBuild({ status: "ready" }));
 
     const mockBuilder: DocBuilder = {
-      supports: jest.fn().mockReturnValue(true),
-      build: jest.fn().mockResolvedValue({
+      supports: vi.fn().mockReturnValue(true),
+      build: vi.fn().mockResolvedValue({
         status: "ready",
         artifactsPath: "/artifacts/acme/main",
         buildLog: "ok",
       }),
     };
-    jest.spyOn(DocBuilderFactory, "resolve").mockResolvedValue(mockBuilder);
+    vi.spyOn(DocBuilderFactory, "resolve").mockResolvedValue(mockBuilder);
 
     const job = makeJob({
       repoUrl: "https://github.com/acme/docs.git",
@@ -176,9 +181,9 @@ describe("DocsBuildProcessor", () => {
       makeBuild({ status: "failed" }),
     );
 
-    jest
-      .spyOn(DocBuilderFactory, "resolve")
-      .mockRejectedValue(new Error("git clone failed"));
+    vi.spyOn(DocBuilderFactory, "resolve").mockRejectedValue(
+      new Error("git clone failed"),
+    );
 
     const job = makeJob({
       repoUrl: "https://github.com/acme/docs.git",
@@ -206,8 +211,7 @@ describe("DocsBuildProcessor", () => {
       makeBuild({ status: "failed" }),
     );
 
-    jest
-      .spyOn(DocBuilderFactory, "resolve")
+    vi.spyOn(DocBuilderFactory, "resolve")
 
       .mockRejectedValue("plain string error");
 
@@ -236,10 +240,10 @@ describe("DocsBuildProcessor", () => {
     buildService.updateStatus.mockResolvedValue(makeBuild({ status: "ready" }));
 
     const mockBuilder: DocBuilder = {
-      supports: jest.fn().mockReturnValue(true),
-      build: jest.fn().mockResolvedValue({ status: "ready", buildLog: "" }),
+      supports: vi.fn().mockReturnValue(true),
+      build: vi.fn().mockResolvedValue({ status: "ready", buildLog: "" }),
     };
-    jest.spyOn(DocBuilderFactory, "resolve").mockResolvedValue(mockBuilder);
+    vi.spyOn(DocBuilderFactory, "resolve").mockResolvedValue(mockBuilder);
 
     const job = makeJob({
       repoUrl: "https://github.com/acme/docs.git",
@@ -265,7 +269,7 @@ describe("DocsBuildProcessor", () => {
     const mkdocsBuilder = Object.create(
       MkDocsBuilder.prototype,
     ) as MkDocsBuilder;
-    (mkdocsBuilder as unknown as { build: jest.Mock }).build = jest
+    (mkdocsBuilder as unknown as { build: Mock }).build = vi
       .fn()
       .mockResolvedValue({
         status: "ready",
@@ -273,7 +277,7 @@ describe("DocsBuildProcessor", () => {
         buildLog: "",
       });
 
-    jest.spyOn(DocBuilderFactory, "resolve").mockResolvedValue(mkdocsBuilder);
+    vi.spyOn(DocBuilderFactory, "resolve").mockResolvedValue(mkdocsBuilder);
 
     const job = makeJob({
       repoUrl: "https://github.com/acme/docs.git",

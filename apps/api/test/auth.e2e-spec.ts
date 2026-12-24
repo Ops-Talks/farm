@@ -3,8 +3,8 @@ import request from "supertest";
 import { App } from "supertest/types";
 import { Repository } from "typeorm";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { createE2EApp } from "./helpers/e2e-setup";
-import { User } from "../src/modules/auth/entities/user.entity";
+import { createE2EApp } from "./helpers/e2e-setup.ts";
+import { User } from "../src/modules/auth/entities/user.entity.ts";
 
 interface UserResponse {
   id: string;

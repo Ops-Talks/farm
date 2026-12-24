@@ -1,5 +1,7 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test } from "@nestjs/testing";
-import { DatabaseMetricsService } from "./database-metrics.service";
+import { DatabaseMetricsService } from "./database-metrics.service.ts";
 import { getDataSourceToken } from "@nestjs/typeorm";
 
 // @InjectMetric("db_pool_size") resolves to "PROM_METRIC_DB_POOL_SIZE"
@@ -9,12 +11,12 @@ const DB_POOL_WAITING_TOKEN = "PROM_METRIC_DB_POOL_WAITING";
 
 describe("DatabaseMetricsService", () => {
   let service: DatabaseMetricsService;
-  let mockPoolSizeGauge: { set: jest.Mock };
-  let mockPoolWaitingGauge: { set: jest.Mock };
+  let mockPoolSizeGauge: { set: Mock };
+  let mockPoolWaitingGauge: { set: Mock };
 
   async function buildModule(driver: Record<string, unknown>) {
-    mockPoolSizeGauge = { set: jest.fn() };
-    mockPoolWaitingGauge = { set: jest.fn() };
+    mockPoolSizeGauge = { set: vi.fn() };
+    mockPoolWaitingGauge = { set: vi.fn() };
 
     const module = await Test.createTestingModule({
       providers: [
@@ -78,7 +80,7 @@ describe("DatabaseMetricsService", () => {
       service = await buildModule({
         master: { totalCount: 5, idleCount: 3, waitingCount: 0 },
       });
-      const spy = jest.spyOn(service, "collectPoolMetrics");
+      const spy = vi.spyOn(service, "collectPoolMetrics");
 
       service.onApplicationBootstrap();
 

@@ -9,7 +9,8 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { Component } from "../../catalog/entities/component.entity";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Binds a Flux resource (Kustomization or HelmRelease) to a catalog component,
@@ -62,7 +63,7 @@ export class FluxBinding {
 
   @ManyToOne(() => Component, { onDelete: "CASCADE" })
   @JoinColumn({ name: "component_id" })
-  component: Component;
+  component: Relation<Component>;
 
   @ApiProperty({
     example: "2024-01-01T00:00:00Z",

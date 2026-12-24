@@ -1,11 +1,12 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import {
   AwsLambdaExecutor,
   AwsLambdaDeployConfig,
-} from "./aws-lambda.executor";
-import { AwsService } from "../aws/aws.service";
+} from "./aws-lambda.executor.ts";
+import { AwsService } from "../aws/aws.service.ts";
 
-const mockAwsService = { deployToLambda: jest.fn() };
+const mockAwsService = { deployToLambda: vi.fn() };
 
 const BASE_CONFIG: AwsLambdaDeployConfig = {
   engine: "aws-lambda",
@@ -16,7 +17,7 @@ const BASE_CONFIG: AwsLambdaDeployConfig = {
 
 describe("AwsLambdaExecutor", () => {
   let executor: AwsLambdaExecutor;
-  const logFn = jest.fn();
+  const logFn = vi.fn();
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -30,7 +31,7 @@ describe("AwsLambdaExecutor", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

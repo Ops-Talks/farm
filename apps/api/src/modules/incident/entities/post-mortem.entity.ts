@@ -9,7 +9,8 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { Incident } from "./incident.entity";
+import { Incident } from "./incident.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Represents a single action item within a post-mortem.
@@ -106,7 +107,7 @@ export class PostMortem {
 
   @OneToOne(() => Incident)
   @JoinColumn({ name: "incident_id" })
-  incident: Incident;
+  incident: Relation<Incident>;
 
   @ApiProperty({
     example: "2024-06-18T10:00:00.000Z",

@@ -1,12 +1,14 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { GitHubActionsController } from "./github-actions.controller";
-import { GitHubActionsService } from "./github-actions.service";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import type { GitHubActionsWorkflowRun } from "./github-actions.service";
+import { GitHubActionsController } from "./github-actions.controller.ts";
+import { GitHubActionsService } from "./github-actions.service.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import type { GitHubActionsWorkflowRun } from "./github-actions.service.ts";
 
 describe("GitHubActionsController", () => {
   let controller: GitHubActionsController;
-  let service: jest.Mocked<Pick<GitHubActionsService, "listWorkflowRuns">>;
+  let service: Mocked<Pick<GitHubActionsService, "listWorkflowRuns">>;
 
   const mockRuns: GitHubActionsWorkflowRun[] = [
     {
@@ -23,7 +25,7 @@ describe("GitHubActionsController", () => {
 
   beforeEach(async () => {
     service = {
-      listWorkflowRuns: jest.fn().mockResolvedValue(mockRuns),
+      listWorkflowRuns: vi.fn().mockResolvedValue(mockRuns),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -35,7 +37,7 @@ describe("GitHubActionsController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

@@ -1,7 +1,9 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { ArgumentsHost, HttpException, HttpStatus } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { QueryFailedError } from "typeorm";
-import { AllExceptionsFilter } from "./http-exception.filter";
+import { AllExceptionsFilter } from "./http-exception.filter.ts";
 
 interface ErrorResponseBody {
   statusCode: number;
@@ -20,7 +22,7 @@ function makeQueryFailedError(pgCode: string): QueryFailedError {
 
 describe("AllExceptionsFilter", () => {
   let filter: AllExceptionsFilter;
-  let mockResponse: Record<string, jest.Mock>;
+  let mockResponse: Record<string, Mock>;
   let mockRequest: Record<string, unknown>;
   let mockHost: ArgumentsHost;
 
@@ -39,8 +41,8 @@ describe("AllExceptionsFilter", () => {
     );
 
     mockResponse = {
-      status: jest.fn().mockReturnThis(),
-      json: jest.fn().mockReturnThis(),
+      status: vi.fn().mockReturnThis(),
+      json: vi.fn().mockReturnThis(),
     };
 
     mockRequest = {
@@ -49,7 +51,7 @@ describe("AllExceptionsFilter", () => {
     };
 
     mockHost = {
-      switchToHttp: jest.fn().mockReturnValue({
+      switchToHttp: vi.fn().mockReturnValue({
         getResponse: () => mockResponse,
         getRequest: () => mockRequest,
       }),
@@ -121,7 +123,6 @@ describe("AllExceptionsFilter", () => {
 
     filter.catch(exception, mockHost);
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     const jsonArg = mockResponse.json.mock.calls[0][0] as ErrorResponseBody;
     expect(jsonArg.timestamp).toBeDefined();
     expect(new Date(jsonArg.timestamp).getTime()).not.toBeNaN();
@@ -180,7 +181,6 @@ describe("AllExceptionsFilter", () => {
       mockRequest["requestId"] = "req-123";
       filter.catch(new HttpException("err", HttpStatus.BAD_REQUEST), mockHost);
 
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       const body = mockResponse.json.mock.calls[0][0] as Record<
         string,
         unknown
@@ -196,7 +196,6 @@ describe("AllExceptionsFilter", () => {
       mockRequest["requestId"] = "req-abc";
       filter.catch(new HttpException("err", HttpStatus.BAD_REQUEST), mockHost);
 
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       const body = mockResponse.json.mock.calls[0][0] as Record<
         string,
         unknown
@@ -212,7 +211,6 @@ describe("AllExceptionsFilter", () => {
       mockRequest["requestId"] = "req-xyz";
       filter.catch(new HttpException("err", HttpStatus.BAD_REQUEST), mockHost);
 
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       const body = mockResponse.json.mock.calls[0][0] as Record<
         string,
         unknown

@@ -1,12 +1,14 @@
-// jest.mock must appear before all imports so it registers before any require().
-jest.mock("bcrypt", () => ({
-  compare: jest.fn(),
-  hash: jest.fn().mockResolvedValue("hashed-token"),
+import { vi } from "vitest";
+import type { Mock } from "vitest";
+// vi.mock must appear before all imports so it registers before any imports.
+vi.mock("bcrypt", () => ({
+  compare: vi.fn(),
+  hash: vi.fn().mockResolvedValue("hashed-token"),
 }));
 import { Test, TestingModule } from "@nestjs/testing";
-import { AuthService } from "../auth.service";
+import { AuthService } from "../auth.service.ts";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { User } from "../entities/user.entity";
+import { User } from "../entities/user.entity.ts";
 import { JwtService } from "@nestjs/jwt";
 import * as bcrypt from "bcrypt";
 import {
@@ -15,20 +17,20 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
-import { LoginDto } from "../dto/login.dto";
-import { UpdateProfileDto, GenderEnum } from "../dto/update-profile.dto";
-import { ChangePasswordDto } from "../dto/change-password.dto";
+import { LoginDto } from "../dto/login.dto.ts";
+import { UpdateProfileDto, GenderEnum } from "../dto/update-profile.dto.ts";
+import { ChangePasswordDto } from "../dto/change-password.dto.ts";
 
 const mockUserRepo = {
-  findOne: jest.fn(),
-  create: jest.fn(),
-  save: jest.fn(),
-  find: jest.fn(),
-  update: jest.fn(),
+  findOne: vi.fn(),
+  create: vi.fn(),
+  save: vi.fn(),
+  find: vi.fn(),
+  update: vi.fn(),
 };
 
 const mockJwtService = {
-  sign: jest.fn().mockReturnValue("token"),
+  sign: vi.fn().mockReturnValue("token"),
 };
 
 describe("AuthService", () => {
@@ -52,9 +54,9 @@ describe("AuthService", () => {
   });
 
   afterEach(() => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
     mockJwtService.sign.mockReturnValue("token");
-    (bcrypt.hash as jest.Mock).mockResolvedValue("hashed-token");
+    (bcrypt.hash as Mock).mockResolvedValue("hashed-token");
   });
 
   it("should be defined", () => {
@@ -70,7 +72,7 @@ describe("AuthService", () => {
     };
     it("should return user, token, and refreshToken when credentials valid", async () => {
       repo.findOne.mockResolvedValue(user);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      (bcrypt.compare as Mock).mockResolvedValue(true);
       const loginDto: LoginDto = { username: "u", password: "p" };
       const result = await service.login(loginDto);
       expect(result.user).toEqual(user);
@@ -92,7 +94,7 @@ describe("AuthService", () => {
 
     it("should throw unauthorized if password invalid", async () => {
       repo.findOne.mockResolvedValue(user);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+      (bcrypt.compare as Mock).mockResolvedValue(false);
       await expect(
         service.login({ username: "u", password: "p" }),
       ).rejects.toBeInstanceOf(UnauthorizedException);
@@ -107,7 +109,7 @@ describe("AuthService", () => {
 
     it("should record lastLogin on successful login", async () => {
       repo.findOne.mockResolvedValue(user);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      (bcrypt.compare as Mock).mockResolvedValue(true);
       await service.login({ username: "u", password: "p" });
       const updateArgs = repo.update.mock.calls[0] as unknown[];
       const payload = updateArgs[1] as { lastLogin?: Date };
@@ -127,7 +129,7 @@ describe("AuthService", () => {
 
     it("should return new token and rotated refreshToken", async () => {
       repo.findOne.mockResolvedValue(user);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      (bcrypt.compare as Mock).mockResolvedValue(true);
 
       const result = await service.refresh("u", "valid-refresh-token");
 
@@ -159,7 +161,7 @@ describe("AuthService", () => {
 
     it("should invalidate refresh token on reuse attempt", async () => {
       repo.findOne.mockResolvedValue(user);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+      (bcrypt.compare as Mock).mockResolvedValue(false);
 
       await expect(
         service.refresh("u", "invalid-token"),
@@ -181,13 +183,13 @@ describe("AuthService", () => {
     };
     it("returns user when valid", async () => {
       repo.findOne.mockResolvedValue(user);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      (bcrypt.compare as Mock).mockResolvedValue(true);
       expect(await service.validateUser("u", "p")).toEqual(user);
     });
 
     it("returns null when invalid", async () => {
       repo.findOne.mockResolvedValue(user);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+      (bcrypt.compare as Mock).mockResolvedValue(false);
       expect(await service.validateUser("u", "p")).toBeNull();
     });
   });
@@ -285,7 +287,7 @@ describe("AuthService", () => {
 
     it("should change the password and clear the refresh token", async () => {
       repo.findOne.mockResolvedValue({ ...user });
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      (bcrypt.compare as Mock).mockResolvedValue(true);
       repo.save.mockResolvedValue({
         ...user,
         password: "NewPass1!",
@@ -332,7 +334,7 @@ describe("AuthService", () => {
 
     it("should throw UnauthorizedException when current password is wrong", async () => {
       repo.findOne.mockResolvedValue({ ...user });
-      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+      (bcrypt.compare as Mock).mockResolvedValue(false);
 
       const dto: ChangePasswordDto = {
         currentPassword: "WrongPass1!",

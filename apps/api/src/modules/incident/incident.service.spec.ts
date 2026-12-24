@@ -1,28 +1,30 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 // Import incident-update.entity before incident.entity so the circular
 // reference between the two files resolves the IncidentStatus enum before
 // the decorator in incident-update.entity.ts evaluates it.
-import { IncidentUpdate } from "./entities/incident-update.entity";
+import { IncidentUpdate } from "./entities/incident-update.entity.ts";
 
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
-import { IncidentService } from "./incident.service";
+import { IncidentService } from "./incident.service.ts";
 import {
   Incident,
   IncidentSeverity,
   IncidentStatus,
-} from "./entities/incident.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { EventsGateway } from "../../common/events/events.gateway";
+} from "./entities/incident.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 
 describe("IncidentService", () => {
   let service: IncidentService;
-  let mockIncidentRepo: Record<string, jest.Mock>;
-  let mockIncidentUpdateRepo: Record<string, jest.Mock>;
-  let mockComponentRepo: Record<string, jest.Mock>;
-  let mockEnvironmentRepo: Record<string, jest.Mock>;
-  let mockEventsGateway: Record<string, jest.Mock>;
+  let mockIncidentRepo: Record<string, Mock>;
+  let mockIncidentUpdateRepo: Record<string, Mock>;
+  let mockComponentRepo: Record<string, Mock>;
+  let mockEnvironmentRepo: Record<string, Mock>;
+  let mockEventsGateway: Record<string, Mock>;
 
   const mockIncident: Partial<Incident> = {
     id: "incident-uuid-1",
@@ -51,44 +53,44 @@ describe("IncidentService", () => {
   };
 
   const createQueryBuilderMock = () => {
-    const qb: Record<string, jest.Mock> = {
-      leftJoinAndSelect: jest.fn().mockReturnThis(),
-      andWhere: jest.fn().mockReturnThis(),
-      orderBy: jest.fn().mockReturnThis(),
-      skip: jest.fn().mockReturnThis(),
-      take: jest.fn().mockReturnThis(),
-      getManyAndCount: jest.fn().mockResolvedValue([[], 0]),
+    const qb: Record<string, Mock> = {
+      leftJoinAndSelect: vi.fn().mockReturnThis(),
+      andWhere: vi.fn().mockReturnThis(),
+      orderBy: vi.fn().mockReturnThis(),
+      skip: vi.fn().mockReturnThis(),
+      take: vi.fn().mockReturnThis(),
+      getManyAndCount: vi.fn().mockResolvedValue([[], 0]),
     };
     return qb;
   };
 
   beforeEach(async () => {
     mockIncidentRepo = {
-      create: jest.fn(),
-      save: jest.fn(),
-      findOne: jest.fn(),
-      merge: jest.fn(),
-      remove: jest.fn(),
-      findBy: jest.fn(),
-      createQueryBuilder: jest.fn().mockReturnValue(createQueryBuilderMock()),
+      create: vi.fn(),
+      save: vi.fn(),
+      findOne: vi.fn(),
+      merge: vi.fn(),
+      remove: vi.fn(),
+      findBy: vi.fn(),
+      createQueryBuilder: vi.fn().mockReturnValue(createQueryBuilderMock()),
     };
 
     mockIncidentUpdateRepo = {
-      create: jest.fn(),
-      save: jest.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     mockComponentRepo = {
-      findBy: jest.fn(),
+      findBy: vi.fn(),
     };
 
     mockEnvironmentRepo = {
-      findBy: jest.fn(),
+      findBy: vi.fn(),
     };
 
     mockEventsGateway = {
-      emitIncidentCreated: jest.fn(),
-      emitIncidentStatusChanged: jest.fn(),
+      emitIncidentCreated: vi.fn(),
+      emitIncidentStatusChanged: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -121,7 +123,7 @@ describe("IncidentService", () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe("create", () => {

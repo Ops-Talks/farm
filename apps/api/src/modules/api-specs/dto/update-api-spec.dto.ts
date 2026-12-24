@@ -1,6 +1,6 @@
 import { IsEnum, IsISO8601, IsOptional } from "class-validator";
 import { ApiPropertyOptional } from "@nestjs/swagger";
-import { ApiSpecStatus } from "../enums/api-spec-status.enum";
+import { ApiSpecStatus } from "../enums/api-spec-status.enum.ts";
 
 /**
  * Data transfer object for updating an existing API specification.

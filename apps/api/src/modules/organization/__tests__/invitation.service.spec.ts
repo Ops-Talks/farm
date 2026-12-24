@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { getRepositoryToken } from "@nestjs/typeorm";
@@ -7,25 +9,25 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { OrgRole } from "@farm/types";
-import { InvitationService } from "../invitation.service";
-import { InvitationToken } from "../entities/invitation-token.entity";
-import { Organization } from "../entities/organization.entity";
-import { UserOrganization } from "../entities/user-organization.entity";
-import { User } from "../../auth/entities/user.entity";
-import { AuditLogService } from "../../audit-log/audit-log.service";
+import { InvitationService } from "../invitation.service.ts";
+import { InvitationToken } from "../entities/invitation-token.entity.ts";
+import { Organization } from "../entities/organization.entity.ts";
+import { UserOrganization } from "../entities/user-organization.entity.ts";
+import { User } from "../../auth/entities/user.entity.ts";
+import { AuditLogService } from "../../audit-log/audit-log.service.ts";
 
 const repoMock = () => ({
-  findOne: jest.fn(),
-  find: jest.fn(),
-  save: jest.fn((e: { id?: string }) =>
+  findOne: vi.fn(),
+  find: vi.fn(),
+  save: vi.fn((e: { id?: string }) =>
     Promise.resolve({ id: e.id ?? "inv-1", ...e }),
   ),
-  create: jest.fn((data: Record<string, unknown>) => ({
+  create: vi.fn((data: Record<string, unknown>) => ({
     id: "inv-1",
     ...data,
   })),
-  delete: jest.fn().mockResolvedValue({ affected: 0 }),
-  count: jest.fn(),
+  delete: vi.fn().mockResolvedValue({ affected: 0 }),
+  count: vi.fn(),
 });
 
 describe("InvitationService", () => {
@@ -34,16 +36,16 @@ describe("InvitationService", () => {
   let orgs: ReturnType<typeof repoMock>;
   let userOrgs: ReturnType<typeof repoMock>;
   let users: ReturnType<typeof repoMock>;
-  let queue: { add: jest.Mock };
-  let auditLog: { log: jest.Mock };
+  let queue: { add: Mock };
+  let auditLog: { log: Mock };
 
   beforeEach(async () => {
     invitations = repoMock();
     orgs = repoMock();
     userOrgs = repoMock();
     users = repoMock();
-    queue = { add: jest.fn().mockResolvedValue(undefined) };
-    auditLog = { log: jest.fn().mockResolvedValue(undefined) };
+    queue = { add: vi.fn().mockResolvedValue(undefined) };
+    auditLog = { log: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -57,7 +59,7 @@ describe("InvitationService", () => {
         { provide: getRepositoryToken(User), useValue: users },
         {
           provide: ConfigService,
-          useValue: { get: jest.fn().mockReturnValue("http://app.test") },
+          useValue: { get: vi.fn().mockReturnValue("http://app.test") },
         },
         {
           provide: AuditLogService,
@@ -488,7 +490,7 @@ describe("InvitationService", () => {
           { provide: getRepositoryToken(User), useValue: users },
           {
             provide: ConfigService,
-            useValue: { get: jest.fn().mockReturnValue("http://app.test") },
+            useValue: { get: vi.fn().mockReturnValue("http://app.test") },
           },
           // AuditLogService and BullQueue_notifications intentionally omitted
         ],

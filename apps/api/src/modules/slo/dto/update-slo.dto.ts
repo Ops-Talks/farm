@@ -1,5 +1,5 @@
 import { PartialType } from "@nestjs/swagger";
-import { CreateSloDto } from "./create-slo.dto";
+import { CreateSloDto } from "./create-slo.dto.ts";
 
 /**
  * DTO for updating an existing Service Level Objective.

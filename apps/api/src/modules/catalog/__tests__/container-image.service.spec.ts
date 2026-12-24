@@ -1,15 +1,17 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
 import { SelectQueryBuilder } from "typeorm";
-import { CatalogService } from "../catalog.service";
+import { CatalogService } from "../catalog.service.ts";
 import {
   Component,
   ComponentKind,
   ComponentLifecycle,
-} from "../entities/component.entity";
-import { SetContainerImageDto } from "../dto/set-container-image.dto";
-import { RegistryService } from "../../registry/registry.service";
+} from "../entities/component.entity.ts";
+import { SetContainerImageDto } from "../dto/set-container-image.dto.ts";
+import { RegistryService } from "../../registry/registry.service.ts";
 
 describe("CatalogService — container image methods", () => {
   let service: CatalogService;
@@ -36,18 +38,18 @@ describe("CatalogService — container image methods", () => {
   };
 
   const mockQueryBuilder = {
-    where: jest.fn().mockReturnThis(),
-    getMany: jest.fn(),
+    where: vi.fn().mockReturnThis(),
+    getMany: vi.fn(),
   } as unknown as SelectQueryBuilder<Component>;
 
   const mockRepository = {
-    findOne: jest.fn(),
-    save: jest.fn(),
-    createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
+    findOne: vi.fn(),
+    save: vi.fn(),
+    createQueryBuilder: vi.fn().mockReturnValue(mockQueryBuilder),
   };
 
   const mockRegistryService = {
-    listTags: jest.fn(),
+    listTags: vi.fn(),
   };
 
   function buildModule(withRegistry: boolean): Promise<TestingModule> {
@@ -70,7 +72,7 @@ describe("CatalogService — container image methods", () => {
   }
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // ---------------------------------------------------------------------------
@@ -291,9 +293,7 @@ describe("CatalogService — container image methods", () => {
         },
       ];
 
-      (mockQueryBuilder.getMany as jest.Mock).mockResolvedValue(
-        componentsWithImage,
-      );
+      (mockQueryBuilder.getMany as Mock).mockResolvedValue(componentsWithImage);
 
       const result = await service.findAllWithContainerImage();
 
@@ -308,7 +308,7 @@ describe("CatalogService — container image methods", () => {
       const module = await buildModule(false);
       service = module.get<CatalogService>(CatalogService);
 
-      (mockQueryBuilder.getMany as jest.Mock).mockResolvedValue([]);
+      (mockQueryBuilder.getMany as Mock).mockResolvedValue([]);
 
       const result = await service.findAllWithContainerImage();
 

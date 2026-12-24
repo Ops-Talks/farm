@@ -1,12 +1,22 @@
+import { vi } from "vitest";
+import type { Mock, MockedClass } from "vitest";
 import { ConfigService } from "@nestjs/config";
-import { GatewayType } from "../enums/gateway-type.enum";
-import { HealthStatus } from "../enums/health-status.enum";
+import { GatewayType } from "../enums/gateway-type.enum.ts";
+import { HealthStatus } from "../enums/health-status.enum.ts";
 
 // Mock AWS SDK modules before importing the adapter.
-jest.mock("@aws-sdk/client-api-gateway");
-jest.mock("@aws-sdk/client-cloudwatch");
+vi.mock("@aws-sdk/client-api-gateway", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@aws-sdk/client-api-gateway")>();
+  return { ...actual, APIGatewayClient: vi.fn() };
+});
+vi.mock("@aws-sdk/client-cloudwatch", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@aws-sdk/client-cloudwatch")>();
+  return { ...actual, CloudWatchClient: vi.fn() };
+});
 
-import { AwsApiGatewayAdapter } from "../adapters/aws-api-gateway.adapter";
+import { AwsApiGatewayAdapter } from "../adapters/aws-api-gateway.adapter.ts";
 import {
   APIGatewayClient,
   GetRestApisCommand,
@@ -17,17 +27,13 @@ import {
   GetMetricStatisticsCommand,
 } from "@aws-sdk/client-cloudwatch";
 
-const MockAPIGatewayClient = (
-  jest.requireMock("@aws-sdk/client-api-gateway") as unknown as {
-    APIGatewayClient: jest.MockedClass<typeof APIGatewayClient>;
-  }
-).APIGatewayClient;
+const MockAPIGatewayClient = APIGatewayClient as unknown as MockedClass<
+  typeof APIGatewayClient
+>;
 
-const MockCloudWatchClient = (
-  jest.requireMock("@aws-sdk/client-cloudwatch") as unknown as {
-    CloudWatchClient: jest.MockedClass<typeof CloudWatchClient>;
-  }
-).CloudWatchClient;
+const MockCloudWatchClient = CloudWatchClient as unknown as MockedClass<
+  typeof CloudWatchClient
+>;
 
 /**
  * Builds a minimal ConfigService mock.
@@ -36,23 +42,23 @@ function buildConfigService(
   values: Record<string, string | boolean>,
 ): ConfigService {
   return {
-    get: jest.fn((key: string) => values[key] ?? ""),
+    get: vi.fn((key: string) => values[key] ?? ""),
   } as unknown as ConfigService;
 }
 
 describe("AwsApiGatewayAdapter", () => {
-  let apiGatewaySendMock: jest.Mock;
-  let cloudWatchSendMock: jest.Mock;
+  let apiGatewaySendMock: Mock;
+  let cloudWatchSendMock: Mock;
 
   beforeEach(() => {
-    apiGatewaySendMock = jest.fn();
-    cloudWatchSendMock = jest.fn();
+    apiGatewaySendMock = vi.fn();
+    cloudWatchSendMock = vi.fn();
 
     MockAPIGatewayClient.prototype.send = apiGatewaySendMock;
     MockCloudWatchClient.prototype.send = cloudWatchSendMock;
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should have type AWS", () => {
     const config = buildConfigService({ "gateway.aws.region": "us-east-1" });
@@ -318,7 +324,7 @@ describe("AwsApiGatewayAdapter", () => {
 
     it("should use undefined region fallback in URL when region config is absent", async () => {
       const undefinedConfig = {
-        get: jest.fn().mockReturnValue(undefined),
+        get: vi.fn().mockReturnValue(undefined),
       } as unknown as ConfigService;
       const adapter = new AwsApiGatewayAdapter(undefinedConfig);
 
@@ -373,7 +379,7 @@ describe("AwsApiGatewayAdapter", () => {
 
     it("should use undefined region fallback in catch block URL", async () => {
       const undefinedConfig = {
-        get: jest.fn().mockReturnValue(undefined),
+        get: vi.fn().mockReturnValue(undefined),
       } as unknown as ConfigService;
       const adapter = new AwsApiGatewayAdapter(undefinedConfig);
 
@@ -460,7 +466,7 @@ describe("AwsApiGatewayAdapter", () => {
   describe("constructor null-coalescing branches", () => {
     it("should default region to us-east-1 when region config is undefined", () => {
       const undefinedConfig = {
-        get: jest.fn().mockReturnValue(undefined),
+        get: vi.fn().mockReturnValue(undefined),
       } as unknown as ConfigService;
       const adapter = new AwsApiGatewayAdapter(undefinedConfig);
       expect(adapter.type).toBe(GatewayType.AWS);

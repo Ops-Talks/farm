@@ -16,8 +16,8 @@ const localPlugin = {
      * Warns on direct assignment to global.fetch or globalThis.fetch in test
      * files as a reminder to verify the capture-and-restore guard is in place.
      *
-     * jest.clearAllMocks() does NOT restore raw global variable assignments —
-     * only jest.fn() instances already tracked by Jest are reset. Without an
+     * vi.clearAllMocks() does NOT restore raw global variable assignments —
+     * only vi.fn() instances already tracked by Vitest are reset. Without an
      * explicit restore the mock leaks into every subsequent test in the process.
      *
      * The required guard — scoped to the relevant describe block:
@@ -41,7 +41,7 @@ const localPlugin = {
         messages: {
           noGlobalFetchAssignment:
             'Direct assignment to {{name}}.fetch is flagged as a reminder: ensure a beforeEach/afterEach capture-and-restore guard exists in the enclosing describe block. ' +
-            'jest.clearAllMocks() does not restore global variable assignments — without the guard this mock leaks into subsequent tests.',
+            'vi.clearAllMocks() does not restore global variable assignments — without the guard this mock leaks into subsequent tests.',
         },
         schema: [],
       },
@@ -137,9 +137,9 @@ export default tseslint.config(
     languageOptions: {
       globals: {
         ...globals.node,
-        ...globals.jest,
+        ...globals.vitest,
       },
-      sourceType: 'commonjs',
+      sourceType: 'module',
       parserOptions: {
         project: ['./tsconfig.json'],
         tsconfigRootDir: import.meta.dirname,

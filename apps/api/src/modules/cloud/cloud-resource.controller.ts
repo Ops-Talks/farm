@@ -18,13 +18,13 @@ import {
   ApiParam,
   ApiQuery,
 } from "@nestjs/swagger";
-import { CloudResourceService } from "./cloud-resource.service";
-import { CloudCostService } from "./cloud-cost.service";
-import { CloudSecretsService } from "./cloud-secrets.service";
-import { DiscoverResourcesDto } from "./dto/discover-resources.dto";
-import { CloudCostDto } from "./dto/cloud-cost.dto";
-import { ResolveSecretDto } from "./dto/resolve-secret.dto";
-import { CloudResource } from "./interfaces/cloud-resource.interface";
+import { CloudResourceService } from "./cloud-resource.service.ts";
+import { CloudCostService } from "./cloud-cost.service.ts";
+import { CloudSecretsService } from "./cloud-secrets.service.ts";
+import { DiscoverResourcesDto } from "./dto/discover-resources.dto.ts";
+import { CloudCostDto } from "./dto/cloud-cost.dto.ts";
+import { ResolveSecretDto } from "./dto/resolve-secret.dto.ts";
+import { CloudResource } from "./interfaces/cloud-resource.interface.ts";
 
 /**
  * Controller that exposes cloud resource discovery, cost, and secret

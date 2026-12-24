@@ -1,41 +1,43 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
-import { ThanosService } from "./thanos.service";
-import { KubernetesService } from "./kubernetes.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { ThanosService } from "./thanos.service.ts";
+import { KubernetesService } from "./kubernetes.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { HttpService } from "@nestjs/axios";
 import { of } from "rxjs";
 
 // ---------------------------------------------------------------------------
 // Shared mock objects
-// All jest.fn() references are cleared in beforeEach via jest.clearAllMocks().
+// All vi.fn() references are cleared in beforeEach via vi.clearAllMocks().
 // ---------------------------------------------------------------------------
 
 const mockCustomObjectsApi = {
-  listClusterCustomObject: jest.fn(),
-  listNamespacedCustomObject: jest.fn(),
+  listClusterCustomObject: vi.fn(),
+  listNamespacedCustomObject: vi.fn(),
 };
 
 const mockAppsV1Api = {
-  listDeploymentForAllNamespaces: jest.fn(),
-  listNamespacedDeployment: jest.fn(),
-  listStatefulSetForAllNamespaces: jest.fn(),
-  listNamespacedStatefulSet: jest.fn(),
+  listDeploymentForAllNamespaces: vi.fn(),
+  listNamespacedDeployment: vi.fn(),
+  listStatefulSetForAllNamespaces: vi.fn(),
+  listNamespacedStatefulSet: vi.fn(),
 };
 
 const mockCoreV1Api = {
-  listPodForAllNamespaces: jest.fn(),
-  listNamespacedPod: jest.fn(),
+  listPodForAllNamespaces: vi.fn(),
+  listNamespacedPod: vi.fn(),
 };
 
 const mockKubernetesService = {
-  getCustomObjectsApi: jest.fn(),
-  getAppsV1Api: jest.fn(),
-  getCoreV1Api: jest.fn(),
+  getCustomObjectsApi: vi.fn(),
+  getAppsV1Api: vi.fn(),
+  getCoreV1Api: vi.fn(),
 };
 
 const mockConfigService = {
-  get: jest.fn(),
+  get: vi.fn(),
 };
 
 // ---------------------------------------------------------------------------
@@ -106,10 +108,10 @@ function fakePod(overrides: {
 
 describe("ThanosService", () => {
   let service: ThanosService;
-  let httpService: { get: jest.Mock };
+  let httpService: { get: Mock };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     // Default: Kubernetes API is not available
     mockKubernetesService.getCustomObjectsApi.mockReturnValue(null);
@@ -124,16 +126,16 @@ describe("ThanosService", () => {
         { provide: ConfigService, useValue: mockConfigService },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
         {
           provide: HttpService,
           useValue: {
-            get: jest.fn(),
-            post: jest.fn(),
-            put: jest.fn(),
-            delete: jest.fn(),
-            patch: jest.fn(),
+            get: vi.fn(),
+            post: vi.fn(),
+            put: vi.fn(),
+            delete: vi.fn(),
+            patch: vi.fn(),
           },
         },
       ],

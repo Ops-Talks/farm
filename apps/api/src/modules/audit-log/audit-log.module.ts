@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { AuditLogService } from "./audit-log.service";
-import { AuditLogController } from "./audit-log.controller";
-import { AuditLog } from "./entities/audit-log.entity";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { AuditLogService } from "./audit-log.service.ts";
+import { AuditLogController } from "./audit-log.controller.ts";
+import { AuditLog } from "./entities/audit-log.entity.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 @Module({
   imports: [TypeOrmModule.forFeature([AuditLog])],

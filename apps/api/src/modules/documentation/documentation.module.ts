@@ -1,15 +1,15 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { BullModule } from "@nestjs/bullmq";
-import { DocumentationController } from "./documentation.controller";
-import { DocumentationService } from "./documentation.service";
-import { DocumentationBuildService } from "./documentation-build.service";
-import { Documentation } from "./entities/documentation.entity";
-import { DocumentationBuild } from "./entities/documentation-build.entity";
-import { DocsWebhookController } from "./docs-webhook.controller";
-import { DocsBuildProcessor } from "./docs-build.processor";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { DocumentationController } from "./documentation.controller.ts";
+import { DocumentationService } from "./documentation.service.ts";
+import { DocumentationBuildService } from "./documentation-build.service.ts";
+import { Documentation } from "./entities/documentation.entity.ts";
+import { DocumentationBuild } from "./entities/documentation-build.entity.ts";
+import { DocsWebhookController } from "./docs-webhook.controller.ts";
+import { DocsBuildProcessor } from "./docs-build.processor.ts";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 const isTest = process.env.NODE_ENV === "test";
 

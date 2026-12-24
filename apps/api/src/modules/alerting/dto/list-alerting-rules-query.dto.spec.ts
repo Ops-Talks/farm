@@ -1,5 +1,5 @@
 import { plainToInstance } from "class-transformer";
-import { ListAlertingRulesQueryDto } from "./list-alerting-rules-query.dto";
+import { ListAlertingRulesQueryDto } from "./list-alerting-rules-query.dto.ts";
 
 /**
  * Unit tests for ListAlertingRulesQueryDto transform branches.

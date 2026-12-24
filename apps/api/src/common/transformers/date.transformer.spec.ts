@@ -1,4 +1,4 @@
-import { dateTransformer } from "./date.transformer";
+import { dateTransformer } from "./date.transformer.ts";
 
 describe("dateTransformer", () => {
   describe("to()", () => {

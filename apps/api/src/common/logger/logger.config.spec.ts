@@ -1,4 +1,5 @@
-import { loggerConfigFactory } from "./logger.config";
+import { vi } from "vitest";
+import { loggerConfigFactory } from "./logger.config.ts";
 import * as otelApi from "@opentelemetry/api";
 
 describe("LoggerConfig", () => {
@@ -21,13 +22,13 @@ describe("LoggerConfig", () => {
 
 describe("LoggerConfig — traceIdFormat integration", () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it("should inject trace_id and span_id into a log entry when an active span exists", () => {
     const mockCtx = { traceId: "trace-id-123", spanId: "span-id-456" };
-    const mockSpan = { spanContext: jest.fn().mockReturnValue(mockCtx) };
-    jest.spyOn(otelApi.trace, "getActiveSpan").mockReturnValue(mockSpan);
+    const mockSpan = { spanContext: vi.fn().mockReturnValue(mockCtx) };
+    vi.spyOn(otelApi.trace, "getActiveSpan").mockReturnValue(mockSpan);
 
     // Build a production config that uses the traceIdFormat transport chain.
     const config = loggerConfigFactory("production", "info");
@@ -57,7 +58,7 @@ describe("LoggerConfig — traceIdFormat integration", () => {
   });
 
   it("should not inject trace context when no active span exists", () => {
-    jest.spyOn(otelApi.trace, "getActiveSpan").mockReturnValue(undefined);
+    vi.spyOn(otelApi.trace, "getActiveSpan").mockReturnValue(undefined);
 
     const config = loggerConfigFactory("production", "info");
     const consoleTransport = (

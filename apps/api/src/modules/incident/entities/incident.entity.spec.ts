@@ -1,8 +1,12 @@
 import { getMetadataArgsStorage } from "typeorm";
-import { Incident, IncidentSeverity, IncidentStatus } from "./incident.entity";
-import { Component } from "../../catalog/entities/component.entity";
-import { Environment } from "../../environments/entities/environment.entity";
-import { IncidentUpdate } from "./incident-update.entity";
+import {
+  Incident,
+  IncidentSeverity,
+  IncidentStatus,
+} from "./incident.entity.ts";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import { Environment } from "../../environments/entities/environment.entity.ts";
+import { IncidentUpdate } from "./incident-update.entity.ts";
 
 describe("Incident entity", () => {
   it("should define the incidents table", () => {

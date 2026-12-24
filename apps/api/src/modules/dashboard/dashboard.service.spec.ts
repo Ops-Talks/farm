@@ -1,9 +1,10 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken, getDataSourceToken } from "@nestjs/typeorm";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
-import { DashboardService } from "./dashboard.service";
-import { Dashboard, DashboardVisibility } from "./entities/dashboard.entity";
-import { DashboardWidget } from "./entities/dashboard-widget.entity";
+import { DashboardService } from "./dashboard.service.ts";
+import { Dashboard, DashboardVisibility } from "./entities/dashboard.entity.ts";
+import { DashboardWidget } from "./entities/dashboard-widget.entity.ts";
 
 describe("DashboardService", () => {
   let service: DashboardService;
@@ -21,22 +22,22 @@ describe("DashboardService", () => {
   };
 
   const mockDashboardRepository = {
-    create: jest.fn(),
-    save: jest.fn(),
-    findOne: jest.fn(),
-    findAndCount: jest.fn(),
-    merge: jest.fn(),
-    remove: jest.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+    findOne: vi.fn(),
+    findAndCount: vi.fn(),
+    merge: vi.fn(),
+    remove: vi.fn(),
   };
 
   const mockWidgetRepository = {};
 
   const mockTransactionManager = {
-    update: jest.fn(),
+    update: vi.fn(),
   };
 
   const mockDataSource = {
-    transaction: jest
+    transaction: vi
       .fn()
       .mockImplementation(
         (cb: (manager: typeof mockTransactionManager) => Promise<void>) => {
@@ -68,7 +69,7 @@ describe("DashboardService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

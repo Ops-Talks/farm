@@ -2,8 +2,8 @@ import { Injectable, Logger, Optional } from "@nestjs/common";
 import {
   CloudResourceService,
   ProviderCostResult,
-} from "./cloud-resource.service";
-import { CloudCostEntry } from "./dto/cloud-cost.dto";
+} from "./cloud-resource.service.ts";
+import { CloudCostEntry } from "./dto/cloud-cost.dto.ts";
 
 /**
  * Thin wrapper around CloudResourceService that exposes cost-specific operations.

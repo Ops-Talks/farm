@@ -1,22 +1,23 @@
+import { vi } from "vitest";
 /**
  * Unit tests for the AppModule CacheModule.registerAsync useFactory.
  *
  * The factory is reproduced here from app.module.ts so it can be tested
  * in isolation without bootstrapping the full NestJS application. The
- * @keyv/redis module is mocked at the top level so Jest can intercept the
+ * @keyv/redis module is mocked at the top level so Vitest can intercept the
  * static import.
  */
 import { Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-const mockKeyvRedisConstructor = jest.fn().mockImplementation(function (
+const mockKeyvRedisConstructor = vi.fn().mockImplementation(function (
   this: Record<string, unknown>,
   arg: unknown,
 ) {
   this._arg = arg;
 });
 
-jest.mock("@keyv/redis", () => ({
+vi.mock("@keyv/redis", () => ({
   __esModule: true,
   default: mockKeyvRedisConstructor,
 }));
@@ -65,7 +66,7 @@ function cacheFactory(configService: ConfigService): {
 
 function buildConfig(values: Record<string, unknown>): ConfigService {
   return {
-    get: jest.fn((key: string) => values[key]),
+    get: vi.fn((key: string) => values[key]),
   } as unknown as ConfigService;
 }
 

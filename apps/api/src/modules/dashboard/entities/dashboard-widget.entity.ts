@@ -9,7 +9,8 @@ import {
   JoinColumn,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { Dashboard } from "./dashboard.entity";
+import { Dashboard } from "./dashboard.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Supported widget types for dashboards.
@@ -120,5 +121,5 @@ export class DashboardWidget {
     onDelete: "CASCADE",
   })
   @JoinColumn({ name: "dashboard_id" })
-  dashboard: Dashboard;
+  dashboard: Relation<Dashboard>;
 }

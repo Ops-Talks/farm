@@ -1,5 +1,5 @@
 import { PartialType, OmitType } from "@nestjs/swagger";
-import { CreatePostMortemDto } from "./create-post-mortem.dto";
+import { CreatePostMortemDto } from "./create-post-mortem.dto.ts";
 
 /**
  * DTO for updating an existing post-mortem.

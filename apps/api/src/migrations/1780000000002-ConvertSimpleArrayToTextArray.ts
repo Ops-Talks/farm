@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 export class ConvertSimpleArrayToTextArray1780000000002 implements MigrationInterface {
   name = "ConvertSimpleArrayToTextArray1780000000002";

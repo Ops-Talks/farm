@@ -1,15 +1,17 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { AuditLogService } from "../audit-log.service";
-import { AuditLog } from "../entities/audit-log.entity";
-import { CreateAuditLogDto } from "../dto/create-audit-log.dto";
-import { EventsGateway } from "../../../common/events/events.gateway";
-import { FarmEvent } from "../../../common/events/events.interfaces";
+import { AuditLogService } from "../audit-log.service.ts";
+import { AuditLog } from "../entities/audit-log.entity.ts";
+import { CreateAuditLogDto } from "../dto/create-audit-log.dto.ts";
+import { EventsGateway } from "../../../common/events/events.gateway.ts";
+import { FarmEvent } from "../../../common/events/events.interfaces.ts";
 
 describe("AuditLogService", () => {
   let service: AuditLogService;
-  let repo: Record<string, jest.Mock>;
-  let mockEventsGateway: { server: { emit: jest.Mock } };
+  let repo: Record<string, Mock>;
+  let mockEventsGateway: { server: { emit: Mock } };
 
   const mockEntry: CreateAuditLogDto = {
     action: "CREATE",
@@ -34,13 +36,13 @@ describe("AuditLogService", () => {
 
   beforeEach(async () => {
     repo = {
-      create: jest.fn(),
-      save: jest.fn(),
-      find: jest.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      find: vi.fn(),
     };
 
     mockEventsGateway = {
-      server: { emit: jest.fn() },
+      server: { emit: vi.fn() },
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -54,7 +56,7 @@ describe("AuditLogService", () => {
     service = module.get<AuditLogService>(AuditLogService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();
@@ -189,7 +191,7 @@ describe("AuditLogService", () => {
 
   describe("log — eventEmitter branch", () => {
     it("should emit event via eventEmitter when provided", async () => {
-      const mockEventEmitter = { emit: jest.fn() };
+      const mockEventEmitter = { emit: vi.fn() };
       repo.create.mockReturnValue(mockAuditLog);
       repo.save.mockResolvedValue(mockAuditLog);
 

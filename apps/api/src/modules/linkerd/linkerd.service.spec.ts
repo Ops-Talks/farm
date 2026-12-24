@@ -1,34 +1,38 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 // ---------------------------------------------------------------------------
 // Mock @kubernetes/client-node
 // ---------------------------------------------------------------------------
 
-let mockLoadFromFile: jest.Mock;
-let mockLoadFromString: jest.Mock;
-let mockMakeApiClient: jest.Mock;
-let mockListClusterCustomObject: jest.Mock;
-let mockListNamespacedCustomObject: jest.Mock;
-let mockListNamespacedDeployment: jest.Mock;
+let mockLoadFromFile: Mock;
+let mockLoadFromString: Mock;
+let mockMakeApiClient: Mock;
+let mockListClusterCustomObject: Mock;
+let mockListNamespacedCustomObject: Mock;
+let mockListNamespacedDeployment: Mock;
 
-jest.mock("@kubernetes/client-node", () => {
+vi.mock("@kubernetes/client-node", () => {
   return {
-    KubeConfig: jest.fn().mockImplementation(() => ({
-      get loadFromFile() {
-        return mockLoadFromFile;
-      },
-      get loadFromString() {
-        return mockLoadFromString;
-      },
-      get makeApiClient() {
-        return mockMakeApiClient;
-      },
-    })),
+    KubeConfig: vi.fn().mockImplementation(function () {
+      return {
+        get loadFromFile() {
+          return mockLoadFromFile;
+        },
+        get loadFromString() {
+          return mockLoadFromString;
+        },
+        get makeApiClient() {
+          return mockMakeApiClient;
+        },
+      };
+    }),
     CustomObjectsApi: class CustomObjectsApi {},
     AppsV1Api: class AppsV1Api {},
   };
 });
 import { Test, TestingModule } from "@nestjs/testing";
-import { LinkerdService } from "./linkerd.service";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
+import { LinkerdService } from "./linkerd.service.ts";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -108,25 +112,25 @@ function fakeServiceProfile(name: string, namespace = "default") {
 describe("LinkerdService", () => {
   let service: LinkerdService;
   let mockCustomObjectsApi: {
-    listClusterCustomObject: jest.Mock;
-    listNamespacedCustomObject: jest.Mock;
+    listClusterCustomObject: Mock;
+    listNamespacedCustomObject: Mock;
   };
   let mockAppsV1Api: {
-    listNamespacedDeployment: jest.Mock;
+    listNamespacedDeployment: Mock;
   };
 
   const mockKubernetesService = {
-    getCustomObjectsApi: jest.fn(),
-    getAppsV1Api: jest.fn(),
+    getCustomObjectsApi: vi.fn(),
+    getAppsV1Api: vi.fn(),
   };
 
   beforeEach(async () => {
-    mockListClusterCustomObject = jest.fn();
-    mockListNamespacedCustomObject = jest.fn();
-    mockListNamespacedDeployment = jest.fn();
-    mockLoadFromFile = jest.fn();
-    mockLoadFromString = jest.fn();
-    mockMakeApiClient = jest.fn();
+    mockListClusterCustomObject = vi.fn();
+    mockListNamespacedCustomObject = vi.fn();
+    mockListNamespacedDeployment = vi.fn();
+    mockLoadFromFile = vi.fn();
+    mockLoadFromString = vi.fn();
+    mockMakeApiClient = vi.fn();
 
     mockCustomObjectsApi = {
       listClusterCustomObject: mockListClusterCustomObject,
@@ -153,7 +157,7 @@ describe("LinkerdService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // ---------------------------------------------------------------------------
@@ -296,7 +300,7 @@ describe("LinkerdService", () => {
       const inlineYaml = "apiVersion: v1\n";
       mockMakeApiClient
         .mockReturnValueOnce(mockCustomObjectsApi)
-        .mockImplementationOnce(() => {
+        .mockImplementationOnce(function () {
           throw new Error("failed");
         });
       mockListClusterCustomObject.mockResolvedValue({ items: [] });
@@ -512,7 +516,7 @@ describe("LinkerdService", () => {
 
     it("returns false when kubeconfig parsing fails", async () => {
       const badYaml = "not-yaml";
-      mockLoadFromString.mockImplementation(() => {
+      mockLoadFromString.mockImplementation(function () {
         throw new Error("invalid kubeconfig");
       });
 

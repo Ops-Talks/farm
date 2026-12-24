@@ -2,9 +2,9 @@ import { Injectable, Logger } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
-import { validateResponse } from "../../common/http/validate-response";
-import { OpenCostAllocationResponse } from "../../common/http/external-response.dto";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { validateResponse } from "../../common/http/validate-response.ts";
+import { OpenCostAllocationResponse } from "../../common/http/external-response.dto.ts";
 
 /**
  * Aggregated cost allocation returned by OpenCost for a single label selector.

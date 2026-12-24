@@ -1,12 +1,8 @@
 import { createRequire } from "module";
 
-import * as Joi from "joi";
+import Joi from "joi";
 
-const _require =
-  typeof __filename !== "undefined"
-    ? createRequire(__filename)
-    : /* istanbul ignore next — ESM fallback cannot be tested in CJS */
-      createRequire(eval("import.meta.url") as string);
+const _require = createRequire(import.meta.url);
 const { version: pkgVersion } = _require("../../package.json") as {
   version: string;
 };

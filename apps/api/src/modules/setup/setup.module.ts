@@ -1,14 +1,14 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { KubernetesModule } from "../kubernetes/kubernetes.module";
-import { RegistryModule } from "../registry/registry.module";
-import { Component } from "../catalog/entities/component.entity";
-import { Team } from "../teams/entities/team.entity";
-import { IntegrationCredential } from "../integrations/entities/integration-credential.entity";
-import { Organization } from "../organization/entities/organization.entity";
-import { SetupService } from "./setup.service";
-import { SetupController } from "./setup.controller";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { KubernetesModule } from "../kubernetes/kubernetes.module.ts";
+import { RegistryModule } from "../registry/registry.module.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { IntegrationCredential } from "../integrations/entities/integration-credential.entity.ts";
+import { Organization } from "../organization/entities/organization.entity.ts";
+import { SetupService } from "./setup.service.ts";
+import { SetupController } from "./setup.controller.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Feature module providing the admin setup checklist.

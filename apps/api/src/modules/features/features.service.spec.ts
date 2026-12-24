@@ -1,36 +1,37 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { ConfigService } from "@nestjs/config";
-import { FeaturesService } from "./features.service";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
-import { RegistryService } from "../registry/registry.service";
-import { IstioService } from "../istio/istio.service";
-import { LinkerdService } from "../linkerd/linkerd.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { FeaturesService } from "./features.service.ts";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
+import { RegistryService } from "../registry/registry.service.ts";
+import { IstioService } from "../istio/istio.service.ts";
+import { LinkerdService } from "../linkerd/linkerd.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { of, throwError } from "rxjs";
 
 const mockHttpService = {
-  get: jest.fn(),
-  post: jest.fn(),
-  put: jest.fn(),
-  delete: jest.fn(),
-  patch: jest.fn(),
-  head: jest.fn(),
+  get: vi.fn(),
+  post: vi.fn(),
+  put: vi.fn(),
+  delete: vi.fn(),
+  patch: vi.fn(),
+  head: vi.fn(),
 };
 
 describe("FeaturesService", () => {
   let service: FeaturesService;
 
-  const mockKubernetesService = { isEnabled: jest.fn() };
+  const mockKubernetesService = { isEnabled: vi.fn() };
   const mockRegistryService = { adapterType: null as string | null };
-  const mockIstioService = { isIstioEnabled: jest.fn() };
-  const mockLinkerdService = { isLinkerdEnabled: jest.fn() };
+  const mockIstioService = { isIstioEnabled: vi.fn() };
+  const mockLinkerdService = { isLinkerdEnabled: vi.fn() };
   const mockConfigService = {
-    get: jest.fn().mockReturnValue("http://localhost:9090"),
+    get: vi.fn().mockReturnValue("http://localhost:9090"),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -46,7 +47,7 @@ describe("FeaturesService", () => {
         { provide: ConfigService, useValue: mockConfigService },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
       ],
     }).compile();

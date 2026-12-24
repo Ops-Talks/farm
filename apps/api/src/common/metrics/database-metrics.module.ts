@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { makeGaugeProvider } from "@willsoto/nestjs-prometheus";
-import { DatabaseMetricsService } from "./database-metrics.service";
+import { DatabaseMetricsService } from "./database-metrics.service.ts";
 
 /**
  * Module that registers the TypeORM connection pool Prometheus gauges and

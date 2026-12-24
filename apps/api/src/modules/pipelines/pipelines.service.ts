@@ -12,17 +12,20 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { InjectMetric } from "@willsoto/nestjs-prometheus";
 import { Counter } from "@prometheus-io/client";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { EventsGateway } from "../../common/events/events.gateway";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 import {
   FarmEvent,
   PipelineStageUpdatedPayload,
-} from "../../common/events/events.interfaces";
-import { Pipeline } from "./entities/pipeline.entity";
-import { PipelineRun, PipelineRunStatus } from "./entities/pipeline-run.entity";
-import { CreatePipelineDto } from "./dto/create-pipeline.dto";
-import { UpdatePipelineDto } from "./dto/update-pipeline.dto";
-import { ListRunsQueryDto } from "./dto/list-runs-query.dto";
+} from "../../common/events/events.interfaces.ts";
+import { Pipeline } from "./entities/pipeline.entity.ts";
+import {
+  PipelineRun,
+  PipelineRunStatus,
+} from "./entities/pipeline-run.entity.ts";
+import { CreatePipelineDto } from "./dto/create-pipeline.dto.ts";
+import { UpdatePipelineDto } from "./dto/update-pipeline.dto.ts";
+import { ListRunsQueryDto } from "./dto/list-runs-query.dto.ts";
 
 /**
  * Snapshot of a pipeline run used for side-by-side comparison.
@@ -494,7 +497,8 @@ export class PipelinesService {
     );
 
     const computeStageDuration = (
-      stage: import("./entities/pipeline-run.entity").StageResult | undefined,
+      stage:
+        import("./entities/pipeline-run.entity.ts").StageResult | undefined,
     ): number | null => {
       if (!stage?.startedAt || !stage.finishedAt) return null;
       const start = new Date(stage.startedAt).getTime();

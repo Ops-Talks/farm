@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { OpaResult } from "../entities/opa-result.entity";
+import { OpaResult } from "../entities/opa-result.entity.ts";
 
 /**
  * Response DTO returned when querying stored OPA evaluation results.

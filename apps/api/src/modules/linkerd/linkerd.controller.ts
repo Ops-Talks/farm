@@ -6,8 +6,8 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { LinkerdService } from "./linkerd.service";
-import { LinkerdMetricsService } from "./linkerd-metrics.service";
+import { LinkerdService } from "./linkerd.service.ts";
+import { LinkerdMetricsService } from "./linkerd-metrics.service.ts";
 import {
   LinkerdAuthorizationPolicy,
   LinkerdLatency,
@@ -16,7 +16,7 @@ import {
   LinkerdStatus,
   LinkerdTopologyEdge,
   PrometheusRangeResult,
-} from "./interfaces/linkerd.interfaces";
+} from "./interfaces/linkerd.interfaces.ts";
 
 /**
  * Controller for Linkerd 2.x service mesh integration endpoints.

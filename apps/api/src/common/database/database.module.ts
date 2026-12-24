@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { MigrationLockService } from "./migration-lock.service";
+import { MigrationLockService } from "./migration-lock.service.ts";
 
 /**
  * Module that provides advisory-lock-based migration coordination for

@@ -8,7 +8,7 @@ import {
   OneToMany,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { IacModuleVersion } from "./iac-module-version.entity";
+import { IacModuleVersion } from "./iac-module-version.entity.ts";
 
 /** Supported cloud and infrastructure providers for IaC modules. */
 export enum IacProvider {

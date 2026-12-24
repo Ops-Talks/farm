@@ -1,12 +1,12 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity";
-import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service";
-import { ComponentElasticsearchIndexController } from "./component-elasticsearch-index.controller";
-import { ElasticsearchIndicesOverviewController } from "./elasticsearch-indices-overview.controller";
-import { ElasticsearchIndexStatsService } from "./elasticsearch-index-stats.service";
-import { CatalogModule } from "../catalog/catalog.module";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity.ts";
+import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service.ts";
+import { ComponentElasticsearchIndexController } from "./component-elasticsearch-index.controller.ts";
+import { ElasticsearchIndicesOverviewController } from "./elasticsearch-indices-overview.controller.ts";
+import { ElasticsearchIndexStatsService } from "./elasticsearch-index-stats.service.ts";
+import { CatalogModule } from "../catalog/catalog.module.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Feature module for Elasticsearch Index Visibility (FARM-S351 / FARM-S352).

@@ -1,12 +1,13 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { QueuesController } from "./queues.controller";
-import { QueuesService } from "./queues.service";
+import { QueuesController } from "./queues.controller.ts";
+import { QueuesService } from "./queues.service.ts";
 
 describe("QueuesController", () => {
   let controller: QueuesController;
 
   const mockQueuesService = {
-    listQueues: jest.fn().mockResolvedValue([
+    listQueues: vi.fn().mockResolvedValue([
       {
         name: "catalog-discovery",
         isPaused: false,
@@ -21,7 +22,7 @@ describe("QueuesController", () => {
         },
       },
     ]),
-    getQueueInfo: jest.fn().mockResolvedValue({
+    getQueueInfo: vi.fn().mockResolvedValue({
       name: "catalog-discovery",
       isPaused: false,
       jobCounts: {
@@ -34,8 +35,8 @@ describe("QueuesController", () => {
         prioritized: 0,
       },
     }),
-    listJobs: jest.fn().mockResolvedValue([]),
-    getJob: jest.fn().mockResolvedValue({
+    listJobs: vi.fn().mockResolvedValue([]),
+    getJob: vi.fn().mockResolvedValue({
       id: "1",
       queueName: "catalog-discovery",
       name: "__default__",
@@ -45,7 +46,7 @@ describe("QueuesController", () => {
       progress: 100,
       timestamp: 1709913600000,
     }),
-    retryJob: jest.fn().mockResolvedValue(undefined),
+    retryJob: vi.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(async () => {
@@ -60,7 +61,7 @@ describe("QueuesController", () => {
     }).compile();
 
     controller = module.get<QueuesController>(QueuesController);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

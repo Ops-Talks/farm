@@ -1,19 +1,21 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { getToken } from "@willsoto/nestjs-prometheus";
-import { TeamsService } from "./teams.service";
-import { Team, TeamType } from "./entities/team.entity";
-import { User } from "../auth/entities/user.entity";
-import { Component } from "../catalog/entities/component.entity";
+import { TeamsService } from "./teams.service.ts";
+import { Team, TeamType } from "./entities/team.entity.ts";
+import { User } from "../auth/entities/user.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
 
 describe("TeamsService", () => {
   let service: TeamsService;
-  let teamRepo: Record<string, jest.Mock>;
-  let userRepo: Record<string, jest.Mock>;
-  let componentRepo: Record<string, jest.Mock>;
+  let teamRepo: Record<string, Mock>;
+  let userRepo: Record<string, Mock>;
+  let componentRepo: Record<string, Mock>;
 
-  const mockTeamOperationsCounter = { inc: jest.fn() };
+  const mockTeamOperationsCounter = { inc: vi.fn() };
 
   const mockTeam: Partial<Team> = {
     id: "team-uuid-1",
@@ -45,22 +47,22 @@ describe("TeamsService", () => {
 
   beforeEach(async () => {
     teamRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
-      remove: jest.fn(),
-      createQueryBuilder: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
+      remove: vi.fn(),
+      createQueryBuilder: vi.fn(),
     };
 
     userRepo = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     componentRepo = {
-      find: jest.fn(),
+      find: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -328,9 +330,9 @@ describe("TeamsService", () => {
     it("should return teams for a user", async () => {
       userRepo.findOne.mockResolvedValue(mockUser);
       const qb = {
-        innerJoin: jest.fn().mockReturnThis(),
-        orderBy: jest.fn().mockReturnThis(),
-        getMany: jest.fn().mockResolvedValue([mockTeam]),
+        innerJoin: vi.fn().mockReturnThis(),
+        orderBy: vi.fn().mockReturnThis(),
+        getMany: vi.fn().mockResolvedValue([mockTeam]),
       };
       teamRepo.createQueryBuilder.mockReturnValue(qb);
 

@@ -7,9 +7,9 @@ import {
 import { Reflector } from "@nestjs/core";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { ORG_REQUIRED_KEY } from "../decorators/org-required.decorator";
-import type { RequestWithOrg } from "../interfaces/request-with-org.interface";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
+import { ORG_REQUIRED_KEY } from "../decorators/org-required.decorator.ts";
+import type { RequestWithOrg } from "../interfaces/request-with-org.interface.ts";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 import type { Request } from "express";
 
 type OrgRequest = Request & RequestWithOrg & { user?: { userId: string } };
