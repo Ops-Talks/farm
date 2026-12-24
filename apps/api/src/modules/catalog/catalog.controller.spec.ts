@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { getQueueToken } from "@nestjs/bullmq";
@@ -12,23 +13,23 @@ import { PaginatedResponseDto } from "../../common/dto";
 import { CATALOG_DISCOVERY_QUEUE } from "./processors/catalog-discovery.processor";
 
 const mockCatalogService = {
-  create: jest.fn(),
-  findAll: jest.fn(),
-  findOne: jest.fn(),
-  update: jest.fn(),
-  remove: jest.fn(),
-  setContainerImage: jest.fn(),
+  create: vi.fn(),
+  findAll: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  setContainerImage: vi.fn(),
 };
 
 const mockCacheManager = {
-  get: jest.fn(),
-  set: jest.fn(),
-  del: jest.fn(),
-  clear: jest.fn(),
+  get: vi.fn(),
+  set: vi.fn(),
+  del: vi.fn(),
+  clear: vi.fn(),
 };
 
 const mockDiscoveryQueue = {
-  add: jest.fn(),
+  add: vi.fn(),
 };
 
 describe("CatalogController", () => {
@@ -189,19 +190,19 @@ describe("CatalogController", () => {
 describe("CatalogController — without discovery queue", () => {
   let controller: CatalogController;
   const mockCatalogServiceLocal = {
-    create: jest.fn(),
-    findAll: jest.fn(),
-    findOne: jest.fn(),
-    update: jest.fn(),
-    remove: jest.fn(),
-    discoverFromLocation: jest.fn(),
-    registerYaml: jest.fn(),
+    create: vi.fn(),
+    findAll: vi.fn(),
+    findOne: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    discoverFromLocation: vi.fn(),
+    registerYaml: vi.fn(),
   };
   const mockCacheManagerLocal = {
-    get: jest.fn(),
-    set: jest.fn(),
-    del: jest.fn(),
-    clear: jest.fn(),
+    get: vi.fn(),
+    set: vi.fn(),
+    del: vi.fn(),
+    clear: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -218,7 +219,7 @@ describe("CatalogController — without discovery queue", () => {
       .compile();
 
     controller = module.get<CatalogController>(CatalogController);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("discoverFromLocation — synchronous fallback", () => {
@@ -271,32 +272,32 @@ describe("CatalogController — getCostEstimate with FinOpsService", () => {
   let controller: CatalogController;
 
   const mockFinOpsService = {
-    getCostEstimate: jest.fn(),
+    getCostEstimate: vi.fn(),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       controllers: [CatalogController],
       providers: [
         {
           provide: CatalogService,
           useValue: {
-            create: jest.fn(),
-            findAll: jest.fn(),
-            findOne: jest.fn(),
-            update: jest.fn(),
-            remove: jest.fn(),
-            setContainerImage: jest.fn(),
+            create: vi.fn(),
+            findAll: vi.fn(),
+            findOne: vi.fn(),
+            update: vi.fn(),
+            remove: vi.fn(),
+            setContainerImage: vi.fn(),
           },
         },
         {
           provide: CACHE_MANAGER,
           useValue: {
-            get: jest.fn(),
-            set: jest.fn(),
-            del: jest.fn(),
-            clear: jest.fn(),
+            get: vi.fn(),
+            set: vi.fn(),
+            del: vi.fn(),
+            clear: vi.fn(),
           },
         },
         { provide: FinOpsService, useValue: mockFinOpsService },
@@ -351,16 +352,16 @@ import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
 
 describe("CatalogController — findComponentPipelines", () => {
   const mockCatalogSvc = {
-    create: jest.fn(),
-    findAll: jest.fn(),
-    findOne: jest.fn(),
-    update: jest.fn(),
-    remove: jest.fn(),
-    setContainerImage: jest.fn(),
+    create: vi.fn(),
+    findAll: vi.fn(),
+    findOne: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    setContainerImage: vi.fn(),
   };
 
   const mockPipelinesSvc = {
-    findByComponent: jest.fn(),
+    findByComponent: vi.fn(),
   };
 
   const mockPipeline = {
@@ -377,7 +378,7 @@ describe("CatalogController — findComponentPipelines", () => {
     let controller: CatalogController;
 
     beforeEach(async () => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       const module: TestingModule = await Test.createTestingModule({
         controllers: [CatalogController],
         providers: [
@@ -385,10 +386,10 @@ describe("CatalogController — findComponentPipelines", () => {
           {
             provide: CACHE_MANAGER,
             useValue: {
-              get: jest.fn(),
-              set: jest.fn(),
-              del: jest.fn(),
-              clear: jest.fn(),
+              get: vi.fn(),
+              set: vi.fn(),
+              del: vi.fn(),
+              clear: vi.fn(),
             },
           },
           {
@@ -459,7 +460,7 @@ describe("CatalogController — findComponentPipelines", () => {
     let controller: CatalogController;
 
     beforeEach(async () => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       // Do NOT provide PipelinesService — it is optional in the controller
       const module: TestingModule = await Test.createTestingModule({
         controllers: [CatalogController],
@@ -468,10 +469,10 @@ describe("CatalogController — findComponentPipelines", () => {
           {
             provide: CACHE_MANAGER,
             useValue: {
-              get: jest.fn(),
-              set: jest.fn(),
-              del: jest.fn(),
-              clear: jest.fn(),
+              get: vi.fn(),
+              set: vi.fn(),
+              del: vi.fn(),
+              clear: vi.fn(),
             },
           },
         ],

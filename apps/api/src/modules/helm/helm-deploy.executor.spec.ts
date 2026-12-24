@@ -1,13 +1,14 @@
+import { vi } from "vitest";
 // ---------------------------------------------------------------------------
 // Mock child_process so no real shell is ever invoked.
 // Both isHelmAvailable and execute use execFile internally. Tests chain
 // mockImplementationOnce when multiple invocations are expected (version
 // check + upgrade command).
 // ---------------------------------------------------------------------------
-const mockExecImpl = jest.fn();
-const mockExecFileImpl = jest.fn();
+const mockExecImpl = vi.fn();
+const mockExecFileImpl = vi.fn();
 
-jest.mock("child_process", () => ({
+vi.mock("child_process", () => ({
   exec: (cmd: string, optsOrCb: unknown, maybeCb?: unknown) => {
     // promisify passes: exec(cmd, options, callback) when options are present,
     // or exec(cmd, callback) when only the command is provided.
@@ -250,7 +251,7 @@ describe("HelmDeployExecutor", () => {
         set: { "image.tag": "1.0.0" },
       };
 
-      await executor.execute(configWithSet, jest.fn());
+      await executor.execute(configWithSet, vi.fn());
 
       expect(capturedFile).toBe("helm");
       expect(capturedArgs).toContain("--set");
@@ -287,7 +288,7 @@ describe("HelmDeployExecutor", () => {
         releaseName: "evil; rm -rf /",
       };
 
-      await executor.execute(maliciousConfig, jest.fn());
+      await executor.execute(maliciousConfig, vi.fn());
 
       // execFile is invoked with "helm" as the binary; the malicious string is
       // passed as a plain argument element and is never interpreted by a shell.

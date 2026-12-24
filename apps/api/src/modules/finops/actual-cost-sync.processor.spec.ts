@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ActualCostSyncProcessor } from "./actual-cost-sync.processor";
@@ -14,25 +15,25 @@ describe("ActualCostSyncProcessor", () => {
   let processor: ActualCostSyncProcessor;
 
   const mockComponentRepo = {
-    findOne: jest.fn(),
+    findOne: vi.fn(),
   };
   const mockActualCostRepo = {
-    create: jest.fn(),
-    save: jest.fn(),
-    find: jest.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+    find: vi.fn(),
   };
   const mockDeploymentRepo = {
-    find: jest.fn(),
+    find: vi.fn(),
   };
   const mockOpenCostService = {
-    getAllocation: jest.fn(),
+    getAllocation: vi.fn(),
   };
   const mockEventsGateway = {
-    emitCostActualBudgetExceeded: jest.fn(),
+    emitCostActualBudgetExceeded: vi.fn(),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

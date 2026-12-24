@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { IsNull } from "typeorm";
@@ -15,9 +17,9 @@ const VALID_TOKEN = "test-ingest-token";
 
 describe("IacService", () => {
   let service: IacService;
-  let stackRepo: Record<string, jest.Mock>;
-  let runRepo: Record<string, jest.Mock>;
-  let driftRepo: Record<string, jest.Mock>;
+  let stackRepo: Record<string, Mock>;
+  let runRepo: Record<string, Mock>;
+  let driftRepo: Record<string, Mock>;
 
   const mockStack: IacStack = {
     id: "stack-uuid-1",
@@ -54,28 +56,28 @@ describe("IacService", () => {
 
   beforeEach(async () => {
     stackRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
     };
 
     runRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      createQueryBuilder: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      createQueryBuilder: vi.fn(),
     };
 
     driftRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -87,7 +89,7 @@ describe("IacService", () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn((key: string) => {
+            get: vi.fn((key: string) => {
               if (key === "iac.ingestToken") return VALID_TOKEN;
               if (key === "IAC_INGEST_TOKEN") return VALID_TOKEN;
               return undefined;
@@ -100,7 +102,7 @@ describe("IacService", () => {
     service = module.get<IacService>(IacService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();
@@ -135,7 +137,7 @@ describe("IacService", () => {
           { provide: getRepositoryToken(IacModuleDrift), useValue: driftRepo },
           {
             provide: ConfigService,
-            useValue: { get: jest.fn().mockReturnValue(undefined) },
+            useValue: { get: vi.fn().mockReturnValue(undefined) },
           },
         ],
       }).compile();
@@ -649,22 +651,22 @@ describe("IacService", () => {
      */
     function mockQueryBuilder(runs: IacRun[]) {
       const subQb = {
-        subQuery: jest.fn().mockReturnThis(),
-        select: jest.fn().mockReturnThis(),
-        addSelect: jest.fn().mockReturnThis(),
-        from: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        groupBy: jest.fn().mockReturnThis(),
+        subQuery: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        addSelect: vi.fn().mockReturnThis(),
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        groupBy: vi.fn().mockReturnThis(),
       };
-      const qb: Record<string, jest.Mock> = {
-        innerJoin: jest.fn().mockImplementation((callbackOrEntity) => {
+      const qb: Record<string, Mock> = {
+        innerJoin: vi.fn().mockImplementation((callbackOrEntity) => {
           if (typeof callbackOrEntity === "function") {
             (callbackOrEntity as (qb: unknown) => void)(subQb);
           }
           return qb;
         }),
-        where: jest.fn().mockReturnThis(),
-        getMany: jest.fn().mockResolvedValue(runs),
+        where: vi.fn().mockReturnThis(),
+        getMany: vi.fn().mockResolvedValue(runs),
       };
       runRepo.createQueryBuilder.mockReturnValue(qb);
       return qb;
@@ -779,22 +781,22 @@ describe("IacService", () => {
      */
     function mockLastRunQb(runs: IacRun[]) {
       const subQb = {
-        subQuery: jest.fn().mockReturnThis(),
-        select: jest.fn().mockReturnThis(),
-        addSelect: jest.fn().mockReturnThis(),
-        from: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        groupBy: jest.fn().mockReturnThis(),
+        subQuery: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        addSelect: vi.fn().mockReturnThis(),
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        groupBy: vi.fn().mockReturnThis(),
       };
-      const qb: Record<string, jest.Mock> = {
-        innerJoin: jest.fn().mockImplementation((callbackOrEntity) => {
+      const qb: Record<string, Mock> = {
+        innerJoin: vi.fn().mockImplementation((callbackOrEntity) => {
           if (typeof callbackOrEntity === "function") {
             (callbackOrEntity as (qb: unknown) => void)(subQb);
           }
           return qb;
         }),
-        where: jest.fn().mockReturnThis(),
-        getMany: jest.fn().mockResolvedValue(runs),
+        where: vi.fn().mockReturnThis(),
+        getMany: vi.fn().mockResolvedValue(runs),
       };
       runRepo.createQueryBuilder.mockReturnValue(qb);
       return qb;
@@ -891,22 +893,22 @@ describe("IacService", () => {
   describe("getStack", () => {
     function mockLastRunQb(runs: IacRun[]) {
       const subQb = {
-        subQuery: jest.fn().mockReturnThis(),
-        select: jest.fn().mockReturnThis(),
-        addSelect: jest.fn().mockReturnThis(),
-        from: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        groupBy: jest.fn().mockReturnThis(),
+        subQuery: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        addSelect: vi.fn().mockReturnThis(),
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        groupBy: vi.fn().mockReturnThis(),
       };
-      const qb: Record<string, jest.Mock> = {
-        innerJoin: jest.fn().mockImplementation((callbackOrEntity) => {
+      const qb: Record<string, Mock> = {
+        innerJoin: vi.fn().mockImplementation((callbackOrEntity) => {
           if (typeof callbackOrEntity === "function") {
             (callbackOrEntity as (qb: unknown) => void)(subQb);
           }
           return qb;
         }),
-        where: jest.fn().mockReturnThis(),
-        getMany: jest.fn().mockResolvedValue(runs),
+        where: vi.fn().mockReturnThis(),
+        getMany: vi.fn().mockResolvedValue(runs),
       };
       runRepo.createQueryBuilder.mockReturnValue(qb);
       return qb;

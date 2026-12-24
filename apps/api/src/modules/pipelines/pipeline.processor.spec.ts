@@ -1,4 +1,11 @@
+import { vi } from "vitest";
+import type { Mock, Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
+
+vi.mock("crypto", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("crypto")>();
+  return { ...actual, createHash: vi.fn(actual.createHash) };
+});
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Job } from "bullmq";
 import {
@@ -89,9 +96,9 @@ function buildJob(
 
 describe("PipelineProcessor", () => {
   let processor: PipelineProcessor;
-  let mockRunRepo: Record<string, jest.Mock>;
-  let mockPipelineRepo: Record<string, jest.Mock>;
-  let mockEventsGateway: { server: { emit: jest.Mock } };
+  let mockRunRepo: Record<string, Mock>;
+  let mockPipelineRepo: Record<string, Mock>;
+  let mockEventsGateway: { server: { emit: Mock } };
 
   const scriptStage: PipelineStage = {
     id: "stage-script-1",
@@ -110,19 +117,19 @@ describe("PipelineProcessor", () => {
   };
 
   beforeEach(async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     mockRunRepo = {
-      findOne: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      save: vi.fn(),
     };
 
     mockPipelineRepo = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     mockEventsGateway = {
-      server: { emit: jest.fn() },
+      server: { emit: vi.fn() },
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -143,7 +150,7 @@ describe("PipelineProcessor", () => {
         {
           provide: HttpService,
           useValue: {
-            post: jest
+            post: vi
               .fn()
               .mockReturnValue(of({ status: 200, statusText: "OK", data: {} })),
           },
@@ -155,8 +162,8 @@ describe("PipelineProcessor", () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.clearAllMocks();
+    vi.useRealTimers();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -260,7 +267,7 @@ describe("PipelineProcessor", () => {
       });
 
       const processPromise = processor.process(job);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       const lastSave = mockRunRepo.save.mock.calls.at(-1) as [PipelineRun];
@@ -286,7 +293,7 @@ describe("PipelineProcessor", () => {
       });
 
       const processPromise = processor.process(job);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       const lastSave = mockRunRepo.save.mock.calls.at(-1) as [PipelineRun];
@@ -317,7 +324,7 @@ describe("PipelineProcessor", () => {
       });
 
       const processPromise = processor.process(job);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       // The save inside the approval branch sets WAITING_APPROVAL.
@@ -345,7 +352,7 @@ describe("PipelineProcessor", () => {
       });
 
       const processPromise = processor.process(job);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       const lastSave = mockRunRepo.save.mock.calls.at(-1) as [PipelineRun];
@@ -404,7 +411,7 @@ describe("PipelineProcessor", () => {
       });
 
       const processPromise = processor.process(job);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       // Only one save should occur: the final SUCCEEDED save (no initial RUNNING save).
@@ -451,7 +458,7 @@ describe("PipelineProcessor", () => {
       });
 
       const processPromise = processor.process(job);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       // Two log emits: "Starting stage" + "Stage succeeded" for stageB.
@@ -511,7 +518,7 @@ describe("PipelineProcessor", () => {
       });
 
       const processPromise = processor.process(job);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       // Only the initial RUNNING save should have occurred; no SUCCEEDED save.
@@ -589,7 +596,7 @@ describe("PipelineProcessor", () => {
   // ---------------------------------------------------------------------------
 
   describe("Helm deploy stage dispatch", () => {
-    let mockHelmDeployExecutor: jest.Mocked<HelmDeployExecutor>;
+    let mockHelmDeployExecutor: Mocked<HelmDeployExecutor>;
 
     const helmDeployStage: PipelineStage = {
       id: "stage-helm-1",
@@ -606,11 +613,11 @@ describe("PipelineProcessor", () => {
 
     beforeEach(async () => {
       mockHelmDeployExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockResolvedValue({ success: true, output: "deployed" }),
-        isHelmAvailable: jest.fn().mockResolvedValue(true),
-        buildCommand: jest.fn().mockReturnValue("helm upgrade --install ..."),
+        isHelmAvailable: vi.fn().mockResolvedValue(true),
+        buildCommand: vi.fn().mockReturnValue("helm upgrade --install ..."),
       };
 
       const module: TestingModule = await Test.createTestingModule({
@@ -622,7 +629,7 @@ describe("PipelineProcessor", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -719,7 +726,7 @@ describe("PipelineProcessor", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -742,7 +749,7 @@ describe("PipelineProcessor", () => {
       mockPipelineRepo.findOne.mockResolvedValue(pipeline);
 
       const processPromise = processorNoHelm.process(job(run));
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       // Should succeed via simulation path.
@@ -773,17 +780,17 @@ describe("PipelineProcessor", () => {
 
     it("should dispatch aws-ecs stages to AwsEcsExecutor", async () => {
       const mockAwsEcsExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockResolvedValue({ success: true, output: "ECS deployed" }),
       };
       const mockSecretsService = {
-        resolveConfigSecrets: jest
+        resolveConfigSecrets: vi
           .fn()
           .mockImplementation((cfg: Record<string, unknown>) =>
             Promise.resolve(cfg),
           ),
-        isSecretRef: jest.fn().mockReturnValue(false),
+        isSecretRef: vi.fn().mockReturnValue(false),
       };
 
       const module: TestingModule = await Test.createTestingModule({
@@ -795,7 +802,7 @@ describe("PipelineProcessor", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -828,7 +835,7 @@ describe("PipelineProcessor", () => {
 
     it("should mark run as failed when AwsEcsExecutor returns success=false", async () => {
       const mockAwsEcsExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockResolvedValue({ success: false, output: "Cluster not found" }),
       };
@@ -842,7 +849,7 @@ describe("PipelineProcessor", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -891,7 +898,7 @@ describe("PipelineProcessor", () => {
 
     it("should dispatch aws-lambda stages to AwsLambdaExecutor", async () => {
       const mockAwsLambdaExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockResolvedValue({ success: true, output: "Lambda updated" }),
       };
@@ -905,7 +912,7 @@ describe("PipelineProcessor", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -952,7 +959,7 @@ describe("PipelineProcessor", () => {
 
     it("should dispatch gcp-cloud-run stages to GcpCloudRunExecutor", async () => {
       const mockGcpExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockResolvedValue({ success: true, output: "Cloud Run updated" }),
       };
@@ -966,7 +973,7 @@ describe("PipelineProcessor", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -1013,7 +1020,7 @@ describe("PipelineProcessor", () => {
 
     it("should dispatch azure-container-apps stages to AzureContainerAppsExecutor", async () => {
       const mockAzureExecutor = {
-        execute: jest.fn().mockResolvedValue({
+        execute: vi.fn().mockResolvedValue({
           success: true,
           output: "Container App updated",
         }),
@@ -1028,7 +1035,7 @@ describe("PipelineProcessor", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -1080,7 +1087,7 @@ describe("PipelineProcessor", () => {
     const JWT_SECRET = "super-secret-key-change-me-in-production";
 
     const mockHttpService = {
-      post: jest
+      post: vi
         .fn()
         .mockReturnValue(of({ status: 200, statusText: "OK", data: {} })),
     };
@@ -1098,10 +1105,10 @@ describe("PipelineProcessor", () => {
     );
 
     function buildProcessorWithCredRepo(
-      credRepo: Record<string, jest.Mock>,
+      credRepo: Record<string, Mock>,
     ): PipelineProcessor {
       const moduleRef = {
-        get: jest.fn(),
+        get: vi.fn(),
       };
       void moduleRef;
 
@@ -1124,7 +1131,7 @@ describe("PipelineProcessor", () => {
 
     it("resolves a keycloak:// URI to an access token on first call", async () => {
       const mockCredRepo = {
-        findOne: jest.fn().mockResolvedValue({
+        findOne: vi.fn().mockResolvedValue({
           id: "cred-1",
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
@@ -1153,7 +1160,7 @@ describe("PipelineProcessor", () => {
 
     it("uses cached token on second call without hitting the network", async () => {
       const mockCredRepo = {
-        findOne: jest.fn().mockResolvedValue({
+        findOne: vi.fn().mockResolvedValue({
           id: "cred-1",
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
@@ -1194,9 +1201,9 @@ describe("PipelineProcessor", () => {
         mockEventsGateway as never,
       );
 
-      jest
-        .spyOn(proc, "resolveKeycloakSecret")
-        .mockResolvedValue("resolved-token");
+      vi.spyOn(proc, "resolveKeycloakSecret").mockResolvedValue(
+        "resolved-token",
+      );
 
       const stageConfig: Record<string, unknown> = {
         apiToken: "keycloak://realm1/client1",
@@ -1215,7 +1222,7 @@ describe("PipelineProcessor", () => {
 
     it("keycloak:// URIs in stage config are resolved before stage execution", async () => {
       const credRepo = {
-        findOne: jest.fn().mockResolvedValue({
+        findOne: vi.fn().mockResolvedValue({
           id: "cred-1",
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
@@ -1232,7 +1239,7 @@ describe("PipelineProcessor", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -1249,7 +1256,7 @@ describe("PipelineProcessor", () => {
       const proc = module.get<PipelineProcessor>(PipelineProcessor);
 
       // Spy on resolveKeycloakSecrets to verify it is called per-stage.
-      const resolveSpy = jest
+      const resolveSpy = vi
         .spyOn(proc, "resolveKeycloakSecrets")
         .mockResolvedValue({ apiToken: "resolved-token" });
 
@@ -1277,7 +1284,7 @@ describe("PipelineProcessor", () => {
           triggeredBy: run.triggeredBy,
         }),
       );
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       expect(resolveSpy).toHaveBeenCalledWith(
@@ -1288,7 +1295,7 @@ describe("PipelineProcessor", () => {
 
     it("derives the encryption key only once across multiple credential decryptions", async () => {
       const credRepo = {
-        findOne: jest
+        findOne: vi
           .fn()
           .mockResolvedValueOnce({
             id: "cred-1",
@@ -1306,14 +1313,8 @@ describe("PipelineProcessor", () => {
 
       const proc = buildProcessorWithCredRepo(credRepo);
 
-      // TypeScript's __importStar wraps built-in modules in a namespace object
-      // whose properties are non-configurable getter-only accessors. jest.spyOn
-      // cannot redefine them. Spying on the underlying require("crypto") object
-      // works because the namespace getter always delegates to it, so the processor
-      // code picks up the spy transparently.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const cryptoModule = require("crypto") as typeof crypto;
-      const cryptoSpy = jest.spyOn(cryptoModule, "createHash");
+      const cryptoSpy = vi.mocked(crypto.createHash);
+      cryptoSpy.mockClear();
 
       mockHttpService.post
         .mockReturnValueOnce(
@@ -1367,11 +1368,11 @@ function job(run: PipelineRun): Job<PipelineExecutionJobData> {
 
 describe("PipelineProcessor — additional branches", () => {
   let processor: PipelineProcessor;
-  let mockRunRepo: Record<string, jest.Mock>;
-  let mockPipelineRepo: Record<string, jest.Mock>;
-  let mockEventsGateway: { server: { emit: jest.Mock } };
+  let mockRunRepo: Record<string, Mock>;
+  let mockPipelineRepo: Record<string, Mock>;
+  let mockEventsGateway: { server: { emit: Mock } };
   const mockHttpService = {
-    post: jest
+    post: vi
       .fn()
       .mockReturnValue(of({ status: 200, statusText: "OK", data: {} })),
   };
@@ -1385,19 +1386,19 @@ describe("PipelineProcessor — additional branches", () => {
   };
 
   beforeEach(async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     mockRunRepo = {
-      findOne: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      save: vi.fn(),
     };
 
     mockPipelineRepo = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     mockEventsGateway = {
-      server: { emit: jest.fn() },
+      server: { emit: vi.fn() },
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -1414,8 +1415,8 @@ describe("PipelineProcessor — additional branches", () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.clearAllMocks();
+    vi.useRealTimers();
+    vi.clearAllMocks();
   });
 
   // -------------------------------------------------------------------------
@@ -1425,7 +1426,7 @@ describe("PipelineProcessor — additional branches", () => {
   describe("logFn callbacks in executor dispatches", () => {
     it("emits pipeline.log when Helm executor calls the logFn", async () => {
       const mockHelmExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockImplementation((_cfg: unknown, logFn: (msg: string) => void) => {
             logFn("Helm deploy started");
@@ -1445,7 +1446,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -1483,7 +1484,7 @@ describe("PipelineProcessor — additional branches", () => {
 
     it("emits pipeline.log when AWS ECS executor calls the logFn", async () => {
       const mockEcsExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockImplementation((_cfg: unknown, logFn: (msg: string) => void) => {
             logFn("ECS deploy in progress");
@@ -1491,7 +1492,7 @@ describe("PipelineProcessor — additional branches", () => {
           }),
       };
       const mockSecretsService = {
-        resolveConfigSecrets: jest
+        resolveConfigSecrets: vi
           .fn()
           .mockImplementation((cfg: Record<string, unknown>) =>
             Promise.resolve(cfg),
@@ -1510,7 +1511,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -1552,7 +1553,7 @@ describe("PipelineProcessor — additional branches", () => {
 
     it("emits pipeline.log when AWS Lambda executor calls the logFn", async () => {
       const mockLambdaExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockImplementation((_cfg: unknown, logFn: (msg: string) => void) => {
             logFn("Lambda updating");
@@ -1572,7 +1573,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -1613,7 +1614,7 @@ describe("PipelineProcessor — additional branches", () => {
 
     it("emits pipeline.log when GCP Cloud Run executor calls the logFn", async () => {
       const mockGcpExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockImplementation((_cfg: unknown, logFn: (msg: string) => void) => {
             logFn("Cloud Run deploying");
@@ -1633,7 +1634,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -1674,7 +1675,7 @@ describe("PipelineProcessor — additional branches", () => {
 
     it("emits pipeline.log when Azure Container Apps executor calls the logFn", async () => {
       const mockAzureExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockImplementation((_cfg: unknown, logFn: (msg: string) => void) => {
             logFn("Azure deploying");
@@ -1694,7 +1695,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -1741,7 +1742,7 @@ describe("PipelineProcessor — additional branches", () => {
   describe("build stage executor dispatch", () => {
     it("should dispatch build stages to BuildStageExecutor and succeed", async () => {
       const mockBuildExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockImplementation(
             (_stage: unknown, _run: unknown, logFn: (msg: string) => void) => {
@@ -1763,7 +1764,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -1800,7 +1801,7 @@ describe("PipelineProcessor — additional branches", () => {
 
     it("should mark run as failed when build stage fails", async () => {
       const mockBuildExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockResolvedValue({ success: false, output: "compile error" }),
       };
@@ -1817,7 +1818,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -1860,9 +1861,9 @@ describe("PipelineProcessor — additional branches", () => {
 
   describe("resolveKeycloakSecrets — error path", () => {
     it("should fall back to the raw keycloak:// value when resolveKeycloakSecret throws", async () => {
-      jest
-        .spyOn(processor, "resolveKeycloakSecret")
-        .mockRejectedValue(new Error("token fetch failed"));
+      vi.spyOn(processor, "resolveKeycloakSecret").mockRejectedValue(
+        new Error("token fetch failed"),
+      );
 
       const config: Record<string, unknown> = {
         apiToken: "keycloak://realm1/client1",
@@ -1904,7 +1905,7 @@ describe("PipelineProcessor — additional branches", () => {
 
   describe("resolveKeycloakSecret — credential not found", () => {
     it("should throw when no Keycloak credential exists for the org", async () => {
-      const credRepo = { findOne: jest.fn().mockResolvedValue(null) };
+      const credRepo = { findOne: vi.fn().mockResolvedValue(null) };
       const proc = new PipelineProcessor(
         mockHttpService as never,
         mockRunRepo as never,
@@ -1973,7 +1974,7 @@ describe("PipelineProcessor — additional branches", () => {
 
     it("should throw when the token endpoint returns a non-ok response", async () => {
       const credRepo = {
-        findOne: jest.fn().mockResolvedValue({
+        findOne: vi.fn().mockResolvedValue({
           id: "cred-1",
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
@@ -2009,7 +2010,7 @@ describe("PipelineProcessor — additional branches", () => {
 
     it("should handle URI with no slash (no clientId in URI)", async () => {
       const credRepo = {
-        findOne: jest.fn().mockResolvedValue({
+        findOne: vi.fn().mockResolvedValue({
           id: "cred-1",
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
@@ -2066,7 +2067,7 @@ describe("PipelineProcessor — additional branches", () => {
       );
 
       const credRepo = {
-        findOne: jest.fn().mockResolvedValue({
+        findOne: vi.fn().mockResolvedValue({
           id: "cred-1",
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
@@ -2110,7 +2111,7 @@ describe("PipelineProcessor — additional branches", () => {
     it("should skip encryptionKey derivation on second call (cache hit for decryptCredential path)", async () => {
       const encryptedValue = buildEncryptedCredential(mockPayload, JWT_SECRET);
       const credRepo = {
-        findOne: jest.fn().mockResolvedValue({
+        findOne: vi.fn().mockResolvedValue({
           id: "cred-1",
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
@@ -2170,7 +2171,7 @@ describe("PipelineProcessor — additional branches", () => {
 
   describe("cloud executor dispatch with CloudSecretsService", () => {
     const mockSecretsService = {
-      resolveConfigSecrets: jest
+      resolveConfigSecrets: vi
         .fn()
         .mockImplementation((cfg: Record<string, unknown>) =>
           Promise.resolve(cfg),
@@ -2179,7 +2180,7 @@ describe("PipelineProcessor — additional branches", () => {
 
     it("resolves config via CloudSecretsService before AWS Lambda dispatch", async () => {
       const mockLambdaExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockResolvedValue({ success: true, output: "lambda ok" }),
       };
@@ -2196,7 +2197,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2237,9 +2238,7 @@ describe("PipelineProcessor — additional branches", () => {
 
     it("resolves config via CloudSecretsService before GCP Cloud Run dispatch", async () => {
       const mockGcpExecutor = {
-        execute: jest
-          .fn()
-          .mockResolvedValue({ success: true, output: "gcp ok" }),
+        execute: vi.fn().mockResolvedValue({ success: true, output: "gcp ok" }),
       };
 
       const module: TestingModule = await Test.createTestingModule({
@@ -2254,7 +2253,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2294,7 +2293,7 @@ describe("PipelineProcessor — additional branches", () => {
 
     it("resolves config via CloudSecretsService before Azure Container Apps dispatch", async () => {
       const mockAzureExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockResolvedValue({ success: true, output: "azure ok" }),
       };
@@ -2311,7 +2310,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2371,7 +2370,7 @@ describe("PipelineProcessor — additional branches", () => {
       };
 
       const mockHelmExec = {
-        execute: jest.fn().mockResolvedValue({ success: false, output: null }),
+        execute: vi.fn().mockResolvedValue({ success: false, output: null }),
       };
 
       const module: TestingModule = await Test.createTestingModule({
@@ -2386,7 +2385,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2445,7 +2444,7 @@ describe("PipelineProcessor — additional branches", () => {
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2466,7 +2465,7 @@ describe("PipelineProcessor — additional branches", () => {
       mockPipelineRepo.findOne.mockResolvedValue(pipeline);
 
       const processPromise = proc.process(job(run));
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       // Should succeed without errors even though server is null.
@@ -2483,21 +2482,21 @@ describe("PipelineProcessor — additional branches", () => {
 // ---------------------------------------------------------------------------
 
 describe("PipelineProcessor — executor branches without CloudSecretsService", () => {
-  let mockRunRepo: Record<string, jest.Mock>;
-  let mockPipelineRepo: Record<string, jest.Mock>;
-  let mockEventsGateway: { server: { emit: jest.Mock } };
+  let mockRunRepo: Record<string, Mock>;
+  let mockPipelineRepo: Record<string, Mock>;
+  let mockEventsGateway: { server: { emit: Mock } };
 
   beforeEach(() => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
-    mockRunRepo = { findOne: jest.fn(), save: jest.fn() };
-    mockPipelineRepo = { findOne: jest.fn() };
-    mockEventsGateway = { server: { emit: jest.fn() } };
+    mockRunRepo = { findOne: vi.fn(), save: vi.fn() };
+    mockPipelineRepo = { findOne: vi.fn() };
+    mockEventsGateway = { server: { emit: vi.fn() } };
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.clearAllMocks();
+    vi.useRealTimers();
+    vi.clearAllMocks();
   });
 
   function job(run: PipelineRun): Job<PipelineExecutionJobData> {
@@ -2538,7 +2537,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2573,9 +2572,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
   describe("aws-ecs dispatch without CloudSecretsService", () => {
     it("should pass stage.config directly to AwsEcsExecutor when CloudSecretsService is absent", async () => {
       const mockEcsExecutor = {
-        execute: jest
-          .fn()
-          .mockResolvedValue({ success: true, output: "ecs ok" }),
+        execute: vi.fn().mockResolvedValue({ success: true, output: "ecs ok" }),
       };
 
       const module: TestingModule = await Test.createTestingModule({
@@ -2587,7 +2584,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2629,7 +2626,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
   describe("aws-lambda dispatch without CloudSecretsService", () => {
     it("should pass stage.config directly to AwsLambdaExecutor when CloudSecretsService is absent", async () => {
       const mockLambdaExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockResolvedValue({ success: true, output: "lambda ok" }),
       };
@@ -2643,7 +2640,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2689,9 +2686,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
   describe("gcp-cloud-run dispatch without CloudSecretsService", () => {
     it("should pass stage.config directly to GcpCloudRunExecutor when CloudSecretsService is absent", async () => {
       const mockGcpExecutor = {
-        execute: jest
-          .fn()
-          .mockResolvedValue({ success: true, output: "gcp ok" }),
+        execute: vi.fn().mockResolvedValue({ success: true, output: "gcp ok" }),
       };
 
       const module: TestingModule = await Test.createTestingModule({
@@ -2703,7 +2698,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2748,7 +2743,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
   describe("azure-container-apps dispatch without CloudSecretsService", () => {
     it("should pass stage.config directly to AzureContainerAppsExecutor when CloudSecretsService is absent", async () => {
       const mockAzureExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockResolvedValue({ success: true, output: "azure ok" }),
       };
@@ -2762,7 +2757,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2815,7 +2810,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2854,7 +2849,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           resumeFromStageOrder: 5,
         }),
       );
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       const succeededSave = (
@@ -2872,7 +2867,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
   describe("process — outer catch with non-Error", () => {
     it("should call failRun with String(error) when a non-Error is thrown in stage execution", async () => {
       const mockHelmExecutor = {
-        execute: jest.fn().mockRejectedValue("non-error-string"),
+        execute: vi.fn().mockRejectedValue("non-error-string"),
       };
 
       const module: TestingModule = await Test.createTestingModule({
@@ -2884,7 +2879,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2936,7 +2931,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -2967,7 +2962,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
   describe("infracost stage executor dispatch", () => {
     it("should dispatch infracost stages to InfracostStageExecutor and succeed", async () => {
       const mockInfracostExecutor = {
-        execute: jest
+        execute: vi
           .fn()
           .mockImplementation(
             (_stage: unknown, _run: unknown, logFn: (msg: string) => void) => {
@@ -2986,7 +2981,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -3023,7 +3018,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
 
     it("should mark run as failed when infracost stage fails", async () => {
       const mockInfracostExecutor = {
-        execute: jest.fn().mockResolvedValue({
+        execute: vi.fn().mockResolvedValue({
           success: false,
           output: "cost estimate failed",
         }),
@@ -3038,7 +3033,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -3095,7 +3090,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
 
     it("sets stageResult to running when triggerWorkflow succeeds", async () => {
       const mockGHService = {
-        triggerWorkflow: jest.fn().mockResolvedValue({
+        triggerWorkflow: vi.fn().mockResolvedValue({
           id: 999,
           name: "Deploy",
           status: "queued",
@@ -3116,7 +3111,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -3158,7 +3153,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
 
     it("sets stageResult to running without externalRunId when triggerWorkflow returns null", async () => {
       const mockGHService = {
-        triggerWorkflow: jest.fn().mockResolvedValue(null),
+        triggerWorkflow: vi.fn().mockResolvedValue(null),
       };
 
       const module: TestingModule = await Test.createTestingModule({
@@ -3170,7 +3165,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -3203,7 +3198,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
 
     it("sets stageResult to failed when triggerWorkflow throws", async () => {
       const mockGHService = {
-        triggerWorkflow: jest
+        triggerWorkflow: vi
           .fn()
           .mockRejectedValue(new Error("Dispatch failed")),
       };
@@ -3217,7 +3212,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -3256,7 +3251,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
         backend: { provider: "github-actions" },
       };
       const mockGHService = {
-        triggerWorkflow: jest.fn(),
+        triggerWorkflow: vi.fn(),
       };
 
       const module: TestingModule = await Test.createTestingModule({
@@ -3268,7 +3263,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -3314,7 +3309,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -3337,7 +3332,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
       mockPipelineRepo.findOne.mockResolvedValue(pipeline);
 
       const processPromise = proc.process(job(run));
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       const stageEvents = (
@@ -3373,7 +3368,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
         },
       };
       const mockGHService = {
-        triggerWorkflow: jest.fn().mockResolvedValue({
+        triggerWorkflow: vi.fn().mockResolvedValue({
           id: 777,
           name: "Deploy",
           status: "queued",
@@ -3394,7 +3389,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -3436,7 +3431,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           {
             provide: HttpService,
             useValue: {
-              post: jest
+              post: vi
                 .fn()
                 .mockReturnValue(
                   of({ status: 200, statusText: "OK", data: {} }),
@@ -3465,7 +3460,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
       mockPipelineRepo.findOne.mockResolvedValue(pipeline);
 
       const processPromise = proc.process(job(run));
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await processPromise;
 
       const succeededSave = (

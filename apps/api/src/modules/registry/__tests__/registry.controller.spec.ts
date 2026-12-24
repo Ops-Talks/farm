@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import {
   BadRequestException,
@@ -43,15 +44,15 @@ describe("RegistryController", () => {
   let controller: RegistryController;
 
   const mockRegistryService = {
-    listRepositories: jest.fn().mockResolvedValue(mockRepositories),
-    listTags: jest.fn().mockResolvedValue(mockTags),
-    getManifest: jest.fn().mockResolvedValue(mockManifest),
-    getScanResults: jest.fn().mockResolvedValue(mockScanResult),
+    listRepositories: vi.fn().mockResolvedValue(mockRepositories),
+    listTags: vi.fn().mockResolvedValue(mockTags),
+    getManifest: vi.fn().mockResolvedValue(mockManifest),
+    getScanResults: vi.fn().mockResolvedValue(mockScanResult),
   };
 
   const mockVulnService = {
-    findByComponent: jest.fn().mockResolvedValue([]),
-    getSummary: jest.fn().mockResolvedValue({
+    findByComponent: vi.fn().mockResolvedValue([]),
+    getSummary: vi.fn().mockResolvedValue({
       critical: 0,
       high: 0,
       medium: 0,
@@ -59,7 +60,7 @@ describe("RegistryController", () => {
       informational: 0,
       total: 0,
     }),
-    syncForComponent: jest.fn().mockResolvedValue([]),
+    syncForComponent: vi.fn().mockResolvedValue([]),
   };
 
   beforeEach(async () => {
@@ -78,7 +79,7 @@ describe("RegistryController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -161,7 +162,7 @@ const mockComponent = {
 } as unknown as Component;
 
 describe("RegistryController — additional endpoints", () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   async function buildController(
     opts: {
@@ -179,19 +180,19 @@ describe("RegistryController — additional endpoints", () => {
     } = opts;
 
     const mockRegistryService = {
-      listRepositories: jest.fn().mockResolvedValue([]),
-      listTags: jest.fn().mockResolvedValue([]),
-      getManifest: jest.fn().mockResolvedValue({}),
-      getScanResults: jest
+      listRepositories: vi.fn().mockResolvedValue([]),
+      listTags: vi.fn().mockResolvedValue([]),
+      getManifest: vi.fn().mockResolvedValue({}),
+      getScanResults: vi
         .fn()
         .mockResolvedValue({ status: "COMPLETE", vulnerabilities: [] }),
-      listHarborReplications: jest.fn().mockResolvedValue(mockPolicies),
+      listHarborReplications: vi.fn().mockResolvedValue(mockPolicies),
     };
 
     const mockVulnSvc = withVulnService
       ? {
-          findByComponent: jest.fn().mockResolvedValue([mockVulnerability]),
-          getSummary: jest.fn().mockResolvedValue({
+          findByComponent: vi.fn().mockResolvedValue([mockVulnerability]),
+          getSummary: vi.fn().mockResolvedValue({
             critical: 0,
             high: 1,
             medium: 0,
@@ -199,16 +200,14 @@ describe("RegistryController — additional endpoints", () => {
             informational: 0,
             total: 1,
           }),
-          syncForComponent: jest.fn().mockResolvedValue([mockVulnerability]),
+          syncForComponent: vi.fn().mockResolvedValue([mockVulnerability]),
         }
       : null;
 
-    const mockQueue = withQueue
-      ? { add: jest.fn().mockResolvedValue({}) }
-      : null;
+    const mockQueue = withQueue ? { add: vi.fn().mockResolvedValue({}) } : null;
 
     const mockRepo = withComponentRepo
-      ? { findOne: jest.fn().mockResolvedValue(componentRepoResult) }
+      ? { findOne: vi.fn().mockResolvedValue(componentRepoResult) }
       : null;
 
     const providers: object[] = [

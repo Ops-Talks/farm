@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { IacController } from "./iac.controller";
 import { IacService } from "./iac.service";
@@ -58,23 +60,21 @@ describe("IacController", () => {
         {
           provide: IacService,
           useValue: {
-            ingestRun: jest.fn().mockResolvedValue(mockRun),
-            importStacks: jest
-              .fn()
-              .mockResolvedValue({ created: 1, updated: 0 }),
-            ingestModuleDrift: jest.fn().mockResolvedValue(undefined),
-            getStackRuns: jest
+            ingestRun: vi.fn().mockResolvedValue(mockRun),
+            importStacks: vi.fn().mockResolvedValue({ created: 1, updated: 0 }),
+            ingestModuleDrift: vi.fn().mockResolvedValue(undefined),
+            getStackRuns: vi
               .fn()
               .mockResolvedValue({ data: [mockRun], total: 1 }),
-            getDashboard: jest.fn().mockResolvedValue(mockDashboard),
-            getModuleDrift: jest.fn().mockResolvedValue([mockDrift]),
+            getDashboard: vi.fn().mockResolvedValue(mockDashboard),
+            getModuleDrift: vi.fn().mockResolvedValue([mockDrift]),
           },
         },
         {
           provide: IacResourceService,
           useValue: {
-            ingestResources: jest.fn().mockResolvedValue(undefined),
-            getResources: jest
+            ingestResources: vi.fn().mockResolvedValue(undefined),
+            getResources: vi
               .fn()
               .mockResolvedValue({ resources: [], dependencies: [] }),
           },
@@ -89,7 +89,7 @@ describe("IacController", () => {
     service = module.get<IacService>(IacService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();
@@ -278,21 +278,21 @@ describe("IacController (stack endpoints)", () => {
         {
           provide: IacService,
           useValue: {
-            listStacks: jest.fn().mockResolvedValue([mockStackDetail]),
-            getStack: jest.fn().mockResolvedValue(mockStackDetail),
-            ingestRun: jest.fn(),
-            importStacks: jest.fn(),
-            ingestModuleDrift: jest.fn(),
-            getStackRuns: jest.fn(),
-            getDashboard: jest.fn(),
-            getModuleDrift: jest.fn(),
+            listStacks: vi.fn().mockResolvedValue([mockStackDetail]),
+            getStack: vi.fn().mockResolvedValue(mockStackDetail),
+            ingestRun: vi.fn(),
+            importStacks: vi.fn(),
+            ingestModuleDrift: vi.fn(),
+            getStackRuns: vi.fn(),
+            getDashboard: vi.fn(),
+            getModuleDrift: vi.fn(),
           },
         },
         {
           provide: IacResourceService,
           useValue: {
-            ingestResources: jest.fn().mockResolvedValue(undefined),
-            getResources: jest
+            ingestResources: vi.fn().mockResolvedValue(undefined),
+            getResources: vi
               .fn()
               .mockResolvedValue({ resources: [], dependencies: [] }),
           },
@@ -307,7 +307,7 @@ describe("IacController (stack endpoints)", () => {
     service = module.get<IacService>(IacService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // -------------------------------------------------------------------------
   // listStacks
@@ -350,8 +350,8 @@ describe("IacController (stack endpoints)", () => {
 describe("IacController — resource endpoints (FARM-S286)", () => {
   let controller: IacController;
   let iacResourceService: {
-    ingestResources: jest.Mock;
-    getResources: jest.Mock;
+    ingestResources: Mock;
+    getResources: Mock;
   };
 
   const mockResourceMap = {
@@ -368,8 +368,8 @@ describe("IacController — resource endpoints (FARM-S286)", () => {
 
   beforeEach(async () => {
     iacResourceService = {
-      ingestResources: jest.fn().mockResolvedValue(undefined),
-      getResources: jest.fn().mockResolvedValue(mockResourceMap),
+      ingestResources: vi.fn().mockResolvedValue(undefined),
+      getResources: vi.fn().mockResolvedValue(mockResourceMap),
     };
 
     const module = await Test.createTestingModule({
@@ -378,13 +378,13 @@ describe("IacController — resource endpoints (FARM-S286)", () => {
         {
           provide: IacService,
           useValue: {
-            ingestRun: jest.fn(),
-            importStacks: jest.fn(),
-            ingestModuleDrift: jest.fn(),
-            getStackRuns: jest.fn(),
-            getDashboard: jest.fn(),
-            getModuleDrift: jest.fn(),
-            getStack: jest.fn(),
+            ingestRun: vi.fn(),
+            importStacks: vi.fn(),
+            ingestModuleDrift: vi.fn(),
+            getStackRuns: vi.fn(),
+            getDashboard: vi.fn(),
+            getModuleDrift: vi.fn(),
+            getStack: vi.fn(),
           },
         },
         { provide: IacResourceService, useValue: iacResourceService },
@@ -397,7 +397,7 @@ describe("IacController — resource endpoints (FARM-S286)", () => {
     controller = module.get<IacController>(IacController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("ingestResources", () => {
     it("delegates to IacResourceService.ingestResources", async () => {

@@ -1,4 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
@@ -10,7 +11,7 @@ import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-brea
 describe("ElasticsearchIndexStatsService", () => {
   let service: ElasticsearchIndexStatsService;
   let configValues: Record<string, string | undefined>;
-  let mockHttpService: { get: jest.Mock };
+  let mockHttpService: { get: Mock };
 
   beforeEach(async () => {
     configValues = {};
@@ -21,22 +22,22 @@ describe("ElasticsearchIndexStatsService", () => {
         {
           provide: HttpService,
           useValue: {
-            get: jest.fn(),
-            post: jest.fn(),
-            put: jest.fn(),
-            delete: jest.fn(),
-            patch: jest.fn(),
+            get: vi.fn(),
+            post: vi.fn(),
+            put: vi.fn(),
+            delete: vi.fn(),
+            patch: vi.fn(),
           },
         },
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn((key: string) => configValues[key]),
+            get: vi.fn((key: string) => configValues[key]),
           },
         },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
       ],
     }).compile();
@@ -46,7 +47,7 @@ describe("ElasticsearchIndexStatsService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   const mockFetchOk = (body: unknown) => {

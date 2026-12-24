@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpStatus } from "@nestjs/common";
 import type { Response } from "express";
@@ -54,9 +55,9 @@ describe("AnalyticsController", () => {
   let controller: AnalyticsController;
 
   const mockService = {
-    getCatalogAnalytics: jest.fn().mockResolvedValue(mockCatalogData),
-    getDoraMetrics: jest.fn().mockResolvedValue(mockDoraData),
-    getUsageAnalytics: jest.fn().mockResolvedValue(mockUsageData),
+    getCatalogAnalytics: vi.fn().mockResolvedValue(mockCatalogData),
+    getDoraMetrics: vi.fn().mockResolvedValue(mockDoraData),
+    getUsageAnalytics: vi.fn().mockResolvedValue(mockUsageData),
   };
 
   beforeEach(async () => {
@@ -66,7 +67,7 @@ describe("AnalyticsController", () => {
     }).compile();
 
     controller = module.get<AnalyticsController>(AnalyticsController);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockService.getCatalogAnalytics.mockResolvedValue(mockCatalogData);
     mockService.getDoraMetrics.mockResolvedValue(mockDoraData);
     mockService.getUsageAnalytics.mockResolvedValue(mockUsageData);
@@ -189,11 +190,11 @@ describe("AnalyticsController", () => {
       let body: unknown;
 
       const res = {
-        setHeader: jest.fn((key: string, value: string) => {
+        setHeader: vi.fn((key: string, value: string) => {
           headers[key] = value;
         }),
-        status: jest.fn().mockReturnThis(),
-        send: jest.fn((data: unknown) => {
+        status: vi.fn().mockReturnThis(),
+        send: vi.fn((data: unknown) => {
           body = data;
         }),
         _headers: headers,

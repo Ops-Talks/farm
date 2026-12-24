@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
@@ -15,10 +17,10 @@ const VALID_TOKEN = "test-ingest-token";
 
 describe("IacResourceService", () => {
   let service: IacResourceService;
-  let stackRepo: Record<string, jest.Mock>;
-  let resourceRepo: Record<string, jest.Mock | Record<string, jest.Mock>>;
-  let depRepo: Record<string, jest.Mock>;
-  let mockEntityManager: { delete: jest.Mock; save: jest.Mock };
+  let stackRepo: Record<string, Mock>;
+  let resourceRepo: Record<string, Mock | Record<string, Mock>>;
+  let depRepo: Record<string, Mock>;
+  let mockEntityManager: { delete: Mock; save: Mock };
 
   const mockStack: Partial<IacStack> = {
     id: "stack-uuid-1",
@@ -48,21 +50,19 @@ describe("IacResourceService", () => {
 
   beforeEach(async () => {
     mockEntityManager = {
-      delete: jest.fn().mockResolvedValue({ affected: 1 }),
-      save: jest
-        .fn()
-        .mockImplementation((entities) => Promise.resolve(entities)),
+      delete: vi.fn().mockResolvedValue({ affected: 1 }),
+      save: vi.fn().mockImplementation((entities) => Promise.resolve(entities)),
     };
 
     stackRepo = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     resourceRepo = {
-      find: jest.fn(),
-      create: jest.fn((data: Record<string, unknown>) => ({ ...data })),
+      find: vi.fn(),
+      create: vi.fn((data: Record<string, unknown>) => ({ ...data })),
       manager: {
-        transaction: jest.fn(
+        transaction: vi.fn(
           (cb: (em: typeof mockEntityManager) => Promise<void>) =>
             cb(mockEntityManager),
         ),
@@ -70,8 +70,8 @@ describe("IacResourceService", () => {
     };
 
     depRepo = {
-      find: jest.fn(),
-      create: jest.fn((data: Record<string, unknown>) => ({ ...data })),
+      find: vi.fn(),
+      create: vi.fn((data: Record<string, unknown>) => ({ ...data })),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -86,7 +86,7 @@ describe("IacResourceService", () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn((key: string) => {
+            get: vi.fn((key: string) => {
               if (key === "iac.ingestToken") return VALID_TOKEN;
               if (key === "IAC_INGEST_TOKEN") return VALID_TOKEN;
               return undefined;
@@ -99,7 +99,7 @@ describe("IacResourceService", () => {
     service = module.get<IacResourceService>(IacResourceService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();
@@ -152,7 +152,7 @@ describe("IacResourceService", () => {
       await service.ingestResources("stack-uuid-1", dto, VALID_TOKEN);
 
       expect(
-        (resourceRepo.manager as Record<string, jest.Mock>).transaction,
+        (resourceRepo.manager as Record<string, Mock>).transaction,
       ).toHaveBeenCalledTimes(1);
     });
 
@@ -255,7 +255,7 @@ describe("IacResourceService", () => {
           },
           {
             provide: ConfigService,
-            useValue: { get: jest.fn().mockReturnValue("") },
+            useValue: { get: vi.fn().mockReturnValue("") },
           },
         ],
       }).compile();
@@ -322,7 +322,7 @@ describe("IacResourceService", () => {
 
     it("returns resources and dependencies mapped to DTO shape", async () => {
       stackRepo.findOne.mockResolvedValue(mockStack);
-      (resourceRepo.find as jest.Mock).mockResolvedValue([mockResource]);
+      (resourceRepo.find as Mock).mockResolvedValue([mockResource]);
       depRepo.find.mockResolvedValue([mockDep]);
 
       const result = await service.getResources("stack-uuid-1");
@@ -344,7 +344,7 @@ describe("IacResourceService", () => {
 
     it("returns empty arrays when no resources have been ingested", async () => {
       stackRepo.findOne.mockResolvedValue(mockStack);
-      (resourceRepo.find as jest.Mock).mockResolvedValue([]);
+      (resourceRepo.find as Mock).mockResolvedValue([]);
       depRepo.find.mockResolvedValue([]);
 
       const result = await service.getResources("stack-uuid-1");
@@ -355,7 +355,7 @@ describe("IacResourceService", () => {
 
     it("queries resources with stackId filter and ASC address order", async () => {
       stackRepo.findOne.mockResolvedValue(mockStack);
-      (resourceRepo.find as jest.Mock).mockResolvedValue([]);
+      (resourceRepo.find as Mock).mockResolvedValue([]);
       depRepo.find.mockResolvedValue([]);
 
       await service.getResources("stack-uuid-1");
@@ -368,7 +368,7 @@ describe("IacResourceService", () => {
 
     it("queries dependencies with stackId filter", async () => {
       stackRepo.findOne.mockResolvedValue(mockStack);
-      (resourceRepo.find as jest.Mock).mockResolvedValue([]);
+      (resourceRepo.find as Mock).mockResolvedValue([]);
       depRepo.find.mockResolvedValue([]);
 
       await service.getResources("stack-uuid-1");

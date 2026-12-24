@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { IacModuleController } from "./iac-module.controller";
 import { IacModuleService } from "./iac-module.service";
@@ -9,8 +11,8 @@ import {
 
 describe("IacModuleController", () => {
   let controller: IacModuleController;
-  let moduleService: Record<string, jest.Mock>;
-  let syncService: Record<string, jest.Mock>;
+  let moduleService: Record<string, Mock>;
+  let syncService: Record<string, Mock>;
 
   const mockModule: IacModuleEntity = {
     id: "module-uuid-1",
@@ -28,23 +30,23 @@ describe("IacModuleController", () => {
 
   beforeEach(async () => {
     moduleService = {
-      findAll: jest.fn().mockResolvedValue([mockModule]),
-      create: jest.fn().mockResolvedValue(mockModule),
-      findOne: jest.fn().mockResolvedValue(mockModule),
-      findVersions: jest.fn().mockResolvedValue([]),
-      update: jest.fn().mockResolvedValue(mockModule),
-      remove: jest.fn().mockResolvedValue(undefined),
-      linkComponent: jest
+      findAll: vi.fn().mockResolvedValue([mockModule]),
+      create: vi.fn().mockResolvedValue(mockModule),
+      findOne: vi.fn().mockResolvedValue(mockModule),
+      findVersions: vi.fn().mockResolvedValue([]),
+      update: vi.fn().mockResolvedValue(mockModule),
+      remove: vi.fn().mockResolvedValue(undefined),
+      linkComponent: vi
         .fn()
         .mockResolvedValue({ ...mockModule, componentId: "comp-1" }),
-      unlinkComponent: jest
+      unlinkComponent: vi
         .fn()
         .mockResolvedValue({ ...mockModule, componentId: null }),
-      getModulesByComponent: jest.fn().mockResolvedValue([mockModule]),
+      getModulesByComponent: vi.fn().mockResolvedValue([mockModule]),
     };
 
     syncService = {
-      sync: jest
+      sync: vi
         .fn()
         .mockResolvedValue({ newVersions: 2, latestVersion: "v5.1.2" }),
     };
@@ -60,7 +62,7 @@ describe("IacModuleController", () => {
     controller = module.get<IacModuleController>(IacModuleController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("findAll delegates to service", async () => {
     const result = await controller.findAll();

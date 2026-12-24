@@ -1,28 +1,30 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { ExecutionContext } from "@nestjs/common";
 import { KeycloakDynamicGuard } from "./keycloak-auth.guard";
 import { KeycloakOidcService } from "../keycloak-oidc.service";
 
-jest.mock("passport", () => {
-  const mockAuthFn = jest.fn();
+vi.mock("passport", () => {
+  const mockAuthFn = vi.fn();
   return {
-    use: jest.fn(),
-    unuse: jest.fn(),
-    authenticate: jest.fn(() => mockAuthFn),
+    use: vi.fn(),
+    unuse: vi.fn(),
+    authenticate: vi.fn(() => mockAuthFn),
   };
 });
 
 const mockKeycloakOidcService = {
-  getStrategyForOrg: jest.fn(),
+  getStrategyForOrg: vi.fn(),
 };
 
 function buildContext(query: Record<string, string>): ExecutionContext {
-  const mockRes = { redirect: jest.fn() };
+  const mockRes = { redirect: vi.fn() };
   const mockReq = { query, session: {} };
   return {
     switchToHttp: () => ({
       getRequest: () => mockReq,
       getResponse: () => mockRes,
-      getNext: () => jest.fn(),
+      getNext: () => vi.fn(),
     }),
   } as unknown as ExecutionContext;
 }
@@ -31,7 +33,7 @@ describe("KeycloakDynamicGuard", () => {
   let guard: KeycloakDynamicGuard;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     guard = new KeycloakDynamicGuard(
       mockKeycloakOidcService as unknown as KeycloakOidcService,
     );
@@ -40,7 +42,7 @@ describe("KeycloakDynamicGuard", () => {
   it("redirects when orgId is missing", async () => {
     const ctx = buildContext({});
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
-    const res = ctx.switchToHttp().getResponse() as { redirect: jest.Mock };
+    const res = ctx.switchToHttp().getResponse() as { redirect: Mock };
 
     const result = await guard.canActivate(ctx);
 
@@ -54,7 +56,7 @@ describe("KeycloakDynamicGuard", () => {
     mockKeycloakOidcService.getStrategyForOrg.mockResolvedValue(null);
     const ctx = buildContext({ orgId: "org-1" });
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
-    const res = ctx.switchToHttp().getResponse() as { redirect: jest.Mock };
+    const res = ctx.switchToHttp().getResponse() as { redirect: Mock };
 
     const result = await guard.canActivate(ctx);
 
@@ -65,11 +67,10 @@ describe("KeycloakDynamicGuard", () => {
   });
 
   it("registers strategy and calls passport.authenticate", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const passport = require("passport") as {
-      use: jest.Mock;
-      authenticate: jest.Mock;
-      unuse: jest.Mock;
+    const passport = (await import("passport")) as unknown as {
+      use: Mock;
+      authenticate: Mock;
+      unuse: Mock;
     };
 
     const mockStrategy = { name: "mock" };
@@ -97,11 +98,10 @@ describe("KeycloakDynamicGuard", () => {
   });
 
   it("rejects when passport.authenticate calls back with error", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const passport = require("passport") as {
-      use: jest.Mock;
-      authenticate: jest.Mock;
-      unuse: jest.Mock;
+    const passport = (await import("passport")) as unknown as {
+      use: Mock;
+      authenticate: Mock;
+      unuse: Mock;
     };
 
     const mockStrategy = { name: "mock" };

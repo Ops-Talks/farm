@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
@@ -27,15 +28,15 @@ describe("WidgetService", () => {
   };
 
   const mockWidgetRepository = {
-    create: jest.fn(),
-    save: jest.fn(),
-    findOne: jest.fn(),
-    merge: jest.fn(),
-    remove: jest.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+    findOne: vi.fn(),
+    merge: vi.fn(),
+    remove: vi.fn(),
   };
 
   const mockDashboardRepository = {
-    findOne: jest.fn(),
+    findOne: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -57,7 +58,7 @@ describe("WidgetService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

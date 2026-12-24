@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
@@ -33,19 +35,19 @@ const SAMPLE_BUILD: TravisCIBuild = {
 
 describe("TravisCIService", () => {
   let service: TravisCIService;
-  let mockHttpGet: jest.Mock;
-  let mockHttpPost: jest.Mock;
+  let mockHttpGet: Mock;
+  let mockHttpPost: Mock;
   let mockCredentialService: {
-    findByType: jest.Mock;
-    decrypt: jest.Mock;
+    findByType: Mock;
+    decrypt: Mock;
   };
 
   beforeEach(async () => {
-    mockHttpGet = jest.fn();
-    mockHttpPost = jest.fn();
+    mockHttpGet = vi.fn();
+    mockHttpPost = vi.fn();
     mockCredentialService = {
-      findByType: jest.fn(),
-      decrypt: jest.fn().mockReturnValue(CREDENTIAL_PAYLOAD),
+      findByType: vi.fn(),
+      decrypt: vi.fn().mockReturnValue(CREDENTIAL_PAYLOAD),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -61,7 +63,7 @@ describe("TravisCIService", () => {
         },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
       ],
     }).compile();
@@ -70,7 +72,7 @@ describe("TravisCIService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

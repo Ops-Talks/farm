@@ -1,23 +1,25 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { INestApplicationContext } from "@nestjs/common";
 import { IoAdapter } from "@nestjs/platform-socket.io";
 import { JwtService } from "@nestjs/jwt";
 import { WsAuthAdapter } from "./ws-auth.adapter";
 
-const mockServer = { use: jest.fn() };
+const mockServer = { use: vi.fn() };
 
-jest.spyOn(IoAdapter.prototype, "createIOServer").mockReturnValue(mockServer);
+vi.spyOn(IoAdapter.prototype, "createIOServer").mockReturnValue(mockServer);
 
 describe("WsAuthAdapter", () => {
   let adapter: WsAuthAdapter;
   let jwtService: JwtService;
 
   const mockApp = {
-    get: jest.fn(),
+    get: vi.fn(),
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    jwtService = { verify: jest.fn() } as unknown as JwtService;
+    vi.clearAllMocks();
+    jwtService = { verify: vi.fn() } as unknown as JwtService;
     mockApp.get.mockReturnValue(jwtService);
     adapter = new WsAuthAdapter(mockApp as unknown as INestApplicationContext);
   });
@@ -35,7 +37,7 @@ describe("WsAuthAdapter", () => {
     ) => void {
       const server = adapter.createIOServer(3001);
       expect(server.use).toHaveBeenCalledWith(expect.any(Function));
-      const useMock = server.use as jest.Mock;
+      const useMock = server.use as Mock;
       const calls = useMock.mock.calls as unknown[][];
       return calls[0][0] as (
         socket: Record<string, unknown>,
@@ -51,13 +53,13 @@ describe("WsAuthAdapter", () => {
     it("passes a client with valid token", () => {
       const middleware = getMiddleware();
       const payload = { sub: "user-1", username: "admin", roles: ["admin"] };
-      (jwtService.verify as jest.Mock).mockReturnValue(payload);
+      (jwtService.verify as Mock).mockReturnValue(payload);
 
       const socket = {
         handshake: { auth: { token: "valid-jwt" }, query: {} },
         data: {},
       };
-      const next = jest.fn();
+      const next = vi.fn();
 
       middleware(socket, next);
 
@@ -72,7 +74,7 @@ describe("WsAuthAdapter", () => {
         handshake: { auth: {}, query: {} },
         data: {},
       };
-      const next = jest.fn();
+      const next = vi.fn();
 
       middleware(socket, next);
 
@@ -81,7 +83,7 @@ describe("WsAuthAdapter", () => {
 
     it("rejects a client with an invalid token", () => {
       const middleware = getMiddleware();
-      (jwtService.verify as jest.Mock).mockImplementation(() => {
+      (jwtService.verify as Mock).mockImplementation(() => {
         throw new Error("invalid token");
       });
 
@@ -89,7 +91,7 @@ describe("WsAuthAdapter", () => {
         handshake: { auth: { token: "bad-jwt" }, query: {} },
         data: {},
       };
-      const next = jest.fn();
+      const next = vi.fn();
 
       middleware(socket, next);
 
@@ -99,13 +101,13 @@ describe("WsAuthAdapter", () => {
     it("accepts a token from query string", () => {
       const middleware = getMiddleware();
       const payload = { sub: "user-2", username: "dev", roles: ["user"] };
-      (jwtService.verify as jest.Mock).mockReturnValue(payload);
+      (jwtService.verify as Mock).mockReturnValue(payload);
 
       const socket = {
         handshake: { auth: {}, query: { token: "query-jwt" } },
         data: {},
       };
-      const next = jest.fn();
+      const next = vi.fn();
 
       middleware(socket, next);
 

@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import {
@@ -19,10 +21,10 @@ import { QUEUE_NAMES } from "../../../common/queues/queue-names";
 
 describe("OrganizationService — member management", () => {
   let service: OrganizationService;
-  let orgRepo: Record<string, jest.Mock>;
-  let userOrgRepo: Record<string, jest.Mock>;
-  let userRepo: Record<string, jest.Mock>;
-  let invitationRepo: Record<string, jest.Mock>;
+  let orgRepo: Record<string, Mock>;
+  let userOrgRepo: Record<string, Mock>;
+  let userRepo: Record<string, Mock>;
+  let invitationRepo: Record<string, Mock>;
 
   // Fixed UUIDs used throughout the tests
   const ownerId = "owner-uuid-1";
@@ -79,11 +81,11 @@ describe("OrganizationService — member management", () => {
   // Reusable query-builder mock factory
   const buildQueryBuilderMock = () => {
     const qb = {
-      innerJoinAndSelect: jest.fn(),
-      where: jest.fn(),
-      skip: jest.fn(),
-      take: jest.fn(),
-      getManyAndCount: jest.fn(),
+      innerJoinAndSelect: vi.fn(),
+      where: vi.fn(),
+      skip: vi.fn(),
+      take: vi.fn(),
+      getManyAndCount: vi.fn(),
     };
     qb.innerJoinAndSelect.mockReturnValue(qb);
     qb.where.mockReturnValue(qb);
@@ -94,31 +96,31 @@ describe("OrganizationService — member management", () => {
 
   beforeEach(async () => {
     orgRepo = {
-      findOne: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
-      remove: jest.fn(),
+      findOne: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
+      remove: vi.fn(),
     };
 
     userOrgRepo = {
-      findOne: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      remove: jest.fn(),
-      createQueryBuilder: jest.fn(),
+      findOne: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      remove: vi.fn(),
+      createQueryBuilder: vi.fn(),
     };
 
     userRepo = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     invitationRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -426,11 +428,11 @@ describe("OrganizationService — member management", () => {
 
 describe("OrganizationService — invitation management", () => {
   let service: OrganizationService;
-  let orgRepo: Record<string, jest.Mock>;
-  let userOrgRepo: Record<string, jest.Mock>;
-  let userRepo: Record<string, jest.Mock>;
-  let invitationRepo: Record<string, jest.Mock>;
-  let notificationsQueue: Record<string, jest.Mock>;
+  let orgRepo: Record<string, Mock>;
+  let userOrgRepo: Record<string, Mock>;
+  let userRepo: Record<string, Mock>;
+  let invitationRepo: Record<string, Mock>;
+  let notificationsQueue: Record<string, Mock>;
 
   const orgId = "org-uuid-1";
   const inviterId = "inviter-uuid-1";
@@ -468,35 +470,35 @@ describe("OrganizationService — invitation management", () => {
 
   beforeEach(async () => {
     orgRepo = {
-      findOne: jest.fn(),
-      findAndCount: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
-      remove: jest.fn(),
+      findOne: vi.fn(),
+      findAndCount: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
+      remove: vi.fn(),
     };
 
     userOrgRepo = {
-      findOne: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      remove: jest.fn(),
-      createQueryBuilder: jest.fn(),
+      findOne: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      remove: vi.fn(),
+      createQueryBuilder: vi.fn(),
     };
 
     userRepo = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     invitationRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     notificationsQueue = {
-      add: jest.fn().mockResolvedValue(undefined),
+      add: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -826,12 +828,12 @@ describe("OrganizationService — invitation management", () => {
       const mockOrg = { id: orgId, name: "farm-demo" } as Organization;
       const mockMembership = { organization: mockOrg } as UserOrganization;
       const qb = {
-        innerJoinAndSelect: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        orderBy: jest.fn().mockReturnThis(),
-        skip: jest.fn().mockReturnThis(),
-        take: jest.fn().mockReturnThis(),
-        getManyAndCount: jest.fn().mockResolvedValue([[mockMembership], 1]),
+        innerJoinAndSelect: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        orderBy: vi.fn().mockReturnThis(),
+        skip: vi.fn().mockReturnThis(),
+        take: vi.fn().mockReturnThis(),
+        getManyAndCount: vi.fn().mockResolvedValue([[mockMembership], 1]),
       };
       userOrgRepo.createQueryBuilder.mockReturnValue(qb);
 
@@ -847,12 +849,12 @@ describe("OrganizationService — invitation management", () => {
 
     it("should return an empty list when the user has no memberships", async () => {
       const qb = {
-        innerJoinAndSelect: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        orderBy: jest.fn().mockReturnThis(),
-        skip: jest.fn().mockReturnThis(),
-        take: jest.fn().mockReturnThis(),
-        getManyAndCount: jest.fn().mockResolvedValue([[], 0]),
+        innerJoinAndSelect: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        orderBy: vi.fn().mockReturnThis(),
+        skip: vi.fn().mockReturnThis(),
+        take: vi.fn().mockReturnThis(),
+        getManyAndCount: vi.fn().mockResolvedValue([[], 0]),
       };
       userOrgRepo.createQueryBuilder.mockReturnValue(qb);
 

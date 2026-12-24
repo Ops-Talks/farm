@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 
@@ -11,10 +12,10 @@ import { ScorecardOverviewDto } from "../dto/scorecard-result.dto";
 // ---------------------------------------------------------------------------
 
 const mockScorecardsService = {
-  findAll: jest.fn(),
-  getOverview: jest.fn(),
-  findByComponent: jest.fn(),
-  evaluateAndSave: jest.fn(),
+  findAll: vi.fn(),
+  getOverview: vi.fn(),
+  findByComponent: vi.fn(),
+  evaluateAndSave: vi.fn(),
 };
 
 // ---------------------------------------------------------------------------
@@ -101,7 +102,7 @@ describe("ScorecardsController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

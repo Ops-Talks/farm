@@ -1,44 +1,54 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 // ---------------------------------------------------------------------------
 // Mock @azure/* and axios — factories must not reference outer const variables
-// because jest.mock() is hoisted above const declarations.
+// because vi.mock() is hoisted above const declarations.
 // ---------------------------------------------------------------------------
-jest.mock("@azure/identity", () => ({
-  ClientSecretCredential: jest.fn().mockImplementation(() => ({
-    getToken: jest.fn().mockResolvedValue({ token: "mock-azure-token" }),
-  })),
+vi.mock("@azure/identity", () => ({
+  ClientSecretCredential: vi.fn().mockImplementation(function () {
+    return {
+      getToken: vi.fn().mockResolvedValue({ token: "mock-azure-token" }),
+    };
+  }),
 }));
 
-jest.mock("@azure/arm-resources", () => ({
-  ResourceManagementClient: jest.fn().mockImplementation(() => ({
-    resources: {
-      list: jest.fn().mockReturnValue({
-        [Symbol.asyncIterator]: async function* () {
-          /* empty */
-        },
-      }),
-    },
-  })),
+vi.mock("@azure/arm-resources", () => ({
+  ResourceManagementClient: vi.fn().mockImplementation(function () {
+    return {
+      resources: {
+        list: vi.fn().mockReturnValue({
+          [Symbol.asyncIterator]: async function* () {
+            /* empty */
+          },
+        }),
+      },
+    };
+  }),
 }));
 
-jest.mock("@azure/arm-costmanagement", () => ({
-  CostManagementClient: jest.fn().mockImplementation(() => ({
-    query: {
-      usage: jest.fn(),
-    },
-  })),
+vi.mock("@azure/arm-costmanagement", () => ({
+  CostManagementClient: vi.fn().mockImplementation(function () {
+    return {
+      query: {
+        usage: vi.fn(),
+      },
+    };
+  }),
 }));
 
-jest.mock("@azure/keyvault-secrets", () => ({
-  SecretClient: jest.fn().mockImplementation(() => ({
-    getSecret: jest.fn(),
-  })),
+vi.mock("@azure/keyvault-secrets", () => ({
+  SecretClient: vi.fn().mockImplementation(function () {
+    return {
+      getSecret: vi.fn(),
+    };
+  }),
 }));
 
-jest.mock("axios", () => ({
+vi.mock("axios", () => ({
   __esModule: true,
   default: {
-    get: jest.fn(),
-    patch: jest.fn(),
+    get: vi.fn(),
+    patch: vi.fn(),
   },
 }));
 
@@ -53,12 +63,12 @@ import { CostManagementClient } from "@azure/arm-costmanagement";
 import { SecretClient } from "@azure/keyvault-secrets";
 import axios from "axios";
 
-const mockAxiosGet = axios.get as jest.Mock;
-const mockAxiosPatch = axios.patch as jest.Mock;
-const MockClientSecretCredential = ClientSecretCredential as jest.Mock;
-const MockResourceManagementClient = ResourceManagementClient as jest.Mock;
-const MockCostManagementClient = CostManagementClient as jest.Mock;
-const MockSecretClient = SecretClient as jest.Mock;
+const mockAxiosGet = axios.get as Mock;
+const mockAxiosPatch = axios.patch as Mock;
+const MockClientSecretCredential = ClientSecretCredential as Mock;
+const MockResourceManagementClient = ResourceManagementClient as Mock;
+const MockCostManagementClient = CostManagementClient as Mock;
+const MockSecretClient = SecretClient as Mock;
 
 // ---------------------------------------------------------------------------
 // Test helpers
@@ -72,20 +82,22 @@ const CREDENTIAL_PAYLOAD = JSON.stringify({
 });
 
 const mockCredentialService = {
-  findByType: jest.fn(),
-  decrypt: jest.fn(),
+  findByType: vi.fn(),
+  decrypt: vi.fn(),
 };
 
 describe("AzureService", () => {
   let service: AzureService;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     // Reset ClientSecretCredential mock to default implementation.
-    MockClientSecretCredential.mockImplementation(() => ({
-      getToken: jest.fn().mockResolvedValue({ token: "mock-azure-token" }),
-    }));
+    MockClientSecretCredential.mockImplementation(function () {
+      return {
+        getToken: vi.fn().mockResolvedValue({ token: "mock-azure-token" }),
+      };
+    });
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -106,7 +118,7 @@ describe("AzureService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -128,15 +140,17 @@ describe("AzureService", () => {
         },
       ];
 
-      MockResourceManagementClient.mockImplementation(() => ({
-        resources: {
-          list: () => ({
-            [Symbol.asyncIterator]: function* () {
-              for (const r of mockResources) yield r;
-            },
-          }),
-        },
-      }));
+      MockResourceManagementClient.mockImplementation(function () {
+        return {
+          resources: {
+            list: () => ({
+              [Symbol.asyncIterator]: function* () {
+                for (const r of mockResources) yield r;
+              },
+            }),
+          },
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID);
 
@@ -154,13 +168,15 @@ describe("AzureService", () => {
     });
 
     it("should return empty array when ARM client throws", async () => {
-      MockResourceManagementClient.mockImplementation(() => ({
-        resources: {
-          list: () => {
-            throw new Error("ARM error");
+      MockResourceManagementClient.mockImplementation(function () {
+        return {
+          resources: {
+            list: () => {
+              throw new Error("ARM error");
+            },
           },
-        },
-      }));
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID);
 
@@ -173,18 +189,20 @@ describe("AzureService", () => {
   // ---------------------------------------------------------------------------
   describe("getMonthlyCost", () => {
     it("should return cost entries from Cost Management API", async () => {
-      MockCostManagementClient.mockImplementation(() => ({
-        query: {
-          usage: jest.fn().mockResolvedValue({
-            columns: [
-              { name: "Cost" },
-              { name: "farm:environment" },
-              { name: "Currency" },
-            ],
-            rows: [[99.5, "production", "USD"]],
-          }),
-        },
-      }));
+      MockCostManagementClient.mockImplementation(function () {
+        return {
+          query: {
+            usage: vi.fn().mockResolvedValue({
+              columns: [
+                { name: "Cost" },
+                { name: "farm:environment" },
+                { name: "Currency" },
+              ],
+              rows: [[99.5, "production", "USD"]],
+            }),
+          },
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -202,11 +220,13 @@ describe("AzureService", () => {
     });
 
     it("should return empty array when Cost Management API throws", async () => {
-      MockCostManagementClient.mockImplementation(() => ({
-        query: {
-          usage: jest.fn().mockRejectedValue(new Error("Cost API error")),
-        },
-      }));
+      MockCostManagementClient.mockImplementation(function () {
+        return {
+          query: {
+            usage: vi.fn().mockRejectedValue(new Error("Cost API error")),
+          },
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -271,9 +291,11 @@ describe("AzureService", () => {
   // ---------------------------------------------------------------------------
   describe("resolveSecret", () => {
     it("should return secret value from Key Vault", async () => {
-      MockSecretClient.mockImplementation(() => ({
-        getSecret: jest.fn().mockResolvedValue({ value: "my-vault-secret" }),
-      }));
+      MockSecretClient.mockImplementation(function () {
+        return {
+          getSecret: vi.fn().mockResolvedValue({ value: "my-vault-secret" }),
+        };
+      });
 
       const result = await service.resolveSecret(
         ORG_ID,
@@ -297,9 +319,11 @@ describe("AzureService", () => {
     });
 
     it("should throw when Key Vault throws", async () => {
-      MockSecretClient.mockImplementation(() => ({
-        getSecret: jest.fn().mockRejectedValue(new Error("Secret not found")),
-      }));
+      MockSecretClient.mockImplementation(function () {
+        return {
+          getSecret: vi.fn().mockRejectedValue(new Error("Secret not found")),
+        };
+      });
 
       await expect(
         service.resolveSecret(
@@ -316,7 +340,7 @@ describe("AzureService", () => {
   // ---------------------------------------------------------------------------
   describe("credential parsing error", () => {
     it("discoverResources should return empty array when decrypt throws", async () => {
-      mockCredentialService.decrypt.mockImplementation(() => {
+      mockCredentialService.decrypt.mockImplementation(function () {
         throw new Error("Decryption failed");
       });
 
@@ -326,7 +350,7 @@ describe("AzureService", () => {
     });
 
     it("getMonthlyCost should return empty array when decrypt throws", async () => {
-      mockCredentialService.decrypt.mockImplementation(() => {
+      mockCredentialService.decrypt.mockImplementation(function () {
         throw new Error("Decryption failed");
       });
 
@@ -336,7 +360,7 @@ describe("AzureService", () => {
     });
 
     it("resolveSecret should throw when decrypt throws", async () => {
-      mockCredentialService.decrypt.mockImplementation(() => {
+      mockCredentialService.decrypt.mockImplementation(function () {
         throw new Error("Decryption failed");
       });
 
@@ -353,7 +377,7 @@ describe("AzureService", () => {
 
 describe("AzureService — additional branches", () => {
   let service: AzureService;
-  let mockCredentialService: { findByType: jest.Mock; decrypt: jest.Mock };
+  let mockCredentialService: { findByType: Mock; decrypt: Mock };
 
   const ORG_ID = "org-test";
   const CREDENTIAL_PAYLOAD = JSON.stringify({
@@ -365,11 +389,11 @@ describe("AzureService — additional branches", () => {
 
   beforeEach(async () => {
     mockCredentialService = {
-      findByType: jest.fn().mockResolvedValue({
+      findByType: vi.fn().mockResolvedValue({
         id: "cred-1",
         encryptedValue: "encrypted",
       }),
-      decrypt: jest.fn().mockReturnValue(CREDENTIAL_PAYLOAD),
+      decrypt: vi.fn().mockReturnValue(CREDENTIAL_PAYLOAD),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -385,7 +409,7 @@ describe("AzureService — additional branches", () => {
     service = module.get<AzureService>(AzureService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("discoverResources — resource with null id", () => {
     it("should skip resources with no id", async () => {
@@ -406,15 +430,17 @@ describe("AzureService — additional branches", () => {
         },
       ];
 
-      MockResourceManagementClient.mockImplementation(() => ({
-        resources: {
-          list: () => ({
-            [Symbol.asyncIterator]: function* () {
-              for (const r of mockResources) yield r;
-            },
-          }),
-        },
-      }));
+      MockResourceManagementClient.mockImplementation(function () {
+        return {
+          resources: {
+            list: () => ({
+              [Symbol.asyncIterator]: function* () {
+                for (const r of mockResources) yield r;
+              },
+            }),
+          },
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID);
 
@@ -435,15 +461,17 @@ describe("AzureService — additional branches", () => {
         },
       ];
 
-      MockResourceManagementClient.mockImplementation(() => ({
-        resources: {
-          list: () => ({
-            [Symbol.asyncIterator]: function* () {
-              for (const r of mockResources) yield r;
-            },
-          }),
-        },
-      }));
+      MockResourceManagementClient.mockImplementation(function () {
+        return {
+          resources: {
+            list: () => ({
+              [Symbol.asyncIterator]: function* () {
+                for (const r of mockResources) yield r;
+              },
+            }),
+          },
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID);
 
@@ -463,15 +491,17 @@ describe("AzureService — additional branches", () => {
         },
       ];
 
-      MockResourceManagementClient.mockImplementation(() => ({
-        resources: {
-          list: () => ({
-            [Symbol.asyncIterator]: function* () {
-              for (const r of mockResources) yield r;
-            },
-          }),
-        },
-      }));
+      MockResourceManagementClient.mockImplementation(function () {
+        return {
+          resources: {
+            list: () => ({
+              [Symbol.asyncIterator]: function* () {
+                for (const r of mockResources) yield r;
+              },
+            }),
+          },
+        };
+      });
 
       const result = await service.discoverResources(ORG_ID);
 
@@ -483,18 +513,20 @@ describe("AzureService — additional branches", () => {
 
   describe("getMonthlyCost — missing columns in response", () => {
     it("should use 0 for cost when costIdx is not found", async () => {
-      MockCostManagementClient.mockImplementation(() => ({
-        query: {
-          usage: jest.fn().mockResolvedValue({
-            rows: [[150.0, "staging", "USD"]],
-            columns: [
-              { name: "NoMatch" }, // cost column not found
-              { name: "ResourceLocation" },
-              { name: "Currency" },
-            ],
-          }),
-        },
-      }));
+      MockCostManagementClient.mockImplementation(function () {
+        return {
+          query: {
+            usage: vi.fn().mockResolvedValue({
+              rows: [[150.0, "staging", "USD"]],
+              columns: [
+                { name: "NoMatch" }, // cost column not found
+                { name: "ResourceLocation" },
+                { name: "Currency" },
+              ],
+            }),
+          },
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -502,18 +534,20 @@ describe("AzureService — additional branches", () => {
     });
 
     it("should use 'untagged' for environment when envIdx is not found", async () => {
-      MockCostManagementClient.mockImplementation(() => ({
-        query: {
-          usage: jest.fn().mockResolvedValue({
-            rows: [[50.0, "NoMatch", "EUR"]],
-            columns: [
-              { name: "Cost" },
-              { name: "NoEnvCol" }, // env column not found
-              { name: "Currency" },
-            ],
-          }),
-        },
-      }));
+      MockCostManagementClient.mockImplementation(function () {
+        return {
+          query: {
+            usage: vi.fn().mockResolvedValue({
+              rows: [[50.0, "NoMatch", "EUR"]],
+              columns: [
+                { name: "Cost" },
+                { name: "NoEnvCol" }, // env column not found
+                { name: "Currency" },
+              ],
+            }),
+          },
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -521,18 +555,20 @@ describe("AzureService — additional branches", () => {
     });
 
     it("should use 'USD' for currency when currencyIdx is not found", async () => {
-      MockCostManagementClient.mockImplementation(() => ({
-        query: {
-          usage: jest.fn().mockResolvedValue({
-            rows: [[75.0, "prod", "NoMatch"]],
-            columns: [
-              { name: "Cost" },
-              { name: "BillingEnvironment" },
-              { name: "NoMatch" }, // currency column not found
-            ],
-          }),
-        },
-      }));
+      MockCostManagementClient.mockImplementation(function () {
+        return {
+          query: {
+            usage: vi.fn().mockResolvedValue({
+              rows: [[75.0, "prod", "NoMatch"]],
+              columns: [
+                { name: "Cost" },
+                { name: "BillingEnvironment" },
+                { name: "NoMatch" }, // currency column not found
+              ],
+            }),
+          },
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -540,14 +576,16 @@ describe("AzureService — additional branches", () => {
     });
 
     it("should handle null rows and columns in response", async () => {
-      MockCostManagementClient.mockImplementation(() => ({
-        query: {
-          usage: jest.fn().mockResolvedValue({
-            rows: null, // null rows
-            columns: null, // null columns
-          }),
-        },
-      }));
+      MockCostManagementClient.mockImplementation(function () {
+        return {
+          query: {
+            usage: vi.fn().mockResolvedValue({
+              rows: null, // null rows
+              columns: null, // null columns
+            }),
+          },
+        };
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -582,13 +620,12 @@ describe("AzureService — additional branches", () => {
 
   describe("resolveSecret — value is undefined (null path)", () => {
     it("should return empty string when secret value is undefined", async () => {
-      jest.mock("@azure/keyvault-secrets", () => ({
-        SecretClient: jest.fn().mockImplementation(() => ({
-          getSecret: jest.fn().mockResolvedValue({ value: undefined }),
-        })),
-      }));
+      MockSecretClient.mockImplementation(function () {
+        return {
+          getSecret: vi.fn().mockResolvedValue({ value: undefined }),
+        };
+      });
 
-      // If the mock for SecretClient is already set up, test with current mock
       const result = await service
         .resolveSecret(ORG_ID, "https://vault.azure.net", "secret")
         .catch(() => "");

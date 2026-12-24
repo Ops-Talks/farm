@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { EnvironmentsController } from "./environments.controller";
 import { EnvironmentsService } from "./environments.service";
@@ -28,11 +29,11 @@ describe("EnvironmentsController", () => {
         {
           provide: EnvironmentsService,
           useValue: {
-            create: jest.fn().mockResolvedValue(mockEnvironment),
-            findAll: jest.fn().mockResolvedValue([[mockEnvironment], 1]),
-            findOne: jest.fn().mockResolvedValue(mockEnvironment),
-            update: jest.fn().mockResolvedValue(mockEnvironment),
-            remove: jest.fn().mockResolvedValue(undefined),
+            create: vi.fn().mockResolvedValue(mockEnvironment),
+            findAll: vi.fn().mockResolvedValue([[mockEnvironment], 1]),
+            findOne: vi.fn().mockResolvedValue(mockEnvironment),
+            update: vi.fn().mockResolvedValue(mockEnvironment),
+            remove: vi.fn().mockResolvedValue(undefined),
           },
         },
       ],

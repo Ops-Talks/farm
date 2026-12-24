@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
@@ -54,19 +56,19 @@ const CRUMB_RESPONSE = { crumbRequestField: "Jenkins-Crumb", crumb: "abc123" };
 
 describe("JenkinsService", () => {
   let service: JenkinsService;
-  let mockHttpGet: jest.Mock;
-  let mockHttpPost: jest.Mock;
+  let mockHttpGet: Mock;
+  let mockHttpPost: Mock;
   let mockCredentialService: {
-    findByType: jest.Mock;
-    decrypt: jest.Mock;
+    findByType: Mock;
+    decrypt: Mock;
   };
 
   beforeEach(async () => {
-    mockHttpGet = jest.fn();
-    mockHttpPost = jest.fn();
+    mockHttpGet = vi.fn();
+    mockHttpPost = vi.fn();
     mockCredentialService = {
-      findByType: jest.fn(),
-      decrypt: jest.fn().mockReturnValue(CREDENTIAL_PAYLOAD),
+      findByType: vi.fn(),
+      decrypt: vi.fn().mockReturnValue(CREDENTIAL_PAYLOAD),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -82,7 +84,7 @@ describe("JenkinsService", () => {
         },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
       ],
     }).compile();
@@ -91,7 +93,7 @@ describe("JenkinsService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

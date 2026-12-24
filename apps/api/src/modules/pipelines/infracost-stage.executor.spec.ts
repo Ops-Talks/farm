@@ -1,11 +1,13 @@
+import { vi } from "vitest";
+import type { Mock, Mocked } from "vitest";
 // ---------------------------------------------------------------------------
 // Mock child_process so no real shell is ever invoked.
 // Node's util.promisify(execFile) uses a custom __promisify__ that resolves
 // to { stdout, stderr }. The callback signature is (err, stdout, stderr).
 // ---------------------------------------------------------------------------
-const mockExecFileImpl = jest.fn();
+const mockExecFileImpl = vi.fn();
 
-jest.mock("child_process", () => ({
+vi.mock("child_process", () => ({
   execFile: (
     file: string,
     args: string[],
@@ -102,18 +104,18 @@ function execFileError(err: unknown) {
 // ---------------------------------------------------------------------------
 describe("InfracostStageExecutor", () => {
   let executor: InfracostStageExecutor;
-  let runRepository: jest.Mocked<Repository<PipelineRun>>;
-  let finOpsService: { upsertCostEstimate: jest.Mock };
+  let runRepository: Mocked<Repository<PipelineRun>>;
+  let finOpsService: { upsertCostEstimate: Mock };
 
   beforeEach(async () => {
     mockExecFileImpl.mockReset();
 
     const mockRepo = {
-      save: jest.fn(),
+      save: vi.fn(),
     };
 
     finOpsService = {
-      upsertCostEstimate: jest.fn().mockResolvedValue({}),
+      upsertCostEstimate: vi.fn().mockResolvedValue({}),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -151,7 +153,7 @@ describe("InfracostStageExecutor", () => {
 
   // -------------------------------------------------------------------------
   describe("execute()", () => {
-    const emitLog = jest.fn();
+    const emitLog = vi.fn();
 
     beforeEach(() => {
       emitLog.mockReset();
@@ -336,9 +338,9 @@ describe("InfracostStageExecutor", () => {
 // ---------------------------------------------------------------------------
 describe("InfracostStageExecutor — budget check", () => {
   let executor: InfracostStageExecutor;
-  let componentRepository: { findOne: jest.Mock };
-  let eventsGateway: { emitCostBudgetExceeded: jest.Mock };
-  const emitLog = jest.fn();
+  let componentRepository: { findOne: Mock };
+  let eventsGateway: { emitCostBudgetExceeded: Mock };
+  const emitLog = vi.fn();
 
   // VALID_INFRACOST_RESULT has totalMonthlyCost: "10.00"
   const BUDGET_RESULT = {
@@ -352,15 +354,15 @@ describe("InfracostStageExecutor — budget check", () => {
     mockExecFileImpl.mockReset();
     emitLog.mockReset();
 
-    componentRepository = { findOne: jest.fn() };
-    eventsGateway = { emitCostBudgetExceeded: jest.fn() };
+    componentRepository = { findOne: vi.fn() };
+    eventsGateway = { emitCostBudgetExceeded: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         InfracostStageExecutor,
         {
           provide: getRepositoryToken(PipelineRun),
-          useValue: { save: jest.fn().mockResolvedValue({}) },
+          useValue: { save: vi.fn().mockResolvedValue({}) },
         },
         {
           provide: getRepositoryToken(Component),
@@ -372,7 +374,7 @@ describe("InfracostStageExecutor — budget check", () => {
         },
         {
           provide: FinOpsService,
-          useValue: { upsertCostEstimate: jest.fn().mockResolvedValue({}) },
+          useValue: { upsertCostEstimate: vi.fn().mockResolvedValue({}) },
         },
       ],
     }).compile();
@@ -398,7 +400,7 @@ describe("InfracostStageExecutor — budget check", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("emits cost:budget-exceeded when estimated total exceeds component budget", async () => {

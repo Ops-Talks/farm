@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { SetupService } from "./setup.service";
@@ -11,15 +12,15 @@ import { Organization } from "../organization/entities/organization.entity";
 describe("SetupService", () => {
   let service: SetupService;
 
-  const mockKubernetesService = { isEnabled: jest.fn() };
+  const mockKubernetesService = { isEnabled: vi.fn() };
   const mockRegistryService = { adapterType: null as string | null };
-  const mockComponentRepo = { count: jest.fn() };
-  const mockTeamRepo = { count: jest.fn() };
-  const mockCredRepo = { count: jest.fn() };
-  const mockOrgRepo = { findOne: jest.fn(), save: jest.fn() };
+  const mockComponentRepo = { count: vi.fn() };
+  const mockTeamRepo = { count: vi.fn() };
+  const mockCredRepo = { count: vi.fn() };
+  const mockOrgRepo = { findOne: vi.fn(), save: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     // Default setup: nothing configured, no entities
     mockKubernetesService.isEnabled.mockReturnValue(false);

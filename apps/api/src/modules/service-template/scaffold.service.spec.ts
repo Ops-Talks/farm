@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { BadRequestException, NotFoundException } from "@nestjs/common";
@@ -12,8 +14,8 @@ import { ServiceTemplate } from "./entities/service-template.entity";
 
 describe("ScaffoldService", () => {
   let service: ScaffoldService;
-  let scaffoldRepo: Record<string, jest.Mock>;
-  let templateService: Record<string, jest.Mock>;
+  let scaffoldRepo: Record<string, Mock>;
+  let templateService: Record<string, Mock>;
   let templateEngine: TemplateEngineService;
 
   const mockTemplate: ServiceTemplate = {
@@ -63,12 +65,12 @@ describe("ScaffoldService", () => {
 
   beforeEach(async () => {
     scaffoldRepo = {
-      create: jest.fn(),
-      save: jest.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     templateService = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -87,7 +89,7 @@ describe("ScaffoldService", () => {
     templateEngine = module.get<TemplateEngineService>(TemplateEngineService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();
@@ -693,7 +695,7 @@ describe("ScaffoldService", () => {
       // Use a template engine spy to return a very long string
       templateService.findOne.mockResolvedValue(noVarsTemplate);
       const longString = "x".repeat(10000);
-      jest.spyOn(templateEngine, "render").mockReturnValue(longString);
+      vi.spyOn(templateEngine, "render").mockReturnValue(longString);
 
       const result = await service.dryRun("tpl-uuid-1", {});
 
@@ -712,7 +714,7 @@ describe("ScaffoldService", () => {
 
     it("should catch rendering errors and return them in errors array instead of throwing", async () => {
       templateService.findOne.mockResolvedValue(noVarsTemplate);
-      jest.spyOn(templateEngine, "render").mockImplementation(() => {
+      vi.spyOn(templateEngine, "render").mockImplementation(() => {
         throw new BadRequestException(
           "Template rendering failed: invalid syntax",
         );
@@ -729,7 +731,7 @@ describe("ScaffoldService", () => {
 
     it("should catch non-Error thrown by generateFileTreePreview and add message", async () => {
       templateService.findOne.mockResolvedValue(noVarsTemplate);
-      jest.spyOn(service, "generateFileTreePreview").mockImplementation(() => {
+      vi.spyOn(service, "generateFileTreePreview").mockImplementation(() => {
         // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw "plain string error from file tree";
       });
@@ -748,7 +750,7 @@ describe("ScaffoldService", () => {
 
     it("should catch non-Error thrown by templateEngine.render and add message", async () => {
       templateService.findOne.mockResolvedValue(noVarsTemplate);
-      jest.spyOn(templateEngine, "render").mockImplementation(() => {
+      vi.spyOn(templateEngine, "render").mockImplementation(() => {
         // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw "plain string render error";
       });

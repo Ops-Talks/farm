@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock, Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import {
   KyvernoPolicyReportService,
@@ -10,8 +12,8 @@ import { TagPolicyService } from "../tag-policy/tag-policy.service";
 // Shared mock state for the CustomObjectsApi.
 // Each test reassigns these before use to avoid leaking state.
 // ---------------------------------------------------------------------------
-let mockListNamespacedCustomObject: jest.Mock;
-let mockListClusterCustomObject: jest.Mock;
+let mockListNamespacedCustomObject: Mock;
+let mockListClusterCustomObject: Mock;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -67,23 +69,21 @@ function buildList(items: object[]) {
 
 describe("KyvernoPolicyReportService", () => {
   let service: KyvernoPolicyReportService;
-  let mockTagPolicyService: jest.Mocked<
-    Pick<TagPolicyService, "upsertViolation">
-  >;
+  let mockTagPolicyService: Mocked<Pick<TagPolicyService, "upsertViolation">>;
 
   beforeEach(async () => {
-    mockListNamespacedCustomObject = jest.fn();
-    mockListClusterCustomObject = jest.fn();
+    mockListNamespacedCustomObject = vi.fn();
+    mockListClusterCustomObject = vi.fn();
 
     const mockKubernetesService = {
-      getCustomObjectsApi: jest.fn().mockReturnValue({
+      getCustomObjectsApi: vi.fn().mockReturnValue({
         listNamespacedCustomObject: mockListNamespacedCustomObject,
         listClusterCustomObject: mockListClusterCustomObject,
       }),
     };
 
     mockTagPolicyService = {
-      upsertViolation: jest.fn().mockResolvedValue(undefined),
+      upsertViolation: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -99,7 +99,7 @@ describe("KyvernoPolicyReportService", () => {
     );
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();
@@ -362,7 +362,7 @@ describe("KyvernoPolicyReportService", () => {
             {
               provide: KubernetesService,
               useValue: {
-                getCustomObjectsApi: jest.fn().mockReturnValue({
+                getCustomObjectsApi: vi.fn().mockReturnValue({
                   listNamespacedCustomObject: mockListNamespacedCustomObject,
                   listClusterCustomObject: mockListClusterCustomObject,
                 }),
@@ -422,20 +422,18 @@ describe("KyvernoPolicyReportService", () => {
 
 describe("KyvernoPolicyReportService — additional branches", () => {
   let service: KyvernoPolicyReportService;
-  let mockGetCustomObjectsApi: jest.Mock;
-  let mockTagPolicyService: jest.Mocked<
-    Pick<TagPolicyService, "upsertViolation">
-  >;
+  let mockGetCustomObjectsApi: Mock;
+  let mockTagPolicyService: Mocked<Pick<TagPolicyService, "upsertViolation">>;
 
   beforeEach(async () => {
-    mockGetCustomObjectsApi = jest.fn();
+    mockGetCustomObjectsApi = vi.fn();
 
     const mockKubernetesService = {
       getCustomObjectsApi: mockGetCustomObjectsApi,
     };
 
     mockTagPolicyService = {
-      upsertViolation: jest.fn().mockResolvedValue(undefined),
+      upsertViolation: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -451,7 +449,7 @@ describe("KyvernoPolicyReportService — additional branches", () => {
     );
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // -------------------------------------------------------------------------
   // listPolicyReports — null API
@@ -484,7 +482,7 @@ describe("KyvernoPolicyReportService — additional branches", () => {
   describe("listClusterPolicyReports — non-404 error", () => {
     it("should return empty array and log error on unexpected non-404 error", async () => {
       mockGetCustomObjectsApi.mockReturnValue({
-        listClusterCustomObject: jest
+        listClusterCustomObject: vi
           .fn()
           .mockRejectedValue(new Error("Connection refused")),
       });
@@ -496,7 +494,7 @@ describe("KyvernoPolicyReportService — additional branches", () => {
 
     it("should return empty array on non-Error object thrown", async () => {
       mockGetCustomObjectsApi.mockReturnValue({
-        listClusterCustomObject: jest.fn().mockRejectedValue("string error"),
+        listClusterCustomObject: vi.fn().mockRejectedValue("string error"),
       });
 
       const results = await service.listClusterPolicyReports();
@@ -526,7 +524,7 @@ describe("KyvernoPolicyReportService — additional branches", () => {
   describe("mapPolicyReport — without scope", () => {
     it("should set resourceType to k8s-unknown when scope is absent", async () => {
       mockGetCustomObjectsApi.mockReturnValue({
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: {
@@ -549,7 +547,7 @@ describe("KyvernoPolicyReportService — additional branches", () => {
 
     it("should derive resourceId from scope.name when scope has no namespace", async () => {
       mockGetCustomObjectsApi.mockReturnValue({
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: { name: "ns-report", namespace: undefined, labels: {} },
@@ -573,7 +571,7 @@ describe("KyvernoPolicyReportService — additional branches", () => {
 
     it("should use farm/component label as linkedComponentId fallback", async () => {
       mockGetCustomObjectsApi.mockReturnValue({
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: {
@@ -594,7 +592,7 @@ describe("KyvernoPolicyReportService — additional branches", () => {
 
     it("should return undefined linkedComponentId when no farm labels exist", async () => {
       mockGetCustomObjectsApi.mockReturnValue({
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: {
@@ -621,7 +619,7 @@ describe("KyvernoPolicyReportService — additional branches", () => {
   describe("listPolicyReports — null items in response", () => {
     it("should return empty array when response.items is undefined", async () => {
       mockGetCustomObjectsApi.mockReturnValue({
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({}),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({}),
       });
 
       const results = await service.listPolicyReports("default");
@@ -637,7 +635,7 @@ describe("KyvernoPolicyReportService — additional branches", () => {
   describe("listClusterPolicyReports — null items in response", () => {
     it("should return empty array when response.items is undefined", async () => {
       mockGetCustomObjectsApi.mockReturnValue({
-        listClusterCustomObject: jest.fn().mockResolvedValue({}),
+        listClusterCustomObject: vi.fn().mockResolvedValue({}),
       });
 
       const results = await service.listClusterPolicyReports();
@@ -653,7 +651,7 @@ describe("KyvernoPolicyReportService — additional branches", () => {
   describe("mapPolicyReport — result field defaults", () => {
     it("should use empty string for missing message field in results", async () => {
       mockGetCustomObjectsApi.mockReturnValue({
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: {
@@ -682,7 +680,7 @@ describe("KyvernoPolicyReportService — additional branches", () => {
 
     it("should handle null results array in policy report", async () => {
       mockGetCustomObjectsApi.mockReturnValue({
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: {

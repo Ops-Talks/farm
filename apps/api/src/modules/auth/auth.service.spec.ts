@@ -1,7 +1,9 @@
-jest.mock("bcrypt", () => ({
-  hash: jest.fn(),
-  compare: jest.fn(),
-  genSalt: jest.fn(),
+import { vi } from "vitest";
+import type { Mock } from "vitest";
+vi.mock("bcrypt", () => ({
+  hash: vi.fn(),
+  compare: vi.fn(),
+  genSalt: vi.fn(),
 }));
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
@@ -24,24 +26,24 @@ describe("AuthService", () => {
     refreshToken: null,
     createdAt: new Date(),
     updatedAt: new Date(),
-    hashPassword: jest.fn(),
+    hashPassword: vi.fn(),
   };
 
   const mockRepository = {
-    findOne: jest.fn(),
-    create: jest.fn().mockImplementation((dto: unknown) => dto as User),
-    save: jest.fn().mockImplementation((user: User) =>
+    findOne: vi.fn(),
+    create: vi.fn().mockImplementation((dto: unknown) => dto as User),
+    save: vi.fn().mockImplementation((user: User) =>
       Promise.resolve({
         ...user,
         id: user.id ?? "uuid",
       } as User),
     ),
-    find: jest.fn().mockResolvedValue([mockUser]),
-    update: jest.fn().mockResolvedValue({ affected: 1 }),
+    find: vi.fn().mockResolvedValue([mockUser]),
+    update: vi.fn().mockResolvedValue({ affected: 1 }),
   };
 
   const mockJwtService = {
-    sign: jest.fn().mockReturnValue("mock-jwt-token"),
+    sign: vi.fn().mockReturnValue("mock-jwt-token"),
   };
 
   beforeEach(async () => {
@@ -60,8 +62,8 @@ describe("AuthService", () => {
     }).compile();
 
     service = module.get<AuthService>(AuthService);
-    jest.clearAllMocks();
-    (bcrypt.hash as jest.Mock).mockResolvedValue("hashed-token");
+    vi.clearAllMocks();
+    (bcrypt.hash as Mock).mockResolvedValue("hashed-token");
   });
 
   it("should be defined", () => {
@@ -71,7 +73,7 @@ describe("AuthService", () => {
   describe("login", () => {
     it("should login with valid credentials and return refreshToken", async () => {
       mockRepository.findOne.mockResolvedValueOnce(mockUser);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      (bcrypt.compare as Mock).mockResolvedValue(true);
 
       const result = await service.login({
         username: "john",
@@ -90,7 +92,7 @@ describe("AuthService", () => {
 
     it("should throw UnauthorizedException for invalid password", async () => {
       mockRepository.findOne.mockResolvedValueOnce(mockUser);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+      (bcrypt.compare as Mock).mockResolvedValue(false);
 
       await expect(
         service.login({ username: "john", password: "wrong" }),

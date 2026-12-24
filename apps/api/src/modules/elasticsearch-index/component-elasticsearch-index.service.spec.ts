@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
@@ -7,7 +9,7 @@ import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-
 
 describe("ComponentElasticsearchIndexService", () => {
   let service: ComponentElasticsearchIndexService;
-  let repo: Record<string, jest.Mock>;
+  let repo: Record<string, Mock>;
 
   const componentId = "11111111-1111-1111-1111-111111111111";
   const indexId = "22222222-2222-2222-2222-222222222222";
@@ -25,11 +27,11 @@ describe("ComponentElasticsearchIndexService", () => {
 
   beforeEach(async () => {
     repo = {
-      find: jest.fn().mockResolvedValue([mockEntity]),
-      findOne: jest.fn().mockResolvedValue(null),
-      create: jest.fn().mockImplementation((data: unknown) => data),
-      save: jest.fn().mockResolvedValue(mockEntity),
-      remove: jest.fn().mockResolvedValue(undefined),
+      find: vi.fn().mockResolvedValue([mockEntity]),
+      findOne: vi.fn().mockResolvedValue(null),
+      create: vi.fn().mockImplementation((data: unknown) => data),
+      save: vi.fn().mockResolvedValue(mockEntity),
+      remove: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -45,7 +47,7 @@ describe("ComponentElasticsearchIndexService", () => {
     service = module.get(ComponentElasticsearchIndexService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("findByComponent", () => {
     it("returns linked entries ordered by indexPattern", async () => {

@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import {
   CatalogDiscoveryProcessor,
@@ -7,7 +8,7 @@ import { CatalogService } from "../catalog.service";
 import { Job } from "bullmq";
 
 const mockCatalogService = {
-  discoverFromLocation: jest.fn(),
+  discoverFromLocation: vi.fn(),
 };
 
 describe("CatalogDiscoveryProcessor", () => {
@@ -26,7 +27,7 @@ describe("CatalogDiscoveryProcessor", () => {
       CatalogDiscoveryProcessor,
     );
     service = module.get(CatalogService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

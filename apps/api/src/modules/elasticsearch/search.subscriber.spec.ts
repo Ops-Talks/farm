@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { SearchSubscriber } from "./search.subscriber";
@@ -18,15 +20,15 @@ import { Pipeline } from "../pipelines/entities/pipeline.entity";
 describe("SearchSubscriber", () => {
   let subscriber: SearchSubscriber;
   let mockSearchIndexService: {
-    indexDocument: jest.Mock;
-    removeDocument: jest.Mock;
+    indexDocument: Mock;
+    removeDocument: Mock;
   };
   let mockDataSource: { subscribers: unknown[] };
 
   beforeEach(async () => {
     mockSearchIndexService = {
-      indexDocument: jest.fn().mockResolvedValue(undefined),
-      removeDocument: jest.fn().mockResolvedValue(undefined),
+      indexDocument: vi.fn().mockResolvedValue(undefined),
+      removeDocument: vi.fn().mockResolvedValue(undefined),
     };
 
     mockDataSource = { subscribers: [] };
@@ -49,7 +51,7 @@ describe("SearchSubscriber", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // ---------------------------------------------------------------------------

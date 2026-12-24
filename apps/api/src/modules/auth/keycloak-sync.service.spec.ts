@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
@@ -65,10 +67,10 @@ function buildTeam(overrides: Partial<Team> = {}): Team {
 
 describe("KeycloakSyncService", () => {
   let service: KeycloakSyncService;
-  let mockCredentialRepo: Record<string, jest.Mock>;
-  let mockTeamRepo: Record<string, jest.Mock>;
-  let mockUserRepo: Record<string, jest.Mock>;
-  let mockQueue: Record<string, jest.Mock>;
+  let mockCredentialRepo: Record<string, Mock>;
+  let mockTeamRepo: Record<string, Mock>;
+  let mockUserRepo: Record<string, Mock>;
+  let mockQueue: Record<string, Mock>;
 
   const encryptedValue = buildEncryptedCredential(
     mockCredentialPayload,
@@ -77,22 +79,22 @@ describe("KeycloakSyncService", () => {
 
   beforeEach(async () => {
     mockCredentialRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
     };
 
     mockTeamRepo = {
-      findOne: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     mockUserRepo = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     mockQueue = {
-      add: jest.fn().mockResolvedValue(undefined),
+      add: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -101,11 +103,11 @@ describe("KeycloakSyncService", () => {
         {
           provide: HttpCircuitBreakerService,
           useValue: {
-            get: jest.fn(),
-            post: jest.fn(),
-            put: jest.fn(),
-            delete: jest.fn(),
-            patch: jest.fn(),
+            get: vi.fn(),
+            post: vi.fn(),
+            put: vi.fn(),
+            delete: vi.fn(),
+            patch: vi.fn(),
           },
         },
         {
@@ -167,9 +169,9 @@ describe("KeycloakSyncService", () => {
     });
 
     // Simulate network failure on token fetch.
-    jest
-      .spyOn(service, "fetchAdminToken")
-      .mockRejectedValue(new Error("Network error"));
+    vi.spyOn(service, "fetchAdminToken").mockRejectedValue(
+      new Error("Network error"),
+    );
 
     const result = await service.syncOrgGroups("org-1");
 
@@ -184,12 +186,12 @@ describe("KeycloakSyncService", () => {
       encryptedValue,
     });
 
-    jest
-      .spyOn(service, "fetchAdminToken")
-      .mockResolvedValue("admin-access-token");
+    vi.spyOn(service, "fetchAdminToken").mockResolvedValue(
+      "admin-access-token",
+    );
 
     // Two groups returned from Keycloak.
-    jest.spyOn(service, "fetchJson").mockImplementation(
+    vi.spyOn(service, "fetchJson").mockImplementation(
       // eslint-disable-next-line @typescript-eslint/require-await
       async <T>(url: string): Promise<T> => {
         if (url.endsWith("/groups")) {
@@ -236,11 +238,11 @@ describe("KeycloakSyncService", () => {
       encryptedValue,
     });
 
-    jest
-      .spyOn(service, "fetchAdminToken")
-      .mockResolvedValue("admin-access-token");
+    vi.spyOn(service, "fetchAdminToken").mockResolvedValue(
+      "admin-access-token",
+    );
 
-    jest.spyOn(service, "fetchJson").mockImplementation(
+    vi.spyOn(service, "fetchJson").mockImplementation(
       // eslint-disable-next-line @typescript-eslint/require-await
       async <T>(url: string): Promise<T> => {
         if (url.endsWith("/groups")) {
@@ -294,11 +296,11 @@ describe("KeycloakSyncService", () => {
 
 describe("KeycloakSyncService — additional branches", () => {
   let service: KeycloakSyncService;
-  let mockTeamRepo: Record<string, jest.Mock>;
-  let mockUserRepo: Record<string, jest.Mock>;
-  let mockCredentialRepo: Record<string, jest.Mock>;
-  let mockQueue: { add: jest.Mock };
-  let mockHttpService: Record<string, jest.Mock>;
+  let mockTeamRepo: Record<string, Mock>;
+  let mockUserRepo: Record<string, Mock>;
+  let mockCredentialRepo: Record<string, Mock>;
+  let mockQueue: { add: Mock };
+  let mockHttpService: Record<string, Mock>;
 
   const encryptedValue2 = buildEncryptedCredential(
     mockCredentialPayload,
@@ -306,10 +308,10 @@ describe("KeycloakSyncService — additional branches", () => {
   );
 
   beforeEach(async () => {
-    mockTeamRepo = { findOne: jest.fn(), create: jest.fn(), save: jest.fn() };
-    mockUserRepo = { findOne: jest.fn() };
-    mockCredentialRepo = { findOne: jest.fn(), find: jest.fn() };
-    mockQueue = { add: jest.fn() };
+    mockTeamRepo = { findOne: vi.fn(), create: vi.fn(), save: vi.fn() };
+    mockUserRepo = { findOne: vi.fn() };
+    mockCredentialRepo = { findOne: vi.fn(), find: vi.fn() };
+    mockQueue = { add: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -317,11 +319,11 @@ describe("KeycloakSyncService — additional branches", () => {
         {
           provide: HttpCircuitBreakerService,
           useValue: {
-            get: jest.fn(),
-            post: jest.fn(),
-            put: jest.fn(),
-            delete: jest.fn(),
-            patch: jest.fn(),
+            get: vi.fn(),
+            post: vi.fn(),
+            put: vi.fn(),
+            delete: vi.fn(),
+            patch: vi.fn(),
           },
         },
         { provide: getRepositoryToken(Team), useValue: mockTeamRepo },
@@ -336,7 +338,7 @@ describe("KeycloakSyncService — additional branches", () => {
         },
         {
           provide: ConfigService,
-          useValue: { get: jest.fn().mockReturnValue(JWT_SECRET) },
+          useValue: { get: vi.fn().mockReturnValue(JWT_SECRET) },
         },
       ],
     }).compile();
@@ -345,7 +347,7 @@ describe("KeycloakSyncService — additional branches", () => {
     mockHttpService = module.get(HttpCircuitBreakerService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("fetchAdminToken", () => {
     it("should return access_token on successful response", async () => {
@@ -418,8 +420,8 @@ describe("KeycloakSyncService — additional branches", () => {
         encryptedValue: encryptedValue2,
       });
 
-      jest.spyOn(service, "fetchAdminToken").mockResolvedValue("admin-token");
-      jest.spyOn(service, "fetchJson").mockImplementation(
+      vi.spyOn(service, "fetchAdminToken").mockResolvedValue("admin-token");
+      vi.spyOn(service, "fetchJson").mockImplementation(
         // eslint-disable-next-line @typescript-eslint/require-await
         async <T>(url: string): Promise<T> => {
           if (url.endsWith("/groups")) {
@@ -445,8 +447,8 @@ describe("KeycloakSyncService — additional branches", () => {
         encryptedValue: encryptedValue2,
       });
 
-      jest.spyOn(service, "fetchAdminToken").mockResolvedValue("admin-token");
-      jest.spyOn(service, "fetchJson").mockImplementation(
+      vi.spyOn(service, "fetchAdminToken").mockResolvedValue("admin-token");
+      vi.spyOn(service, "fetchJson").mockImplementation(
         // eslint-disable-next-line @typescript-eslint/require-await
         async <T>(url: string): Promise<T> => {
           if (url.endsWith("/groups")) {
@@ -476,8 +478,8 @@ describe("KeycloakSyncService — additional branches", () => {
         encryptedValue: encryptedValue2,
       });
 
-      jest.spyOn(service, "fetchAdminToken").mockResolvedValue("admin-token");
-      jest.spyOn(service, "fetchJson").mockImplementation(
+      vi.spyOn(service, "fetchAdminToken").mockResolvedValue("admin-token");
+      vi.spyOn(service, "fetchJson").mockImplementation(
         // eslint-disable-next-line @typescript-eslint/require-await
         async <T>(url: string): Promise<T> => {
           if (url.endsWith("/groups")) {

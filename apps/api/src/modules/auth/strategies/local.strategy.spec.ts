@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { UnauthorizedException } from "@nestjs/common";
 import { LocalStrategy } from "./local.strategy";
@@ -23,7 +24,7 @@ describe("LocalStrategy", () => {
         {
           provide: AuthService,
           useValue: {
-            validateUser: jest.fn(),
+            validateUser: vi.fn(),
           },
         },
       ],
@@ -38,7 +39,7 @@ describe("LocalStrategy", () => {
   });
 
   it("should return user when credentials are valid", async () => {
-    jest.spyOn(authService, "validateUser").mockResolvedValue(mockUser);
+    vi.spyOn(authService, "validateUser").mockResolvedValue(mockUser);
 
     const result = (await strategy.validate("john_doe", "password123")) as User;
 
@@ -50,7 +51,7 @@ describe("LocalStrategy", () => {
   });
 
   it("should throw UnauthorizedException when credentials are invalid", async () => {
-    jest.spyOn(authService, "validateUser").mockResolvedValue(null);
+    vi.spyOn(authService, "validateUser").mockResolvedValue(null);
 
     await expect(
       strategy.validate("john_doe", "wrong_password"),

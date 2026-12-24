@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { SetupController } from "./setup.controller";
 import { SetupService, SetupChecklistItem } from "./setup.service";
@@ -5,9 +7,7 @@ import type { RequestWithOrg } from "../../common/interfaces/request-with-org.in
 
 describe("SetupController", () => {
   let controller: SetupController;
-  let setupService: jest.Mocked<
-    Pick<SetupService, "getChecklist" | "dismissItem">
-  >;
+  let setupService: Mocked<Pick<SetupService, "getChecklist" | "dismissItem">>;
 
   const mockChecklist: SetupChecklistItem[] = [
     {
@@ -54,8 +54,8 @@ describe("SetupController", () => {
 
   beforeEach(async () => {
     setupService = {
-      getChecklist: jest.fn().mockResolvedValue(mockChecklist),
-      dismissItem: jest.fn().mockResolvedValue(undefined),
+      getChecklist: vi.fn().mockResolvedValue(mockChecklist),
+      dismissItem: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -67,7 +67,7 @@ describe("SetupController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

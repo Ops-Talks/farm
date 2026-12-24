@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 /* eslint-disable @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
@@ -11,8 +13,8 @@ import { of } from "rxjs";
 
 describe("SloCalculatorService", () => {
   let calculator: SloCalculatorService;
-  let sloService: { findOne: jest.Mock };
-  let configGet: jest.Mock;
+  let sloService: { findOne: Mock };
+  let configGet: Mock;
   /**
    * Builds a mock Slo entity with sensible defaults. Individual fields
    * can be overridden via the `overrides` parameter.
@@ -33,8 +35,8 @@ describe("SloCalculatorService", () => {
   });
 
   beforeEach(async () => {
-    sloService = { findOne: jest.fn() };
-    configGet = jest.fn().mockReturnValue(undefined);
+    sloService = { findOne: vi.fn() };
+    configGet = vi.fn().mockReturnValue(undefined);
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -43,16 +45,16 @@ describe("SloCalculatorService", () => {
         { provide: ConfigService, useValue: { get: configGet } },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
         {
           provide: HttpService,
           useValue: {
-            get: jest.fn(),
-            post: jest.fn(),
-            put: jest.fn(),
-            delete: jest.fn(),
-            patch: jest.fn(),
+            get: vi.fn(),
+            post: vi.fn(),
+            put: vi.fn(),
+            delete: vi.fn(),
+            patch: vi.fn(),
           },
         },
       ],
@@ -62,7 +64,7 @@ describe("SloCalculatorService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -99,16 +101,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],
@@ -167,16 +169,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],
@@ -227,16 +229,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],
@@ -284,16 +286,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],
@@ -343,16 +345,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],
@@ -387,16 +389,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],
@@ -427,16 +429,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],
@@ -493,16 +495,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],
@@ -559,16 +561,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],
@@ -605,16 +607,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],
@@ -649,16 +651,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],
@@ -693,16 +695,16 @@ describe("SloCalculatorService", () => {
           { provide: ConfigService, useValue: { get: configGet } },
           {
             provide: CircuitBreakerService,
-            useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
             provide: HttpService,
             useValue: {
-              get: jest.fn(),
-              post: jest.fn(),
-              put: jest.fn(),
-              delete: jest.fn(),
-              patch: jest.fn(),
+              get: vi.fn(),
+              post: vi.fn(),
+              put: vi.fn(),
+              delete: vi.fn(),
+              patch: vi.fn(),
             },
           },
         ],

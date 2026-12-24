@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import {
   ExecutionContext,
@@ -13,7 +14,7 @@ describe("OrgContextInterceptor", () => {
   let interceptor: OrgContextInterceptor;
 
   const mockUserOrgRepository = {
-    findOne: jest.fn(),
+    findOne: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -31,7 +32,7 @@ describe("OrgContextInterceptor", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   /**
@@ -39,8 +40,8 @@ describe("OrgContextInterceptor", () => {
    */
   function buildContext(req: Record<string, unknown>): ExecutionContext {
     return {
-      switchToHttp: jest.fn().mockReturnValue({
-        getRequest: jest.fn().mockReturnValue(req),
+      switchToHttp: vi.fn().mockReturnValue({
+        getRequest: vi.fn().mockReturnValue(req),
       }),
     } as unknown as ExecutionContext;
   }

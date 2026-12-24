@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Reflector } from "@nestjs/core";
 import { ExecutionContext, ForbiddenException } from "@nestjs/common";
 import { Repository } from "typeorm";
@@ -8,7 +10,7 @@ import { UserOrganization } from "../../modules/organization/entities/user-organ
 describe("OrgRequiredGuard", () => {
   let guard: OrgRequiredGuard;
   let reflector: Reflector;
-  let mockUserOrgRepo: { findOne: jest.Mock };
+  let mockUserOrgRepo: { findOne: Mock };
 
   const userId = "user-uuid-1";
   const orgId = "org-uuid-1";
@@ -23,17 +25,17 @@ describe("OrgRequiredGuard", () => {
       user: options.user !== undefined ? options.user : { userId },
     };
     return {
-      getHandler: jest.fn(),
-      getClass: jest.fn(),
-      switchToHttp: jest.fn().mockReturnValue({
-        getRequest: jest.fn().mockReturnValue(req),
+      getHandler: vi.fn(),
+      getClass: vi.fn(),
+      switchToHttp: vi.fn().mockReturnValue({
+        getRequest: vi.fn().mockReturnValue(req),
       }),
     } as unknown as ExecutionContext;
   }
 
   beforeEach(() => {
     reflector = new Reflector();
-    mockUserOrgRepo = { findOne: jest.fn() };
+    mockUserOrgRepo = { findOne: vi.fn() };
     guard = new OrgRequiredGuard(
       reflector,
       mockUserOrgRepo as unknown as Repository<UserOrganization>,
@@ -41,18 +43,18 @@ describe("OrgRequiredGuard", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("allows access when @OrgRequired() is not present on the route", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue(undefined);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(undefined);
     const ctx = createMockContext({});
     await expect(guard.canActivate(ctx)).resolves.toBe(true);
     expect(mockUserOrgRepo.findOne).not.toHaveBeenCalled();
   });
 
   it("throws ForbiddenException when X-Organization-Id header is absent", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
     const ctx = createMockContext({ headers: {}, user: { userId } });
     await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException);
     await expect(guard.canActivate(ctx)).rejects.toThrow(
@@ -61,7 +63,7 @@ describe("OrgRequiredGuard", () => {
   });
 
   it("throws ForbiddenException when req.user is absent", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
     const ctx = createMockContext({
       headers: { "x-organization-id": orgId },
       user: null,
@@ -73,7 +75,7 @@ describe("OrgRequiredGuard", () => {
   });
 
   it("throws ForbiddenException with ORG_STALE_MEMBERSHIP errorCode when user is not a member of the org", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
     mockUserOrgRepo.findOne.mockResolvedValue(null);
     const ctx = createMockContext({
       headers: { "x-organization-id": orgId },
@@ -96,7 +98,7 @@ describe("OrgRequiredGuard", () => {
   });
 
   it("allows access and sets req.organizationId when membership is valid", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
     const membership: Partial<UserOrganization> = {
       id: "membership-1",
       userId,
@@ -110,10 +112,10 @@ describe("OrgRequiredGuard", () => {
       user: { userId },
     };
     const ctx = {
-      getHandler: jest.fn(),
-      getClass: jest.fn(),
-      switchToHttp: jest.fn().mockReturnValue({
-        getRequest: jest.fn().mockReturnValue(req),
+      getHandler: vi.fn(),
+      getClass: vi.fn(),
+      switchToHttp: vi.fn().mockReturnValue({
+        getRequest: vi.fn().mockReturnValue(req),
       }),
     } as unknown as ExecutionContext;
 
@@ -126,7 +128,7 @@ describe("OrgRequiredGuard", () => {
   });
 
   it("queries the repository with correct userId and organizationId", async () => {
-    jest.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
     mockUserOrgRepo.findOne.mockResolvedValue(null);
 
     const customUserId = "user-abc-123";

@@ -1,5 +1,7 @@
-jest.mock("bcrypt", () => ({
-  hash: jest.fn(),
+import { vi } from "vitest";
+import type { Mock } from "vitest";
+vi.mock("bcrypt", () => ({
+  hash: vi.fn(),
 }));
 import * as bcrypt from "bcrypt";
 import { User } from "./user.entity";
@@ -12,8 +14,8 @@ import { User } from "./user.entity";
 
 describe("User entity - hashPassword", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    (bcrypt.hash as jest.Mock).mockResolvedValue("$2b$10$newhashedvalue");
+    vi.clearAllMocks();
+    (bcrypt.hash as Mock).mockResolvedValue("$2b$10$newhashedvalue");
   });
 
   it("should hash the password when it is plain-text", async () => {

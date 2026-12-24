@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ServiceTemplateController } from "./service-template.controller";
 import { ServiceTemplateService } from "./service-template.service";
@@ -13,16 +14,16 @@ import { DryRunResultDto } from "./dto/dry-run-result.dto";
 import { PaginatedResponseDto } from "../../common/dto";
 
 const mockTemplateService = {
-  create: jest.fn(),
-  findAll: jest.fn(),
-  findOne: jest.fn(),
-  update: jest.fn(),
-  remove: jest.fn(),
+  create: vi.fn(),
+  findAll: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
 };
 
 const mockScaffoldService = {
-  scaffold: jest.fn(),
-  dryRun: jest.fn(),
+  scaffold: vi.fn(),
+  dryRun: vi.fn(),
 };
 
 describe("ServiceTemplateController", () => {
@@ -88,7 +89,7 @@ describe("ServiceTemplateController", () => {
     scaffoldService = module.get(ScaffoldService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

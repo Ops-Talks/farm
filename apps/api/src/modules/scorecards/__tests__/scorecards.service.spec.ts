@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
@@ -18,17 +19,17 @@ import { Team } from "../../teams/entities/team.entity";
 // ---------------------------------------------------------------------------
 
 const mockScorecardResultRepo = {
-  findOne: jest.fn(),
-  upsert: jest.fn(),
-  createQueryBuilder: jest.fn(),
+  findOne: vi.fn(),
+  upsert: vi.fn(),
+  createQueryBuilder: vi.fn(),
 };
 
 const mockTeamRepo = {
-  findBy: jest.fn(),
+  findBy: vi.fn(),
 };
 
 const mockEvaluatorService = {
-  evaluate: jest.fn(),
+  evaluate: vi.fn(),
 };
 
 // ---------------------------------------------------------------------------
@@ -36,10 +37,10 @@ const mockEvaluatorService = {
 // ---------------------------------------------------------------------------
 
 const mockQb = {
-  leftJoinAndSelect: jest.fn().mockReturnThis(),
-  andWhere: jest.fn().mockReturnThis(),
-  orderBy: jest.fn().mockReturnThis(),
-  getMany: jest.fn(),
+  leftJoinAndSelect: vi.fn().mockReturnThis(),
+  andWhere: vi.fn().mockReturnThis(),
+  orderBy: vi.fn().mockReturnThis(),
+  getMany: vi.fn(),
 };
 
 // ---------------------------------------------------------------------------
@@ -106,7 +107,7 @@ describe("ScorecardsService", () => {
 
   beforeEach(async () => {
     // Re-apply the createQueryBuilder return value before each test so the
-    // QB chain is always available even after jest.clearAllMocks() runs.
+    // QB chain is always available even after vi.clearAllMocks() runs.
     mockScorecardResultRepo.createQueryBuilder.mockReturnValue(mockQb);
 
     const module: TestingModule = await Test.createTestingModule({
@@ -131,7 +132,7 @@ describe("ScorecardsService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -331,11 +332,11 @@ describe("ScorecardsService", () => {
     // Restore the findAll spy after each getOverview test so that no spy
     // leaks into other describe blocks.
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
     });
 
     it("returns totalComponents = 0 and averageScore = 0 when there are no components", async () => {
-      jest.spyOn(service, "findAll").mockResolvedValue([]);
+      vi.spyOn(service, "findAll").mockResolvedValue([]);
       mockTeamRepo.findBy.mockResolvedValue([]);
 
       const overview = await service.getOverview();
@@ -345,7 +346,7 @@ describe("ScorecardsService", () => {
     });
 
     it("initialises all ScorecardLevel keys to 0 in levelDistribution when there are no components", async () => {
-      jest.spyOn(service, "findAll").mockResolvedValue([]);
+      vi.spyOn(service, "findAll").mockResolvedValue([]);
       mockTeamRepo.findBy.mockResolvedValue([]);
 
       const overview = await service.getOverview();
@@ -373,7 +374,7 @@ describe("ScorecardsService", () => {
           level: ScorecardLevel.GOLD,
         }),
       ];
-      jest.spyOn(service, "findAll").mockResolvedValue(results);
+      vi.spyOn(service, "findAll").mockResolvedValue(results);
       mockTeamRepo.findBy.mockResolvedValue([]);
 
       const overview = await service.getOverview();
@@ -399,7 +400,7 @@ describe("ScorecardsService", () => {
           level: ScorecardLevel.PLATINUM,
         }),
       ];
-      jest.spyOn(service, "findAll").mockResolvedValue(results);
+      vi.spyOn(service, "findAll").mockResolvedValue(results);
       mockTeamRepo.findBy.mockResolvedValue([]);
 
       const overview = await service.getOverview();
@@ -431,7 +432,7 @@ describe("ScorecardsService", () => {
           level: ScorecardLevel.SILVER,
         }),
       ];
-      jest.spyOn(service, "findAll").mockResolvedValue(results);
+      vi.spyOn(service, "findAll").mockResolvedValue(results);
       mockTeamRepo.findBy.mockResolvedValue([]);
 
       const overview = await service.getOverview();
@@ -464,7 +465,7 @@ describe("ScorecardsService", () => {
           teamId: "team-2",
         }),
       ];
-      jest.spyOn(service, "findAll").mockResolvedValue(results);
+      vi.spyOn(service, "findAll").mockResolvedValue(results);
       mockTeamRepo.findBy.mockResolvedValue([
         { id: "team-1", displayName: "Team Alpha" },
         { id: "team-2", displayName: "Team Beta" },
@@ -502,7 +503,7 @@ describe("ScorecardsService", () => {
           teamId: "team-1",
         }),
       ];
-      jest.spyOn(service, "findAll").mockResolvedValue(results);
+      vi.spyOn(service, "findAll").mockResolvedValue(results);
       mockTeamRepo.findBy.mockResolvedValue([
         { id: "team-1", displayName: "Team Alpha" },
       ]);
@@ -522,7 +523,7 @@ describe("ScorecardsService", () => {
           teamId: "team-1",
         }),
       ];
-      jest.spyOn(service, "findAll").mockResolvedValue(results);
+      vi.spyOn(service, "findAll").mockResolvedValue(results);
       mockTeamRepo.findBy.mockResolvedValue([
         { id: "team-1", displayName: "Engineering" },
       ]);
@@ -544,7 +545,7 @@ describe("ScorecardsService", () => {
           teamId: "team-unknown",
         }),
       ];
-      jest.spyOn(service, "findAll").mockResolvedValue(results);
+      vi.spyOn(service, "findAll").mockResolvedValue(results);
       // Repository returns an empty list — the team name is unknown.
       mockTeamRepo.findBy.mockResolvedValue([]);
 
@@ -554,7 +555,7 @@ describe("ScorecardsService", () => {
     });
 
     it("passes organizationId to findAll", async () => {
-      const findAllSpy = jest.spyOn(service, "findAll").mockResolvedValue([]);
+      const findAllSpy = vi.spyOn(service, "findAll").mockResolvedValue([]);
       mockTeamRepo.findBy.mockResolvedValue([]);
 
       await service.getOverview("org-uuid-1");

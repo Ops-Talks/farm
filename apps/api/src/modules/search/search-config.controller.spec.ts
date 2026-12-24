@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { SearchConfigController } from "./search-config.controller";
 import { SearchService } from "./search.service";
@@ -10,9 +12,7 @@ import type { UpdateSearchConfigDto } from "./dto/update-search-config.dto";
  */
 describe("SearchConfigController", () => {
   let controller: SearchConfigController;
-  let searchService: jest.Mocked<
-    Pick<SearchService, "getConfig" | "upsertConfig">
-  >;
+  let searchService: Mocked<Pick<SearchService, "getConfig" | "upsertConfig">>;
 
   const mockConfig: Partial<SearchConfig> = {
     id: "cfg-1",
@@ -25,8 +25,8 @@ describe("SearchConfigController", () => {
 
   beforeEach(async () => {
     searchService = {
-      getConfig: jest.fn(),
-      upsertConfig: jest.fn(),
+      getConfig: vi.fn(),
+      upsertConfig: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -38,7 +38,7 @@ describe("SearchConfigController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

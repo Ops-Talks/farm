@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 import { AzureDevOpsService } from "./azure-devops.service";
@@ -9,11 +11,11 @@ import { of } from "rxjs";
 
 describe("AzureDevOpsService", () => {
   let service: AzureDevOpsService;
-  let httpService: { get: jest.Mock; post: jest.Mock };
+  let httpService: { get: Mock; post: Mock };
 
   const mockCredentialService = {
-    findByType: jest.fn(),
-    decrypt: jest.fn(),
+    findByType: vi.fn(),
+    decrypt: vi.fn(),
   };
 
   const encryptedCredential = {
@@ -28,7 +30,7 @@ describe("AzureDevOpsService", () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -39,16 +41,16 @@ describe("AzureDevOpsService", () => {
         },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
         {
           provide: HttpService,
           useValue: {
-            get: jest.fn(),
-            post: jest.fn(),
-            put: jest.fn(),
-            delete: jest.fn(),
-            patch: jest.fn(),
+            get: vi.fn(),
+            post: vi.fn(),
+            put: vi.fn(),
+            delete: vi.fn(),
+            patch: vi.fn(),
           },
         },
       ],

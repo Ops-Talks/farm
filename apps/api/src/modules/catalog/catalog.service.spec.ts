@@ -1,13 +1,15 @@
-jest.mock("fs/promises", () => ({
-  readFile: jest.fn(),
-  readdir: jest.fn(),
-  rm: jest.fn(),
-  access: jest.fn(),
-  mkdir: jest.fn(),
-  mkdtemp: jest.fn(),
-  writeFile: jest.fn(),
+import { vi } from "vitest";
+import type { Mock } from "vitest";
+vi.mock("fs/promises", () => ({
+  readFile: vi.fn(),
+  readdir: vi.fn(),
+  rm: vi.fn(),
+  access: vi.fn(),
+  mkdir: vi.fn(),
+  mkdtemp: vi.fn(),
+  writeFile: vi.fn(),
 }));
-jest.mock("child_process", () => ({ spawn: jest.fn() }));
+vi.mock("child_process", () => ({ spawn: vi.fn() }));
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { getToken } from "@willsoto/nestjs-prometheus";
@@ -26,7 +28,7 @@ import {
 describe("CatalogService", () => {
   let service: CatalogService;
 
-  const mockComponentOperationsCounter = { inc: jest.fn() };
+  const mockComponentOperationsCounter = { inc: vi.fn() };
 
   const mockComponent: Component = {
     id: "550e8400-e29b-41d4-a716-446655440001",
@@ -50,8 +52,8 @@ describe("CatalogService", () => {
   };
 
   const mockRepository = {
-    create: jest.fn().mockImplementation((dto: Record<string, unknown>) => dto),
-    save: jest.fn().mockImplementation((component: Component) =>
+    create: vi.fn().mockImplementation((dto: Record<string, unknown>) => dto),
+    save: vi.fn().mockImplementation((component: Component) =>
       Promise.resolve({
         ...component,
         id: component.id || "550e8400-e29b-41d4-a716-446655440001",
@@ -59,12 +61,12 @@ describe("CatalogService", () => {
         updatedAt: new Date(),
       }),
     ),
-    find: jest.fn().mockResolvedValue([mockComponent]),
-    findAndCount: jest.fn().mockResolvedValue([[mockComponent], 1]),
-    findBy: jest.fn().mockResolvedValue([mockComponent]),
-    findOne: jest.fn().mockResolvedValue(mockComponent),
-    findOneBy: jest.fn().mockResolvedValue(mockComponent),
-    merge: jest
+    find: vi.fn().mockResolvedValue([mockComponent]),
+    findAndCount: vi.fn().mockResolvedValue([[mockComponent], 1]),
+    findBy: vi.fn().mockResolvedValue([mockComponent]),
+    findOne: vi.fn().mockResolvedValue(mockComponent),
+    findOneBy: vi.fn().mockResolvedValue(mockComponent),
+    merge: vi
       .fn()
       .mockImplementation(
         (entity: Component, dto: Record<string, unknown>) => ({
@@ -72,13 +74,13 @@ describe("CatalogService", () => {
           ...dto,
         }),
       ),
-    remove: jest.fn().mockResolvedValue(mockComponent),
+    remove: vi.fn().mockResolvedValue(mockComponent),
   };
 
   const mockEventsGateway = {
-    emitComponentCreated: jest.fn(),
-    emitComponentUpdated: jest.fn(),
-    emitComponentDeleted: jest.fn(),
+    emitComponentCreated: vi.fn(),
+    emitComponentUpdated: vi.fn(),
+    emitComponentDeleted: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -101,7 +103,7 @@ describe("CatalogService", () => {
     }).compile();
 
     service = module.get<CatalogService>(CatalogService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -110,16 +112,12 @@ describe("CatalogService", () => {
 
   describe("discoverFromLocation", () => {
     it("should discover and register a component", async () => {
-      jest
-        .spyOn(service, "gitClone")
-        .mockImplementation(() => Promise.resolve());
-      jest
-        .spyOn(service, "findYamlFiles")
-        .mockImplementation(() =>
-          Promise.resolve(["/tmp/fake/catalog-info.yaml"]),
-        );
+      vi.spyOn(service, "gitClone").mockImplementation(() => Promise.resolve());
+      vi.spyOn(service, "findYamlFiles").mockImplementation(() =>
+        Promise.resolve(["/tmp/fake/catalog-info.yaml"]),
+      );
 
-      (fs.readFile as jest.Mock).mockResolvedValue(`
+      (fs.readFile as Mock).mockResolvedValue(`
         apiVersion: farm.io/v1alpha1
         kind: Component
         metadata:
@@ -618,13 +616,13 @@ spec:
 
   describe("discoverFromLocation — error branches", () => {
     beforeEach(() => {
-      (fs.rm as jest.Mock).mockResolvedValue(undefined);
+      (fs.rm as Mock).mockResolvedValue(undefined);
     });
 
     it("should throw BadRequestException when gitClone fails", async () => {
-      jest
-        .spyOn(service, "gitClone")
-        .mockRejectedValue(new Error("git clone failed with code 128"));
+      vi.spyOn(service, "gitClone").mockRejectedValue(
+        new Error("git clone failed with code 128"),
+      );
 
       await expect(
         service.discoverFromLocation("http://bad-repo.example.git"),
@@ -632,9 +630,7 @@ spec:
     });
 
     it("should wrap a non-Error thrown by gitClone in a BadRequestException using String()", async () => {
-      jest
-        .spyOn(service, "gitClone")
-        .mockRejectedValue("non-error plain string");
+      vi.spyOn(service, "gitClone").mockRejectedValue("non-error plain string");
 
       await expect(
         service.discoverFromLocation("http://bad-repo.example.git"),
@@ -642,18 +638,15 @@ spec:
     });
 
     it("should log error and skip a file that fails to register with a non-Error, counting only successes", async () => {
-      jest.spyOn(service, "gitClone").mockResolvedValue(undefined);
-      jest
-        .spyOn(service, "findYamlFiles")
-        .mockResolvedValue([
-          "/tmp/fake/file1/catalog-info.yaml",
-          "/tmp/fake/file2/catalog-info.yaml",
-        ]);
+      vi.spyOn(service, "gitClone").mockResolvedValue(undefined);
+      vi.spyOn(service, "findYamlFiles").mockResolvedValue([
+        "/tmp/fake/file1/catalog-info.yaml",
+        "/tmp/fake/file2/catalog-info.yaml",
+      ]);
 
       // First file throws a plain string (non-Error), second returns valid YAML.
-      (fs.readFile as jest.Mock).mockRejectedValueOnce(
-        "plain string read error",
-      ).mockResolvedValueOnce(`
+      (fs.readFile as Mock).mockRejectedValueOnce("plain string read error")
+        .mockResolvedValueOnce(`
 apiVersion: farm.io/v1alpha1
 kind: Component
 metadata:
@@ -670,15 +663,13 @@ spec:
     });
 
     it("should log error and skip a file that fails to register, counting only successes", async () => {
-      jest.spyOn(service, "gitClone").mockResolvedValue(undefined);
-      jest
-        .spyOn(service, "findYamlFiles")
-        .mockResolvedValue([
-          "/tmp/fake/file1/catalog-info.yaml",
-          "/tmp/fake/file2/catalog-info.yaml",
-        ]);
+      vi.spyOn(service, "gitClone").mockResolvedValue(undefined);
+      vi.spyOn(service, "findYamlFiles").mockResolvedValue([
+        "/tmp/fake/file1/catalog-info.yaml",
+        "/tmp/fake/file2/catalog-info.yaml",
+      ]);
 
-      (fs.readFile as jest.Mock).mockRejectedValueOnce(
+      (fs.readFile as Mock).mockRejectedValueOnce(
         new Error("file not readable"),
       ).mockResolvedValueOnce(`
 apiVersion: farm.io/v1alpha1
@@ -746,31 +737,28 @@ spec:
 
 describe("CatalogService — gitClone internal branches", () => {
   let service: CatalogService;
-  let spawnMock: jest.Mock;
+  let spawnMock: Mock;
 
   const mockRepository = {
-    create: jest.fn().mockImplementation((d) => d as Component),
-    save: jest.fn().mockImplementation((d) => Promise.resolve(d as Component)),
-    find: jest.fn().mockResolvedValue([]),
-    findOne: jest.fn().mockResolvedValue(null),
-    findAndCount: jest.fn().mockResolvedValue([[], 0]),
-    findBy: jest.fn().mockResolvedValue([]),
-    merge: jest
-      .fn()
-      .mockImplementation((e, d) => ({ ...e, ...d }) as Component),
-    remove: jest.fn().mockResolvedValue({}),
+    create: vi.fn().mockImplementation((d) => d as Component),
+    save: vi.fn().mockImplementation((d) => Promise.resolve(d as Component)),
+    find: vi.fn().mockResolvedValue([]),
+    findOne: vi.fn().mockResolvedValue(null),
+    findAndCount: vi.fn().mockResolvedValue([[], 0]),
+    findBy: vi.fn().mockResolvedValue([]),
+    merge: vi.fn().mockImplementation((e, d) => ({ ...e, ...d }) as Component),
+    remove: vi.fn().mockResolvedValue({}),
   };
 
   beforeEach(async () => {
-    const { spawn } = jest.requireMock("child_process") as unknown as {
-      spawn: jest.Mock;
-    };
+    const { spawn } =
+      await vi.importMock<typeof import("child_process")>("child_process");
     spawnMock = spawn;
 
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    (fs.rm as jest.Mock).mockResolvedValue(undefined);
-    (fs.readdir as jest.Mock).mockResolvedValue([]);
+    (fs.rm as Mock).mockResolvedValue(undefined);
+    (fs.readdir as Mock).mockResolvedValue([]);
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -882,11 +870,11 @@ describe("CatalogService — gitClone internal branches", () => {
       { name: "catalog-info.yaml", isDirectory: () => false },
     ];
 
-    (fs.readdir as jest.Mock)
+    (fs.readdir as Mock)
       .mockResolvedValueOnce(topLevelEntries)
       .mockResolvedValueOnce(subDirEntries);
 
-    (fs.readFile as jest.Mock).mockResolvedValue(`
+    (fs.readFile as Mock).mockResolvedValue(`
 apiVersion: farm.io/v1alpha1
 kind: Component
 metadata:

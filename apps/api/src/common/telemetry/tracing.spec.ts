@@ -1,69 +1,63 @@
+import { vi } from "vitest";
 /**
  * Tests for src/common/telemetry/tracing.ts
  *
- * The module reads OTEL_ENABLED at load time, so each describe block that
- * needs a different value isolates its own module registry via
- * jest.isolateModules(). The require() calls inside jest.isolateModules() are
- * intentional: ts-jest compiles to CommonJS, so synchronous require() is the
- * only way to load a freshly-reset module inside an isolateModules callback.
+ * The module reads OTEL_ENABLED at load time, so each test resets the module
+ * registry with vi.resetModules() and re-imports the module dynamically.
  */
 
-const mockSdkStart = jest.fn();
-const mockSdkShutdown = jest.fn().mockResolvedValue(undefined);
-const mockNodeSDKConstructor = jest.fn().mockImplementation(() => ({
-  start: mockSdkStart,
-  shutdown: mockSdkShutdown,
-}));
+const mockSdkStart = vi.fn();
+const mockSdkShutdown = vi.fn().mockResolvedValue(undefined);
+const mockNodeSDKConstructor = vi.fn().mockImplementation(function () {
+  return {
+    start: mockSdkStart,
+    shutdown: mockSdkShutdown,
+  };
+});
 
-jest.mock("@opentelemetry/sdk-node", () => ({
+vi.mock("@opentelemetry/sdk-node", () => ({
   NodeSDK: mockNodeSDKConstructor,
 }));
 
-jest.mock("@opentelemetry/auto-instrumentations-node", () => ({
-  getNodeAutoInstrumentations: jest.fn().mockReturnValue([]),
+vi.mock("@opentelemetry/auto-instrumentations-node", () => ({
+  getNodeAutoInstrumentations: vi.fn().mockReturnValue([]),
 }));
 
-jest.mock("@opentelemetry/exporter-trace-otlp-http", () => ({
-  OTLPTraceExporter: jest.fn().mockImplementation(() => ({})),
+vi.mock("@opentelemetry/exporter-trace-otlp-http", () => ({
+  OTLPTraceExporter: vi.fn().mockImplementation(function () {
+    return {};
+  }),
 }));
 
-jest.mock("@opentelemetry/resources", () => ({
-  resourceFromAttributes: jest.fn().mockReturnValue({}),
+vi.mock("@opentelemetry/resources", () => ({
+  resourceFromAttributes: vi.fn().mockReturnValue({}),
 }));
 
 describe("tracing", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     // Reset the module registry so the module-level `sdk` variable and
     // `OTEL_ENABLED` constant are re-evaluated for the next test group.
-    jest.resetModules();
+    vi.resetModules();
   });
 
   describe("when OTEL_ENABLED is not 'true'", () => {
-    it("initTracing() does nothing and does not construct NodeSDK", () => {
+    it("initTracing() does nothing and does not construct NodeSDK", async () => {
       delete process.env.OTEL_ENABLED;
 
-      jest.isolateModules(() => {
-        const { initTracing } =
-          // eslint-disable-next-line @typescript-eslint/no-require-imports
-          require("./tracing") as typeof import("./tracing");
-        initTracing();
-        expect(mockNodeSDKConstructor).not.toHaveBeenCalled();
-        expect(mockSdkStart).not.toHaveBeenCalled();
-      });
+      vi.resetModules();
+      const { initTracing } = await import("./tracing");
+      initTracing();
+      expect(mockNodeSDKConstructor).not.toHaveBeenCalled();
+      expect(mockSdkStart).not.toHaveBeenCalled();
     });
 
     it("shutdownTracing() resolves without calling sdk.shutdown()", async () => {
       delete process.env.OTEL_ENABLED;
 
-      await new Promise<void>((resolve, reject) => {
-        jest.isolateModules(() => {
-          const { shutdownTracing } =
-            // eslint-disable-next-line @typescript-eslint/no-require-imports
-            require("./tracing") as typeof import("./tracing");
-          shutdownTracing().then(resolve).catch(reject);
-        });
-      });
+      vi.resetModules();
+      const { shutdownTracing } = await import("./tracing");
+      await shutdownTracing();
 
       expect(mockSdkShutdown).not.toHaveBeenCalled();
     });
@@ -78,43 +72,32 @@ describe("tracing", () => {
       delete process.env.OTEL_ENABLED;
     });
 
-    it("initTracing() constructs and starts the NodeSDK", () => {
-      jest.isolateModules(() => {
-        const { initTracing } =
-          // eslint-disable-next-line @typescript-eslint/no-require-imports
-          require("./tracing") as typeof import("./tracing");
-        initTracing();
-        expect(mockNodeSDKConstructor).toHaveBeenCalledTimes(1);
-        expect(mockSdkStart).toHaveBeenCalledTimes(1);
-      });
+    it("initTracing() constructs and starts the NodeSDK", async () => {
+      vi.resetModules();
+      const { initTracing } = await import("./tracing");
+      initTracing();
+      expect(mockNodeSDKConstructor).toHaveBeenCalledTimes(1);
+      expect(mockSdkStart).toHaveBeenCalledTimes(1);
     });
 
     it("shutdownTracing() calls sdk.shutdown() after initTracing()", async () => {
-      await new Promise<void>((resolve, reject) => {
-        jest.isolateModules(() => {
-          const { initTracing, shutdownTracing } =
-            // eslint-disable-next-line @typescript-eslint/no-require-imports
-            require("./tracing") as typeof import("./tracing");
-          initTracing();
-          shutdownTracing().then(resolve).catch(reject);
-        });
-      });
+      vi.resetModules();
+      const { initTracing, shutdownTracing } = await import("./tracing");
+      initTracing();
+      await shutdownTracing();
 
       expect(mockSdkShutdown).toHaveBeenCalledTimes(1);
     });
 
-    it("does not start SDK a second time if initTracing() is called twice", () => {
-      jest.isolateModules(() => {
-        const { initTracing } =
-          // eslint-disable-next-line @typescript-eslint/no-require-imports
-          require("./tracing") as typeof import("./tracing");
-        initTracing();
-        // The module-level `sdk` is already set; a second call still creates a
-        // new SDK because OTEL_ENABLED is checked and the guard is `!OTEL_ENABLED`.
-        initTracing();
-        // Two calls -> two constructions (no guard against double-init in source)
-        expect(mockNodeSDKConstructor).toHaveBeenCalledTimes(2);
-      });
+    it("does not start SDK a second time if initTracing() is called twice", async () => {
+      vi.resetModules();
+      const { initTracing } = await import("./tracing");
+      initTracing();
+      // The module-level `sdk` is already set; a second call still creates a
+      // new SDK because OTEL_ENABLED is checked and the guard is `!OTEL_ENABLED`.
+      initTracing();
+      // Two calls -> two constructions (no guard against double-init in source)
+      expect(mockNodeSDKConstructor).toHaveBeenCalledTimes(2);
     });
   });
 });

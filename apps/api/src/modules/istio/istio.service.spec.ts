@@ -1,28 +1,32 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 // ---------------------------------------------------------------------------
 // Mock @kubernetes/client-node so the module can load in Jest (CJS mode).
 // ---------------------------------------------------------------------------
 
-let mockLoadFromFile: jest.Mock;
-let mockLoadFromString: jest.Mock;
-let mockMakeApiClient: jest.Mock;
-let mockListClusterCustomObject: jest.Mock;
-let mockListNamespacedCustomObject: jest.Mock;
-let mockGetNamespacedCustomObject: jest.Mock;
-let mockPatchNamespacedCustomObject: jest.Mock;
+let mockLoadFromFile: Mock;
+let mockLoadFromString: Mock;
+let mockMakeApiClient: Mock;
+let mockListClusterCustomObject: Mock;
+let mockListNamespacedCustomObject: Mock;
+let mockGetNamespacedCustomObject: Mock;
+let mockPatchNamespacedCustomObject: Mock;
 
-jest.mock("@kubernetes/client-node", () => {
+vi.mock("@kubernetes/client-node", () => {
   return {
-    KubeConfig: jest.fn().mockImplementation(() => ({
-      get loadFromFile() {
-        return mockLoadFromFile;
-      },
-      get loadFromString() {
-        return mockLoadFromString;
-      },
-      get makeApiClient() {
-        return mockMakeApiClient;
-      },
-    })),
+    KubeConfig: vi.fn().mockImplementation(function () {
+      return {
+        get loadFromFile() {
+          return mockLoadFromFile;
+        },
+        get loadFromString() {
+          return mockLoadFromString;
+        },
+        get makeApiClient() {
+          return mockMakeApiClient;
+        },
+      };
+    }),
     CustomObjectsApi: class CustomObjectsApi {},
   };
 });
@@ -108,24 +112,24 @@ function makeNotFoundError() {
 describe("IstioService", () => {
   let service: IstioService;
   let mockCustomObjectsApi: {
-    listClusterCustomObject: jest.Mock;
-    listNamespacedCustomObject: jest.Mock;
-    getNamespacedCustomObject: jest.Mock;
-    patchNamespacedCustomObject: jest.Mock;
+    listClusterCustomObject: Mock;
+    listNamespacedCustomObject: Mock;
+    getNamespacedCustomObject: Mock;
+    patchNamespacedCustomObject: Mock;
   };
 
   const mockKubernetesService = {
-    getCustomObjectsApi: jest.fn(),
+    getCustomObjectsApi: vi.fn(),
   };
 
   beforeEach(async () => {
     // Reset per-test mocks.
-    mockListClusterCustomObject = jest.fn();
-    mockListNamespacedCustomObject = jest.fn();
-    mockGetNamespacedCustomObject = jest.fn();
-    mockPatchNamespacedCustomObject = jest.fn();
-    mockLoadFromFile = jest.fn();
-    mockLoadFromString = jest.fn();
+    mockListClusterCustomObject = vi.fn();
+    mockListNamespacedCustomObject = vi.fn();
+    mockGetNamespacedCustomObject = vi.fn();
+    mockPatchNamespacedCustomObject = vi.fn();
+    mockLoadFromFile = vi.fn();
+    mockLoadFromString = vi.fn();
 
     mockCustomObjectsApi = {
       listClusterCustomObject: mockListClusterCustomObject,
@@ -134,7 +138,7 @@ describe("IstioService", () => {
       patchNamespacedCustomObject: mockPatchNamespacedCustomObject,
     };
 
-    mockMakeApiClient = jest.fn().mockReturnValue(mockCustomObjectsApi);
+    mockMakeApiClient = vi.fn().mockReturnValue(mockCustomObjectsApi);
 
     mockKubernetesService.getCustomObjectsApi.mockReturnValue(
       mockCustomObjectsApi,
@@ -183,7 +187,9 @@ describe("IstioService", () => {
 
     it("handles array kubeconfig by using the first element", async () => {
       mockListClusterCustomObject.mockResolvedValue({ items: [] });
-      mockLoadFromFile.mockImplementation(() => undefined);
+      mockLoadFromFile.mockImplementation(function () {
+        return undefined;
+      });
 
       await service.isIstioEnabled(["/path/to/kubeconfig", "/path/to/other"]);
 
@@ -471,16 +477,16 @@ describe("IstioService", () => {
 describe("IstioService — additional branches", () => {
   let service: IstioService;
 
-  const mockKubernetesService = { getCustomObjectsApi: jest.fn() };
+  const mockKubernetesService = { getCustomObjectsApi: vi.fn() };
 
   beforeEach(async () => {
-    mockListClusterCustomObject = jest.fn();
-    mockListNamespacedCustomObject = jest.fn();
-    mockGetNamespacedCustomObject = jest.fn();
-    mockPatchNamespacedCustomObject = jest.fn();
-    mockLoadFromFile = jest.fn();
-    mockLoadFromString = jest.fn();
-    mockMakeApiClient = jest.fn().mockReturnValue({
+    mockListClusterCustomObject = vi.fn();
+    mockListNamespacedCustomObject = vi.fn();
+    mockGetNamespacedCustomObject = vi.fn();
+    mockPatchNamespacedCustomObject = vi.fn();
+    mockLoadFromFile = vi.fn();
+    mockLoadFromString = vi.fn();
+    mockMakeApiClient = vi.fn().mockReturnValue({
       listClusterCustomObject: mockListClusterCustomObject,
       listNamespacedCustomObject: mockListNamespacedCustomObject,
       getNamespacedCustomObject: mockGetNamespacedCustomObject,
@@ -511,7 +517,9 @@ describe("IstioService — additional branches", () => {
   describe("getApi — inline YAML kubeconfig", () => {
     it("uses loadFromString when kubeconfig contains a newline", async () => {
       mockListClusterCustomObject.mockResolvedValue({ items: [] });
-      mockLoadFromString.mockImplementation(() => undefined);
+      mockLoadFromString.mockImplementation(function () {
+        return undefined;
+      });
 
       const inlineYaml =
         "apiVersion: v1\nkind: Config\nclusters: []\ncontexts: []\ncurrent-context: ''\nusers: []\n";
@@ -524,7 +532,9 @@ describe("IstioService — additional branches", () => {
 
     it("uses loadFromString when kubeconfig starts with 'apiVersion'", async () => {
       mockListClusterCustomObject.mockResolvedValue({ items: [] });
-      mockLoadFromString.mockImplementation(() => undefined);
+      mockLoadFromString.mockImplementation(function () {
+        return undefined;
+      });
 
       const inlineYaml =
         "apiVersion: v1 kind: Config clusters: [] contexts: [] current-context: '' users: []";
@@ -541,7 +551,7 @@ describe("IstioService — additional branches", () => {
 
   describe("getApi — kubeconfig build fails", () => {
     it("returns empty VS list when kubeconfig loading throws", async () => {
-      mockLoadFromFile.mockImplementation(() => {
+      mockLoadFromFile.mockImplementation(function () {
         throw new Error("invalid kubeconfig file");
       });
 
@@ -554,7 +564,7 @@ describe("IstioService — additional branches", () => {
     });
 
     it("returns false for isIstioEnabled when kubeconfig loading throws", async () => {
-      mockLoadFromFile.mockImplementation(() => {
+      mockLoadFromFile.mockImplementation(function () {
         throw new Error("not found");
       });
 
@@ -1003,19 +1013,19 @@ describe("IstioService — additional branches", () => {
 
 describe("IstioService — null items and deeper ?? paths", () => {
   let service: IstioService;
-  let mockCustomObjectsApi: Record<string, jest.Mock>;
-  let mockKubernetesService: { getCustomObjectsApi: jest.Mock };
+  let mockCustomObjectsApi: Record<string, Mock>;
+  let mockKubernetesService: { getCustomObjectsApi: Mock };
 
   beforeEach(async () => {
     mockCustomObjectsApi = {
-      listNamespacedCustomObject: jest.fn(),
-      listClusterCustomObject: jest.fn(),
-      getNamespacedCustomObject: jest.fn(),
-      patchNamespacedCustomObject: jest.fn(),
+      listNamespacedCustomObject: vi.fn(),
+      listClusterCustomObject: vi.fn(),
+      getNamespacedCustomObject: vi.fn(),
+      patchNamespacedCustomObject: vi.fn(),
     };
 
     mockKubernetesService = {
-      getCustomObjectsApi: jest.fn().mockReturnValue(mockCustomObjectsApi),
+      getCustomObjectsApi: vi.fn().mockReturnValue(mockCustomObjectsApi),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -1028,7 +1038,7 @@ describe("IstioService — null items and deeper ?? paths", () => {
     service = module.get<IstioService>(IstioService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // -------------------------------------------------------------------------
   // getVirtualServices — null items in response

@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { CloudSecretsService } from "./cloud-secrets.service";
 import { AwsService } from "./aws/aws.service";
@@ -6,9 +7,9 @@ import { AzureService } from "./azure/azure.service";
 
 const ORG_ID = "org-uuid-secrets";
 
-const mockAwsService = { resolveSecret: jest.fn() };
-const mockGcpService = { resolveSecret: jest.fn() };
-const mockAzureService = { resolveSecret: jest.fn() };
+const mockAwsService = { resolveSecret: vi.fn() };
+const mockGcpService = { resolveSecret: vi.fn() };
+const mockAzureService = { resolveSecret: vi.fn() };
 
 describe("CloudSecretsService", () => {
   let service: CloudSecretsService;
@@ -27,7 +28,7 @@ describe("CloudSecretsService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

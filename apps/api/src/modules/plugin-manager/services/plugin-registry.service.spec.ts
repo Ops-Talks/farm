@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
 import { PluginRegistryService } from "./plugin-registry.service";
 import { PluginRegistryEntry } from "../entities/plugin-registry-entry.entity";
@@ -6,14 +8,14 @@ import { PluginManifestV2 } from "../interfaces/plugin-manifest-v2.interface";
 describe("PluginRegistryService", () => {
   let service: PluginRegistryService;
   let registryRepo: {
-    createQueryBuilder: jest.Mock;
-    findOne: jest.Mock;
-    create: jest.Mock;
-    save: jest.Mock;
-    update: jest.Mock;
-    increment: jest.Mock;
+    createQueryBuilder: Mock;
+    findOne: Mock;
+    create: Mock;
+    save: Mock;
+    update: Mock;
+    increment: Mock;
   };
-  let validator: { validate: jest.Mock };
+  let validator: { validate: Mock };
 
   const validManifest: PluginManifestV2 = {
     id: "farm-plugin-slack",
@@ -34,20 +36,20 @@ describe("PluginRegistryService", () => {
   };
 
   const mockQueryBuilder = {
-    andWhere: jest.fn().mockReturnThis(),
-    getMany: jest.fn().mockResolvedValue([mockEntry]),
+    andWhere: vi.fn().mockReturnThis(),
+    getMany: vi.fn().mockResolvedValue([mockEntry]),
   };
 
   beforeEach(() => {
     registryRepo = {
-      createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
-      findOne: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      update: jest.fn(),
-      increment: jest.fn(),
+      createQueryBuilder: vi.fn().mockReturnValue(mockQueryBuilder),
+      findOne: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      update: vi.fn(),
+      increment: vi.fn(),
     };
-    validator = { validate: jest.fn() };
+    validator = { validate: vi.fn() };
 
     service = new PluginRegistryService(
       registryRepo as never,
@@ -56,7 +58,7 @@ describe("PluginRegistryService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("search", () => {

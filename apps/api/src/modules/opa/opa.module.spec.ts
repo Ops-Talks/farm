@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Global, Module } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
@@ -19,7 +20,7 @@ import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-brea
   providers: [
     {
       provide: CircuitBreakerService,
-      useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+      useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
     },
   ],
   exports: [CircuitBreakerService],
@@ -33,9 +34,9 @@ describe("OpaModule", () => {
   let module: TestingModule;
 
   const mockRepository = {
-    create: jest.fn(),
-    save: jest.fn(),
-    find: jest.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+    find: vi.fn(),
   };
 
   beforeAll(async () => {

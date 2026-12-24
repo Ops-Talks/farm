@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { App } from "supertest/types";
@@ -27,8 +28,8 @@ describe("Istio (e2e)", () => {
   // ---------------------------------------------------------------------------
 
   const mockIstioService: Partial<IstioService> = {
-    isIstioEnabled: jest.fn().mockResolvedValue(true),
-    getVirtualServices: jest.fn().mockResolvedValue([
+    isIstioEnabled: vi.fn().mockResolvedValue(true),
+    getVirtualServices: vi.fn().mockResolvedValue([
       {
         name: "checkout-vs",
         namespace: "default",
@@ -38,7 +39,7 @@ describe("Istio (e2e)", () => {
         labels: {},
       },
     ]),
-    getVirtualService: jest.fn().mockResolvedValue({
+    getVirtualService: vi.fn().mockResolvedValue({
       name: "checkout-vs",
       namespace: "default",
       hosts: ["checkout"],
@@ -46,8 +47,8 @@ describe("Istio (e2e)", () => {
       http: [{ route: [{ destination: "stable", weight: 100 }] }],
       labels: {},
     }),
-    patchVirtualServiceWeights: jest.fn().mockResolvedValue(undefined),
-    getPeerAuthentications: jest.fn().mockResolvedValue([
+    patchVirtualServiceWeights: vi.fn().mockResolvedValue(undefined),
+    getPeerAuthentications: vi.fn().mockResolvedValue([
       {
         name: "default-pa",
         namespace: "default",
@@ -55,7 +56,7 @@ describe("Istio (e2e)", () => {
         mtlsMode: "STRICT",
       },
     ]),
-    getAuthorizationPolicies: jest.fn().mockResolvedValue([
+    getAuthorizationPolicies: vi.fn().mockResolvedValue([
       {
         name: "allow-policy",
         namespace: "default",
@@ -65,7 +66,7 @@ describe("Istio (e2e)", () => {
         hasNoRules: false,
       },
     ]),
-    buildTopology: jest.fn().mockResolvedValue([
+    buildTopology: vi.fn().mockResolvedValue([
       {
         source: "checkout",
         destination: "payment",
@@ -76,15 +77,15 @@ describe("Istio (e2e)", () => {
   };
 
   const mockIstioMetricsService: Partial<IstioMetricsService> = {
-    getServiceRps: jest.fn().mockResolvedValue({
+    getServiceRps: vi.fn().mockResolvedValue({
       timeseries: [],
       query: "rate(istio_requests_total{}[5m])",
     }),
-    getServiceErrorRate: jest.fn().mockResolvedValue({
+    getServiceErrorRate: vi.fn().mockResolvedValue({
       timeseries: [],
       query: "sum(rate(istio_requests_total{response_code=~'5..'}[5m]))",
     }),
-    getServiceLatency: jest.fn().mockResolvedValue({
+    getServiceLatency: vi.fn().mockResolvedValue({
       p50: { timeseries: [], query: "p50" },
       p95: { timeseries: [], query: "p95" },
       p99: { timeseries: [], query: "p99" },

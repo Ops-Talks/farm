@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ServiceUnavailableException } from "@nestjs/common";
 import { RegistryService } from "../registry.service";
@@ -31,17 +33,17 @@ const mockScanResult: ScanResultDto = {
 
 const mockAdapter: IRegistryAdapter = {
   type: RegistryType.ECR,
-  listRepositories: jest.fn().mockResolvedValue(mockRepositories),
-  listTags: jest.fn().mockResolvedValue(mockTags),
-  getManifest: jest.fn().mockResolvedValue(mockManifest),
-  getScanResults: jest.fn().mockResolvedValue(mockScanResult),
+  listRepositories: vi.fn().mockResolvedValue(mockRepositories),
+  listTags: vi.fn().mockResolvedValue(mockTags),
+  getManifest: vi.fn().mockResolvedValue(mockManifest),
+  getScanResults: vi.fn().mockResolvedValue(mockScanResult),
 };
 
 describe("RegistryService", () => {
   let service: RegistryService;
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("with a configured adapter", () => {
@@ -153,10 +155,10 @@ function makeAdapter(
 ): IRegistryAdapter {
   return {
     type,
-    listRepositories: jest.fn().mockResolvedValue([]),
-    listTags: jest.fn().mockResolvedValue([]),
-    getManifest: jest.fn().mockResolvedValue({}),
-    getScanResults: jest
+    listRepositories: vi.fn().mockResolvedValue([]),
+    listTags: vi.fn().mockResolvedValue([]),
+    getManifest: vi.fn().mockResolvedValue({}),
+    getScanResults: vi
       .fn()
       .mockResolvedValue({ status: "COMPLETE", vulnerabilities: [] }),
     ...overrides,
@@ -164,7 +166,7 @@ function makeAdapter(
 }
 
 describe("RegistryService — normalizeImage branches", () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("ECR adapter", () => {
     let service: RegistryService;
@@ -352,7 +354,7 @@ describe("RegistryService — normalizeImage branches", () => {
 // ---------------------------------------------------------------------------
 
 describe("RegistryService — listHarborReplications", () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("returns [] when adapter is null", async () => {
     const service = await buildServiceWithAdapter(null);
@@ -389,10 +391,10 @@ describe("RegistryService — listHarborReplications", () => {
       },
     ];
     const harborAdapter: IRegistryAdapter & {
-      listReplicationPolicies: jest.Mock;
+      listReplicationPolicies: Mock;
     } = {
       ...makeAdapter(RegistryType.HARBOR),
-      listReplicationPolicies: jest.fn().mockResolvedValue(mockPolicies),
+      listReplicationPolicies: vi.fn().mockResolvedValue(mockPolicies),
     };
     const service = await buildServiceWithAdapter(harborAdapter);
 

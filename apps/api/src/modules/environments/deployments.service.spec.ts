@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
@@ -16,11 +18,11 @@ import { EventsGateway } from "../../common/events/events.gateway";
 
 describe("DeploymentsService", () => {
   let service: DeploymentsService;
-  let deploymentRepo: Record<string, jest.Mock>;
-  let environmentRepo: Record<string, jest.Mock>;
-  let componentRepo: Record<string, jest.Mock>;
+  let deploymentRepo: Record<string, Mock>;
+  let environmentRepo: Record<string, Mock>;
+  let componentRepo: Record<string, Mock>;
 
-  const mockDeploymentOperationsCounter = { inc: jest.fn() };
+  const mockDeploymentOperationsCounter = { inc: vi.fn() };
 
   const mockComponent: Partial<Component> = {
     id: "comp-uuid-1",
@@ -53,7 +55,7 @@ describe("DeploymentsService", () => {
   // andWhere is handled separately so that callbacks are actually invoked,
   // allowing tests to assert on subQuery() and related chain calls.
   const createMockQueryBuilder = (result: unknown[] = []) => {
-    const qb: Record<string, jest.Mock> = {};
+    const qb: Record<string, Mock> = {};
     const chainMethods = [
       "select",
       "addSelect",
@@ -67,28 +69,28 @@ describe("DeploymentsService", () => {
       "from",
     ];
     for (const method of chainMethods) {
-      qb[method] = jest.fn().mockReturnValue(qb);
+      qb[method] = vi.fn().mockReturnValue(qb);
     }
     // Invoke the callback when andWhere receives one so that subQuery() chains
     // inside the callback are executed and can be asserted upon.
-    qb.andWhere = jest.fn().mockImplementation((conditionOrCallback) => {
+    qb.andWhere = vi.fn().mockImplementation((conditionOrCallback) => {
       if (typeof conditionOrCallback === "function") {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-call
         conditionOrCallback(qb);
       }
       return qb;
     });
-    qb.getQuery = jest
+    qb.getQuery = vi
       .fn()
       .mockReturnValue(
         "(SELECT MAX(sub2.createdAt) FROM deployment sub2 WHERE ...)",
       );
-    qb.getParameters = jest.fn().mockReturnValue({});
-    qb.getMany = jest.fn().mockResolvedValue(result);
-    qb.getRawMany = jest.fn().mockResolvedValue(result);
+    qb.getParameters = vi.fn().mockReturnValue({});
+    qb.getMany = vi.fn().mockResolvedValue(result);
+    qb.getRawMany = vi.fn().mockResolvedValue(result);
     // subQuery() returns the same chainable mock, mirroring TypeORM's behaviour
     // of wrapping the inner SELECT in parentheses.
-    qb.subQuery = jest.fn().mockReturnValue(qb);
+    qb.subQuery = vi.fn().mockReturnValue(qb);
     return qb;
   };
 
@@ -97,29 +99,29 @@ describe("DeploymentsService", () => {
     const componentQb = createMockQueryBuilder();
 
     deploymentRepo = {
-      create: jest.fn(),
-      save: jest.fn(),
-      find: jest.fn(),
-      findAndCount: jest.fn(),
-      findOne: jest.fn(),
-      merge: jest.fn(),
-      createQueryBuilder: jest.fn().mockReturnValue(deploymentQb),
+      create: vi.fn(),
+      save: vi.fn(),
+      find: vi.fn(),
+      findAndCount: vi.fn(),
+      findOne: vi.fn(),
+      merge: vi.fn(),
+      createQueryBuilder: vi.fn().mockReturnValue(deploymentQb),
     };
 
     environmentRepo = {
-      find: jest.fn(),
-      findOne: jest.fn(),
+      find: vi.fn(),
+      findOne: vi.fn(),
     };
 
     componentRepo = {
-      find: jest.fn(),
-      findOne: jest.fn(),
-      createQueryBuilder: jest.fn().mockReturnValue(componentQb),
+      find: vi.fn(),
+      findOne: vi.fn(),
+      createQueryBuilder: vi.fn().mockReturnValue(componentQb),
     };
 
     const mockEventsGateway = {
-      emitDeploymentCreated: jest.fn(),
-      emitDeploymentUpdated: jest.fn(),
+      emitDeploymentCreated: vi.fn(),
+      emitDeploymentUpdated: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -538,26 +540,26 @@ describe("DeploymentsService", () => {
 
 describe("DeploymentsService — additional branches", () => {
   let service: DeploymentsService;
-  let deploymentRepo: Record<string, jest.Mock>;
-  let componentRepo: Record<string, jest.Mock>;
-  let environmentRepo: Record<string, jest.Mock>;
+  let deploymentRepo: Record<string, Mock>;
+  let componentRepo: Record<string, Mock>;
+  let environmentRepo: Record<string, Mock>;
 
   beforeEach(async () => {
     deploymentRepo = {
-      findOne: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
-      createQueryBuilder: jest.fn(),
+      findOne: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
+      createQueryBuilder: vi.fn(),
     };
     componentRepo = {
-      findOne: jest.fn(),
-      createQueryBuilder: jest.fn(),
+      findOne: vi.fn(),
+      createQueryBuilder: vi.fn(),
     };
     environmentRepo = {
-      find: jest.fn(),
-      findOne: jest.fn(),
-      createQueryBuilder: jest.fn(),
+      find: vi.fn(),
+      findOne: vi.fn(),
+      createQueryBuilder: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -568,7 +570,7 @@ describe("DeploymentsService — additional branches", () => {
         { provide: getRepositoryToken(Environment), useValue: environmentRepo },
         {
           provide: getToken("deployment_operations_total"),
-          useValue: { inc: jest.fn() },
+          useValue: { inc: vi.fn() },
         },
       ],
     }).compile();
@@ -576,7 +578,7 @@ describe("DeploymentsService — additional branches", () => {
     service = module.get<DeploymentsService>(DeploymentsService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("update — metadata merge branch", () => {
     it("should merge new metadata with existing metadata when updateDto has metadata", async () => {
@@ -633,7 +635,7 @@ describe("DeploymentsService — additional branches", () => {
 
   describe("findAll — default arguments", () => {
     it("should use default skip=0 and take=20 when called without arguments", async () => {
-      deploymentRepo.findAndCount = jest.fn().mockResolvedValue([[], 0]);
+      deploymentRepo.findAndCount = vi.fn().mockResolvedValue([[], 0]);
 
       const [data, total] = await service.findAll();
 
@@ -657,7 +659,7 @@ describe("DeploymentsService — additional branches", () => {
 
   describe("findAll — filter condition branches", () => {
     it("should add only environmentId to the where clause when other filters are absent", async () => {
-      deploymentRepo.findAndCount = jest.fn().mockResolvedValue([[], 0]);
+      deploymentRepo.findAndCount = vi.fn().mockResolvedValue([[], 0]);
 
       await service.findAll(0, 20, { environmentId: "env-uuid-1" });
 
@@ -743,13 +745,13 @@ describe("DeploymentsService — additional branches", () => {
 
 describe("DeploymentsService — with EventEmitter2", () => {
   let service: DeploymentsService;
-  let deploymentRepo: Record<string, jest.Mock>;
-  let componentRepo: Record<string, jest.Mock>;
-  let environmentRepo: Record<string, jest.Mock>;
-  let mockEventEmitter: { emit: jest.Mock };
+  let deploymentRepo: Record<string, Mock>;
+  let componentRepo: Record<string, Mock>;
+  let environmentRepo: Record<string, Mock>;
+  let mockEventEmitter: { emit: Mock };
 
-  function buildQB(items: object[] = []): Record<string, jest.Mock> {
-    const qb: Record<string, jest.Mock> = {};
+  function buildQB(items: object[] = []): Record<string, Mock> {
+    const qb: Record<string, Mock> = {};
     for (const m of [
       "select",
       "addSelect",
@@ -763,33 +765,33 @@ describe("DeploymentsService — with EventEmitter2", () => {
       "setParameter",
       "from",
     ]) {
-      qb[m] = jest.fn().mockReturnValue(qb);
+      qb[m] = vi.fn().mockReturnValue(qb);
     }
-    qb.getQuery = jest.fn().mockReturnValue("SELECT 1");
-    qb.getParameters = jest.fn().mockReturnValue({});
-    qb.getMany = jest.fn().mockResolvedValue(items);
-    qb.getRawMany = jest.fn().mockResolvedValue(items);
-    qb.subQuery = jest.fn().mockReturnValue(qb);
+    qb.getQuery = vi.fn().mockReturnValue("SELECT 1");
+    qb.getParameters = vi.fn().mockReturnValue({});
+    qb.getMany = vi.fn().mockResolvedValue(items);
+    qb.getRawMany = vi.fn().mockResolvedValue(items);
+    qb.subQuery = vi.fn().mockReturnValue(qb);
     return qb;
   }
 
   beforeEach(async () => {
-    mockEventEmitter = { emit: jest.fn() };
+    mockEventEmitter = { emit: vi.fn() };
 
     deploymentRepo = {
-      findOne: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      merge: jest.fn(),
-      createQueryBuilder: jest.fn().mockReturnValue(buildQB()),
+      findOne: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      merge: vi.fn(),
+      createQueryBuilder: vi.fn().mockReturnValue(buildQB()),
     };
     componentRepo = {
-      findOne: jest.fn(),
-      createQueryBuilder: jest.fn().mockReturnValue(buildQB()),
+      findOne: vi.fn(),
+      createQueryBuilder: vi.fn().mockReturnValue(buildQB()),
     };
     environmentRepo = {
-      find: jest.fn(),
-      findOne: jest.fn(),
+      find: vi.fn(),
+      findOne: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -801,7 +803,7 @@ describe("DeploymentsService — with EventEmitter2", () => {
         { provide: EventEmitter2, useValue: mockEventEmitter },
         {
           provide: getToken("deployment_operations_total"),
-          useValue: { inc: jest.fn() },
+          useValue: { inc: vi.fn() },
         },
       ],
     }).compile();
@@ -809,7 +811,7 @@ describe("DeploymentsService — with EventEmitter2", () => {
     service = module.get<DeploymentsService>(DeploymentsService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // Covers branch[0] of `saved.component?.name || saved.componentId` (line 197)
   // and branch[0] of `saved.environment?.name || saved.environmentId` (line 199):

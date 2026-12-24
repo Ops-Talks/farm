@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import {
   ApiSpecsComponentController,
@@ -46,15 +47,15 @@ const mockDiffResult: SpecDiffResult = {
 };
 
 const mockApiSpecsService = {
-  create: jest.fn(),
-  findAllByComponent: jest.fn(),
-  findConsumedApis: jest.fn(),
-  findOne: jest.fn(),
-  update: jest.fn(),
-  remove: jest.fn(),
-  diff: jest.fn(),
-  addConsumer: jest.fn(),
-  removeConsumer: jest.fn(),
+  create: vi.fn(),
+  findAllByComponent: vi.fn(),
+  findConsumedApis: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  diff: vi.fn(),
+  addConsumer: vi.fn(),
+  removeConsumer: vi.fn(),
 };
 
 describe("ApiSpecsComponentController", () => {
@@ -71,7 +72,7 @@ describe("ApiSpecsComponentController", () => {
     );
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();
@@ -120,7 +121,7 @@ describe("ConsumedApisController", () => {
     controller = module.get<ConsumedApisController>(ConsumedApisController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();
@@ -152,7 +153,7 @@ describe("ApiSpecsController", () => {
     controller = module.get<ApiSpecsController>(ApiSpecsController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

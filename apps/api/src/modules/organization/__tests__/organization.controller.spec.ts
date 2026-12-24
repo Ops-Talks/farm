@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Request as ExpressRequest } from "express";
 import { OrganizationController } from "../organization.controller";
@@ -60,19 +62,19 @@ describe("OrganizationController", () => {
         {
           provide: OrganizationService,
           useValue: {
-            create: jest.fn().mockResolvedValue(mockOrg),
-            findAll: jest.fn().mockResolvedValue([[mockOrg], 1]),
-            findForUser: jest.fn().mockResolvedValue([[mockOrg], 1]),
-            findOne: jest.fn().mockResolvedValue(mockOrg),
-            update: jest.fn().mockResolvedValue(mockOrg),
-            remove: jest.fn().mockResolvedValue(undefined),
-            findMembers: jest.fn().mockResolvedValue([[mockMember], 1]),
-            addMember: jest.fn().mockResolvedValue(mockMember),
-            updateMemberRole: jest.fn().mockResolvedValue(mockMember),
-            removeMember: jest.fn().mockResolvedValue(undefined),
-            createInvitation: jest.fn(),
-            listInvitations: jest.fn(),
-            cancelInvitation: jest.fn(),
+            create: vi.fn().mockResolvedValue(mockOrg),
+            findAll: vi.fn().mockResolvedValue([[mockOrg], 1]),
+            findForUser: vi.fn().mockResolvedValue([[mockOrg], 1]),
+            findOne: vi.fn().mockResolvedValue(mockOrg),
+            update: vi.fn().mockResolvedValue(mockOrg),
+            remove: vi.fn().mockResolvedValue(undefined),
+            findMembers: vi.fn().mockResolvedValue([[mockMember], 1]),
+            addMember: vi.fn().mockResolvedValue(mockMember),
+            updateMemberRole: vi.fn().mockResolvedValue(mockMember),
+            removeMember: vi.fn().mockResolvedValue(undefined),
+            createInvitation: vi.fn(),
+            listInvitations: vi.fn(),
+            cancelInvitation: vi.fn(),
           },
         },
       ],
@@ -86,7 +88,7 @@ describe("OrganizationController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -120,9 +122,7 @@ describe("OrganizationController", () => {
     });
 
     it("should propagate errors thrown by the service", async () => {
-      (service.create as jest.Mock).mockRejectedValueOnce(
-        new Error("Conflict"),
-      );
+      (service.create as Mock).mockRejectedValueOnce(new Error("Conflict"));
 
       await expect(
         controller.create({ name: "Acme Corp" }, mockRequest),
@@ -150,7 +150,7 @@ describe("OrganizationController", () => {
     });
 
     it("should forward custom skip and take values to the service", async () => {
-      (service.findForUser as jest.Mock).mockResolvedValueOnce([
+      (service.findForUser as Mock).mockResolvedValueOnce([
         [mockOrg, mockOrg],
         2,
       ]);
@@ -178,7 +178,7 @@ describe("OrganizationController", () => {
     });
 
     it("should return an empty data array when the service returns no results", async () => {
-      (service.findForUser as jest.Mock).mockResolvedValueOnce([[], 0]);
+      (service.findForUser as Mock).mockResolvedValueOnce([[], 0]);
 
       const result = await controller.findAll(
         { skip: 0, take: 20 },
@@ -203,9 +203,7 @@ describe("OrganizationController", () => {
     });
 
     it("should propagate NotFoundException thrown by the service", async () => {
-      (service.findOne as jest.Mock).mockRejectedValueOnce(
-        new Error("Not Found"),
-      );
+      (service.findOne as Mock).mockRejectedValueOnce(new Error("Not Found"));
 
       await expect(controller.findOne("nonexistent")).rejects.toThrow(
         "Not Found",
@@ -249,9 +247,7 @@ describe("OrganizationController", () => {
     });
 
     it("should propagate errors thrown by the service", async () => {
-      (service.update as jest.Mock).mockRejectedValueOnce(
-        new Error("Conflict"),
-      );
+      (service.update as Mock).mockRejectedValueOnce(new Error("Conflict"));
 
       await expect(
         controller.update("org-uuid-1", { name: "x" }, mockRequest),
@@ -282,9 +278,7 @@ describe("OrganizationController", () => {
     });
 
     it("should propagate errors thrown by the service", async () => {
-      (service.remove as jest.Mock).mockRejectedValueOnce(
-        new Error("Forbidden"),
-      );
+      (service.remove as Mock).mockRejectedValueOnce(new Error("Forbidden"));
 
       await expect(
         controller.remove("org-uuid-1", mockRequest),
@@ -313,7 +307,7 @@ describe("OrganizationController", () => {
     });
 
     it("should forward custom pagination to the service", async () => {
-      (service.findMembers as jest.Mock).mockResolvedValueOnce([
+      (service.findMembers as Mock).mockResolvedValueOnce([
         [mockMember, mockMember],
         5,
       ]);
@@ -338,7 +332,7 @@ describe("OrganizationController", () => {
     });
 
     it("should return an empty data array when the organization has no members", async () => {
-      (service.findMembers as jest.Mock).mockResolvedValueOnce([[], 0]);
+      (service.findMembers as Mock).mockResolvedValueOnce([[], 0]);
 
       const result = await controller.findMembers("org-uuid-1", {
         skip: 0,
@@ -379,9 +373,7 @@ describe("OrganizationController", () => {
     });
 
     it("should propagate errors thrown by the service", async () => {
-      (service.addMember as jest.Mock).mockRejectedValueOnce(
-        new Error("Conflict"),
-      );
+      (service.addMember as Mock).mockRejectedValueOnce(new Error("Conflict"));
 
       await expect(
         controller.addMember(
@@ -437,7 +429,7 @@ describe("OrganizationController", () => {
     });
 
     it("should propagate errors thrown by the service", async () => {
-      (service.updateMemberRole as jest.Mock).mockRejectedValueOnce(
+      (service.updateMemberRole as Mock).mockRejectedValueOnce(
         new Error("BadRequest"),
       );
 
@@ -491,7 +483,7 @@ describe("OrganizationController", () => {
     });
 
     it("should propagate errors thrown by the service", async () => {
-      (service.removeMember as jest.Mock).mockRejectedValueOnce(
+      (service.removeMember as Mock).mockRejectedValueOnce(
         new Error("Forbidden"),
       );
 
@@ -517,7 +509,7 @@ describe("OrganizationController", () => {
     };
 
     it("should create an invitation and return the response DTO", async () => {
-      (service.createInvitation as jest.Mock).mockResolvedValue(mockInvitation);
+      (service.createInvitation as Mock).mockResolvedValue(mockInvitation);
       const dto = { email: "invitee@example.com", role: OrgRole.MEMBER };
 
       const result = await controller.createInvitation(
@@ -535,7 +527,7 @@ describe("OrganizationController", () => {
     });
 
     it("should forward the caller's userId to the service", async () => {
-      (service.createInvitation as jest.Mock).mockResolvedValue(mockInvitation);
+      (service.createInvitation as Mock).mockResolvedValue(mockInvitation);
       const callerRequest = {
         user: { userId: "admin-uuid", username: "admin", roles: ["admin"] },
       } as unknown as AuthenticatedRequest;
@@ -554,7 +546,7 @@ describe("OrganizationController", () => {
     });
 
     it("should propagate errors thrown by the service", async () => {
-      (service.createInvitation as jest.Mock).mockRejectedValueOnce(
+      (service.createInvitation as Mock).mockRejectedValueOnce(
         new Error("Conflict"),
       );
 
@@ -586,7 +578,7 @@ describe("OrganizationController", () => {
     ];
 
     it("should return an array of pending invitations", async () => {
-      (service.listInvitations as jest.Mock).mockResolvedValue(mockInvitations);
+      (service.listInvitations as Mock).mockResolvedValue(mockInvitations);
 
       const result = await controller.listInvitations("org-uuid-1");
 
@@ -595,7 +587,7 @@ describe("OrganizationController", () => {
     });
 
     it("should return an empty array when there are no pending invitations", async () => {
-      (service.listInvitations as jest.Mock).mockResolvedValue([]);
+      (service.listInvitations as Mock).mockResolvedValue([]);
 
       const result = await controller.listInvitations("org-uuid-1");
 
@@ -609,7 +601,7 @@ describe("OrganizationController", () => {
 
   describe("cancelInvitation", () => {
     it("should cancel an invitation and return undefined", async () => {
-      (service.cancelInvitation as jest.Mock).mockResolvedValue(undefined);
+      (service.cancelInvitation as Mock).mockResolvedValue(undefined);
 
       const result = await controller.cancelInvitation(
         "org-uuid-1",
@@ -624,7 +616,7 @@ describe("OrganizationController", () => {
     });
 
     it("should propagate errors thrown by the service", async () => {
-      (service.cancelInvitation as jest.Mock).mockRejectedValueOnce(
+      (service.cancelInvitation as Mock).mockRejectedValueOnce(
         new Error("Not Found"),
       );
 

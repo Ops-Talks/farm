@@ -1,8 +1,9 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { AwsEcsExecutor, AwsEcsDeployConfig } from "./aws-ecs.executor";
 import { AwsService } from "../aws/aws.service";
 
-const mockAwsService = { deployToEcs: jest.fn() };
+const mockAwsService = { deployToEcs: vi.fn() };
 
 const BASE_CONFIG: AwsEcsDeployConfig = {
   engine: "aws-ecs",
@@ -14,7 +15,7 @@ const BASE_CONFIG: AwsEcsDeployConfig = {
 
 describe("AwsEcsExecutor", () => {
   let executor: AwsEcsExecutor;
-  const logFn = jest.fn();
+  const logFn = vi.fn();
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -28,7 +29,7 @@ describe("AwsEcsExecutor", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

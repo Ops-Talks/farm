@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getQueueToken } from "@nestjs/bullmq";
 import { QUEUE_NAMES } from "../../common/queues/queue-names";
@@ -6,13 +8,13 @@ import { TagPolicyService } from "./tag-policy.service";
 
 describe("ComplianceAuditService", () => {
   let service: ComplianceAuditService;
-  let mockQueue: { add: jest.Mock };
-  let mockTagPolicyService: { findAllOrgIds: jest.Mock };
+  let mockQueue: { add: Mock };
+  let mockTagPolicyService: { findAllOrgIds: Mock };
 
   beforeEach(async () => {
-    mockQueue = { add: jest.fn().mockResolvedValue({ id: "job-1" }) };
+    mockQueue = { add: vi.fn().mockResolvedValue({ id: "job-1" }) };
     mockTagPolicyService = {
-      findAllOrgIds: jest.fn().mockResolvedValue(["org-1", "org-2"]),
+      findAllOrgIds: vi.fn().mockResolvedValue(["org-1", "org-2"]),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -29,7 +31,7 @@ describe("ComplianceAuditService", () => {
     service = module.get<ComplianceAuditService>(ComplianceAuditService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();

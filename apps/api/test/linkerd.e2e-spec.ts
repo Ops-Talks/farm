@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { App } from "supertest/types";
@@ -22,15 +23,15 @@ describe("Linkerd (e2e)", () => {
   // ---------------------------------------------------------------------------
 
   const mockLinkerdService: Partial<LinkerdService> = {
-    isLinkerdEnabled: jest.fn().mockResolvedValue(true),
-    getStatus: jest.fn().mockResolvedValue({
+    isLinkerdEnabled: vi.fn().mockResolvedValue(true),
+    getStatus: vi.fn().mockResolvedValue({
       installed: true,
       components: [
         { name: "linkerd-controller", ready: true, version: "stable-2.14.0" },
         { name: "linkerd-identity", ready: true, version: "stable-2.14.0" },
       ],
     }),
-    listServerAuthorizations: jest.fn().mockResolvedValue([
+    listServerAuthorizations: vi.fn().mockResolvedValue([
       {
         name: "sa-allow-all",
         namespace: "default",
@@ -38,7 +39,7 @@ describe("Linkerd (e2e)", () => {
         clients: ["default/client-sa"],
       },
     ]),
-    listAuthorizationPolicies: jest.fn().mockResolvedValue([
+    listAuthorizationPolicies: vi.fn().mockResolvedValue([
       {
         name: "policy-1",
         namespace: "default",
@@ -48,7 +49,7 @@ describe("Linkerd (e2e)", () => {
         ],
       },
     ]),
-    listServiceProfiles: jest.fn().mockResolvedValue([
+    listServiceProfiles: vi.fn().mockResolvedValue([
       {
         name: "my-svc.default.svc.cluster.local",
         namespace: "default",
@@ -66,20 +67,20 @@ describe("Linkerd (e2e)", () => {
   };
 
   const mockLinkerdMetricsService: Partial<LinkerdMetricsService> = {
-    getServiceRps: jest.fn().mockResolvedValue({
+    getServiceRps: vi.fn().mockResolvedValue({
       timeseries: [],
       query: "rate(request_total{}[5m])",
     }),
-    getServiceErrorRate: jest.fn().mockResolvedValue({
+    getServiceErrorRate: vi.fn().mockResolvedValue({
       timeseries: [],
       query: 'rate(request_total{classification="failure"}[5m])',
     }),
-    getServiceLatency: jest.fn().mockResolvedValue({
+    getServiceLatency: vi.fn().mockResolvedValue({
       p50: { timeseries: [], query: "p50" },
       p95: { timeseries: [], query: "p95" },
       p99: { timeseries: [], query: "p99" },
     }),
-    buildTopology: jest.fn().mockResolvedValue([
+    buildTopology: vi.fn().mockResolvedValue([
       {
         source: "frontend",
         destination: "backend",

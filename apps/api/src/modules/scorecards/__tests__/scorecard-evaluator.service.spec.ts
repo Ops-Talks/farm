@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
@@ -30,18 +31,18 @@ import { FluxBinding } from "../../kubernetes/entities/flux-binding.entity";
 import { ActualCost } from "../../finops/entities/actual-cost.entity";
 
 // ---------------------------------------------------------------------------
-// Mock factory — every test gets fresh jest.fn() instances via beforeEach.
+// Mock factory — every test gets fresh vi.fn() instances via beforeEach.
 // ---------------------------------------------------------------------------
 
 const mockRepo = () => ({
-  findOne: jest.fn(),
-  find: jest.fn(),
-  count: jest.fn(),
-  createQueryBuilder: jest.fn(),
-  save: jest.fn(),
-  create: jest.fn(),
-  merge: jest.fn(),
-  findByIds: jest.fn(),
+  findOne: vi.fn(),
+  find: vi.fn(),
+  count: vi.fn(),
+  createQueryBuilder: vi.fn(),
+  save: vi.fn(),
+  create: vi.fn(),
+  merge: vi.fn(),
+  findByIds: vi.fn(),
 });
 
 // ---------------------------------------------------------------------------
@@ -158,7 +159,7 @@ describe("ScorecardEvaluatorService", () => {
     service = module.get<ScorecardEvaluatorService>(ScorecardEvaluatorService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // ---------------------------------------------------------------------------
   // Test 1 — component not found
@@ -190,8 +191,8 @@ describe("ScorecardEvaluatorService", () => {
     // reliability — health check via createQueryBuilder chain
     apiSpecRepo.find.mockResolvedValue([{ id: "spec-1" }]);
     const hcQb = {
-      where: jest.fn().mockReturnThis(),
-      getCount: jest.fn().mockResolvedValue(1),
+      where: vi.fn().mockReturnThis(),
+      getCount: vi.fn().mockResolvedValue(1),
     };
     apiHealthCheckRepo.createQueryBuilder.mockReturnValue(hcQb);
     sloRepo.count.mockResolvedValue(1);
@@ -519,8 +520,8 @@ describe("ScorecardEvaluatorService", () => {
       apiSpecRepo.count.mockResolvedValue(1);
       apiSpecRepo.find.mockResolvedValue([{ id: "spec-1" }]);
       const hcQb = {
-        where: jest.fn().mockReturnThis(),
-        getCount: jest.fn().mockResolvedValue(1),
+        where: vi.fn().mockReturnThis(),
+        getCount: vi.fn().mockResolvedValue(1),
       };
       apiHealthCheckRepo.createQueryBuilder.mockReturnValue(hcQb);
       sloRepo.count.mockResolvedValue(1);
@@ -559,8 +560,8 @@ describe("ScorecardEvaluatorService", () => {
       apiSpecRepo.count.mockResolvedValue(1);
       apiSpecRepo.find.mockResolvedValue([{ id: "spec-1" }]);
       const hcQb2 = {
-        where: jest.fn().mockReturnThis(),
-        getCount: jest.fn().mockResolvedValue(1),
+        where: vi.fn().mockReturnThis(),
+        getCount: vi.fn().mockResolvedValue(1),
       };
       apiHealthCheckRepo.createQueryBuilder.mockReturnValue(hcQb2);
       sloRepo.count.mockResolvedValue(1);
@@ -593,8 +594,8 @@ describe("ScorecardEvaluatorService", () => {
       apiSpecRepo.count.mockResolvedValue(1);
       apiSpecRepo.find.mockResolvedValue([{ id: "spec-1" }]);
       const hcQb3 = {
-        where: jest.fn().mockReturnThis(),
-        getCount: jest.fn().mockResolvedValue(1),
+        where: vi.fn().mockReturnThis(),
+        getCount: vi.fn().mockResolvedValue(1),
       };
       apiHealthCheckRepo.createQueryBuilder.mockReturnValue(hcQb3);
       sloRepo.count.mockResolvedValue(1);

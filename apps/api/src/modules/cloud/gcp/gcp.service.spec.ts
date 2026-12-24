@@ -1,23 +1,27 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 // ---------------------------------------------------------------------------
 // Mock google-auth-library — factory must not reference outer const variables
-// because jest.mock() is hoisted above const declarations.
+// because vi.mock() is hoisted above const declarations.
 // ---------------------------------------------------------------------------
-jest.mock("google-auth-library", () => {
-  const mockGetAccessToken = jest.fn().mockResolvedValue("mock-token");
-  const MockGoogleAuth = jest.fn().mockImplementation(() => ({
-    getAccessToken: mockGetAccessToken,
-  }));
+vi.mock("google-auth-library", () => {
+  const mockGetAccessToken = vi.fn().mockResolvedValue("mock-token");
+  const MockGoogleAuth = vi.fn().mockImplementation(function () {
+    return {
+      getAccessToken: mockGetAccessToken,
+    };
+  });
   (
-    MockGoogleAuth as unknown as { _mockGetAccessToken: jest.Mock }
+    MockGoogleAuth as unknown as { _mockGetAccessToken: Mock }
   )._mockGetAccessToken = mockGetAccessToken;
   return { GoogleAuth: MockGoogleAuth };
 });
 
-jest.mock("axios", () => ({
+vi.mock("axios", () => ({
   __esModule: true,
   default: {
-    get: jest.fn(),
-    patch: jest.fn(),
+    get: vi.fn(),
+    patch: vi.fn(),
   },
 }));
 
@@ -30,9 +34,9 @@ import { IntegrationType } from "../../integrations/entities/integration-credent
 import { GoogleAuth } from "google-auth-library";
 import axios from "axios";
 
-const mockAxiosGet = axios.get as jest.Mock;
-const mockAxiosPatch = axios.patch as jest.Mock;
-const MockGoogleAuth = GoogleAuth as jest.Mock;
+const mockAxiosGet = axios.get as Mock;
+const mockAxiosPatch = axios.patch as Mock;
+const MockGoogleAuth = GoogleAuth as Mock;
 
 // ---------------------------------------------------------------------------
 // Test helpers
@@ -47,15 +51,15 @@ const CREDENTIAL_PAYLOAD = JSON.stringify({
 });
 
 const mockCredentialService = {
-  findByType: jest.fn(),
-  decrypt: jest.fn(),
+  findByType: vi.fn(),
+  decrypt: vi.fn(),
 };
 
 describe("GcpService", () => {
   let service: GcpService;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -73,13 +77,15 @@ describe("GcpService", () => {
       type: IntegrationType.GCP_SERVICE_ACCOUNT,
     });
     mockCredentialService.decrypt.mockReturnValue(CREDENTIAL_PAYLOAD);
-    MockGoogleAuth.mockImplementation(() => ({
-      getAccessToken: jest.fn().mockResolvedValue("mock-token"),
-    }));
+    MockGoogleAuth.mockImplementation(function () {
+      return {
+        getAccessToken: vi.fn().mockResolvedValue("mock-token"),
+      };
+    });
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -331,7 +337,7 @@ describe("GcpService", () => {
   // ---------------------------------------------------------------------------
   describe("credential parsing error", () => {
     it("discoverResources should return empty array when decrypt throws", async () => {
-      mockCredentialService.decrypt.mockImplementation(() => {
+      mockCredentialService.decrypt.mockImplementation(function () {
         throw new Error("Decryption failed");
       });
 
@@ -341,7 +347,7 @@ describe("GcpService", () => {
     });
 
     it("getMonthlyCost should return empty array when decrypt throws", async () => {
-      mockCredentialService.decrypt.mockImplementation(() => {
+      mockCredentialService.decrypt.mockImplementation(function () {
         throw new Error("Decryption failed");
       });
 
@@ -358,17 +364,17 @@ describe("GcpService", () => {
 
 describe("GcpService — additional branches", () => {
   let service: GcpService;
-  let mockCredentialService: { findByType: jest.Mock; decrypt: jest.Mock };
+  let mockCredentialService: { findByType: Mock; decrypt: Mock };
 
   const ORG_ID_2 = "org-uuid-gcp-2";
 
   beforeEach(async () => {
     mockCredentialService = {
-      findByType: jest.fn().mockResolvedValue({
+      findByType: vi.fn().mockResolvedValue({
         id: "cred-1",
         encryptedValue: "encrypted",
       }),
-      decrypt: jest.fn().mockReturnValue(
+      decrypt: vi.fn().mockReturnValue(
         JSON.stringify({
           type: "service_account",
           project_id: "my-project",
@@ -396,7 +402,7 @@ describe("GcpService — additional branches", () => {
     service = module.get<GcpService>(GcpService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe("getMonthlyCost — non-200 response", () => {
     it("should return empty array when billing API returns non-200 status", async () => {

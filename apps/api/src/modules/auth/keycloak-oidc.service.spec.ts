@@ -1,20 +1,21 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 // ---------------------------------------------------------------------------
-// Mock passport-openidconnect so the module loads in Jest (CJS mode).
+// Mock passport-openidconnect so the module loads in ESM mode.
 // We capture the verify callback to exercise it directly in tests.
 // ---------------------------------------------------------------------------
 
 let capturedVerifyCallback: ((...args: unknown[]) => unknown) | undefined;
 
-jest.mock("passport-openidconnect", () => {
-  const MockStrategy = jest
-    .fn()
-    .mockImplementation(
-      (_options: unknown, verify: (...args: unknown[]) => unknown) => {
-        capturedVerifyCallback = verify;
-        return { name: "keycloak" };
-      },
-    );
-  return MockStrategy;
+vi.mock("passport-openidconnect", () => {
+  const MockStrategy = vi.fn().mockImplementation(function (
+    _options: unknown,
+    verify: (...args: unknown[]) => unknown,
+  ) {
+    capturedVerifyCallback = verify;
+    return { name: "keycloak" };
+  });
+  return { default: MockStrategy };
 });
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
@@ -67,17 +68,17 @@ const validEncryptedValue = buildEncryptedValue(
 
 describe("KeycloakOidcService", () => {
   let service: KeycloakOidcService;
-  let mockCredentialRepo: { findOne: jest.Mock };
-  let mockAuthService: { findOrCreateOAuthUser: jest.Mock };
-  let mockConfigService: { get: jest.Mock };
+  let mockCredentialRepo: { findOne: Mock };
+  let mockAuthService: { findOrCreateOAuthUser: Mock };
+  let mockConfigService: { get: Mock };
 
   beforeEach(async () => {
     capturedVerifyCallback = undefined;
 
-    mockCredentialRepo = { findOne: jest.fn() };
-    mockAuthService = { findOrCreateOAuthUser: jest.fn() };
+    mockCredentialRepo = { findOne: vi.fn() };
+    mockAuthService = { findOrCreateOAuthUser: vi.fn() };
     mockConfigService = {
-      get: jest.fn().mockImplementation((key: string) => {
+      get: vi.fn().mockImplementation((key: string) => {
         if (key === "auth.jwtSecret") return JWT_SECRET;
         if (key === "app.url") return "http://localhost:3000";
         return undefined;
@@ -100,7 +101,7 @@ describe("KeycloakOidcService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -205,9 +206,9 @@ describe("KeycloakOidcService", () => {
 
       // Verify the Strategy mock was called (which internally uses app.url).
       await service.getStrategyForOrg("org-1");
-      const StrategyMock = jest.requireMock(
-        "passport-openidconnect",
-      ) as unknown as jest.Mock;
+      const { default: StrategyMock } = await vi.importMock<{
+        default: Mock;
+      }>("passport-openidconnect");
       const callArgs = StrategyMock.mock.calls.at(-1) as [
         { callbackURL: string },
         unknown,
@@ -248,9 +249,9 @@ describe("KeycloakOidcService", () => {
 
       await svc.getStrategyForOrg("org-2");
 
-      const StrategyMock = jest.requireMock(
-        "passport-openidconnect",
-      ) as unknown as jest.Mock;
+      const { default: StrategyMock } = await vi.importMock<{
+        default: Mock;
+      }>("passport-openidconnect");
       const callArgs = StrategyMock.mock.calls.at(-1) as [
         { callbackURL: string },
         unknown,
@@ -287,9 +288,9 @@ describe("KeycloakOidcService", () => {
 
       await svc.getStrategyForOrg("org-3");
 
-      const StrategyMock = jest.requireMock(
-        "passport-openidconnect",
-      ) as unknown as jest.Mock;
+      const { default: StrategyMock } = await vi.importMock<{
+        default: Mock;
+      }>("passport-openidconnect");
       const callArgs = StrategyMock.mock.calls.at(-1) as [
         { callbackURL: string },
         unknown,
@@ -322,7 +323,7 @@ describe("KeycloakOidcService", () => {
 
       expect(capturedVerifyCallback).toBeDefined();
 
-      const done = jest.fn();
+      const done = vi.fn();
       const profile = {
         id: "keycloak-id-1",
         emails: [{ value: "alice@example.com" }],
@@ -358,7 +359,7 @@ describe("KeycloakOidcService", () => {
 
       await service.getStrategyForOrg("org-1");
 
-      const done = jest.fn();
+      const done = vi.fn();
       const profile = {
         id: "bare-id",
         emails: undefined,
@@ -397,7 +398,7 @@ describe("KeycloakOidcService", () => {
 
       await service.getStrategyForOrg("org-1");
 
-      const done = jest.fn();
+      const done = vi.fn();
       const profile = {
         id: "keycloak-id-2",
         emails: [{ value: "bob@example.com" }],
@@ -424,7 +425,7 @@ describe("KeycloakOidcService", () => {
 
       await service.getStrategyForOrg("org-1");
 
-      const done = jest.fn();
+      const done = vi.fn();
       const profile = {
         id: "kc-id",
         emails: [{ value: "c@example.com" }],

@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { ElasticsearchService } from "./elasticsearch.service";
@@ -18,12 +19,12 @@ describe("ElasticsearchService", () => {
 
   const buildMockClient = () => ({
     cluster: {
-      health: jest.fn(),
+      health: vi.fn(),
     },
-    index: jest.fn(),
-    bulk: jest.fn(),
-    delete: jest.fn(),
-    search: jest.fn(),
+    index: vi.fn(),
+    bulk: vi.fn(),
+    delete: vi.fn(),
+    search: vi.fn(),
   });
 
   const buildModule = async (url: string) => {
@@ -33,7 +34,7 @@ describe("ElasticsearchService", () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn().mockImplementation((key: string) => {
+            get: vi.fn().mockImplementation((key: string) => {
               if (key === "elasticsearch.url") return url;
               return undefined;
             }),
@@ -46,7 +47,7 @@ describe("ElasticsearchService", () => {
   };
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   // ---------------------------------------------------------------------------

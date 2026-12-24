@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
 import { of } from "rxjs";
@@ -6,7 +8,7 @@ import { RegistryType } from "../enums/registry-type.enum";
 
 function mockHttpService(): HttpService {
   return {
-    get: jest.fn().mockReturnValue(
+    get: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -15,7 +17,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    post: jest.fn().mockReturnValue(
+    post: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -24,7 +26,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    put: jest.fn().mockReturnValue(
+    put: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -33,7 +35,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    delete: jest.fn().mockReturnValue(
+    delete: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -42,7 +44,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    patch: jest.fn().mockReturnValue(
+    patch: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -67,7 +69,7 @@ describe("DockerHubAdapter", () => {
   beforeEach(() => {
     httpService = mockHttpService();
     configService = {
-      get: jest.fn((key: string) => {
+      get: vi.fn((key: string) => {
         if (key === "registry.credentials") return mockCredentials;
         if (key === "registry.url") return "";
         return "";
@@ -78,7 +80,7 @@ describe("DockerHubAdapter", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should have type DOCKER_HUB", () => {
@@ -89,7 +91,7 @@ describe("DockerHubAdapter", () => {
     it("should use default credentials when registry.credentials config returns null", () => {
       // Covers: L97 (?? ""), L98 (falsy → default creds)
       const cs = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === "registry.credentials") return null;
           if (key === "registry.url") return "https://hub.docker.com";
           return null;
@@ -104,7 +106,7 @@ describe("DockerHubAdapter", () => {
     it("should use default credentials when registry.credentials is empty string", () => {
       // Covers: L98 (falsy "" → default creds)
       const cs = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === "registry.credentials") return "";
           if (key === "registry.url") return "https://hub.docker.com";
           return "";
@@ -119,7 +121,7 @@ describe("DockerHubAdapter", () => {
 
   describe("listRepositories()", () => {
     it("should authenticate and return repositories", async () => {
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -128,7 +130,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             results: [
@@ -158,7 +160,7 @@ describe("DockerHubAdapter", () => {
     });
 
     it("should return empty array when no repositories exist", async () => {
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -167,7 +169,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: { results: [] },
           status: 200,
@@ -183,7 +185,7 @@ describe("DockerHubAdapter", () => {
     });
 
     it("should cache the auth token and not re-authenticate on subsequent calls", async () => {
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -192,7 +194,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock)
+      (httpService.get as Mock)
         .mockReturnValueOnce(
           of({
             data: { results: [] },
@@ -221,7 +223,7 @@ describe("DockerHubAdapter", () => {
     });
 
     it("should refresh token on 401 and retry", async () => {
-      (httpService.post as jest.Mock)
+      (httpService.post as Mock)
         // First login
         .mockReturnValueOnce(
           of({
@@ -242,7 +244,7 @@ describe("DockerHubAdapter", () => {
             config: {},
           }),
         );
-      (httpService.get as jest.Mock)
+      (httpService.get as Mock)
         // First request returns 401
         .mockReturnValueOnce(
           of({
@@ -273,7 +275,7 @@ describe("DockerHubAdapter", () => {
 
     it("should throw when Docker Hub authentication fails", async () => {
       // Covers: L120 (if (!response.ok) true branch in authenticate())
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: {},
           status: 403,
@@ -290,7 +292,7 @@ describe("DockerHubAdapter", () => {
 
     it("should throw when API request fails with non-401 status", async () => {
       // Covers: L158 (if (!response.ok) true branch in fetchJson())
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -299,7 +301,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {},
           status: 500,
@@ -316,7 +318,7 @@ describe("DockerHubAdapter", () => {
 
     it("should use empty Authorization header when token is null after login", async () => {
       // Covers: L135 (this.authToken ?? "")
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: null },
           status: 200,
@@ -325,7 +327,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: { results: [] },
           status: 200,
@@ -342,7 +344,7 @@ describe("DockerHubAdapter", () => {
 
     it("should handle null results field in repositories response", async () => {
       // Covers: L174 (data.results ?? [])
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -351,7 +353,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: { results: null },
           status: 200,
@@ -370,7 +372,7 @@ describe("DockerHubAdapter", () => {
   describe("listTags()", () => {
     it("should return tags for a repository", async () => {
       const pushedAt = "2024-01-01T00:00:00Z";
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -379,7 +381,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             results: [
@@ -410,7 +412,7 @@ describe("DockerHubAdapter", () => {
     });
 
     it("should return empty array when no tags exist", async () => {
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -419,7 +421,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: { results: [] },
           status: 200,
@@ -436,7 +438,7 @@ describe("DockerHubAdapter", () => {
 
     it("should handle null results field in tags response", async () => {
       // Covers: L193 (data.results ?? [])
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -445,7 +447,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: { results: null },
           status: 200,
@@ -463,7 +465,7 @@ describe("DockerHubAdapter", () => {
     it("should use undefined fallbacks when tag fields are null", async () => {
       // Covers: L195 (t.digest ?? undefined), L196 (last_pushed falsy → undefined),
       //         L197 (t.full_size ?? undefined)
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -472,7 +474,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             results: [
@@ -505,7 +507,7 @@ describe("DockerHubAdapter", () => {
   describe("getManifest()", () => {
     it("should return manifest for a specific tag", async () => {
       const pushedAt = "2024-01-01T00:00:00Z";
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -514,7 +516,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             name: "v1.0",
@@ -541,7 +543,7 @@ describe("DockerHubAdapter", () => {
 
     it("should fall back to images[0].digest when top-level digest is null", async () => {
       // Covers: L209 second branch (data.images?.[0]?.digest)
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -550,7 +552,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             name: "v1.0",
@@ -574,7 +576,7 @@ describe("DockerHubAdapter", () => {
     it("should use empty string digest when both digest and images are unavailable", async () => {
       // Covers: L209 third branch ("" fallback), L211 (full_size ?? undefined),
       //         L212 (last_pushed falsy → undefined)
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -583,7 +585,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             name: "v1.0",
@@ -608,7 +610,7 @@ describe("DockerHubAdapter", () => {
 
     it("should use empty string digest when digest is null and images field is absent", async () => {
       // Covers: L209 — images is undefined so ?.[0] is undefined
-      (httpService.post as jest.Mock).mockReturnValueOnce(
+      (httpService.post as Mock).mockReturnValueOnce(
         of({
           data: { token: "mock-token" },
           status: 200,
@@ -617,7 +619,7 @@ describe("DockerHubAdapter", () => {
           config: {},
         }),
       );
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             name: "v1.0",

@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getQueueToken } from "@nestjs/bullmq";
 import { ContainerImageSyncScheduler } from "../processors/container-image-sync.scheduler";
@@ -13,11 +14,11 @@ describe("ContainerImageSyncScheduler", () => {
   let scheduler: ContainerImageSyncScheduler;
 
   const mockCatalogService = {
-    findAllWithContainerImage: jest.fn(),
+    findAllWithContainerImage: vi.fn(),
   };
 
   const mockQueue = {
-    add: jest.fn().mockResolvedValue({ id: "job-id" }),
+    add: vi.fn().mockResolvedValue({ id: "job-id" }),
   };
 
   const baseComponent = (id: string): Component =>
@@ -57,7 +58,7 @@ describe("ContainerImageSyncScheduler", () => {
     scheduler = module.get<ContainerImageSyncScheduler>(
       ContainerImageSyncScheduler,
     );
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("enqueues one sync job per component that has a containerImage", async () => {

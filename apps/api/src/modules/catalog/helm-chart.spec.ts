@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { CatalogService } from "./catalog.service";
@@ -15,9 +16,9 @@ describe("Catalog helmChart integration", () => {
   let service: CatalogService;
 
   const mockEventsGateway = {
-    emitComponentCreated: jest.fn(),
-    emitComponentUpdated: jest.fn(),
-    emitComponentDeleted: jest.fn(),
+    emitComponentCreated: vi.fn(),
+    emitComponentUpdated: vi.fn(),
+    emitComponentDeleted: vi.fn(),
   };
 
   const buildMockComponent = (
@@ -43,28 +44,28 @@ describe("Catalog helmChart integration", () => {
   });
 
   const mockRepository = {
-    create: jest
+    create: vi
       .fn()
       .mockImplementation((dto: Partial<Component>) => dto as Component),
-    save: jest
+    save: vi
       .fn()
       .mockImplementation((c: Component) =>
         Promise.resolve({ ...c, id: c.id ?? "new-uuid" }),
       ),
-    findAndCount: jest.fn().mockResolvedValue([[], 0]),
-    findBy: jest.fn().mockResolvedValue([]),
-    findOne: jest.fn(),
-    merge: jest
+    findAndCount: vi.fn().mockResolvedValue([[], 0]),
+    findBy: vi.fn().mockResolvedValue([]),
+    findOne: vi.fn(),
+    merge: vi
       .fn()
       .mockImplementation((entity: Component, dto: Partial<Component>) => ({
         ...entity,
         ...dto,
       })),
-    remove: jest.fn().mockResolvedValue(undefined),
+    remove: vi.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

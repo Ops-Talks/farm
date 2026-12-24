@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { ConfigService } from "@nestjs/config";
 import { registryAdapterFactory } from "../registry.module";
 import { EcrAdapter } from "../adapters/ecr.adapter";
@@ -7,22 +8,26 @@ import { HarborAdapter } from "../adapters/harbor.adapter";
 import { RegistryType } from "../enums/registry-type.enum";
 import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service";
 
-jest.mock("@aws-sdk/client-ecr", () => ({
-  ECRClient: jest.fn().mockImplementation(() => ({ send: jest.fn() })),
-  DescribeRepositoriesCommand: jest.fn(),
-  DescribeImagesCommand: jest.fn(),
-  DescribeImageScanFindingsCommand: jest.fn(),
+vi.mock("@aws-sdk/client-ecr", () => ({
+  ECRClient: vi.fn().mockImplementation(function () {
+    return { send: vi.fn() };
+  }),
+  DescribeRepositoriesCommand: vi.fn(),
+  DescribeImagesCommand: vi.fn(),
+  DescribeImageScanFindingsCommand: vi.fn(),
 }));
 
-jest.mock("google-auth-library", () => ({
-  GoogleAuth: jest.fn().mockImplementation(() => ({
-    getAccessToken: jest.fn().mockResolvedValue("mock-token"),
-  })),
+vi.mock("google-auth-library", () => ({
+  GoogleAuth: vi.fn().mockImplementation(function () {
+    return {
+      getAccessToken: vi.fn().mockResolvedValue("mock-token"),
+    };
+  }),
 }));
 
 function makeConfigService(type: string): ConfigService {
   return {
-    get: jest.fn((key: string) => {
+    get: vi.fn((key: string) => {
       if (key === "registry.type") return type;
       if (key === "registry.credentials") {
         if (type === "ecr") {
@@ -53,12 +58,12 @@ function makeConfigService(type: string): ConfigService {
 }
 
 const mockCb = {
-  fire: jest.fn((_, fn: () => unknown) => fn()),
+  fire: vi.fn((_, fn: () => unknown) => fn()),
 } as unknown as CircuitBreakerService;
 
 describe("registryAdapterFactory", () => {
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should return EcrAdapter when type is ecr", () => {

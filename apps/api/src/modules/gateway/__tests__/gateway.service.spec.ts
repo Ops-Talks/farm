@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
@@ -42,18 +43,18 @@ const mockHealthCheck: ApiHealthCheck = {
 };
 
 const mockRouteRepo = {
-  find: jest.fn(),
-  findOne: jest.fn(),
-  findOneBy: jest.fn(),
-  create: jest.fn(),
-  save: jest.fn(),
+  find: vi.fn(),
+  findOne: vi.fn(),
+  findOneBy: vi.fn(),
+  create: vi.fn(),
+  save: vi.fn(),
 };
 
 const mockHealthCheckRepo = {
-  find: jest.fn(),
-  findOne: jest.fn(),
-  create: jest.fn(),
-  save: jest.fn(),
+  find: vi.fn(),
+  findOne: vi.fn(),
+  create: vi.fn(),
+  save: vi.fn(),
 };
 
 const mockRouteDtos: GatewayRouteDto[] = [
@@ -77,12 +78,12 @@ const mockHealthDtos: GatewayHealthDto[] = [
 
 const mockAdapter = {
   type: GatewayType.KONG,
-  getRoutes: jest.fn().mockResolvedValue(mockRouteDtos),
-  getHealth: jest.fn().mockResolvedValue(mockHealthDtos),
+  getRoutes: vi.fn().mockResolvedValue(mockRouteDtos),
+  getHealth: vi.fn().mockResolvedValue(mockHealthDtos),
 };
 
 const mockEventsGateway = {
-  server: { emit: jest.fn() },
+  server: { emit: vi.fn() },
 };
 
 describe("GatewayService", () => {
@@ -106,7 +107,7 @@ describe("GatewayService", () => {
         },
         {
           provide: ConfigService,
-          useValue: { get: jest.fn() },
+          useValue: { get: vi.fn() },
         },
         {
           provide: EventsGateway,
@@ -118,7 +119,7 @@ describe("GatewayService", () => {
     service = module.get<GatewayService>(GatewayService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();

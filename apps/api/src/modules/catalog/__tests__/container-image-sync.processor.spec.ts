@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Job } from "bullmq";
 import {
@@ -10,7 +11,7 @@ describe("ContainerImageSyncProcessor", () => {
   let processor: ContainerImageSyncProcessor;
 
   const mockCatalogService = {
-    syncContainerImage: jest.fn(),
+    syncContainerImage: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -24,7 +25,7 @@ describe("ContainerImageSyncProcessor", () => {
     processor = module.get<ContainerImageSyncProcessor>(
       ContainerImageSyncProcessor,
     );
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   function makeJob(

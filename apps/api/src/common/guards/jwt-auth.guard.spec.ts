@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { ExecutionContext, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { Test, TestingModule } from "@nestjs/testing";
@@ -20,7 +22,7 @@ describe("JwtAuthGuard", () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn().mockReturnValue("test-secret"),
+            get: vi.fn().mockReturnValue("test-secret"),
           },
         },
         JwtAuthGuard,
@@ -35,29 +37,29 @@ describe("JwtAuthGuard", () => {
   beforeEach(() => {
     mockContext = {
       getHandler: () => mockHandler,
-      getClass: () => ({}) as unknown as jest.Mock,
-      switchToHttp: jest.fn().mockReturnValue({
-        getRequest: jest.fn().mockReturnValue({ headers: {} }),
-        getResponse: jest.fn().mockReturnValue({}),
+      getClass: () => ({}) as unknown as Mock,
+      switchToHttp: vi.fn().mockReturnValue({
+        getRequest: vi.fn().mockReturnValue({ headers: {} }),
+        getResponse: vi.fn().mockReturnValue({}),
       }),
     } as unknown as ExecutionContext;
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("canActivate", () => {
     it("should return true when route is marked with @Public()", () => {
-      jest.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
+      vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(true);
       const result = guard.canActivate(mockContext);
       expect(result).toBe(true);
     });
 
     it("should delegate to AuthGuard when route is not @Public()", () => {
       const parentProto = Object.getPrototypeOf(JwtAuthGuard.prototype);
-      jest.spyOn(parentProto, "canActivate").mockReturnValue(false);
-      jest.spyOn(reflector, "getAllAndOverride").mockReturnValue(undefined);
+      vi.spyOn(parentProto, "canActivate").mockReturnValue(false);
+      vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(undefined);
       const result = guard.canActivate(mockContext);
       expect(result).toBe(false);
     });

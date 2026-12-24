@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
@@ -8,30 +10,30 @@ import { of } from "rxjs";
 
 // ---------------------------------------------------------------------------
 // Shared mock objects
-// All jest.fn() references are cleared in beforeEach via jest.clearAllMocks()
+// All vi.fn() references are cleared in beforeEach via vi.clearAllMocks()
 // so individual tests receive a clean slate without leaked state.
 // ---------------------------------------------------------------------------
 
 const mockCustomObjectsApi = {
-  listClusterCustomObject: jest.fn(),
-  listNamespacedCustomObject: jest.fn(),
+  listClusterCustomObject: vi.fn(),
+  listNamespacedCustomObject: vi.fn(),
 };
 
 const mockAppsV1Api = {
-  listDaemonSetForAllNamespaces: jest.fn(),
-  listNamespacedDaemonSet: jest.fn(),
-  listDeploymentForAllNamespaces: jest.fn(),
-  listNamespacedDeployment: jest.fn(),
+  listDaemonSetForAllNamespaces: vi.fn(),
+  listNamespacedDaemonSet: vi.fn(),
+  listDeploymentForAllNamespaces: vi.fn(),
+  listNamespacedDeployment: vi.fn(),
 };
 
 const mockKubernetesService = {
-  getCustomObjectsApi: jest.fn(),
-  getAppsV1Api: jest.fn(),
-  isEnabled: jest.fn(),
+  getCustomObjectsApi: vi.fn(),
+  getAppsV1Api: vi.fn(),
+  isEnabled: vi.fn(),
 };
 
 const mockConfigService = {
-  get: jest.fn(),
+  get: vi.fn(),
 };
 
 // ---------------------------------------------------------------------------
@@ -144,13 +146,13 @@ function fakeDeployment(overrides: {
 
 describe("ElasticStackService", () => {
   let service: ElasticStackService;
-  let mockHttpService: { get: jest.Mock };
+  let mockHttpService: { get: Mock };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     mockHttpService = {
-      get: jest
+      get: vi
         .fn()
         .mockReturnValue(
           of({ status: 200, statusText: "OK", data: {}, headers: {} }),
@@ -164,7 +166,7 @@ describe("ElasticStackService", () => {
         { provide: ConfigService, useValue: mockConfigService },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
         {
           provide: HttpService,
@@ -177,7 +179,7 @@ describe("ElasticStackService", () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   // -------------------------------------------------------------------------
@@ -1260,16 +1262,16 @@ describe("ElasticStackService", () => {
         },
       ];
 
-      jest.spyOn(service, "getEckElasticsearch").mockResolvedValue(esData);
-      jest.spyOn(service, "getEckKibana").mockResolvedValue([]);
-      jest.spyOn(service, "getEckLogstash").mockResolvedValue([]);
-      jest.spyOn(service, "getEckBeats").mockResolvedValue([]);
-      jest.spyOn(service, "getFluentBit").mockResolvedValue([]);
-      jest.spyOn(service, "getFluentd").mockResolvedValue([]);
-      jest.spyOn(service, "getLogstashDeployment").mockResolvedValue([]);
-      jest
-        .spyOn(service, "getExternalElasticsearch")
-        .mockResolvedValue({ reachable: false });
+      vi.spyOn(service, "getEckElasticsearch").mockResolvedValue(esData);
+      vi.spyOn(service, "getEckKibana").mockResolvedValue([]);
+      vi.spyOn(service, "getEckLogstash").mockResolvedValue([]);
+      vi.spyOn(service, "getEckBeats").mockResolvedValue([]);
+      vi.spyOn(service, "getFluentBit").mockResolvedValue([]);
+      vi.spyOn(service, "getFluentd").mockResolvedValue([]);
+      vi.spyOn(service, "getLogstashDeployment").mockResolvedValue([]);
+      vi.spyOn(service, "getExternalElasticsearch").mockResolvedValue({
+        reachable: false,
+      });
 
       const result = await service.getAll();
 
@@ -1281,20 +1283,20 @@ describe("ElasticStackService", () => {
     });
 
     it("returns safe empty defaults for sub-results that reject without propagating errors", async () => {
-      jest
-        .spyOn(service, "getEckElasticsearch")
-        .mockRejectedValue(new Error("ES failed"));
-      jest.spyOn(service, "getEckKibana").mockResolvedValue([]);
-      jest.spyOn(service, "getEckLogstash").mockResolvedValue([]);
-      jest.spyOn(service, "getEckBeats").mockResolvedValue([]);
-      jest
-        .spyOn(service, "getFluentBit")
-        .mockRejectedValue(new Error("FluentBit failed"));
-      jest.spyOn(service, "getFluentd").mockResolvedValue([]);
-      jest.spyOn(service, "getLogstashDeployment").mockResolvedValue([]);
-      jest
-        .spyOn(service, "getExternalElasticsearch")
-        .mockRejectedValue(new Error("external failed"));
+      vi.spyOn(service, "getEckElasticsearch").mockRejectedValue(
+        new Error("ES failed"),
+      );
+      vi.spyOn(service, "getEckKibana").mockResolvedValue([]);
+      vi.spyOn(service, "getEckLogstash").mockResolvedValue([]);
+      vi.spyOn(service, "getEckBeats").mockResolvedValue([]);
+      vi.spyOn(service, "getFluentBit").mockRejectedValue(
+        new Error("FluentBit failed"),
+      );
+      vi.spyOn(service, "getFluentd").mockResolvedValue([]);
+      vi.spyOn(service, "getLogstashDeployment").mockResolvedValue([]);
+      vi.spyOn(service, "getExternalElasticsearch").mockRejectedValue(
+        new Error("external failed"),
+      );
 
       const result = await service.getAll();
 
@@ -1307,28 +1309,24 @@ describe("ElasticStackService", () => {
     });
 
     it("forwards the namespace argument to all ECK and in-cluster sub-methods", async () => {
-      const spyEs = jest
+      const spyEs = vi
         .spyOn(service, "getEckElasticsearch")
         .mockResolvedValue([]);
-      const spyKibana = jest
-        .spyOn(service, "getEckKibana")
-        .mockResolvedValue([]);
-      const spyEckLogstash = jest
+      const spyKibana = vi.spyOn(service, "getEckKibana").mockResolvedValue([]);
+      const spyEckLogstash = vi
         .spyOn(service, "getEckLogstash")
         .mockResolvedValue([]);
-      const spyBeats = jest.spyOn(service, "getEckBeats").mockResolvedValue([]);
-      const spyFluentBit = jest
+      const spyBeats = vi.spyOn(service, "getEckBeats").mockResolvedValue([]);
+      const spyFluentBit = vi
         .spyOn(service, "getFluentBit")
         .mockResolvedValue([]);
-      const spyFluentd = jest
-        .spyOn(service, "getFluentd")
-        .mockResolvedValue([]);
-      const spyHelmLogstash = jest
+      const spyFluentd = vi.spyOn(service, "getFluentd").mockResolvedValue([]);
+      const spyHelmLogstash = vi
         .spyOn(service, "getLogstashDeployment")
         .mockResolvedValue([]);
-      jest
-        .spyOn(service, "getExternalElasticsearch")
-        .mockResolvedValue({ reachable: false });
+      vi.spyOn(service, "getExternalElasticsearch").mockResolvedValue({
+        reachable: false,
+      });
 
       await service.getAll("my-namespace");
 
@@ -1343,14 +1341,14 @@ describe("ElasticStackService", () => {
 
     it("returns safe empty defaults when every sub-method rejects", async () => {
       const err = new Error("everything failed");
-      jest.spyOn(service, "getEckElasticsearch").mockRejectedValue(err);
-      jest.spyOn(service, "getEckKibana").mockRejectedValue(err);
-      jest.spyOn(service, "getEckLogstash").mockRejectedValue(err);
-      jest.spyOn(service, "getEckBeats").mockRejectedValue(err);
-      jest.spyOn(service, "getFluentBit").mockRejectedValue(err);
-      jest.spyOn(service, "getFluentd").mockRejectedValue(err);
-      jest.spyOn(service, "getLogstashDeployment").mockRejectedValue(err);
-      jest.spyOn(service, "getExternalElasticsearch").mockRejectedValue(err);
+      vi.spyOn(service, "getEckElasticsearch").mockRejectedValue(err);
+      vi.spyOn(service, "getEckKibana").mockRejectedValue(err);
+      vi.spyOn(service, "getEckLogstash").mockRejectedValue(err);
+      vi.spyOn(service, "getEckBeats").mockRejectedValue(err);
+      vi.spyOn(service, "getFluentBit").mockRejectedValue(err);
+      vi.spyOn(service, "getFluentd").mockRejectedValue(err);
+      vi.spyOn(service, "getLogstashDeployment").mockRejectedValue(err);
+      vi.spyOn(service, "getExternalElasticsearch").mockRejectedValue(err);
 
       const result = await service.getAll();
 

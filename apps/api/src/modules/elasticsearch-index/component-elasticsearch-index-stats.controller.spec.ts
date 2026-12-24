@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 import { ComponentElasticsearchIndexController } from "./component-elasticsearch-index.controller";
@@ -14,9 +16,9 @@ import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-
  */
 describe("ComponentElasticsearchIndexController (stats)", () => {
   let controller: ComponentElasticsearchIndexController;
-  let service: Record<string, jest.Mock>;
-  let statsService: Record<string, jest.Mock>;
-  let catalogService: Record<string, jest.Mock>;
+  let service: Record<string, Mock>;
+  let statsService: Record<string, Mock>;
+  let catalogService: Record<string, Mock>;
 
   const componentId = "11111111-1111-1111-1111-111111111111";
 
@@ -44,10 +46,10 @@ describe("ComponentElasticsearchIndexController (stats)", () => {
 
   beforeEach(async () => {
     service = {
-      findByComponent: jest.fn().mockResolvedValue([recordA, recordB]),
+      findByComponent: vi.fn().mockResolvedValue([recordA, recordB]),
     };
     statsService = {
-      getIndexStats: jest
+      getIndexStats: vi
         .fn()
         .mockResolvedValueOnce({
           reachable: true,
@@ -65,7 +67,7 @@ describe("ComponentElasticsearchIndexController (stats)", () => {
         .mockResolvedValueOnce({ reachable: false }),
     };
     catalogService = {
-      findOne: jest.fn().mockResolvedValue({ id: componentId }),
+      findOne: vi.fn().mockResolvedValue({ id: componentId }),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -80,7 +82,7 @@ describe("ComponentElasticsearchIndexController (stats)", () => {
     controller = module.get(ComponentElasticsearchIndexController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("aggregates per-record stats, preserving DB order", async () => {
     const result = await controller.getStats(componentId, {});

@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Socket } from "socket.io";
 import { EventsGateway } from "./events.gateway";
@@ -7,7 +8,7 @@ describe("EventsGateway", () => {
   let gateway: EventsGateway;
 
   const mockServer = {
-    emit: jest.fn(),
+    emit: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -20,7 +21,7 @@ describe("EventsGateway", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -29,9 +30,7 @@ describe("EventsGateway", () => {
 
   describe("handleConnection", () => {
     it("should log when a client connects", () => {
-      const loggerSpy = jest
-        .spyOn(gateway["logger"], "log")
-        .mockImplementation();
+      const loggerSpy = vi.spyOn(gateway["logger"], "log").mockImplementation();
 
       const client = {
         id: "socket-1",
@@ -47,9 +46,7 @@ describe("EventsGateway", () => {
     });
 
     it("should log with username when user data is present", () => {
-      const loggerSpy = jest
-        .spyOn(gateway["logger"], "log")
-        .mockImplementation();
+      const loggerSpy = vi.spyOn(gateway["logger"], "log").mockImplementation();
 
       const client = {
         id: "socket-2",

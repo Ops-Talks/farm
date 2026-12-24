@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
@@ -7,7 +9,7 @@ import { CreateOperatorBindingDto } from "./dto/create-operator-binding.dto";
 
 describe("OperatorBindingService", () => {
   let service: OperatorBindingService;
-  let repo: Record<string, jest.Mock>;
+  let repo: Record<string, Mock>;
 
   const mockBinding: OperatorBinding = {
     id: "binding-uuid-1",
@@ -31,11 +33,11 @@ describe("OperatorBindingService", () => {
 
   beforeEach(async () => {
     repo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      remove: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      remove: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -51,7 +53,7 @@ describe("OperatorBindingService", () => {
     service = module.get<OperatorBindingService>(OperatorBindingService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();

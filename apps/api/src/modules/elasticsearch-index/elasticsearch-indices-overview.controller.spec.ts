@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ElasticsearchIndicesOverviewController } from "./elasticsearch-indices-overview.controller";
 import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service";
@@ -9,8 +11,8 @@ import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-
  */
 describe("ElasticsearchIndicesOverviewController", () => {
   let controller: ElasticsearchIndicesOverviewController;
-  let indexService: { findAllGroupedByComponent: jest.Mock };
-  let statsService: { getIndexStats: jest.Mock };
+  let indexService: { findAllGroupedByComponent: Mock };
+  let statsService: { getIndexStats: Mock };
 
   const compA = { id: "c-a", name: "alpha" };
   const compB = { id: "c-b", name: "bravo" };
@@ -34,8 +36,8 @@ describe("ElasticsearchIndicesOverviewController", () => {
   });
 
   beforeEach(async () => {
-    indexService = { findAllGroupedByComponent: jest.fn() };
-    statsService = { getIndexStats: jest.fn() };
+    indexService = { findAllGroupedByComponent: vi.fn() };
+    statsService = { getIndexStats: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ElasticsearchIndicesOverviewController],
@@ -48,7 +50,7 @@ describe("ElasticsearchIndicesOverviewController", () => {
     controller = module.get(ElasticsearchIndicesOverviewController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("returns an empty array and skips stats when no groups exist", async () => {
     indexService.findAllGroupedByComponent.mockResolvedValueOnce([]);

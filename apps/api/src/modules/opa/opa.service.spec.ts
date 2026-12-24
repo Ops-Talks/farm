@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
@@ -11,18 +13,18 @@ describe("OpaService", () => {
   let originalFetch: typeof globalThis.fetch;
 
   const mockRepository = {
-    create: jest.fn(),
-    save: jest.fn(),
-    find: jest.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+    find: vi.fn(),
   };
 
   const mockConfigService = {
-    get: jest.fn().mockReturnValue("http://localhost:8181"),
+    get: vi.fn().mockReturnValue("http://localhost:8181"),
   };
 
   beforeEach(async () => {
     originalFetch = globalThis.fetch;
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -31,7 +33,7 @@ describe("OpaService", () => {
         { provide: getRepositoryToken(OpaResult), useValue: mockRepository },
         {
           provide: CircuitBreakerService,
-          useValue: { fire: jest.fn((_, fn: () => unknown) => fn()) },
+          useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
       ],
     }).compile();
@@ -48,10 +50,10 @@ describe("OpaService", () => {
   // ---------------------------------------------------------------------------
 
   describe("isReachable", () => {
-    let fetchMock: jest.Mock;
+    let fetchMock: Mock;
 
     beforeEach(() => {
-      fetchMock = jest.fn().mockResolvedValue({ status: 200 });
+      fetchMock = vi.fn().mockResolvedValue({ status: 200 });
       globalThis.fetch = fetchMock;
     });
 
@@ -78,13 +80,13 @@ describe("OpaService", () => {
   // ---------------------------------------------------------------------------
 
   describe("evaluate", () => {
-    let fetchMock: jest.Mock;
+    let fetchMock: Mock;
 
     beforeEach(() => {
-      fetchMock = jest.fn().mockResolvedValue({
+      fetchMock = vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
-        text: jest
+        text: vi
           .fn()
           .mockResolvedValue(JSON.stringify({ result: { allow: true } })),
       });
@@ -103,7 +105,7 @@ describe("OpaService", () => {
       fetchMock.mockResolvedValue({
         ok: true,
         status: 200,
-        text: jest.fn().mockResolvedValue(
+        text: vi.fn().mockResolvedValue(
           JSON.stringify({
             result: { allow: false, violations: ["missing label env"] },
           }),
@@ -118,7 +120,7 @@ describe("OpaService", () => {
       fetchMock.mockResolvedValue({
         ok: true,
         status: 200,
-        text: jest.fn().mockResolvedValue(JSON.stringify({ result: true })),
+        text: vi.fn().mockResolvedValue(JSON.stringify({ result: true })),
       });
       const result = await service.evaluate("app/allow", {});
       expect(result.allowed).toBe(true);
@@ -129,7 +131,7 @@ describe("OpaService", () => {
       fetchMock.mockResolvedValue({
         ok: true,
         status: 200,
-        text: jest.fn().mockResolvedValue(JSON.stringify({ result: false })),
+        text: vi.fn().mockResolvedValue(JSON.stringify({ result: false })),
       });
       const result = await service.evaluate("app/allow", {});
       expect(result.allowed).toBe(false);
@@ -146,7 +148,7 @@ describe("OpaService", () => {
       fetchMock.mockResolvedValue({
         ok: true,
         status: 200,
-        text: jest
+        text: vi
           .fn()
           .mockResolvedValue(JSON.stringify({ result: { allowed: true } })),
       });
@@ -158,7 +160,7 @@ describe("OpaService", () => {
       fetchMock.mockResolvedValue({
         ok: false,
         status: 404,
-        text: jest.fn().mockResolvedValue("policy not found"),
+        text: vi.fn().mockResolvedValue("policy not found"),
       });
       await expect(service.evaluate("app/missing", {})).rejects.toThrow(
         "OPA policy evaluation failed with status 404: policy not found",
@@ -169,7 +171,7 @@ describe("OpaService", () => {
       fetchMock.mockResolvedValue({
         ok: false,
         status: 500,
-        text: jest.fn().mockResolvedValue(""),
+        text: vi.fn().mockResolvedValue(""),
       });
       await expect(service.evaluate("app/allow", {})).rejects.toThrow(
         "OPA policy evaluation failed with status 500",
@@ -180,7 +182,7 @@ describe("OpaService", () => {
       fetchMock.mockResolvedValue({
         ok: true,
         status: 200,
-        text: jest.fn().mockResolvedValue("<html>not json</html>"),
+        text: vi.fn().mockResolvedValue("<html>not json</html>"),
       });
       await expect(service.evaluate("app/allow", {})).rejects.toThrow(
         "OPA policy evaluation returned invalid JSON with status 200",
@@ -293,13 +295,13 @@ describe("OpaService", () => {
   });
 
   describe("evaluate — edge cases", () => {
-    let fetchMock: jest.Mock;
+    let fetchMock: Mock;
 
     beforeEach(() => {
-      fetchMock = jest.fn().mockResolvedValue({
+      fetchMock = vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
-        text: jest.fn().mockResolvedValue(JSON.stringify({})),
+        text: vi.fn().mockResolvedValue(JSON.stringify({})),
       });
       globalThis.fetch = fetchMock;
     });

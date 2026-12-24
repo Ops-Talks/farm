@@ -1,8 +1,12 @@
-jest.mock("@aws-sdk/client-ecr", () => ({
-  ECRClient: jest.fn().mockImplementation(() => ({ send: jest.fn() })),
-  DescribeRepositoriesCommand: jest.fn(),
-  DescribeImagesCommand: jest.fn(),
-  DescribeImageScanFindingsCommand: jest.fn(),
+import { vi } from "vitest";
+import type { Mock, MockedClass } from "vitest";
+vi.mock("@aws-sdk/client-ecr", () => ({
+  ECRClient: vi.fn().mockImplementation(function () {
+    return { send: vi.fn() };
+  }),
+  DescribeRepositoriesCommand: vi.fn(),
+  DescribeImagesCommand: vi.fn(),
+  DescribeImageScanFindingsCommand: vi.fn(),
 }));
 import { ConfigService } from "@nestjs/config";
 import {
@@ -14,24 +18,23 @@ import {
 import { EcrAdapter } from "../adapters/ecr.adapter";
 import { RegistryType } from "../enums/registry-type.enum";
 
-const MockedECRClient = ECRClient as jest.MockedClass<typeof ECRClient>;
+const MockedECRClient = ECRClient as MockedClass<typeof ECRClient>;
 
 describe("EcrAdapter", () => {
   let adapter: EcrAdapter;
-  let mockSend: jest.Mock;
+  let mockSend: Mock;
   let configService: ConfigService;
 
   beforeEach(() => {
-    mockSend = jest.fn();
-    MockedECRClient.mockImplementation(
-      () =>
-        ({
-          send: mockSend,
-        }) as unknown as ECRClient,
-    );
+    mockSend = vi.fn();
+    MockedECRClient.mockImplementation(function () {
+      return {
+        send: mockSend,
+      } as unknown as ECRClient;
+    });
 
     configService = {
-      get: jest.fn((key: string) => {
+      get: vi.fn((key: string) => {
         if (key === "registry.credentials") {
           return JSON.stringify({
             accessKeyId: "test-key",
@@ -48,7 +51,7 @@ describe("EcrAdapter", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should have type ECR", () => {
@@ -59,7 +62,7 @@ describe("EcrAdapter", () => {
     it("should use default credentials when registry.credentials config returns null", () => {
       // Covers: L44 (?? ""), L45 (falsy → default creds), L53 (no accessKeyId → undefined)
       const cs = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === "registry.credentials") return null;
           if (key === "registry.url") return "";
           return null;
@@ -72,7 +75,7 @@ describe("EcrAdapter", () => {
     it("should fall back to us-east-1 when credentials region is empty string", () => {
       // Covers: L52 (region || "us-east-1")
       const cs = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === "registry.credentials")
             return JSON.stringify({
               accessKeyId: "key",
@@ -90,7 +93,7 @@ describe("EcrAdapter", () => {
     it("should omit AWS credentials when accessKeyId is empty string", () => {
       // Covers: L53 (accessKeyId falsy → undefined credentials)
       const cs = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === "registry.credentials")
             return JSON.stringify({
               accessKeyId: "",
@@ -108,7 +111,7 @@ describe("EcrAdapter", () => {
     it("should use empty string accountId when registry.url config returns null", () => {
       // Covers: L49 (?? "")
       const cs = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === "registry.credentials")
             return JSON.stringify({
               accessKeyId: "key",
@@ -129,7 +132,7 @@ describe("EcrAdapter", () => {
 
     beforeEach(() => {
       const cs = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === "registry.credentials")
             return JSON.stringify({
               accessKeyId: "key",

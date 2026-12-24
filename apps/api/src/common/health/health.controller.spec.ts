@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ServiceUnavailableException } from "@nestjs/common";
 import { HealthController } from "./health.controller";
@@ -24,32 +26,32 @@ describe("HealthController", () => {
         {
           provide: HealthCheckService,
           useValue: {
-            check: jest.fn(),
+            check: vi.fn(),
           },
         },
         {
           provide: TypeOrmHealthIndicator,
           useValue: {
-            pingCheck: jest.fn(),
+            pingCheck: vi.fn(),
           },
         },
         {
           provide: MemoryHealthIndicator,
           useValue: {
-            checkHeap: jest.fn(),
-            checkRSS: jest.fn(),
+            checkHeap: vi.fn(),
+            checkRSS: vi.fn(),
           },
         },
         {
           provide: DiskHealthIndicator,
           useValue: {
-            checkStorage: jest.fn(),
+            checkStorage: vi.fn(),
           },
         },
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn().mockImplementation((key: string) => {
+            get: vi.fn().mockImplementation((key: string) => {
               if (key === "version") return "0.2.4";
               if (key === "health.heapThresholdMb") return 512;
               if (key === "health.rssThresholdMb") return 1024;
@@ -68,7 +70,7 @@ describe("HealthController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -87,7 +89,7 @@ describe("HealthController", () => {
       error: {},
       details: {},
     };
-    (healthService.check as jest.Mock).mockResolvedValue(mockResult);
+    (healthService.check as Mock).mockResolvedValue(mockResult);
 
     const result = await controller.check();
 
@@ -101,7 +103,7 @@ describe("HealthController", () => {
       error: { database: { status: "down" } },
       details: { database: { status: "down" } },
     });
-    (healthService.check as jest.Mock).mockRejectedValue(error);
+    (healthService.check as Mock).mockRejectedValue(error);
 
     await expect(controller.check()).rejects.toBeInstanceOf(
       ServiceUnavailableException,
@@ -109,7 +111,7 @@ describe("HealthController", () => {
   });
 
   it("passes five indicator functions to healthService.check", async () => {
-    (healthService.check as jest.Mock).mockResolvedValue({
+    (healthService.check as Mock).mockResolvedValue({
       status: "ok",
       info: {},
       error: {},
@@ -118,7 +120,7 @@ describe("HealthController", () => {
 
     await controller.check();
 
-    const [indicators] = (healthService.check as jest.Mock).mock.calls[0] as [
+    const [indicators] = (healthService.check as Mock).mock.calls[0] as [
       Array<() => unknown>,
     ];
     expect(indicators).toHaveLength(5);
@@ -126,7 +128,7 @@ describe("HealthController", () => {
   });
 
   it("calls db.pingCheck for the database indicator", async () => {
-    (healthService.check as jest.Mock).mockImplementation(
+    (healthService.check as Mock).mockImplementation(
       async (indicators: Array<() => Promise<unknown>>) => {
         await indicators[0]();
         return { status: "ok", info: {}, error: {}, details: {} };
@@ -141,7 +143,7 @@ describe("HealthController", () => {
   });
 
   it("calls memory.checkHeap for the memory_heap indicator", async () => {
-    (healthService.check as jest.Mock).mockImplementation(
+    (healthService.check as Mock).mockImplementation(
       async (indicators: Array<() => Promise<unknown>>) => {
         await indicators[1]();
         return { status: "ok", info: {}, error: {}, details: {} };
@@ -157,7 +159,7 @@ describe("HealthController", () => {
   });
 
   it("calls memory.checkRSS for the memory_rss indicator", async () => {
-    (healthService.check as jest.Mock).mockImplementation(
+    (healthService.check as Mock).mockImplementation(
       async (indicators: Array<() => Promise<unknown>>) => {
         await indicators[2]();
         return { status: "ok", info: {}, error: {}, details: {} };
@@ -173,7 +175,7 @@ describe("HealthController", () => {
   });
 
   it("calls disk.checkStorage for the storage indicator", async () => {
-    (healthService.check as jest.Mock).mockImplementation(
+    (healthService.check as Mock).mockImplementation(
       async (indicators: Array<() => Promise<unknown>>) => {
         await indicators[3]();
         return { status: "ok", info: {}, error: {}, details: {} };
@@ -189,7 +191,7 @@ describe("HealthController", () => {
   });
 
   it("version custom indicator returns correct shape with status 'up'", async () => {
-    (healthService.check as jest.Mock).mockImplementation(
+    (healthService.check as Mock).mockImplementation(
       (indicators: Array<() => unknown>) => {
         const result = indicators[4]() as {
           version: { status: string; version: string };
@@ -215,17 +217,17 @@ describe("HealthController", () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [HealthController],
       providers: [
-        { provide: HealthCheckService, useValue: { check: jest.fn() } },
-        { provide: TypeOrmHealthIndicator, useValue: { pingCheck: jest.fn() } },
+        { provide: HealthCheckService, useValue: { check: vi.fn() } },
+        { provide: TypeOrmHealthIndicator, useValue: { pingCheck: vi.fn() } },
         {
           provide: MemoryHealthIndicator,
-          useValue: { checkHeap: jest.fn(), checkRSS: jest.fn() },
+          useValue: { checkHeap: vi.fn(), checkRSS: vi.fn() },
         },
-        { provide: DiskHealthIndicator, useValue: { checkStorage: jest.fn() } },
+        { provide: DiskHealthIndicator, useValue: { checkStorage: vi.fn() } },
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn().mockImplementation((key: string) => {
+            get: vi.fn().mockImplementation((key: string) => {
               if (key === "health.heapThresholdMb") return 512;
               if (key === "health.rssThresholdMb") return 1024;
               return undefined;
@@ -238,7 +240,7 @@ describe("HealthController", () => {
     const ctrl = module.get<HealthController>(HealthController);
     const hs = module.get<HealthCheckService>(HealthCheckService);
 
-    (hs.check as jest.Mock).mockImplementation(
+    (hs.check as Mock).mockImplementation(
       (indicators: Array<() => unknown>) => {
         return indicators[4]();
       },
@@ -255,17 +257,17 @@ describe("HealthController", () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [HealthController],
       providers: [
-        { provide: HealthCheckService, useValue: { check: jest.fn() } },
-        { provide: TypeOrmHealthIndicator, useValue: { pingCheck: jest.fn() } },
+        { provide: HealthCheckService, useValue: { check: vi.fn() } },
+        { provide: TypeOrmHealthIndicator, useValue: { pingCheck: vi.fn() } },
         {
           provide: MemoryHealthIndicator,
-          useValue: { checkHeap: jest.fn(), checkRSS: jest.fn() },
+          useValue: { checkHeap: vi.fn(), checkRSS: vi.fn() },
         },
-        { provide: DiskHealthIndicator, useValue: { checkStorage: jest.fn() } },
+        { provide: DiskHealthIndicator, useValue: { checkStorage: vi.fn() } },
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn().mockImplementation((key: string) => {
+            get: vi.fn().mockImplementation((key: string) => {
               if (key === "version") return "1.0.0";
               return undefined; // both heap and rss thresholds undefined
             }),
@@ -278,7 +280,7 @@ describe("HealthController", () => {
     const hs = module.get<HealthCheckService>(HealthCheckService);
     const mem = module.get<MemoryHealthIndicator>(MemoryHealthIndicator);
 
-    (hs.check as jest.Mock).mockImplementation(
+    (hs.check as Mock).mockImplementation(
       async (indicators: Array<() => Promise<unknown>>) => {
         await indicators[1](); // heap check
         await indicators[2](); // rss check

@@ -13,11 +13,11 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main.js",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:cov": "jest --coverage",
-    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "NODE_OPTIONS=--max-old-space-size=4096 jest --config ./test/jest-e2e.json --runInBand",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "test:debug": "node --inspect-brk ../../node_modules/vitest/vitest.mjs run --no-file-parallelism",
+    "test:e2e": "NODE_OPTIONS=--max-old-space-size=4096 vitest run --config ./test/vitest.e2e.config.ts --no-file-parallelism",
     "swagger:validate": "NODE_ENV=test ts-node --project tsconfig.scripts.json scripts/validate-swagger.ts",
     "columns:validate": "npx ts-node --project tsconfig.scripts.json scripts/validate-column-names.ts",
     "release": "release-it",
@@ -120,10 +120,10 @@
     "@nestjs/schematics": "^11.0.0",
     "@nestjs/testing": "^11.1.28",
     "@release-it/keep-a-changelog": "^8.0.1",
+    "@swc/core": "^1.16.32",
     "@testcontainers/postgresql": "^12.0.4",
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.0",
-    "@types/jest": "^30.0.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^26.1.1",
     "@types/nodemailer": "^8.0.1",
@@ -133,80 +133,21 @@
     "@types/passport-local": "^1.0.38",
     "@types/passport-openidconnect": "^0.1.3",
     "@types/supertest": "^7.2.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "dotenv": "^17.4.2",
     "eslint": "^10.7.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-prettier": "^5.5.6",
     "globals": "^17.7.0",
-    "jest": "^30.4.2",
-    "jest-junit": "^17.0.0",
     "prettier": "^3.9.5",
     "release-it": "^21.3.0",
     "supertest": "^7.0.0",
-    "ts-jest": "^29.4.11",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "tslib": "^2.8.1",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.64.0"
-  },
-  "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "ts"
-    ],
-    "rootDir": "src",
-    "testRegex": ".*\\.spec\\.ts$",
-    "transform": {
-      "^.+\\.(t|j)s$": [
-        "ts-jest",
-        {
-          "tsconfig": "./tsconfig.jest.json"
-        }
-      ]
-    },
-    "collectCoverageFrom": [
-      "**/*.(t|j)s",
-      "!**/app.module.ts",
-      "!**/main.ts",
-      "!**/migrations/**",
-      "!**/*.module.ts",
-      "!**/*.entity.ts",
-      "!**/*.dto.ts",
-      "!**/*.enum.ts",
-      "!**/*.constant.ts",
-      "!**/*.interface.ts",
-      "!**/*.config.ts",
-      "!**/index.ts"
-    ],
-    "coverageDirectory": "../coverage",
-    "testEnvironment": "node",
-    "transformIgnorePatterns": [
-      "node_modules/(?!marked|change-case|uuid)"
-    ],
-    "moduleNameMapper": {
-      "^@kubernetes/client-node$": "<rootDir>/../test/__mocks__/kubernetes-client-node.ts",
-      "^bcrypt$": "<rootDir>/../test/__mocks__/bcrypt.ts"
-    },
-    "reporters": [
-      "default",
-      [
-        "jest-junit",
-        {
-          "outputDirectory": "coverage",
-          "outputName": "junit.xml",
-          "classname": "{filepath}"
-        }
-      ]
-    ],
-    "coverageThreshold": {
-      "global": {
-        "branches": 80,
-        "functions": 80,
-        "lines": 80,
-        "statements": 80
-      }
-    }
+    "typescript-eslint": "^8.64.0",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service";
@@ -11,7 +13,7 @@ import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-
  */
 describe("ComponentElasticsearchIndexService.findAllGroupedByComponent", () => {
   let service: ComponentElasticsearchIndexService;
-  let repo: { find: jest.Mock };
+  let repo: { find: Mock };
 
   const baseDates = {
     createdAt: new Date("2024-01-01T00:00:00Z"),
@@ -32,7 +34,7 @@ describe("ComponentElasticsearchIndexService.findAllGroupedByComponent", () => {
   });
 
   beforeEach(async () => {
-    repo = { find: jest.fn().mockResolvedValue([]) };
+    repo = { find: vi.fn().mockResolvedValue([]) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -47,7 +49,7 @@ describe("ComponentElasticsearchIndexService.findAllGroupedByComponent", () => {
     service = module.get(ComponentElasticsearchIndexService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("returns an empty array when no records exist", async () => {
     const result = await service.findAllGroupedByComponent();

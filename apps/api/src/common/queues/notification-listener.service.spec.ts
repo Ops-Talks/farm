@@ -1,10 +1,11 @@
+import { vi } from "vitest";
 import { Queue } from "bullmq";
 import { NotificationListenerService } from "./notification-listener.service";
 import { NotificationJobData } from "./notification.processor";
 import { DeploymentStatus } from "../../modules/environments/entities/deployment.entity";
 
 const mockQueue = {
-  add: jest.fn(),
+  add: vi.fn(),
 };
 
 describe("NotificationListenerService", () => {
@@ -15,11 +16,13 @@ describe("NotificationListenerService", () => {
     service = new NotificationListenerService(
       mockQueue as unknown as Queue<NotificationJobData>,
     );
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     // Ensure tests run outside of "test" mode to verify real logic
     Object.defineProperty(process.env, "NODE_ENV", {
       value: "development",
       writable: true,
+      configurable: true,
+      enumerable: true,
     });
   });
 
@@ -27,8 +30,10 @@ describe("NotificationListenerService", () => {
     Object.defineProperty(process.env, "NODE_ENV", {
       value: originalEnv,
       writable: true,
+      configurable: true,
+      enumerable: true,
     });
-    jest.resetAllMocks();
+    vi.resetAllMocks();
   });
 
   it("should be defined", () => {
@@ -71,6 +76,8 @@ describe("NotificationListenerService", () => {
       Object.defineProperty(process.env, "NODE_ENV", {
         value: "test",
         writable: true,
+        configurable: true,
+        enumerable: true,
       });
 
       await service.onTeamMemberAdded({
@@ -112,6 +119,8 @@ describe("NotificationListenerService", () => {
       Object.defineProperty(process.env, "NODE_ENV", {
         value: "test",
         writable: true,
+        configurable: true,
+        enumerable: true,
       });
 
       service.onDeploymentStatusChanged({
@@ -141,6 +150,8 @@ describe("NotificationListenerService", () => {
       Object.defineProperty(process.env, "NODE_ENV", {
         value: "test",
         writable: true,
+        configurable: true,
+        enumerable: true,
       });
 
       service.onComponentCreated({
@@ -170,6 +181,8 @@ describe("NotificationListenerService", () => {
       Object.defineProperty(process.env, "NODE_ENV", {
         value: "development",
         writable: true,
+        configurable: true,
+        enumerable: true,
       });
 
       const serviceWithoutQueue = new NotificationListenerService(undefined);
@@ -188,6 +201,8 @@ describe("NotificationListenerService", () => {
       Object.defineProperty(process.env, "NODE_ENV", {
         value: "development",
         writable: true,
+        configurable: true,
+        enumerable: true,
       });
 
       const serviceWithoutQueue = new NotificationListenerService(undefined);

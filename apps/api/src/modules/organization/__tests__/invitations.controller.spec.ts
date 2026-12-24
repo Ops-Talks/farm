@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Request as ExpressRequest } from "express";
 import {
@@ -41,7 +43,7 @@ describe("InvitationsController", () => {
         {
           provide: OrganizationService,
           useValue: {
-            acceptInvitation: jest.fn().mockResolvedValue(mockMember),
+            acceptInvitation: vi.fn().mockResolvedValue(mockMember),
           },
         },
       ],
@@ -52,7 +54,7 @@ describe("InvitationsController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -91,7 +93,7 @@ describe("InvitationsController", () => {
     });
 
     it("should propagate NotFoundException for invalid tokens", async () => {
-      (service.acceptInvitation as jest.Mock).mockRejectedValueOnce(
+      (service.acceptInvitation as Mock).mockRejectedValueOnce(
         new NotFoundException("Invitation not found or already used"),
       );
 
@@ -101,7 +103,7 @@ describe("InvitationsController", () => {
     });
 
     it("should propagate BadRequestException for expired invitations", async () => {
-      (service.acceptInvitation as jest.Mock).mockRejectedValueOnce(
+      (service.acceptInvitation as Mock).mockRejectedValueOnce(
         new BadRequestException("Invitation has expired"),
       );
 
@@ -111,7 +113,7 @@ describe("InvitationsController", () => {
     });
 
     it("should propagate ConflictException when user is already a member", async () => {
-      (service.acceptInvitation as jest.Mock).mockRejectedValueOnce(
+      (service.acceptInvitation as Mock).mockRejectedValueOnce(
         new ConflictException("You are already a member of this organization"),
       );
 

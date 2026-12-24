@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Logger } from "@nestjs/common";
 import { IsString, IsOptional, IsNumber } from "class-validator";
 import { validateResponse } from "./validate-response";
@@ -16,11 +17,11 @@ describe("validateResponse", () => {
 
   beforeEach(() => {
     logger = new Logger("TestLogger");
-    jest.spyOn(logger, "error").mockImplementation(() => {});
+    vi.spyOn(logger, "error").mockImplementation(() => {});
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it("passes validation for a valid response", () => {

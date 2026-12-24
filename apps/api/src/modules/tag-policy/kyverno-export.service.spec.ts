@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import * as yaml from "js-yaml";
 import { KyvernoExportService } from "./kyverno-export.service";
@@ -27,11 +29,11 @@ function buildPolicy(overrides: Partial<TagPolicy> = {}): TagPolicy {
 
 describe("KyvernoExportService", () => {
   let service: KyvernoExportService;
-  let mockTagPolicyService: jest.Mocked<Pick<TagPolicyService, "findOne">>;
+  let mockTagPolicyService: Mocked<Pick<TagPolicyService, "findOne">>;
 
   beforeEach(async () => {
     mockTagPolicyService = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -44,7 +46,7 @@ describe("KyvernoExportService", () => {
     service = module.get<KyvernoExportService>(KyvernoExportService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(service).toBeDefined();

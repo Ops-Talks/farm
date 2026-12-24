@@ -1,10 +1,12 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { TravisCIController } from "./travisci.controller";
 import { TravisCIService } from "./travisci.service";
 
 describe("TravisCIController", () => {
   let controller: TravisCIController;
-  let travisCIService: { listBuilds: jest.Mock; restartBuild: jest.Mock };
+  let travisCIService: { listBuilds: Mock; restartBuild: Mock };
 
   const mockBuild = {
     id: "123",
@@ -18,8 +20,8 @@ describe("TravisCIController", () => {
 
   beforeEach(async () => {
     travisCIService = {
-      listBuilds: jest.fn().mockResolvedValue([mockBuild]),
-      restartBuild: jest.fn().mockResolvedValue({ ok: true }),
+      listBuilds: vi.fn().mockResolvedValue([mockBuild]),
+      restartBuild: vi.fn().mockResolvedValue({ ok: true }),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -30,7 +32,7 @@ describe("TravisCIController", () => {
     controller = module.get<TravisCIController>(TravisCIController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

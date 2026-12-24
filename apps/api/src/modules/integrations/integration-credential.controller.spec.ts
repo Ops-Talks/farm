@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { IntegrationCredentialController } from "./integration-credential.controller";
 import { IntegrationCredentialService } from "./integration-credential.service";
@@ -6,11 +8,11 @@ import { IntegrationType } from "./entities/integration-credential.entity";
 describe("IntegrationCredentialController", () => {
   let controller: IntegrationCredentialController;
   let credentialService: {
-    create: jest.Mock;
-    findAll: jest.Mock;
-    findOne: jest.Mock;
-    update: jest.Mock;
-    remove: jest.Mock;
+    create: Mock;
+    findAll: Mock;
+    findOne: Mock;
+    update: Mock;
+    remove: Mock;
   };
 
   const mockCredential = {
@@ -27,11 +29,11 @@ describe("IntegrationCredentialController", () => {
 
   beforeEach(async () => {
     credentialService = {
-      create: jest.fn().mockResolvedValue(mockCredential),
-      findAll: jest.fn().mockResolvedValue([mockCredential]),
-      findOne: jest.fn().mockResolvedValue(mockCredential),
-      update: jest.fn().mockResolvedValue(mockCredential),
-      remove: jest.fn().mockResolvedValue(undefined),
+      create: vi.fn().mockResolvedValue(mockCredential),
+      findAll: vi.fn().mockResolvedValue([mockCredential]),
+      findOne: vi.fn().mockResolvedValue(mockCredential),
+      update: vi.fn().mockResolvedValue(mockCredential),
+      remove: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -46,7 +48,7 @@ describe("IntegrationCredentialController", () => {
     );
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

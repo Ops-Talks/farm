@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { ComponentElasticsearchIndexController } from "./component-elasticsearch-index.controller";
@@ -6,7 +8,7 @@ import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-
 
 describe("ComponentElasticsearchIndexController", () => {
   let controller: ComponentElasticsearchIndexController;
-  let service: Record<string, jest.Mock>;
+  let service: Record<string, Mock>;
 
   const componentId = "11111111-1111-1111-1111-111111111111";
   const indexId = "22222222-2222-2222-2222-222222222222";
@@ -24,9 +26,9 @@ describe("ComponentElasticsearchIndexController", () => {
 
   beforeEach(async () => {
     service = {
-      findByComponent: jest.fn().mockResolvedValue([mockEntity]),
-      create: jest.fn().mockResolvedValue(mockEntity),
-      remove: jest.fn().mockResolvedValue(undefined),
+      findByComponent: vi.fn().mockResolvedValue([mockEntity]),
+      create: vi.fn().mockResolvedValue(mockEntity),
+      remove: vi.fn().mockResolvedValue(undefined),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -39,7 +41,7 @@ describe("ComponentElasticsearchIndexController", () => {
     controller = module.get(ComponentElasticsearchIndexController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("findByComponent delegates to service", async () => {
     const result = await controller.findByComponent(componentId, {});

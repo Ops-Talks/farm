@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ObservabilityService } from "./observability.service";
 import { ConfigService } from "@nestjs/config";
@@ -9,7 +10,7 @@ describe("ObservabilityService", () => {
   let service: ObservabilityService;
 
   const mockCounter = {
-    get: jest.fn().mockResolvedValue({
+    get: vi.fn().mockResolvedValue({
       values: [
         {
           labels: { method: "GET", route: "/health", status_code: "200" },
@@ -44,7 +45,7 @@ describe("ObservabilityService", () => {
   };
 
   const mockHistogram = {
-    get: jest.fn().mockResolvedValue({
+    get: vi.fn().mockResolvedValue({
       values: [
         {
           metricName: "http_request_duration_seconds_bucket",
@@ -96,7 +97,7 @@ describe("ObservabilityService", () => {
   };
 
   const mockConfigService = {
-    get: jest.fn((key: string) => {
+    get: vi.fn((key: string) => {
       if (key === "grafana.url") return "http://localhost:3002";
       if (key === "prometheus.url") return "http://localhost:9090";
       if (key === "loki.url") return "http://localhost:3100";
@@ -106,7 +107,7 @@ describe("ObservabilityService", () => {
   };
 
   const mockHttpService = {
-    get: jest.fn(),
+    get: vi.fn(),
   };
 
   beforeEach(async () => {
@@ -133,7 +134,7 @@ describe("ObservabilityService", () => {
     }).compile();
 
     service = module.get<ObservabilityService>(ObservabilityService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

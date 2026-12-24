@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ForbiddenException } from "@nestjs/common";
 import { EnvironmentRequestController } from "./environment-request.controller";
@@ -15,14 +16,14 @@ import { PaginatedResponseDto } from "../../common/dto";
 import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
 
 const mockService = {
-  create: jest.fn(),
-  findAll: jest.fn(),
-  findOne: jest.fn(),
-  update: jest.fn(),
-  remove: jest.fn(),
-  approve: jest.fn(),
-  reject: jest.fn(),
-  expire: jest.fn(),
+  create: vi.fn(),
+  findAll: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  approve: vi.fn(),
+  reject: vi.fn(),
+  expire: vi.fn(),
 };
 
 describe("EnvironmentRequestController", () => {
@@ -69,7 +70,7 @@ describe("EnvironmentRequestController", () => {
     envService = module.get(EnvironmentRequestService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

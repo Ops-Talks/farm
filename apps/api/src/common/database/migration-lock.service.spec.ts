@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { MigrationLockService } from "./migration-lock.service";
 import { getDataSourceToken } from "@nestjs/typeorm";
@@ -8,12 +9,12 @@ function buildMockDataSource(options: {
   queryError?: Error;
 }) {
   return {
-    query: jest.fn().mockImplementation(() => {
+    query: vi.fn().mockImplementation(() => {
       if (options.queryError) return Promise.reject(options.queryError);
       return Promise.resolve();
     }),
-    showMigrations: jest.fn().mockResolvedValue(options.hasPending ?? false),
-    runMigrations: jest.fn().mockResolvedValue([]),
+    showMigrations: vi.fn().mockResolvedValue(options.hasPending ?? false),
+    runMigrations: vi.fn().mockResolvedValue([]),
   };
 }
 
@@ -33,7 +34,7 @@ describe("MigrationLockService", () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn((key: string) => {
+            get: vi.fn((key: string) => {
               if (key === "database.type") return dbType;
               if (key === "database.synchronize") return synchronize;
               return undefined;

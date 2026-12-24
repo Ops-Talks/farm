@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { CloudCostService } from "./cloud-cost.service";
 import { CloudResourceService } from "./cloud-resource.service";
@@ -5,7 +6,7 @@ import { CloudResourceService } from "./cloud-resource.service";
 const ORG_ID = "org-uuid-cost";
 
 const mockCloudResourceService = {
-  getAggregatedCost: jest.fn(),
+  getAggregatedCost: vi.fn(),
 };
 
 describe("CloudCostService", () => {
@@ -26,7 +27,7 @@ describe("CloudCostService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

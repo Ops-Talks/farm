@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
@@ -11,8 +13,8 @@ import { CreateIacModuleDto } from "./dto/create-iac-module.dto";
 
 describe("IacModuleService", () => {
   let service: IacModuleService;
-  let moduleRepo: Record<string, jest.Mock>;
-  let versionRepo: Record<string, jest.Mock>;
+  let moduleRepo: Record<string, Mock>;
+  let versionRepo: Record<string, Mock>;
 
   const mockModule: IacModuleEntity = {
     id: "module-uuid-1",
@@ -53,24 +55,24 @@ describe("IacModuleService", () => {
     syncedAt: new Date("2024-01-01T10:00:00Z"),
     createdAt: new Date("2024-01-01T00:00:00Z"),
     updatedAt: new Date("2024-01-01T00:00:00Z"),
-    getParsedVariables: jest.fn(),
-    getParsedOutputs: jest.fn(),
+    getParsedVariables: vi.fn(),
+    getParsedOutputs: vi.fn(),
   };
 
   beforeEach(async () => {
     moduleRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
-      remove: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      remove: vi.fn(),
     };
 
     versionRepo = {
-      findOne: jest.fn(),
-      find: jest.fn(),
-      create: jest.fn(),
-      save: jest.fn(),
+      findOne: vi.fn(),
+      find: vi.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -87,7 +89,7 @@ describe("IacModuleService", () => {
     service = module.get<IacModuleService>(IacModuleService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // ---------------------------------------------------------------------------
   // create

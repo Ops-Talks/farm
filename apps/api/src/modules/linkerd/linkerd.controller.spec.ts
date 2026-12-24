@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Reflector } from "@nestjs/core";
 import { LinkerdController } from "./linkerd.controller";
@@ -68,18 +69,18 @@ const fakeEdge = {
 // ---------------------------------------------------------------------------
 
 const mockLinkerdService = {
-  isLinkerdEnabled: jest.fn(),
-  getStatus: jest.fn(),
-  listServerAuthorizations: jest.fn(),
-  listAuthorizationPolicies: jest.fn(),
-  listServiceProfiles: jest.fn(),
+  isLinkerdEnabled: vi.fn(),
+  getStatus: vi.fn(),
+  listServerAuthorizations: vi.fn(),
+  listAuthorizationPolicies: vi.fn(),
+  listServiceProfiles: vi.fn(),
 };
 
 const mockLinkerdMetricsService = {
-  getServiceRps: jest.fn(),
-  getServiceErrorRate: jest.fn(),
-  getServiceLatency: jest.fn(),
-  buildTopology: jest.fn(),
+  getServiceRps: vi.fn(),
+  getServiceErrorRate: vi.fn(),
+  getServiceLatency: vi.fn(),
+  buildTopology: vi.fn(),
 };
 
 // ---------------------------------------------------------------------------
@@ -90,7 +91,7 @@ describe("LinkerdController", () => {
   let controller: LinkerdController;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [LinkerdController],

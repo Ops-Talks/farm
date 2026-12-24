@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 // Import incident-update.entity before incident.entity so the circular
 // reference between the two files resolves the IncidentStatus enum before
 // the decorator in incident-update.entity.ts evaluates it.
@@ -16,8 +18,8 @@ import {
 
 describe("PostMortemService", () => {
   let service: PostMortemService;
-  let mockPostMortemRepo: Record<string, jest.Mock>;
-  let mockIncidentRepo: Record<string, jest.Mock>;
+  let mockPostMortemRepo: Record<string, Mock>;
+  let mockIncidentRepo: Record<string, Mock>;
 
   const mockIncident: Partial<Incident> = {
     id: "incident-uuid-1",
@@ -45,14 +47,14 @@ describe("PostMortemService", () => {
 
   beforeEach(async () => {
     mockPostMortemRepo = {
-      create: jest.fn(),
-      save: jest.fn(),
-      findOne: jest.fn(),
-      merge: jest.fn(),
+      create: vi.fn(),
+      save: vi.fn(),
+      findOne: vi.fn(),
+      merge: vi.fn(),
     };
 
     mockIncidentRepo = {
-      findOne: jest.fn(),
+      findOne: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -73,7 +75,7 @@ describe("PostMortemService", () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe("create", () => {

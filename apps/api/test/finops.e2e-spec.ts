@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { App } from "supertest/types";
@@ -99,7 +100,7 @@ describe("FinOps (e2e)", () => {
 
     // Override OpenCostService to avoid real HTTP calls in E2E tests.
     const openCostService = app.get(OpenCostService);
-    jest.spyOn(openCostService, "getAllocation").mockResolvedValue(null);
+    vi.spyOn(openCostService, "getAllocation").mockResolvedValue(null);
 
     ({ token, organizationId } = await registerAndLogin(app));
 

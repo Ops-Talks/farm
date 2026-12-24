@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { GatewayScheduler } from "../gateway.scheduler";
@@ -5,8 +6,8 @@ import { GatewayService } from "../gateway.service";
 import { GATEWAY_ADAPTERS } from "../gateway.constants";
 
 const mockGatewayService = {
-  syncRoutes: jest.fn().mockResolvedValue(undefined),
-  triggerHealthCheck: jest.fn().mockResolvedValue(undefined),
+  syncRoutes: vi.fn().mockResolvedValue(undefined),
+  triggerHealthCheck: vi.fn().mockResolvedValue(undefined),
 };
 
 async function buildScheduler(adapters: unknown[]): Promise<GatewayScheduler> {
@@ -14,7 +15,7 @@ async function buildScheduler(adapters: unknown[]): Promise<GatewayScheduler> {
     providers: [
       GatewayScheduler,
       { provide: GatewayService, useValue: mockGatewayService },
-      { provide: ConfigService, useValue: { get: jest.fn() } },
+      { provide: ConfigService, useValue: { get: vi.fn() } },
       { provide: GATEWAY_ADAPTERS, useValue: adapters },
     ],
   }).compile();
@@ -22,7 +23,7 @@ async function buildScheduler(adapters: unknown[]): Promise<GatewayScheduler> {
 }
 
 describe("GatewayScheduler", () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", async () => {
     const scheduler = await buildScheduler([]);

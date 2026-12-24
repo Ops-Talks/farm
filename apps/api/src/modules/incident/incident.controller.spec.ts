@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 // Import incident-update.entity before incident.entity so the circular
 // reference between the two files resolves the IncidentStatus enum before
 // the decorator in incident-update.entity.ts evaluates it.
@@ -50,22 +51,22 @@ describe("IncidentController", () => {
         {
           provide: IncidentService,
           useValue: {
-            create: jest.fn().mockResolvedValue(mockIncident),
-            findAll: jest.fn().mockResolvedValue([[mockIncident], 1]),
-            findOne: jest.fn().mockResolvedValue(mockIncident),
-            update: jest.fn().mockResolvedValue(mockIncident),
-            updateStatus: jest.fn().mockResolvedValue({
+            create: vi.fn().mockResolvedValue(mockIncident),
+            findAll: vi.fn().mockResolvedValue([[mockIncident], 1]),
+            findOne: vi.fn().mockResolvedValue(mockIncident),
+            update: vi.fn().mockResolvedValue(mockIncident),
+            updateStatus: vi.fn().mockResolvedValue({
               ...mockIncident,
               status: IncidentStatus.INVESTIGATING,
             }),
-            remove: jest.fn().mockResolvedValue(undefined),
+            remove: vi.fn().mockResolvedValue(undefined),
           },
         },
         {
           provide: IncidentUpdateService,
           useValue: {
-            create: jest.fn().mockResolvedValue(mockTimelineEntry),
-            findByIncident: jest.fn().mockResolvedValue([mockTimelineEntry]),
+            create: vi.fn().mockResolvedValue(mockTimelineEntry),
+            findByIncident: vi.fn().mockResolvedValue([mockTimelineEntry]),
           },
         },
       ],

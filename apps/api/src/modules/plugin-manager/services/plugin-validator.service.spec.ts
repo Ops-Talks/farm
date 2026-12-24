@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import {
   PluginValidatorService,
   KNOWN_PERMISSION_SCOPES,
@@ -20,7 +21,7 @@ describe("PluginValidatorService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("validate", () => {

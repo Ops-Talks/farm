@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { SloController } from "./slo.controller";
 import { SloService } from "./slo.service";
@@ -14,15 +15,15 @@ import type { RequestWithOrg } from "../../common/interfaces/request-with-org.in
 import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
 
 const mockSloService = {
-  create: jest.fn(),
-  findAll: jest.fn(),
-  findOne: jest.fn(),
-  update: jest.fn(),
-  remove: jest.fn(),
+  create: vi.fn(),
+  findAll: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
 };
 
 const mockCalculatorService = {
-  calculateBudget: jest.fn(),
+  calculateBudget: vi.fn(),
 };
 
 describe("SloController", () => {
@@ -61,7 +62,7 @@ describe("SloController", () => {
     calculatorService = module.get(SloCalculatorService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

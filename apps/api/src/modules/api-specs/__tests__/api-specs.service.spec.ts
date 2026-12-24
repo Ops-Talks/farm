@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
@@ -47,24 +48,24 @@ describe("ApiSpecsService", () => {
   };
 
   const mockApiSpecRepo = {
-    create: jest.fn(),
-    save: jest.fn(),
-    find: jest.fn(),
-    findOne: jest.fn(),
-    findOneBy: jest.fn(),
-    remove: jest.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+    find: vi.fn(),
+    findOne: vi.fn(),
+    findOneBy: vi.fn(),
+    remove: vi.fn(),
   };
 
   const mockApiConsumerRepo = {
-    create: jest.fn(),
-    save: jest.fn(),
-    find: jest.fn(),
-    findOne: jest.fn(),
-    remove: jest.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
+    find: vi.fn(),
+    findOne: vi.fn(),
+    remove: vi.fn(),
   };
 
   const mockEventsGateway = {
-    server: { emit: jest.fn() },
+    server: { emit: vi.fn() },
   };
 
   const mockDiffResult: SpecDiffResult = {
@@ -74,7 +75,7 @@ describe("ApiSpecsService", () => {
   };
 
   const mockSpecDiffService = {
-    diff: jest.fn().mockReturnValue(mockDiffResult),
+    diff: vi.fn().mockReturnValue(mockDiffResult),
   };
 
   beforeEach(async () => {
@@ -104,7 +105,7 @@ describe("ApiSpecsService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

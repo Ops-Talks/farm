@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
@@ -9,16 +11,16 @@ import { CostEstimate } from "./entities/cost-estimate.entity";
  */
 describe("FinOpsService", () => {
   let service: FinOpsService;
-  let repository: jest.Mocked<Repository<CostEstimate>>;
+  let repository: Mocked<Repository<CostEstimate>>;
 
   const mockRepo = {
-    findOne: jest.fn(),
-    create: jest.fn(),
-    save: jest.fn(),
+    findOne: vi.fn(),
+    create: vi.fn(),
+    save: vi.fn(),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { AzureDevOpsController } from "./azure-devops.controller";
 import { AzureDevOpsService } from "./azure-devops.service";
@@ -6,7 +8,7 @@ import type { AzureDevOpsPipelineRun } from "./azure-devops.service";
 
 describe("AzureDevOpsController", () => {
   let controller: AzureDevOpsController;
-  let service: jest.Mocked<Pick<AzureDevOpsService, "listPipelines">>;
+  let service: Mocked<Pick<AzureDevOpsService, "listPipelines">>;
 
   const mockPipelines: AzureDevOpsPipelineRun[] = [
     {
@@ -22,7 +24,7 @@ describe("AzureDevOpsController", () => {
 
   beforeEach(async () => {
     service = {
-      listPipelines: jest.fn().mockResolvedValue(mockPipelines),
+      listPipelines: vi.fn().mockResolvedValue(mockPipelines),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -34,7 +36,7 @@ describe("AzureDevOpsController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

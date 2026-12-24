@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { DashboardController } from "./dashboard.controller";
 import { DashboardService } from "./dashboard.service";
@@ -12,20 +13,20 @@ import type { RequestWithOrg } from "../../common/interfaces/request-with-org.in
 import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
 
 const mockDashboardService = {
-  create: jest.fn(),
-  findAll: jest.fn(),
-  findOne: jest.fn(),
-  update: jest.fn(),
-  updateLayout: jest.fn(),
-  remove: jest.fn(),
+  create: vi.fn(),
+  findAll: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  updateLayout: vi.fn(),
+  remove: vi.fn(),
 };
 
 const mockWidgetService = {
-  create: jest.fn(),
-  findOne: jest.fn(),
-  update: jest.fn(),
-  remove: jest.fn(),
-  getWidgetData: jest.fn(),
+  create: vi.fn(),
+  findOne: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  getWidgetData: vi.fn(),
 };
 
 describe("DashboardController", () => {
@@ -74,7 +75,7 @@ describe("DashboardController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

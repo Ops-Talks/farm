@@ -1,7 +1,11 @@
-jest.mock("google-auth-library", () => ({
-  GoogleAuth: jest.fn().mockImplementation(() => ({
-    getAccessToken: jest.fn().mockResolvedValue("mock-gcp-token"),
-  })),
+import { vi } from "vitest";
+import type { Mock } from "vitest";
+vi.mock("google-auth-library", () => ({
+  GoogleAuth: vi.fn().mockImplementation(function () {
+    return {
+      getAccessToken: vi.fn().mockResolvedValue("mock-gcp-token"),
+    };
+  }),
 }));
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
@@ -12,7 +16,7 @@ import { RegistryType } from "../enums/registry-type.enum";
 
 function mockHttpService(): HttpService {
   return {
-    get: jest.fn().mockReturnValue(
+    get: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -21,7 +25,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    post: jest.fn().mockReturnValue(
+    post: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -30,7 +34,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    put: jest.fn().mockReturnValue(
+    put: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -39,7 +43,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    delete: jest.fn().mockReturnValue(
+    delete: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -48,7 +52,7 @@ function mockHttpService(): HttpService {
         config: {},
       }),
     ),
-    patch: jest.fn().mockReturnValue(
+    patch: vi.fn().mockReturnValue(
       of({
         data: {},
         status: 200,
@@ -75,7 +79,7 @@ describe("GcrAdapter", () => {
   beforeEach(() => {
     httpService = mockHttpService();
     configService = {
-      get: jest.fn((key: string) => {
+      get: vi.fn((key: string) => {
         if (key === "registry.credentials") return mockCredentials;
         if (key === "registry.url") return "us-central1";
         return "";
@@ -86,7 +90,7 @@ describe("GcrAdapter", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should have type GCR", () => {
@@ -97,7 +101,7 @@ describe("GcrAdapter", () => {
     it("should use empty defaults when registry.credentials and registry.url return null", () => {
       // Covers: L80 (?? ""), L81 (?? "us-central1"), L84 (falsy → skip JSON parse)
       const cs = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === "registry.credentials") return null;
           if (key === "registry.url") return null;
           return null;
@@ -110,7 +114,7 @@ describe("GcrAdapter", () => {
     it("should use empty projectId when credentials JSON has no project_id field", () => {
       // Covers: L92 (parsed.project_id ?? "")
       const cs = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === "registry.credentials")
             return JSON.stringify({ type: "service_account" });
           if (key === "registry.url") return "us-central1";
@@ -124,7 +128,7 @@ describe("GcrAdapter", () => {
     it("should log error and continue when credentials JSON is invalid", () => {
       // Covers: constructor try/catch — invalid JSON triggers logger.error
       const cs = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === "registry.credentials") return "not-valid-json{{{";
           if (key === "registry.url") return "us-central1";
           return "";
@@ -137,7 +141,7 @@ describe("GcrAdapter", () => {
 
   describe("listRepositories()", () => {
     it("should return repositories from Artifact Registry", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             repositories: [
@@ -166,7 +170,7 @@ describe("GcrAdapter", () => {
     });
 
     it("should return empty array when no repositories exist", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: { repositories: [] },
           status: 200,
@@ -182,7 +186,7 @@ describe("GcrAdapter", () => {
     });
 
     it("should throw on HTTP error", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {},
           status: 403,
@@ -197,7 +201,7 @@ describe("GcrAdapter", () => {
 
     it("should handle missing repositories field in API response", async () => {
       // Covers: L135 (data.repositories ?? [])
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {},
           status: 200,
@@ -214,7 +218,7 @@ describe("GcrAdapter", () => {
 
     it("should use empty string description when repository description is undefined", async () => {
       // Covers: L139 (r.description ?? undefined)
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             repositories: [
@@ -239,11 +243,13 @@ describe("GcrAdapter", () => {
 
     it("should return empty string token when getAccessToken returns null", async () => {
       // Covers: L104 (token ?? "")
-      (GoogleAuth as jest.Mock).mockImplementationOnce(() => ({
-        getAccessToken: jest.fn().mockResolvedValueOnce(null),
-      }));
+      (GoogleAuth as Mock).mockImplementationOnce(function () {
+        return {
+          getAccessToken: vi.fn().mockResolvedValueOnce(null),
+        };
+      });
 
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: { repositories: [] },
           status: 200,
@@ -261,7 +267,7 @@ describe("GcrAdapter", () => {
 
   describe("listTags()", () => {
     it("should return tags for a repository", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             tags: [
@@ -288,7 +294,7 @@ describe("GcrAdapter", () => {
     });
 
     it("should return empty array when no tags exist", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: { tags: [] },
           status: 200,
@@ -307,7 +313,7 @@ describe("GcrAdapter", () => {
 
     it("should handle missing tags field in API response", async () => {
       // Covers: L154 (data.tags ?? [])
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {},
           status: 200,
@@ -326,7 +332,7 @@ describe("GcrAdapter", () => {
 
     it("should return undefined digest when version field is absent", async () => {
       // Covers: L156 (t.version ?? undefined)
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             tags: [
@@ -353,7 +359,7 @@ describe("GcrAdapter", () => {
 
   describe("getManifest()", () => {
     it("should return manifest for a specific version", async () => {
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             name: "projects/my-project/locations/us-central1/repositories/my-repo/packages/my-app/versions/sha256:abc",
@@ -379,7 +385,7 @@ describe("GcrAdapter", () => {
 
     it("should return undefined pushedAt when createTime is absent", async () => {
       // Covers: L172 (createTime falsy → undefined)
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             name: "projects/my-project/locations/us-central1/repositories/my-repo/packages/my-app/versions/sha256:abc",
@@ -402,7 +408,7 @@ describe("GcrAdapter", () => {
 
     it("should use explicit mediaType when metadata provides one", async () => {
       // Covers: L170 left side (data.metadata?.mediaType is defined)
-      (httpService.get as jest.Mock).mockReturnValueOnce(
+      (httpService.get as Mock).mockReturnValueOnce(
         of({
           data: {
             name: "projects/my-project/locations/us-central1/repositories/my-repo/packages/my-app/versions/sha256:abc",

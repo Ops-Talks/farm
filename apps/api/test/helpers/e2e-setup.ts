@@ -18,7 +18,7 @@ import { App } from "supertest/types";
 
 /**
  * Creates and initializes a NestJS application for E2E testing.
- * Database connection env vars are injected by the Jest globalSetup hook
+ * Database connection env vars are injected by the Vitest globalSetup hook
  * (test/helpers/global-setup.ts), which starts a PostgreSQL 16 Testcontainer
  * and sets DATABASE_HOST / PORT / USER / PASSWORD / NAME / SYNC before any
  * test worker process is spawned.

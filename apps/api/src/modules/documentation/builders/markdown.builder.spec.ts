@@ -1,21 +1,23 @@
-jest.mock("child_process", () => ({
-  execFile: jest.fn(),
+import { vi } from "vitest";
+import type { Mocked, MockedFunction } from "vitest";
+vi.mock("child_process", () => ({
+  execFile: vi.fn(),
 }));
-jest.mock("fs/promises", () => ({
-  readFile: jest.fn(),
-  readdir: jest.fn(),
-  rm: jest.fn(),
-  access: jest.fn(),
-  mkdir: jest.fn(),
-  mkdtemp: jest.fn(),
-  writeFile: jest.fn(),
+vi.mock("fs/promises", () => ({
+  readFile: vi.fn(),
+  readdir: vi.fn(),
+  rm: vi.fn(),
+  access: vi.fn(),
+  mkdir: vi.fn(),
+  mkdtemp: vi.fn(),
+  writeFile: vi.fn(),
 }));
 import { execFile } from "child_process";
 import * as fs from "fs/promises";
 import { MarkdownBuilder } from "./markdown.builder";
 
-const mockedExecFile = execFile as jest.MockedFunction<typeof execFile>;
-const mockedFs = fs as jest.Mocked<typeof fs>;
+const mockedExecFile = execFile as MockedFunction<typeof execFile>;
+const mockedFs = fs as Mocked<typeof fs>;
 
 /**
  * Builds a promisified execFile mock that either resolves or rejects.
@@ -50,7 +52,7 @@ describe("MarkdownBuilder", () => {
 
   beforeEach(() => {
     builder = new MarkdownBuilder();
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("supports()", () => {

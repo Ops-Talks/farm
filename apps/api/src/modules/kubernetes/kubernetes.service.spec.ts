@@ -1,39 +1,43 @@
+import { vi } from "vitest";
+import type { Mock, Mocked } from "vitest";
 // ---------------------------------------------------------------------------
 // Module-level mocks for the @kubernetes/client-node factory.
 // Each mock function is reassigned before every test so individual tests
 // can override behaviour without leaking state.
 // ---------------------------------------------------------------------------
-let mockLoadFromFile: jest.Mock;
-let mockLoadFromCluster: jest.Mock;
-let mockGetCurrentCluster: jest.Mock;
-let mockMakeApiClient: jest.Mock;
-let mockListDeployments: jest.Mock;
-let mockListSecrets: jest.Mock;
-let mockListCRDs: jest.Mock;
-let mockListRollouts: jest.Mock;
-let mockListNamespacedRollouts: jest.Mock;
-let mockListNodes: jest.Mock;
-let mockListClusterCustomObjectCSV: jest.Mock;
-let mockListDaemonSets: jest.Mock;
-let mockListPods: jest.Mock;
-let mockConnectPodProxy: jest.Mock;
+let mockLoadFromFile: Mock;
+let mockLoadFromCluster: Mock;
+let mockGetCurrentCluster: Mock;
+let mockMakeApiClient: Mock;
+let mockListDeployments: Mock;
+let mockListSecrets: Mock;
+let mockListCRDs: Mock;
+let mockListRollouts: Mock;
+let mockListNamespacedRollouts: Mock;
+let mockListNodes: Mock;
+let mockListClusterCustomObjectCSV: Mock;
+let mockListDaemonSets: Mock;
+let mockListPods: Mock;
+let mockConnectPodProxy: Mock;
 
-jest.mock("@kubernetes/client-node", () => {
+vi.mock("@kubernetes/client-node", () => {
   return {
-    KubeConfig: jest.fn().mockImplementation(() => ({
-      get loadFromFile() {
-        return mockLoadFromFile;
-      },
-      get loadFromCluster() {
-        return mockLoadFromCluster;
-      },
-      get getCurrentCluster() {
-        return mockGetCurrentCluster;
-      },
-      get makeApiClient() {
-        return mockMakeApiClient;
-      },
-    })),
+    KubeConfig: vi.fn().mockImplementation(function () {
+      return {
+        get loadFromFile() {
+          return mockLoadFromFile;
+        },
+        get loadFromCluster() {
+          return mockLoadFromCluster;
+        },
+        get getCurrentCluster() {
+          return mockGetCurrentCluster;
+        },
+        get makeApiClient() {
+          return mockMakeApiClient;
+        },
+      };
+    }),
     AppsV1Api: class AppsV1Api {},
     CoreV1Api: class CoreV1Api {},
     ApiextensionsV1Api: class ApiextensionsV1Api {},
@@ -43,12 +47,15 @@ jest.mock("@kubernetes/client-node", () => {
 
 // Mock fs.existsSync so tests can control SA credential file presence without
 // touching the filesystem.
-const mockExistsSync = jest.fn().mockReturnValue(true);
-jest.mock("fs", () => ({
-  ...jest.requireActual<typeof import("fs")>("fs"),
-  existsSync: (...args: Parameters<typeof import("fs").existsSync>): boolean =>
-    mockExistsSync(...args) as boolean,
-}));
+const mockExistsSync = vi.fn().mockReturnValue(true);
+vi.mock("fs", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("fs")>();
+  return {
+    ...actual,
+    existsSync: (...args: Parameters<typeof actual.existsSync>): boolean =>
+      mockExistsSync(...args) as boolean,
+  };
+});
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import {
@@ -161,8 +168,8 @@ function fakeNodeItem(overrides: {
 
 describe("KubernetesService", () => {
   let service: KubernetesService;
-  let mockCatalogService: Partial<jest.Mocked<CatalogService>>;
-  let mockEventsGateway: { server: { emit: jest.Mock } };
+  let mockCatalogService: Partial<Mocked<CatalogService>>;
+  let mockEventsGateway: { server: { emit: Mock } };
 
   const mockConfigService = {
     get: (key: string) => {
@@ -174,23 +181,23 @@ describe("KubernetesService", () => {
   beforeEach(async () => {
     // Reset all mock functions.
     mockExistsSync.mockReturnValue(true);
-    mockListDeployments = jest.fn();
-    mockListSecrets = jest.fn().mockResolvedValue({ items: [] });
-    mockListCRDs = jest.fn().mockResolvedValue({ items: [] });
-    mockListRollouts = jest.fn().mockResolvedValue({ items: [] });
-    mockListNamespacedRollouts = jest.fn().mockResolvedValue({ items: [] });
-    mockListNodes = jest.fn().mockResolvedValue({ items: [] });
-    mockListDaemonSets = jest.fn().mockResolvedValue({ items: [] });
-    mockListPods = jest.fn().mockResolvedValue({ items: [] });
-    mockConnectPodProxy = jest.fn().mockResolvedValue("");
-    mockLoadFromFile = jest.fn();
-    mockGetCurrentCluster = jest
+    mockListDeployments = vi.fn();
+    mockListSecrets = vi.fn().mockResolvedValue({ items: [] });
+    mockListCRDs = vi.fn().mockResolvedValue({ items: [] });
+    mockListRollouts = vi.fn().mockResolvedValue({ items: [] });
+    mockListNamespacedRollouts = vi.fn().mockResolvedValue({ items: [] });
+    mockListNodes = vi.fn().mockResolvedValue({ items: [] });
+    mockListDaemonSets = vi.fn().mockResolvedValue({ items: [] });
+    mockListPods = vi.fn().mockResolvedValue({ items: [] });
+    mockConnectPodProxy = vi.fn().mockResolvedValue("");
+    mockLoadFromFile = vi.fn();
+    mockGetCurrentCluster = vi
       .fn()
       .mockReturnValue({ server: "https://kubernetes.default.svc" });
-    mockLoadFromCluster = jest.fn().mockImplementation(() => {
+    mockLoadFromCluster = vi.fn().mockImplementation(function () {
       throw new Error("not in cluster");
     });
-    mockMakeApiClient = jest.fn().mockImplementation((ApiClass: object) => {
+    mockMakeApiClient = vi.fn().mockImplementation(function (ApiClass: object) {
       const name = (ApiClass as { name?: string }).name ?? "";
       if (name === "AppsV1Api") {
         return {
@@ -220,13 +227,13 @@ describe("KubernetesService", () => {
     });
 
     mockCatalogService = {
-      findAll: jest.fn().mockResolvedValue([[], 0]),
-      create: jest.fn().mockResolvedValue({ id: "new-id", name: "test" }),
-      update: jest.fn().mockResolvedValue({ id: "existing-id" }),
+      findAll: vi.fn().mockResolvedValue([[], 0]),
+      create: vi.fn().mockResolvedValue({ id: "new-id", name: "test" }),
+      update: vi.fn().mockResolvedValue({ id: "existing-id" }),
     };
 
     mockEventsGateway = {
-      server: { emit: jest.fn() },
+      server: { emit: vi.fn() },
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -242,7 +249,7 @@ describe("KubernetesService", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -258,7 +265,7 @@ describe("KubernetesService", () => {
     });
 
     it("should return false when initialization fails", async () => {
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         throw new Error("file not found");
       });
       const failModule = await Test.createTestingModule({
@@ -347,7 +354,7 @@ describe("KubernetesService", () => {
   // -------------------------------------------------------------------------
   describe("listCRDs", () => {
     it("should return empty array when Kubernetes is disabled", async () => {
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         throw new Error("disabled");
       });
       const disabledModule = await Test.createTestingModule({
@@ -429,7 +436,7 @@ describe("KubernetesService", () => {
           }),
         ]),
       );
-      (mockCatalogService.findAll as jest.Mock).mockResolvedValue([[], 0]);
+      (mockCatalogService.findAll as Mock).mockResolvedValue([[], 0]);
 
       const result = await service.syncAnnotatedWorkloads();
 
@@ -458,7 +465,7 @@ describe("KubernetesService", () => {
           }),
         ]),
       );
-      (mockCatalogService.findAll as jest.Mock).mockResolvedValue([
+      (mockCatalogService.findAll as Mock).mockResolvedValue([
         [existingComponent],
         1,
       ]);
@@ -487,7 +494,7 @@ describe("KubernetesService", () => {
     });
 
     it("should return zeros when Kubernetes is disabled", async () => {
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         throw new Error("disabled");
       });
       const disabledModule = await Test.createTestingModule({
@@ -510,7 +517,7 @@ describe("KubernetesService", () => {
   // -------------------------------------------------------------------------
   describe("listRollouts", () => {
     it("should return empty array when Kubernetes is disabled", async () => {
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         throw new Error("disabled");
       });
       const disabledModule = await Test.createTestingModule({
@@ -610,7 +617,7 @@ describe("KubernetesService", () => {
         expect.objectContaining({ name: "my-rollout", phase: "Healthy" }),
       );
 
-      jest.clearAllMocks();
+      vi.clearAllMocks();
 
       // Second poll — phase changed to Degraded.
       mockListRollouts.mockResolvedValueOnce({
@@ -641,7 +648,7 @@ describe("KubernetesService", () => {
         ],
       });
       await service.pollRollouts();
-      jest.clearAllMocks();
+      vi.clearAllMocks();
 
       // Second poll — same phase.
       mockListRollouts.mockResolvedValueOnce({
@@ -664,7 +671,7 @@ describe("KubernetesService", () => {
 
   describe("initClient — loadFromCluster path", () => {
     it("should initialize from in-cluster config when KUBERNETES_IN_CLUSTER=true and SA files present", async () => {
-      mockLoadFromCluster = jest.fn();
+      mockLoadFromCluster = vi.fn();
       mockExistsSync.mockReturnValue(true);
 
       const inClusterConfig = {
@@ -689,7 +696,7 @@ describe("KubernetesService", () => {
     });
 
     it("should disable service when KUBERNETES_IN_CLUSTER=true but SA files are missing", async () => {
-      mockLoadFromCluster = jest.fn();
+      mockLoadFromCluster = vi.fn();
       mockExistsSync.mockReturnValue(false);
 
       const inClusterConfig = {
@@ -741,9 +748,9 @@ describe("KubernetesService", () => {
     it("should disable service when kubeconfig produces an invalid server URL", async () => {
       // loadFromCluster succeeds but the cluster server URL is not a valid URL,
       // which happens when KUBERNETES_SERVICE_HOST/PORT env vars are unset.
-      mockLoadFromCluster = jest.fn();
+      mockLoadFromCluster = vi.fn();
       mockExistsSync.mockReturnValue(true);
-      mockGetCurrentCluster = jest
+      mockGetCurrentCluster = vi
         .fn()
         .mockReturnValue({ server: "https://undefined:undefined" });
 
@@ -769,9 +776,9 @@ describe("KubernetesService", () => {
     });
 
     it("should disable service when getCurrentCluster returns null", async () => {
-      mockLoadFromCluster = jest.fn();
+      mockLoadFromCluster = vi.fn();
       mockExistsSync.mockReturnValue(true);
-      mockGetCurrentCluster = jest.fn().mockReturnValue(null);
+      mockGetCurrentCluster = vi.fn().mockReturnValue(null);
 
       const inClusterConfig = {
         get: (key: string) => {
@@ -814,7 +821,7 @@ describe("KubernetesService", () => {
 
   describe("discoverWorkloads — appsV1Api is null", () => {
     it("should return empty array when appsV1Api is null (makeApiClient returns null)", async () => {
-      mockMakeApiClient = jest.fn().mockReturnValue(null);
+      mockMakeApiClient = vi.fn().mockReturnValue(null);
 
       const module: TestingModule = await Test.createTestingModule({
         providers: [
@@ -863,8 +870,8 @@ describe("KubernetesService", () => {
           }),
         ]),
       );
-      (mockCatalogService.findAll as jest.Mock).mockResolvedValue([[], 0]);
-      (mockCatalogService.create as jest.Mock).mockRejectedValue(
+      (mockCatalogService.findAll as Mock).mockResolvedValue([[], 0]);
+      (mockCatalogService.create as Mock).mockRejectedValue(
         new Error("create failed"),
       );
 
@@ -897,7 +904,7 @@ describe("KubernetesService", () => {
           }),
         ]),
       );
-      (mockCatalogService.findAll as jest.Mock).mockResolvedValue([[], 0]);
+      (mockCatalogService.findAll as Mock).mockResolvedValue([[], 0]);
 
       await service.syncAnnotatedWorkloads();
 
@@ -909,7 +916,7 @@ describe("KubernetesService", () => {
 
   describe("pollRollouts — disabled service", () => {
     it("should return early without listing rollouts when disabled", async () => {
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         throw new Error("disabled");
       });
 
@@ -1101,10 +1108,8 @@ describe("KubernetesService", () => {
           }),
         ]),
       );
-      (mockCatalogService.findAll as jest.Mock).mockResolvedValue([[], 0]);
-      (mockCatalogService.create as jest.Mock).mockRejectedValue(
-        "non-error-thrown",
-      );
+      (mockCatalogService.findAll as Mock).mockResolvedValue([[], 0]);
+      (mockCatalogService.create as Mock).mockRejectedValue("non-error-thrown");
 
       const result = await service.syncAnnotatedWorkloads();
       expect(result.created).toBe(0);
@@ -1130,7 +1135,7 @@ describe("KubernetesService", () => {
           },
         ]),
       );
-      (mockCatalogService.findAll as jest.Mock).mockResolvedValue([[], 0]);
+      (mockCatalogService.findAll as Mock).mockResolvedValue([[], 0]);
 
       await service.syncAnnotatedWorkloads();
 
@@ -1146,7 +1151,7 @@ describe("KubernetesService", () => {
 
   describe("listNodeRuntimes", () => {
     it("should return empty array when CoreV1Api is not initialized", async () => {
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         throw new Error("file not found");
       });
       const failModule = await Test.createTestingModule({
@@ -1282,7 +1287,7 @@ describe("KubernetesService", () => {
 
   describe("getCrioMetrics", () => {
     it("should return available=false when CoreV1Api is not initialized", async () => {
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         throw new Error("file not found");
       });
       const failModule = await Test.createTestingModule({
@@ -1347,9 +1352,9 @@ describe("KubernetesService", () => {
     });
 
     it("should return available=false when listNodeRuntimes throws", async () => {
-      jest
-        .spyOn(service, "listNodeRuntimes")
-        .mockRejectedValue(new Error("unexpected failure"));
+      vi.spyOn(service, "listNodeRuntimes").mockRejectedValue(
+        new Error("unexpected failure"),
+      );
 
       const result = await service.getCrioMetrics("worker-1");
 
@@ -1383,10 +1388,10 @@ describe("KubernetesService", () => {
   describe("Dragonfly", () => {
     describe("getDragonflyStatus", () => {
       it("should return not-installed when Kubernetes is disabled", async () => {
-        mockLoadFromFile = jest.fn().mockImplementation(() => {
+        mockLoadFromFile = vi.fn().mockImplementation(function () {
           throw new Error("no kubeconfig");
         });
-        mockGetCurrentCluster = jest.fn().mockReturnValue(null);
+        mockGetCurrentCluster = vi.fn().mockReturnValue(null);
 
         const module = await Test.createTestingModule({
           providers: [
@@ -1501,7 +1506,7 @@ describe("KubernetesService", () => {
 
     describe("getDragonflyMetrics", () => {
       it("should return zero metrics when Kubernetes is disabled", async () => {
-        mockLoadFromFile = jest.fn().mockImplementation(() => {
+        mockLoadFromFile = vi.fn().mockImplementation(function () {
           throw new Error("no kubeconfig");
         });
 
@@ -1580,7 +1585,7 @@ describe("KubernetesService", () => {
 
     describe("getDragonflyPeers", () => {
       it("should return empty array when Kubernetes is disabled", async () => {
-        mockLoadFromFile = jest.fn().mockImplementation(() => {
+        mockLoadFromFile = vi.fn().mockImplementation(function () {
           throw new Error("no kubeconfig");
         });
 
@@ -1691,7 +1696,7 @@ describe("KubernetesService", () => {
       });
 
       it("should return empty array when Kubernetes is disabled", async () => {
-        mockLoadFromFile = jest.fn().mockImplementation(() => {
+        mockLoadFromFile = vi.fn().mockImplementation(function () {
           throw new Error("no kubeconfig");
         });
 
@@ -1967,10 +1972,10 @@ describe("KubernetesService", () => {
 
     describe("getFluxStatus", () => {
       it("should return not-installed when Kubernetes is disabled", async () => {
-        mockLoadFromFile = jest.fn().mockImplementation(() => {
+        mockLoadFromFile = vi.fn().mockImplementation(function () {
           throw new Error("no kubeconfig");
         });
-        mockGetCurrentCluster = jest.fn().mockReturnValue(null);
+        mockGetCurrentCluster = vi.fn().mockReturnValue(null);
 
         const module = await Test.createTestingModule({
           providers: [
@@ -2080,10 +2085,10 @@ describe("KubernetesService", () => {
 
     describe("listFluxKustomizations", () => {
       it("should return empty array when Kubernetes is disabled", async () => {
-        mockLoadFromFile = jest.fn().mockImplementation(() => {
+        mockLoadFromFile = vi.fn().mockImplementation(function () {
           throw new Error("no kubeconfig");
         });
-        mockGetCurrentCluster = jest.fn().mockReturnValue(null);
+        mockGetCurrentCluster = vi.fn().mockReturnValue(null);
 
         const module = await Test.createTestingModule({
           providers: [
@@ -2199,10 +2204,10 @@ describe("KubernetesService", () => {
 
     describe("listFluxHelmReleases", () => {
       it("should return empty array when Kubernetes is disabled", async () => {
-        mockLoadFromFile = jest.fn().mockImplementation(() => {
+        mockLoadFromFile = vi.fn().mockImplementation(function () {
           throw new Error("no kubeconfig");
         });
-        mockGetCurrentCluster = jest.fn().mockReturnValue(null);
+        mockGetCurrentCluster = vi.fn().mockReturnValue(null);
 
         const module = await Test.createTestingModule({
           providers: [
@@ -2317,10 +2322,10 @@ describe("KubernetesService", () => {
 
     describe("listFluxSources", () => {
       it("should return empty array when Kubernetes is disabled", async () => {
-        mockLoadFromFile = jest.fn().mockImplementation(() => {
+        mockLoadFromFile = vi.fn().mockImplementation(function () {
           throw new Error("no kubeconfig");
         });
-        mockGetCurrentCluster = jest.fn().mockReturnValue(null);
+        mockGetCurrentCluster = vi.fn().mockReturnValue(null);
 
         const module = await Test.createTestingModule({
           providers: [
@@ -2543,10 +2548,10 @@ describe("KubernetesService", () => {
 
     describe("pollFluxReconciliation", () => {
       it("should return early when Kubernetes is disabled", async () => {
-        mockLoadFromFile = jest.fn().mockImplementation(() => {
+        mockLoadFromFile = vi.fn().mockImplementation(function () {
           throw new Error("no kubeconfig");
         });
-        mockGetCurrentCluster = jest.fn().mockReturnValue(null);
+        mockGetCurrentCluster = vi.fn().mockReturnValue(null);
 
         const module = await Test.createTestingModule({
           providers: [
@@ -2574,7 +2579,7 @@ describe("KubernetesService", () => {
       });
 
       it("should emit FLUX_RECONCILIATION_FAILED for a failed Kustomization", async () => {
-        jest.spyOn(service, "listFluxKustomizations").mockResolvedValue([
+        vi.spyOn(service, "listFluxKustomizations").mockResolvedValue([
           {
             name: "broken-app",
             namespace: "production",
@@ -2586,7 +2591,7 @@ describe("KubernetesService", () => {
             readyConditionMessage: "reconciliation failed: timeout",
           },
         ]);
-        jest.spyOn(service, "listFluxHelmReleases").mockResolvedValue([]);
+        vi.spyOn(service, "listFluxHelmReleases").mockResolvedValue([]);
 
         await service.pollFluxReconciliation();
 
@@ -2602,8 +2607,8 @@ describe("KubernetesService", () => {
       });
 
       it("should emit FLUX_RECONCILIATION_FAILED for a failed HelmRelease", async () => {
-        jest.spyOn(service, "listFluxKustomizations").mockResolvedValue([]);
-        jest.spyOn(service, "listFluxHelmReleases").mockResolvedValue([
+        vi.spyOn(service, "listFluxKustomizations").mockResolvedValue([]);
+        vi.spyOn(service, "listFluxHelmReleases").mockResolvedValue([
           {
             name: "nginx",
             namespace: "ingress",
@@ -2630,7 +2635,7 @@ describe("KubernetesService", () => {
       });
 
       it("should not emit event for a suspended failed resource", async () => {
-        jest.spyOn(service, "listFluxKustomizations").mockResolvedValue([
+        vi.spyOn(service, "listFluxKustomizations").mockResolvedValue([
           {
             name: "suspended-app",
             namespace: "production",
@@ -2642,7 +2647,7 @@ describe("KubernetesService", () => {
             readyConditionMessage: "some error",
           },
         ]);
-        jest.spyOn(service, "listFluxHelmReleases").mockResolvedValue([]);
+        vi.spyOn(service, "listFluxHelmReleases").mockResolvedValue([]);
 
         await service.pollFluxReconciliation();
 
@@ -2650,16 +2655,16 @@ describe("KubernetesService", () => {
       });
 
       it("should handle inner error gracefully in pollFluxReconciliation", async () => {
-        jest
-          .spyOn(service, "listFluxKustomizations")
-          .mockRejectedValue(new Error("inner error"));
+        vi.spyOn(service, "listFluxKustomizations").mockRejectedValue(
+          new Error("inner error"),
+        );
 
         await expect(service.pollFluxReconciliation()).resolves.toBeUndefined();
       });
 
       it("should not emit event for a ready HelmRelease", async () => {
-        jest.spyOn(service, "listFluxKustomizations").mockResolvedValue([]);
-        jest.spyOn(service, "listFluxHelmReleases").mockResolvedValue([
+        vi.spyOn(service, "listFluxKustomizations").mockResolvedValue([]);
+        vi.spyOn(service, "listFluxHelmReleases").mockResolvedValue([
           {
             name: "nginx",
             namespace: "ingress",
@@ -2678,9 +2683,9 @@ describe("KubernetesService", () => {
       });
 
       it("should handle non-Error throw from listFluxKustomizations", async () => {
-        jest
-          .spyOn(service, "listFluxKustomizations")
-          .mockRejectedValue("string-error-poll");
+        vi.spyOn(service, "listFluxKustomizations").mockRejectedValue(
+          "string-error-poll",
+        );
 
         await expect(service.pollFluxReconciliation()).resolves.toBeUndefined();
       });
@@ -2693,9 +2698,9 @@ describe("KubernetesService", () => {
 // ---------------------------------------------------------------------------
 
 describe("KubernetesService — additional branch coverage", () => {
-  let mockCatalogService: Partial<jest.Mocked<CatalogService>>;
-  let mockEventsGateway: { server: { emit: jest.Mock } | null };
-  let mockConfigService: { get: jest.Mock };
+  let mockCatalogService: Partial<Mocked<CatalogService>>;
+  let mockEventsGateway: { server: { emit: Mock } | null };
+  let mockConfigService: { get: Mock };
 
   // Helpers copied from parent describe
   function buildFakeDeployments(items: object[]) {
@@ -2721,37 +2726,37 @@ describe("KubernetesService — additional branch coverage", () => {
   }
 
   beforeEach(() => {
-    mockListDeployments = jest.fn().mockResolvedValue({ items: [] });
-    mockListDaemonSets = jest.fn().mockResolvedValue({ items: [] });
-    mockListPods = jest.fn().mockResolvedValue({ items: [] });
-    mockConnectPodProxy = jest.fn().mockResolvedValue("");
-    mockListCRDs = jest.fn().mockResolvedValue({ items: [] });
-    mockListRollouts = jest.fn().mockResolvedValue({ items: [] });
-    mockListNamespacedRollouts = jest.fn().mockResolvedValue({ items: [] });
-    mockListNodes = jest.fn().mockResolvedValue({ items: [] });
-    mockListClusterCustomObjectCSV = jest.fn().mockResolvedValue({ items: [] });
+    mockListDeployments = vi.fn().mockResolvedValue({ items: [] });
+    mockListDaemonSets = vi.fn().mockResolvedValue({ items: [] });
+    mockListPods = vi.fn().mockResolvedValue({ items: [] });
+    mockConnectPodProxy = vi.fn().mockResolvedValue("");
+    mockListCRDs = vi.fn().mockResolvedValue({ items: [] });
+    mockListRollouts = vi.fn().mockResolvedValue({ items: [] });
+    mockListNamespacedRollouts = vi.fn().mockResolvedValue({ items: [] });
+    mockListNodes = vi.fn().mockResolvedValue({ items: [] });
+    mockListClusterCustomObjectCSV = vi.fn().mockResolvedValue({ items: [] });
 
     // initClient helpers — must be reset here because this describe is a
     // separate top-level block and does not inherit the parent beforeEach.
     mockExistsSync.mockReturnValue(true);
-    mockLoadFromFile = jest.fn();
-    mockLoadFromCluster = jest.fn().mockImplementation(() => {
+    mockLoadFromFile = vi.fn();
+    mockLoadFromCluster = vi.fn().mockImplementation(function () {
       throw new Error("not in cluster");
     });
-    mockGetCurrentCluster = jest
+    mockGetCurrentCluster = vi
       .fn()
       .mockReturnValue({ server: "https://kubernetes.default.svc" });
 
     mockCatalogService = {
-      findAll: jest.fn().mockResolvedValue([[], 0]),
-      create: jest.fn().mockResolvedValue({ id: "new-comp", name: "test" }),
-      update: jest.fn().mockResolvedValue({ id: "upd-comp", name: "test" }),
+      findAll: vi.fn().mockResolvedValue([[], 0]),
+      create: vi.fn().mockResolvedValue({ id: "new-comp", name: "test" }),
+      update: vi.fn().mockResolvedValue({ id: "upd-comp", name: "test" }),
     };
 
-    mockEventsGateway = { server: { emit: jest.fn() } };
+    mockEventsGateway = { server: { emit: vi.fn() } };
 
     mockConfigService = {
-      get: jest.fn().mockImplementation((key: string) => {
+      get: vi.fn().mockImplementation(function (key: string) {
         if (key === "kubernetes.kubeconfigPath") return "/fake/kubeconfig";
         return undefined;
       }),
@@ -2776,14 +2781,12 @@ describe("KubernetesService — additional branch coverage", () => {
 
   describe("discoverWorkloads — null items", () => {
     it("should return empty array when response.items is undefined", async () => {
-      mockLoadFromCluster = jest.fn();
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest.fn().mockResolvedValue({}),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
-        listClusterCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
+      mockLoadFromCluster = vi.fn();
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi.fn().mockResolvedValue({}),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
+        listClusterCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -2799,14 +2802,14 @@ describe("KubernetesService — additional branch coverage", () => {
 
   describe("listCRDs — null items", () => {
     it("should return empty array when response.items is undefined", async () => {
-      mockLoadFromCluster = jest.fn();
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockLoadFromCluster = vi.fn();
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest.fn().mockResolvedValue({}),
-        listClusterCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({}),
+        listClusterCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -2822,12 +2825,12 @@ describe("KubernetesService — additional branch coverage", () => {
 
   describe("listCRDs — CRD with no versions", () => {
     it("should fall back to v1 when versions array is absent", async () => {
-      mockLoadFromCluster = jest.fn();
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockLoadFromCluster = vi.fn();
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest.fn().mockResolvedValue({
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: { name: "my-crd.example.com" },
@@ -2840,8 +2843,8 @@ describe("KubernetesService — additional branch coverage", () => {
             },
           ],
         }),
-        listClusterCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
+        listClusterCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -2858,13 +2861,13 @@ describe("KubernetesService — additional branch coverage", () => {
   describe("syncAnnotatedWorkloads — disabled", () => {
     it("should return 0,0 when kubernetes is not enabled", async () => {
       // Force initClient to fail so enabled=false
-      mockLoadFromCluster = jest.fn().mockImplementation(() => {
+      mockLoadFromCluster = vi.fn().mockImplementation(function () {
         throw new Error("No cluster config");
       });
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         throw new Error("No file");
       });
-      mockMakeApiClient = jest.fn();
+      mockMakeApiClient = vi.fn();
 
       const service = await buildService();
 
@@ -2881,8 +2884,8 @@ describe("KubernetesService — additional branch coverage", () => {
 
   describe("syncAnnotatedWorkloads — deployment without annotations", () => {
     it("should skip deployments that have no annotations at all", async () => {
-      mockLoadFromCluster = jest.fn();
-      const mockListDeploy = jest.fn().mockResolvedValue(
+      mockLoadFromCluster = vi.fn();
+      const mockListDeploy = vi.fn().mockResolvedValue(
         buildFakeDeployments([
           {
             metadata: {
@@ -2895,13 +2898,11 @@ describe("KubernetesService — additional branch coverage", () => {
           },
         ]),
       );
-      mockMakeApiClient = jest.fn().mockReturnValue({
+      mockMakeApiClient = vi.fn().mockReturnValue({
         listDeploymentForAllNamespaces: mockListDeploy,
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
-        listClusterCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
+        listClusterCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -2919,8 +2920,8 @@ describe("KubernetesService — additional branch coverage", () => {
 
   describe("syncAnnotatedWorkloads — existing component with null metadata", () => {
     it("should merge into empty object when existing.metadata is null", async () => {
-      mockLoadFromCluster = jest.fn();
-      const mockListDeploy = jest.fn().mockResolvedValue(
+      mockLoadFromCluster = vi.fn();
+      const mockListDeploy = vi.fn().mockResolvedValue(
         buildFakeDeployments([
           fakeDeploymentItem({
             name: "svc-deploy",
@@ -2932,21 +2933,19 @@ describe("KubernetesService — additional branch coverage", () => {
           }),
         ]),
       );
-      mockMakeApiClient = jest.fn().mockReturnValue({
+      mockMakeApiClient = vi.fn().mockReturnValue({
         listDeploymentForAllNamespaces: mockListDeploy,
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
-        listClusterCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
+        listClusterCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
-      (mockCatalogService.findAll as jest.Mock).mockResolvedValue([
+      (mockCatalogService.findAll as Mock).mockResolvedValue([
         [{ id: "existing-id", name: "my-svc", metadata: null }],
         1,
       ]);
-      (mockCatalogService.update as jest.Mock).mockResolvedValue({
+      (mockCatalogService.update as Mock).mockResolvedValue({
         id: "existing-id",
       });
 
@@ -2970,13 +2969,13 @@ describe("KubernetesService — additional branch coverage", () => {
 
   describe("pollRollouts — disabled", () => {
     it("should return early without fetching rollouts when disabled", async () => {
-      mockLoadFromCluster = jest.fn().mockImplementation(() => {
+      mockLoadFromCluster = vi.fn().mockImplementation(function () {
         throw new Error("No cluster");
       });
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         throw new Error("No file");
       });
-      mockMakeApiClient = jest.fn();
+      mockMakeApiClient = vi.fn();
 
       const service = await buildService();
 
@@ -2991,37 +2990,35 @@ describe("KubernetesService — additional branch coverage", () => {
 
   describe("pollRollouts — same phase triggers cache update only", () => {
     it("should update cache without emitting when rollout phase is unchanged", async () => {
-      mockLoadFromCluster = jest.fn();
+      mockLoadFromCluster = vi.fn();
       const rolloutItem = {
         metadata: { name: "stable-rollout", namespace: "prod" },
         status: { phase: "Healthy" },
       };
-      const mockListRolloutsLocal = jest
+      const mockListRolloutsLocal = vi
         .fn()
         .mockResolvedValue({ items: [rolloutItem] });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockListRolloutsLocal,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
       // First poll — cache is empty, phase change detected
       await service.pollRollouts();
 
-      const emitCount = (mockEventsGateway.server as { emit: jest.Mock }).emit
-        .mock.calls.length;
+      const emitCount = (mockEventsGateway.server as { emit: Mock }).emit.mock
+        .calls.length;
 
       // Second poll — same phase, should not emit again
       await service.pollRollouts();
 
-      const emitCountAfter = (mockEventsGateway.server as { emit: jest.Mock })
-        .emit.mock.calls.length;
+      const emitCountAfter = (mockEventsGateway.server as { emit: Mock }).emit
+        .mock.calls.length;
 
       // Only one emit (from first poll)
       expect(emitCountAfter).toBe(emitCount);
@@ -3034,8 +3031,8 @@ describe("KubernetesService — additional branch coverage", () => {
 
   describe("parseRollout — status absent", () => {
     it("should use Unknown phase and empty defaults when status is absent", async () => {
-      mockLoadFromCluster = jest.fn();
-      const mockListRolloutsLocal = jest.fn().mockResolvedValue({
+      mockLoadFromCluster = vi.fn();
+      const mockListRolloutsLocal = vi.fn().mockResolvedValue({
         items: [
           {
             metadata: { name: "no-status-rollout", namespace: "default" },
@@ -3043,15 +3040,13 @@ describe("KubernetesService — additional branch coverage", () => {
           },
         ],
       });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockListRolloutsLocal,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3070,16 +3065,14 @@ describe("KubernetesService — additional branch coverage", () => {
 
   describe("listRollouts — with namespace filter", () => {
     it("should call listNamespacedCustomObject when namespace is provided", async () => {
-      mockLoadFromCluster = jest.fn();
-      const mockNamespacedList = jest.fn().mockResolvedValue({ items: [] });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockLoadFromCluster = vi.fn();
+      const mockNamespacedList = vi.fn().mockResolvedValue({ items: [] });
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
-        listClusterCustomObject: jest.fn().mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
+        listClusterCustomObject: vi.fn().mockResolvedValue({ items: [] }),
         listNamespacedCustomObject: mockNamespacedList,
       });
       const service = await buildService();
@@ -3099,15 +3092,15 @@ describe("KubernetesService — additional branch coverage", () => {
 
   describe("initClient — String(error) path", () => {
     it("should log String(error) when a non-Error is thrown during initialization", async () => {
-      mockLoadFromCluster = jest.fn().mockImplementation(() => {
+      mockLoadFromCluster = vi.fn().mockImplementation(function () {
         // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw "string error from cluster";
       });
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw "string error from file";
       });
-      mockMakeApiClient = jest.fn();
+      mockMakeApiClient = vi.fn();
 
       const service = await buildService();
 
@@ -3122,13 +3115,13 @@ describe("KubernetesService — additional branch coverage", () => {
 
   describe("listOperators", () => {
     it("should return empty array when CustomObjectsApi is not initialized", async () => {
-      mockLoadFromCluster = jest.fn().mockImplementation(() => {
+      mockLoadFromCluster = vi.fn().mockImplementation(function () {
         throw new Error("not in cluster");
       });
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         throw new Error("file not found");
       });
-      mockMakeApiClient = jest.fn();
+      mockMakeApiClient = vi.fn();
       const service = await buildService();
 
       const result = await service.listOperators();
@@ -3137,8 +3130,8 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should return mapped OperatorInfo array from CSV response", async () => {
-      mockLoadFromCluster = jest.fn();
-      mockListClusterCustomObjectCSV = jest.fn().mockResolvedValue({
+      mockLoadFromCluster = vi.fn();
+      mockListClusterCustomObjectCSV = vi.fn().mockResolvedValue({
         items: [
           {
             metadata: {
@@ -3167,16 +3160,14 @@ describe("KubernetesService — additional branch coverage", () => {
           },
         ],
       });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockListClusterCustomObjectCSV,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3204,20 +3195,18 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should handle 404 gracefully when OLM is not installed", async () => {
-      mockLoadFromCluster = jest.fn();
-      mockListClusterCustomObjectCSV = jest.fn().mockRejectedValue({
+      mockLoadFromCluster = vi.fn();
+      mockListClusterCustomObjectCSV = vi.fn().mockRejectedValue({
         response: { statusCode: 404 },
       });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockListClusterCustomObjectCSV,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3227,20 +3216,18 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should handle API errors gracefully and return empty array", async () => {
-      mockLoadFromCluster = jest.fn();
-      mockListClusterCustomObjectCSV = jest
+      mockLoadFromCluster = vi.fn();
+      mockListClusterCustomObjectCSV = vi
         .fn()
         .mockRejectedValue(new Error("Connection refused"));
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockListClusterCustomObjectCSV,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3250,8 +3237,8 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should extract customResourceDefinitions from spec.customresourcedefinitions.owned", async () => {
-      mockLoadFromCluster = jest.fn();
-      mockListClusterCustomObjectCSV = jest.fn().mockResolvedValue({
+      mockLoadFromCluster = vi.fn();
+      mockListClusterCustomObjectCSV = vi.fn().mockResolvedValue({
         items: [
           {
             metadata: {
@@ -3283,16 +3270,14 @@ describe("KubernetesService — additional branch coverage", () => {
           },
         ],
       });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockListClusterCustomObjectCSV,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3311,8 +3296,8 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should handle CSV with missing spec fields gracefully", async () => {
-      mockLoadFromCluster = jest.fn();
-      mockListClusterCustomObjectCSV = jest.fn().mockResolvedValue({
+      mockLoadFromCluster = vi.fn();
+      mockListClusterCustomObjectCSV = vi.fn().mockResolvedValue({
         items: [
           {
             metadata: {
@@ -3325,16 +3310,14 @@ describe("KubernetesService — additional branch coverage", () => {
           },
         ],
       });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockListClusterCustomObjectCSV,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3350,8 +3333,8 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it('should set phase to "Unknown" when status.phase is undefined', async () => {
-      mockLoadFromCluster = jest.fn();
-      mockListClusterCustomObjectCSV = jest.fn().mockResolvedValue({
+      mockLoadFromCluster = vi.fn();
+      mockListClusterCustomObjectCSV = vi.fn().mockResolvedValue({
         items: [
           {
             metadata: {
@@ -3364,16 +3347,14 @@ describe("KubernetesService — additional branch coverage", () => {
           },
         ],
       });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockListClusterCustomObjectCSV,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3412,21 +3393,19 @@ describe("KubernetesService — additional branch coverage", () => {
     };
 
     it("should return empty array when operator is not found", async () => {
-      mockLoadFromCluster = jest.fn();
+      mockLoadFromCluster = vi.fn();
       // Return a CSV list that does NOT contain the operator we ask for
-      const mockClusterObj = jest.fn().mockResolvedValue({
+      const mockClusterObj = vi.fn().mockResolvedValue({
         items: [csvWithCrds],
       });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockClusterObj,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3438,8 +3417,8 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should return CR instances from discovered CRDs", async () => {
-      mockLoadFromCluster = jest.fn();
-      const mockClusterObj = jest
+      mockLoadFromCluster = vi.fn();
+      const mockClusterObj = vi
         .fn()
         // First call: listOperators → returns CSV list
         .mockResolvedValueOnce({ items: [csvWithCrds] })
@@ -3466,16 +3445,14 @@ describe("KubernetesService — additional branch coverage", () => {
             },
           ],
         });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockClusterObj,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3495,23 +3472,21 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should handle API errors when querying CR instances gracefully", async () => {
-      mockLoadFromCluster = jest.fn();
-      const mockClusterObj = jest
+      mockLoadFromCluster = vi.fn();
+      const mockClusterObj = vi
         .fn()
         // First call: listOperators → returns CSV list
         .mockResolvedValueOnce({ items: [csvWithCrds] })
         // Second call: CRD query fails
         .mockRejectedValueOnce(new Error("Forbidden"));
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockClusterObj,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3524,23 +3499,21 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should use String(error) when non-Error is thrown for CRD query", async () => {
-      mockLoadFromCluster = jest.fn();
-      const mockClusterObj = jest
+      mockLoadFromCluster = vi.fn();
+      const mockClusterObj = vi
         .fn()
         // First call: listOperators → returns CSV list
         .mockResolvedValueOnce({ items: [csvWithCrds] })
         // Second call: CRD query throws a non-Error
         .mockRejectedValueOnce("non-error-crd-failure");
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockClusterObj,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3552,7 +3525,7 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should return empty array when operator has no owned CRDs", async () => {
-      mockLoadFromCluster = jest.fn();
+      mockLoadFromCluster = vi.fn();
       const csvNoCrds = {
         metadata: {
           name: "empty-operator.v1.0.0",
@@ -3566,19 +3539,15 @@ describe("KubernetesService — additional branch coverage", () => {
         },
         status: { phase: "Succeeded" },
       };
-      const mockClusterObj = jest
-        .fn()
-        .mockResolvedValue({ items: [csvNoCrds] });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      const mockClusterObj = vi.fn().mockResolvedValue({ items: [csvNoCrds] });
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockClusterObj,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3590,7 +3559,7 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should merge results from multiple owned CRDs", async () => {
-      mockLoadFromCluster = jest.fn();
+      mockLoadFromCluster = vi.fn();
       const csvMultiCrd = {
         metadata: {
           name: "multi-operator.v2.0.0",
@@ -3619,7 +3588,7 @@ describe("KubernetesService — additional branch coverage", () => {
         },
         status: { phase: "Succeeded" },
       };
-      const mockClusterObj = jest
+      const mockClusterObj = vi
         .fn()
         // First call: listOperators
         .mockResolvedValueOnce({ items: [csvMultiCrd] })
@@ -3654,16 +3623,14 @@ describe("KubernetesService — additional branch coverage", () => {
             },
           ],
         });
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockClusterObj,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3689,10 +3656,10 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should return empty array when Kubernetes is disabled", async () => {
-      mockLoadFromFile = jest.fn().mockImplementation(() => {
+      mockLoadFromFile = vi.fn().mockImplementation(function () {
         throw new Error("disabled");
       });
-      mockGetCurrentCluster = jest.fn().mockReturnValue(null);
+      mockGetCurrentCluster = vi.fn().mockReturnValue(null);
       const service = await buildService();
 
       const result = await service.listOperatorCustomResources(
@@ -3703,8 +3670,8 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should skip CRD with 404 response and continue", async () => {
-      mockLoadFromCluster = jest.fn();
-      mockGetCurrentCluster = jest
+      mockLoadFromCluster = vi.fn();
+      mockGetCurrentCluster = vi
         .fn()
         .mockReturnValue({ server: "https://kubernetes.default.svc" });
       const notFound = new Error("Not Found") as Error & {
@@ -3712,20 +3679,18 @@ describe("KubernetesService — additional branch coverage", () => {
       };
       notFound.response = { statusCode: 404 };
 
-      const mockClusterObj = jest
+      const mockClusterObj = vi
         .fn()
         .mockResolvedValueOnce({ items: [csvWithCrds] })
         .mockRejectedValueOnce(notFound);
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockClusterObj,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3737,23 +3702,21 @@ describe("KubernetesService — additional branch coverage", () => {
     });
 
     it("should return empty array when listOperators throws", async () => {
-      mockLoadFromCluster = jest.fn();
-      mockGetCurrentCluster = jest
+      mockLoadFromCluster = vi.fn();
+      mockGetCurrentCluster = vi
         .fn()
         .mockReturnValue({ server: "https://kubernetes.default.svc" });
-      const mockClusterObj = jest
+      const mockClusterObj = vi
         .fn()
         .mockRejectedValueOnce(new Error("API failure"));
-      mockMakeApiClient = jest.fn().mockReturnValue({
-        listDeploymentForAllNamespaces: jest
+      mockMakeApiClient = vi.fn().mockReturnValue({
+        listDeploymentForAllNamespaces: vi
           .fn()
           .mockResolvedValue({ items: [] }),
-        listCustomResourceDefinition: jest
-          .fn()
-          .mockResolvedValue({ items: [] }),
+        listCustomResourceDefinition: vi.fn().mockResolvedValue({ items: [] }),
         listClusterCustomObject: mockClusterObj,
-        listNamespacedCustomObject: jest.fn().mockResolvedValue({ items: [] }),
-        listNode: jest.fn().mockResolvedValue({ items: [] }),
+        listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
+        listNode: vi.fn().mockResolvedValue({ items: [] }),
       });
       const service = await buildService();
 
@@ -3780,43 +3743,43 @@ describe("KEDA Autoscaling", () => {
     },
   };
   const kedaCatalogService = {
-    findAll: jest.fn().mockResolvedValue([[], 0]),
-    create: jest.fn().mockResolvedValue({ id: "new-id", name: "test" }),
-    update: jest.fn().mockResolvedValue({ id: "existing-id" }),
+    findAll: vi.fn().mockResolvedValue([[], 0]),
+    create: vi.fn().mockResolvedValue({ id: "new-id", name: "test" }),
+    update: vi.fn().mockResolvedValue({ id: "existing-id" }),
   };
-  const kedaEventsGateway = { server: { emit: jest.fn() } };
+  const kedaEventsGateway = { server: { emit: vi.fn() } };
 
   // Helper to build a fresh service with custom mockMakeApiClient per test.
   async function buildKedaService(
     overrides: Partial<{
-      listDeployments: jest.Mock;
-      listClusterCustomObject: jest.Mock;
-      getNamespacedCustomObject: jest.Mock;
+      listDeployments: Mock;
+      listClusterCustomObject: Mock;
+      getNamespacedCustomObject: Mock;
     }> = {},
   ) {
     const listDeployments =
-      overrides.listDeployments ?? jest.fn().mockResolvedValue({ items: [] });
+      overrides.listDeployments ?? vi.fn().mockResolvedValue({ items: [] });
     const listClusterCustomObject =
       overrides.listClusterCustomObject ??
-      jest.fn().mockResolvedValue({ items: [] });
+      vi.fn().mockResolvedValue({ items: [] });
     const getNamespacedCustomObject =
-      overrides.getNamespacedCustomObject ?? jest.fn().mockResolvedValue({});
+      overrides.getNamespacedCustomObject ?? vi.fn().mockResolvedValue({});
 
     // Reset connection mocks so initClient() succeeds.
-    mockLoadFromFile = jest.fn();
-    mockLoadFromCluster = jest.fn().mockImplementation(() => {
+    mockLoadFromFile = vi.fn();
+    mockLoadFromCluster = vi.fn().mockImplementation(function () {
       throw new Error("not in cluster");
     });
-    mockGetCurrentCluster = jest
+    mockGetCurrentCluster = vi
       .fn()
       .mockReturnValue({ server: "https://kubernetes.default.svc" });
 
-    mockMakeApiClient = jest.fn().mockImplementation((ApiClass: object) => {
+    mockMakeApiClient = vi.fn().mockImplementation(function (ApiClass: object) {
       const name = (ApiClass as { name?: string }).name ?? "";
       if (name === "AppsV1Api") {
         return {
           listDeploymentForAllNamespaces: listDeployments,
-          listDaemonSetForAllNamespaces: jest
+          listDaemonSetForAllNamespaces: vi
             .fn()
             .mockResolvedValue({ items: [] }),
         };
@@ -3824,25 +3787,21 @@ describe("KEDA Autoscaling", () => {
       if (name === "CustomObjectsApi") {
         return {
           listClusterCustomObject,
-          listNamespacedCustomObject: jest
-            .fn()
-            .mockResolvedValue({ items: [] }),
+          listNamespacedCustomObject: vi.fn().mockResolvedValue({ items: [] }),
           getNamespacedCustomObject,
         };
       }
       if (name === "CoreV1Api") {
         return {
-          listSecretForAllNamespaces: jest
-            .fn()
-            .mockResolvedValue({ items: [] }),
-          listNode: jest.fn().mockResolvedValue({ items: [] }),
-          listPodForAllNamespaces: jest.fn().mockResolvedValue({ items: [] }),
-          connectGetNamespacedPodProxy: jest.fn().mockResolvedValue(""),
+          listSecretForAllNamespaces: vi.fn().mockResolvedValue({ items: [] }),
+          listNode: vi.fn().mockResolvedValue({ items: [] }),
+          listPodForAllNamespaces: vi.fn().mockResolvedValue({ items: [] }),
+          connectGetNamespacedPodProxy: vi.fn().mockResolvedValue(""),
         };
       }
       if (name === "ApiextensionsV1Api") {
         return {
-          listCustomResourceDefinition: jest
+          listCustomResourceDefinition: vi
             .fn()
             .mockResolvedValue({ items: [] }),
         };
@@ -3863,10 +3822,10 @@ describe("KEDA Autoscaling", () => {
   }
 
   async function buildDisabledKedaService() {
-    mockLoadFromFile = jest.fn().mockImplementation(() => {
+    mockLoadFromFile = vi.fn().mockImplementation(function () {
       throw new Error("disabled");
     });
-    mockGetCurrentCluster = jest.fn().mockReturnValue(null);
+    mockGetCurrentCluster = vi.fn().mockReturnValue(null);
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         KubernetesService,
@@ -3891,7 +3850,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return not-installed when keda-operator deployment is absent", async () => {
       const svc = await buildKedaService({
-        listDeployments: jest.fn().mockResolvedValue({ items: [] }),
+        listDeployments: vi.fn().mockResolvedValue({ items: [] }),
       });
       const result = await svc.getKedaStatus();
       expect(result).toEqual({ installed: false, version: "" });
@@ -3899,7 +3858,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return installed=true with version when keda-operator is ready", async () => {
       const svc = await buildKedaService({
-        listDeployments: jest.fn().mockResolvedValue({
+        listDeployments: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: { name: "keda-operator", namespace: "keda" },
@@ -3922,7 +3881,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return installed=false when readyReplicas is 0", async () => {
       const svc = await buildKedaService({
-        listDeployments: jest.fn().mockResolvedValue({
+        listDeployments: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: { name: "keda-operator", namespace: "keda" },
@@ -3945,7 +3904,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return not-installed on API error", async () => {
       const svc = await buildKedaService({
-        listDeployments: jest
+        listDeployments: vi
           .fn()
           .mockRejectedValue(new Error("connection refused")),
       });
@@ -3955,7 +3914,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return empty version when image tag is unknown", async () => {
       const svc = await buildKedaService({
-        listDeployments: jest.fn().mockResolvedValue({
+        listDeployments: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: { name: "keda-operator", namespace: "keda" },
@@ -3976,7 +3935,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should use items fallback when getKedaStatus response has no items key", async () => {
       const svc = await buildKedaService({
-        listDeployments: jest.fn().mockResolvedValue({}),
+        listDeployments: vi.fn().mockResolvedValue({}),
       });
 
       const result = await svc.getKedaStatus();
@@ -3986,7 +3945,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should use field fallbacks when keda-operator item has no metadata/spec", async () => {
       const svc = await buildKedaService({
-        listDeployments: jest.fn().mockResolvedValue({
+        listDeployments: vi.fn().mockResolvedValue({
           items: [{ metadata: { name: "keda-operator" } }],
         }),
       });
@@ -3999,7 +3958,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return not-installed on non-Error throw in getKedaStatus", async () => {
       const svc = await buildKedaService({
-        listDeployments: jest.fn().mockRejectedValue("keda-string-error"),
+        listDeployments: vi.fn().mockRejectedValue("keda-string-error"),
       });
 
       const result = await svc.getKedaStatus();
@@ -4021,7 +3980,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return empty array on API error", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest
+        listClusterCustomObject: vi
           .fn()
           .mockRejectedValue(new Error("CRD not found")),
       });
@@ -4031,7 +3990,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return empty array when no ScaledObjects exist", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest.fn().mockResolvedValue({ items: [] }),
+        listClusterCustomObject: vi.fn().mockResolvedValue({ items: [] }),
       });
       const result = await svc.listKedaScaledObjects();
       expect(result).toEqual([]);
@@ -4039,7 +3998,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should map a ScaledObject with ready+active conditions and kafka trigger", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest.fn().mockResolvedValue({
+        listClusterCustomObject: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: {
@@ -4093,7 +4052,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should set paused=true when autoscaling.keda.sh/paused annotation is true", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest.fn().mockResolvedValue({
+        listClusterCustomObject: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: {
@@ -4114,7 +4073,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should use defaults when optional ScaledObject fields are absent", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest.fn().mockResolvedValue({
+        listClusterCustomObject: vi.fn().mockResolvedValue({
           items: [{ metadata: {}, spec: {}, status: {} }],
         }),
       });
@@ -4137,7 +4096,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should use items fallback when listKedaScaledObjects response has no items key", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest.fn().mockResolvedValue({}),
+        listClusterCustomObject: vi.fn().mockResolvedValue({}),
       });
 
       const result = await svc.listKedaScaledObjects();
@@ -4147,7 +4106,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should use all field fallbacks when ScaledObject item has fully empty keys", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest.fn().mockResolvedValue({
+        listClusterCustomObject: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: {},
@@ -4166,7 +4125,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return empty array on non-Error throw in listKedaScaledObjects", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest
+        listClusterCustomObject: vi
           .fn()
           .mockRejectedValue("scaled-objects-string-error"),
       });
@@ -4190,9 +4149,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return empty array on API error", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest
-          .fn()
-          .mockRejectedValue(new Error("no CRD")),
+        listClusterCustomObject: vi.fn().mockRejectedValue(new Error("no CRD")),
       });
       const result = await svc.listKedaScaledJobs();
       expect(result).toEqual([]);
@@ -4200,7 +4157,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should map a ScaledJob with Ready condition", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest.fn().mockResolvedValue({
+        listClusterCustomObject: vi.fn().mockResolvedValue({
           items: [
             {
               metadata: { name: "batch-job-scaler", namespace: "jobs" },
@@ -4233,7 +4190,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should use defaults when optional ScaledJob fields are absent", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest.fn().mockResolvedValue({
+        listClusterCustomObject: vi.fn().mockResolvedValue({
           items: [{ metadata: {}, spec: {}, status: {} }],
         }),
       });
@@ -4251,7 +4208,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should use items fallback when listKedaScaledJobs response has no items key", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest.fn().mockResolvedValue({}),
+        listClusterCustomObject: vi.fn().mockResolvedValue({}),
       });
 
       const result = await svc.listKedaScaledJobs();
@@ -4261,7 +4218,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should use all field fallbacks when ScaledJob item has fully empty keys", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest.fn().mockResolvedValue({
+        listClusterCustomObject: vi.fn().mockResolvedValue({
           items: [{ metadata: {}, spec: { jobTargetRef: {} }, status: {} }],
         }),
       });
@@ -4274,7 +4231,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return empty array on non-Error throw in listKedaScaledJobs", async () => {
       const svc = await buildKedaService({
-        listClusterCustomObject: jest
+        listClusterCustomObject: vi
           .fn()
           .mockRejectedValue("scaled-jobs-string-error"),
       });
@@ -4301,7 +4258,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return empty array on API error", async () => {
       const svc = await buildKedaService({
-        getNamespacedCustomObject: jest
+        getNamespacedCustomObject: vi
           .fn()
           .mockRejectedValue(new Error("not found")),
       });
@@ -4314,7 +4271,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return triggers array when ScaledObject exists", async () => {
       const svc = await buildKedaService({
-        getNamespacedCustomObject: jest.fn().mockResolvedValue({
+        getNamespacedCustomObject: vi.fn().mockResolvedValue({
           metadata: { name: "my-scaler", namespace: "production" },
           spec: {
             triggers: [
@@ -4356,7 +4313,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return empty array when ScaledObject has no triggers", async () => {
       const svc = await buildKedaService({
-        getNamespacedCustomObject: jest.fn().mockResolvedValue({
+        getNamespacedCustomObject: vi.fn().mockResolvedValue({
           metadata: { name: "empty-scaler", namespace: "default" },
           spec: {},
         }),
@@ -4371,7 +4328,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should use items fallback when getKedaScaledObjectTriggers response has no spec key", async () => {
       const svc = await buildKedaService({
-        getNamespacedCustomObject: jest.fn().mockResolvedValue({}),
+        getNamespacedCustomObject: vi.fn().mockResolvedValue({}),
       });
 
       const result = await svc.getKedaScaledObjectTriggers(
@@ -4384,7 +4341,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should use fallbacks when trigger has no type or metadata", async () => {
       const svc = await buildKedaService({
-        getNamespacedCustomObject: jest.fn().mockResolvedValue({
+        getNamespacedCustomObject: vi.fn().mockResolvedValue({
           spec: { triggers: [{}] },
         }),
       });
@@ -4401,7 +4358,7 @@ describe("KEDA Autoscaling", () => {
 
     it("should return empty array on non-Error throw in getKedaScaledObjectTriggers", async () => {
       const svc = await buildKedaService({
-        getNamespacedCustomObject: jest
+        getNamespacedCustomObject: vi
           .fn()
           .mockRejectedValue("triggers-string-error"),
       });

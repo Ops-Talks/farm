@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Job } from "bullmq";
 import { ComplianceAuditProcessor } from "./compliance-audit.processor";
@@ -49,24 +51,24 @@ function buildResource(overrides: Partial<CloudResource> = {}): CloudResource {
 describe("ComplianceAuditProcessor", () => {
   let processor: ComplianceAuditProcessor;
   let mockTagPolicyService: {
-    findAll: jest.Mock;
-    upsertViolation: jest.Mock;
+    findAll: Mock;
+    upsertViolation: Mock;
   };
-  let mockCloudResourceService: { discoverAll: jest.Mock };
-  let mockEventsGateway: { server: { emit: jest.Mock } };
+  let mockCloudResourceService: { discoverAll: Mock };
+  let mockEventsGateway: { server: { emit: Mock } };
 
   beforeEach(async () => {
     mockTagPolicyService = {
-      findAll: jest.fn(),
-      upsertViolation: jest.fn().mockResolvedValue(undefined),
+      findAll: vi.fn(),
+      upsertViolation: vi.fn().mockResolvedValue(undefined),
     };
 
     mockCloudResourceService = {
-      discoverAll: jest.fn().mockResolvedValue([]),
+      discoverAll: vi.fn().mockResolvedValue([]),
     };
 
     mockEventsGateway = {
-      server: { emit: jest.fn() },
+      server: { emit: vi.fn() },
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -81,7 +83,7 @@ describe("ComplianceAuditProcessor", () => {
     processor = module.get<ComplianceAuditProcessor>(ComplianceAuditProcessor);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(processor).toBeDefined();

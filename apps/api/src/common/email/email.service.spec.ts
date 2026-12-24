@@ -1,6 +1,16 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
+import * as nodemailer from "nodemailer";
 import { EmailService } from "./email.service";
+
+vi.mock("nodemailer", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("nodemailer")>();
+  return {
+    ...actual,
+    createTransport: vi.fn(),
+  };
+});
 
 describe("EmailService", () => {
   let service: EmailService;
@@ -21,7 +31,7 @@ describe("EmailService", () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn(
+            get: vi.fn(
               (key: string) =>
                 mockConfigValues[key] as string | number | boolean | undefined,
             ),
@@ -58,8 +68,8 @@ describe("EmailService", () => {
   });
 
   describe("when SMTP is configured", () => {
-    const mockVerify = jest.fn().mockResolvedValue(true);
-    const mockSendMail = jest.fn().mockResolvedValue({ messageId: "123" });
+    const mockVerify = vi.fn().mockResolvedValue(true);
+    const mockSendMail = vi.fn().mockResolvedValue({ messageId: "123" });
 
     beforeEach(async () => {
       mockConfigValues["smtp.host"] = "smtp.example.com";
@@ -67,12 +77,10 @@ describe("EmailService", () => {
       mockConfigValues["smtp.pass"] = "pass";
 
       // Mock nodemailer.createTransport
-      jest
-        .spyOn(jest.requireActual("nodemailer"), "createTransport")
-        .mockReturnValue({
-          verify: mockVerify,
-          sendMail: mockSendMail,
-        });
+      vi.mocked(nodemailer.createTransport).mockReturnValue({
+        verify: mockVerify,
+        sendMail: mockSendMail,
+      });
 
       // Re-create service with SMTP host set
       const module: TestingModule = await Test.createTestingModule({
@@ -81,7 +89,7 @@ describe("EmailService", () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn(
+              get: vi.fn(
                 (key: string) =>
                   mockConfigValues[key] as
                     string | number | boolean | undefined,
@@ -96,7 +104,7 @@ describe("EmailService", () => {
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
       mockConfigValues["smtp.host"] = "";
       mockConfigValues["smtp.user"] = "";
       mockConfigValues["smtp.pass"] = "";
@@ -161,12 +169,10 @@ describe("EmailService", () => {
     beforeEach(async () => {
       mockConfigValues["smtp.host"] = "bad-host.example.com";
 
-      jest
-        .spyOn(jest.requireActual("nodemailer"), "createTransport")
-        .mockReturnValue({
-          verify: jest.fn().mockRejectedValue(new Error("Connection refused")),
-          sendMail: jest.fn(),
-        });
+      vi.mocked(nodemailer.createTransport).mockReturnValue({
+        verify: vi.fn().mockRejectedValue(new Error("Connection refused")),
+        sendMail: vi.fn(),
+      });
 
       const module: TestingModule = await Test.createTestingModule({
         providers: [
@@ -174,7 +180,7 @@ describe("EmailService", () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn(
+              get: vi.fn(
                 (key: string) =>
                   mockConfigValues[key] as
                     string | number | boolean | undefined,
@@ -189,7 +195,7 @@ describe("EmailService", () => {
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
       mockConfigValues["smtp.host"] = "";
     });
 
@@ -199,20 +205,18 @@ describe("EmailService", () => {
   });
 
   describe("when SMTP is configured without auth credentials", () => {
-    const mockVerify = jest.fn().mockResolvedValue(true);
-    const mockSendMail = jest.fn().mockResolvedValue({ messageId: "456" });
+    const mockVerify = vi.fn().mockResolvedValue(true);
+    const mockSendMail = vi.fn().mockResolvedValue({ messageId: "456" });
 
     beforeEach(async () => {
       mockConfigValues["smtp.host"] = "smtp.example.com";
       mockConfigValues["smtp.user"] = "";
       mockConfigValues["smtp.pass"] = "";
 
-      jest
-        .spyOn(jest.requireActual("nodemailer"), "createTransport")
-        .mockReturnValue({
-          verify: mockVerify,
-          sendMail: mockSendMail,
-        });
+      vi.mocked(nodemailer.createTransport).mockReturnValue({
+        verify: mockVerify,
+        sendMail: mockSendMail,
+      });
 
       const module: TestingModule = await Test.createTestingModule({
         providers: [
@@ -220,7 +224,7 @@ describe("EmailService", () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn(
+              get: vi.fn(
                 (key: string) =>
                   mockConfigValues[key] as
                     string | number | boolean | undefined,
@@ -235,7 +239,7 @@ describe("EmailService", () => {
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
       mockConfigValues["smtp.host"] = "";
     });
 
@@ -245,20 +249,18 @@ describe("EmailService", () => {
   });
 
   describe("when sendMail throws a non-Error value", () => {
-    const mockVerify = jest.fn().mockResolvedValue(true);
-    const mockSendMail = jest.fn().mockRejectedValue("string error");
+    const mockVerify = vi.fn().mockResolvedValue(true);
+    const mockSendMail = vi.fn().mockRejectedValue("string error");
 
     beforeEach(async () => {
       mockConfigValues["smtp.host"] = "smtp.example.com";
       mockConfigValues["smtp.user"] = "user";
       mockConfigValues["smtp.pass"] = "pass";
 
-      jest
-        .spyOn(jest.requireActual("nodemailer"), "createTransport")
-        .mockReturnValue({
-          verify: mockVerify,
-          sendMail: mockSendMail,
-        });
+      vi.mocked(nodemailer.createTransport).mockReturnValue({
+        verify: mockVerify,
+        sendMail: mockSendMail,
+      });
 
       const module: TestingModule = await Test.createTestingModule({
         providers: [
@@ -266,7 +268,7 @@ describe("EmailService", () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn(
+              get: vi.fn(
                 (key: string) =>
                   mockConfigValues[key] as
                     string | number | boolean | undefined,
@@ -281,7 +283,7 @@ describe("EmailService", () => {
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
       mockConfigValues["smtp.host"] = "";
       mockConfigValues["smtp.user"] = "";
       mockConfigValues["smtp.pass"] = "";
@@ -302,12 +304,10 @@ describe("EmailService", () => {
     beforeEach(async () => {
       mockConfigValues["smtp.host"] = "bad-host.example.com";
 
-      jest
-        .spyOn(jest.requireActual("nodemailer"), "createTransport")
-        .mockReturnValue({
-          verify: jest.fn().mockRejectedValue("non-error string"),
-          sendMail: jest.fn(),
-        });
+      vi.mocked(nodemailer.createTransport).mockReturnValue({
+        verify: vi.fn().mockRejectedValue("non-error string"),
+        sendMail: vi.fn(),
+      });
 
       const module: TestingModule = await Test.createTestingModule({
         providers: [
@@ -315,7 +315,7 @@ describe("EmailService", () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn(
+              get: vi.fn(
                 (key: string) =>
                   mockConfigValues[key] as
                     string | number | boolean | undefined,
@@ -330,7 +330,7 @@ describe("EmailService", () => {
     });
 
     afterEach(() => {
-      jest.restoreAllMocks();
+      vi.restoreAllMocks();
       mockConfigValues["smtp.host"] = "";
     });
 
@@ -359,7 +359,7 @@ describe("EmailService", () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn((key: string) => localConfigValues[key]),
+              get: vi.fn((key: string) => localConfigValues[key]),
             },
           },
         ],

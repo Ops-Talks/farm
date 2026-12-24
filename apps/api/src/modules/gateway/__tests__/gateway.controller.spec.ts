@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 import { GatewayController } from "../gateway.controller";
@@ -35,11 +36,11 @@ const mockHealthCheck: ApiHealthCheck = {
 };
 
 const mockGatewayService = {
-  findAllRoutes: jest.fn(),
-  findOneRoute: jest.fn(),
-  syncRoutes: jest.fn(),
-  findAllHealthChecks: jest.fn(),
-  triggerHealthCheck: jest.fn(),
+  findAllRoutes: vi.fn(),
+  findOneRoute: vi.fn(),
+  syncRoutes: vi.fn(),
+  findAllHealthChecks: vi.fn(),
+  triggerHealthCheck: vi.fn(),
 };
 
 describe("GatewayController", () => {
@@ -54,7 +55,7 @@ describe("GatewayController", () => {
     controller = module.get<GatewayController>(GatewayController);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

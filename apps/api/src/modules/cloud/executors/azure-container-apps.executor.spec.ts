@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import {
   AzureContainerAppsExecutor,
@@ -5,7 +6,7 @@ import {
 } from "./azure-container-apps.executor";
 import { AzureService } from "../azure/azure.service";
 
-const mockAzureService = { deployToContainerApps: jest.fn() };
+const mockAzureService = { deployToContainerApps: vi.fn() };
 
 const BASE_CONFIG: AzureContainerAppsDeployConfig = {
   engine: "azure-container-apps",
@@ -17,7 +18,7 @@ const BASE_CONFIG: AzureContainerAppsDeployConfig = {
 
 describe("AzureContainerAppsExecutor", () => {
   let executor: AzureContainerAppsExecutor;
-  const logFn = jest.fn();
+  const logFn = vi.fn();
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -33,7 +34,7 @@ describe("AzureContainerAppsExecutor", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

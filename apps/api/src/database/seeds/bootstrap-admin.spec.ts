@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock, Mocked, MockInstance } from "vitest";
 /**
  * Tests for bootstrap-admin.ts.
  *
@@ -14,7 +16,7 @@
  * Strategy for runBootstrapAdmin(ds): a hand-rolled ds mock is passed as an
  * argument — no module mock needed. getRepository dispatches by entity class.
  *
- * Strategy for run(): jest.mock("./seed.data-source") because run() uses the
+ * Strategy for run(): vi.mock("./seed.data-source") because run() uses the
  * default import directly.
  */
 
@@ -30,76 +32,74 @@ import dataSource from "./seed.data-source";
 const EXIT_ERROR = new Error("process.exit:1");
 
 // ─── Mock seed.data-source for run() tests ────────────────────────────────
-jest.mock("./seed.data-source", () => ({
+vi.mock("./seed.data-source", () => ({
   __esModule: true,
   default: {
     isInitialized: false,
-    initialize: jest.fn().mockResolvedValue(undefined),
-    destroy: jest.fn().mockResolvedValue(undefined),
-    getRepository: jest.fn(),
+    initialize: vi.fn().mockResolvedValue(undefined),
+    destroy: vi.fn().mockResolvedValue(undefined),
+    getRepository: vi.fn(),
   },
 }));
 
 const mockedDs = dataSource as unknown as {
   isInitialized: boolean;
-  initialize: jest.Mock;
-  destroy: jest.Mock;
-  getRepository: jest.Mock;
+  initialize: Mock;
+  destroy: Mock;
+  getRepository: Mock;
 };
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 
 function buildMockUserRepo(existing: Partial<User> | null = null) {
   return {
-    findOne: jest.fn().mockResolvedValue(existing),
-    create: jest.fn().mockImplementation((data: Partial<User>) => ({
+    findOne: vi.fn().mockResolvedValue(existing),
+    create: vi.fn().mockImplementation((data: Partial<User>) => ({
       id: "user-uuid",
       ...data,
     })),
-    save: jest
-      .fn()
-      .mockImplementation((entity: User) => Promise.resolve(entity)),
-  } as unknown as jest.Mocked<Repository<User>>;
+    save: vi.fn().mockImplementation((entity: User) => Promise.resolve(entity)),
+  } as unknown as Mocked<Repository<User>>;
 }
 
 function buildMockOrgRepo(existing: Partial<Organization> | null = null) {
   return {
-    findOne: jest.fn().mockResolvedValue(existing),
-    create: jest.fn().mockImplementation((data: Partial<Organization>) => ({
+    findOne: vi.fn().mockResolvedValue(existing),
+    create: vi.fn().mockImplementation((data: Partial<Organization>) => ({
       id: "org-uuid",
       ...data,
     })),
-    save: jest
+    save: vi
       .fn()
       .mockImplementation((entity: Organization) => Promise.resolve(entity)),
-    update: jest.fn().mockResolvedValue({ affected: 1 }),
-  } as unknown as jest.Mocked<Repository<Organization>>;
+    update: vi.fn().mockResolvedValue({ affected: 1 }),
+  } as unknown as Mocked<Repository<Organization>>;
 }
 
 function buildMockMemberRepo(
   existing: Partial<UserOrganization> | null = null,
 ) {
   return {
-    findOne: jest.fn().mockResolvedValue(existing),
-    create: jest.fn().mockImplementation((data: Partial<UserOrganization>) => ({
+    findOne: vi.fn().mockResolvedValue(existing),
+    create: vi.fn().mockImplementation((data: Partial<UserOrganization>) => ({
       id: "member-uuid",
       ...data,
     })),
-    save: jest
+    save: vi
       .fn()
       .mockImplementation((entity: UserOrganization) =>
         Promise.resolve(entity),
       ),
-  } as unknown as jest.Mocked<Repository<UserOrganization>>;
+  } as unknown as Mocked<Repository<UserOrganization>>;
 }
 
 function buildDs(
-  userRepo: jest.Mocked<Repository<User>>,
-  orgRepo: jest.Mocked<Repository<Organization>> = buildMockOrgRepo(),
-  memberRepo: jest.Mocked<Repository<UserOrganization>> = buildMockMemberRepo(),
+  userRepo: Mocked<Repository<User>>,
+  orgRepo: Mocked<Repository<Organization>> = buildMockOrgRepo(),
+  memberRepo: Mocked<Repository<UserOrganization>> = buildMockMemberRepo(),
 ) {
   return {
-    getRepository: jest.fn().mockImplementation((entity: unknown) => {
+    getRepository: vi.fn().mockImplementation((entity: unknown) => {
       if (entity === User) return userRepo;
       if (entity === Organization) return orgRepo;
       if (entity === UserOrganization) return memberRepo;
@@ -111,9 +111,9 @@ function buildDs(
 // ─── describe: runBootstrapAdmin ───────────────────────────────────────────
 
 describe("runBootstrapAdmin(ds)", () => {
-  let exitSpy: jest.SpyInstance;
-  let logSpy: jest.SpyInstance;
-  let errorSpy: jest.SpyInstance;
+  let exitSpy: MockInstance;
+  let logSpy: MockInstance;
+  let errorSpy: MockInstance;
 
   const origEnv = {
     ADMIN_USERNAME: process.env.ADMIN_USERNAME,
@@ -123,11 +123,11 @@ describe("runBootstrapAdmin(ds)", () => {
   };
 
   beforeEach(() => {
-    exitSpy = jest.spyOn(process, "exit").mockImplementation(() => {
+    exitSpy = vi.spyOn(process, "exit").mockImplementation(() => {
       throw EXIT_ERROR;
     });
-    logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
-    errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     process.env.ADMIN_USERNAME = "admin";
     process.env.ADMIN_EMAIL = "admin@example.com";
@@ -156,7 +156,7 @@ describe("runBootstrapAdmin(ds)", () => {
     } else {
       delete process.env.ADMIN_ORG_NAME;
     }
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe("env-var guard", () => {
@@ -455,9 +455,9 @@ describe("runBootstrapAdmin(ds)", () => {
 // ─── describe: run() ──────────────────────────────────────────────────────
 
 describe("run()", () => {
-  let exitSpy: jest.SpyInstance;
-  let logSpy: jest.SpyInstance;
-  let errorSpy: jest.SpyInstance;
+  let exitSpy: MockInstance;
+  let logSpy: MockInstance;
+  let errorSpy: MockInstance;
 
   const origEnv = {
     ADMIN_USERNAME: process.env.ADMIN_USERNAME,
@@ -467,11 +467,11 @@ describe("run()", () => {
   };
 
   beforeEach(() => {
-    exitSpy = jest.spyOn(process, "exit").mockImplementation(() => {
+    exitSpy = vi.spyOn(process, "exit").mockImplementation(() => {
       throw EXIT_ERROR;
     });
-    logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
-    errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     // Valid env for all run() tests; specific cases override below.
     process.env.ADMIN_USERNAME = "admin";
@@ -518,7 +518,7 @@ describe("run()", () => {
     } else {
       delete process.env.ADMIN_ORG_NAME;
     }
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it("initializes the data source, runs bootstrap, then destroys", async () => {
@@ -534,9 +534,9 @@ describe("run()", () => {
   it("calls destroy in the finally block even when bootstrap throws", async () => {
     const boom = new Error("db error");
     mockedDs.getRepository.mockReturnValue({
-      findOne: jest.fn().mockResolvedValue(null),
-      create: jest.fn().mockReturnValue({}),
-      save: jest.fn().mockRejectedValue(boom),
+      findOne: vi.fn().mockResolvedValue(null),
+      create: vi.fn().mockReturnValue({}),
+      save: vi.fn().mockRejectedValue(boom),
     });
 
     await expect(run()).rejects.toBe(EXIT_ERROR);

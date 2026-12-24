@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { SearchReindexController } from "./search-reindex.controller";
 import { SearchIndexService } from "./search-index.service";
@@ -10,11 +11,11 @@ describe("SearchReindexController", () => {
   let controller: SearchReindexController;
 
   const mockSearchIndexService = {
-    reindexAll: jest.fn(),
+    reindexAll: vi.fn(),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [SearchReindexController],

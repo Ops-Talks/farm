@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { DocumentationController } from "./documentation.controller";
 import { DocumentationService } from "./documentation.service";
@@ -44,15 +45,13 @@ describe("DocumentationController", () => {
         {
           provide: DocumentationService,
           useValue: {
-            create: jest.fn().mockResolvedValue(mockDoc),
-            findAll: jest.fn().mockResolvedValue([[mockDoc], 1]),
-            findByComponent: jest.fn().mockResolvedValue([mockDoc]),
-            findOne: jest.fn().mockResolvedValue(mockDoc),
-            getContent: jest.fn().mockResolvedValue("# Hello World"),
-            renderContent: jest
-              .fn()
-              .mockResolvedValue("<h1>Hello World</h1>\n"),
-            buildTree: jest.fn().mockResolvedValue([
+            create: vi.fn().mockResolvedValue(mockDoc),
+            findAll: vi.fn().mockResolvedValue([[mockDoc], 1]),
+            findByComponent: vi.fn().mockResolvedValue([mockDoc]),
+            findOne: vi.fn().mockResolvedValue(mockDoc),
+            getContent: vi.fn().mockResolvedValue("# Hello World"),
+            renderContent: vi.fn().mockResolvedValue("<h1>Hello World</h1>\n"),
+            buildTree: vi.fn().mockResolvedValue([
               {
                 id: "doc-uuid-1",
                 title: "Getting Started",
@@ -61,7 +60,7 @@ describe("DocumentationController", () => {
                 children: [],
               },
             ]),
-            search: jest.fn().mockResolvedValue([
+            search: vi.fn().mockResolvedValue([
               {
                 id: "doc-uuid-1",
                 title: "Getting Started",
@@ -69,15 +68,15 @@ describe("DocumentationController", () => {
                 score: 0.5,
               },
             ]),
-            update: jest.fn().mockResolvedValue(mockDoc),
-            remove: jest.fn().mockResolvedValue(undefined),
+            update: vi.fn().mockResolvedValue(mockDoc),
+            remove: vi.fn().mockResolvedValue(undefined),
           },
         },
         {
           provide: DocumentationBuildService,
           useValue: {
-            findByComponent: jest.fn().mockResolvedValue([mockBuild]),
-            findVersions: jest.fn().mockResolvedValue([mockBuild]),
+            findByComponent: vi.fn().mockResolvedValue([mockBuild]),
+            findVersions: vi.fn().mockResolvedValue([mockBuild]),
           },
         },
       ],
@@ -93,7 +92,7 @@ describe("DocumentationController", () => {
     );
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it("should be defined", () => {
     expect(controller).toBeDefined();

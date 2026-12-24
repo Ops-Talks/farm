@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HelmController } from "./helm.controller";
 import { HelmService } from "./helm.service";
@@ -19,16 +21,16 @@ const mockReleases: HelmRelease[] = [
 
 describe("HelmController", () => {
   let controller: HelmController;
-  let helmService: jest.Mocked<HelmService>;
-  let kubernetesService: jest.Mocked<Pick<KubernetesService, "isEnabled">>;
+  let helmService: Mocked<HelmService>;
+  let kubernetesService: Mocked<Pick<KubernetesService, "isEnabled">>;
 
   beforeEach(async () => {
-    const mockHelmService: Partial<jest.Mocked<HelmService>> = {
-      listReleases: jest.fn().mockResolvedValue(mockReleases),
-      syncReleases: jest.fn().mockResolvedValue({ synced: 1, errors: [] }),
+    const mockHelmService: Partial<Mocked<HelmService>> = {
+      listReleases: vi.fn().mockResolvedValue(mockReleases),
+      syncReleases: vi.fn().mockResolvedValue({ synced: 1, errors: [] }),
     };
 
-    kubernetesService = { isEnabled: jest.fn().mockReturnValue(true) };
+    kubernetesService = { isEnabled: vi.fn().mockReturnValue(true) };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [HelmController],
@@ -43,7 +45,7 @@ describe("HelmController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {

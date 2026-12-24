@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { GatekeeperService } from "./gatekeeper.service";
 import { KubernetesService } from "./kubernetes.service";
@@ -6,20 +7,20 @@ describe("GatekeeperService", () => {
   let service: GatekeeperService;
 
   const mockCoreV1Api = {
-    listNamespace: jest.fn(),
+    listNamespace: vi.fn(),
   };
 
   const mockCustomObjectsApi = {
-    listClusterCustomObject: jest.fn(),
+    listClusterCustomObject: vi.fn(),
   };
 
   const mockKubernetesService = {
-    getCoreV1Api: jest.fn(),
-    getCustomObjectsApi: jest.fn(),
+    getCoreV1Api: vi.fn(),
+    getCustomObjectsApi: vi.fn(),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

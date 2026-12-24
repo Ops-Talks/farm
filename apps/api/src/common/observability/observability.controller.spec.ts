@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ObservabilityController } from "./observability.controller";
 import { ObservabilityService } from "./observability.service";
@@ -20,16 +21,14 @@ describe("ObservabilityController", () => {
   };
 
   const mockService = {
-    getSummary: jest.fn().mockResolvedValue(mockSummary),
-    queryPrometheus: jest
-      .fn()
-      .mockResolvedValue({ status: "success", data: {} }),
-    queryLoki: jest.fn().mockResolvedValue({ status: "success", data: {} }),
-    queryTempoTraces: jest.fn().mockResolvedValue({ traces: [] }),
-    queryTempoServices: jest
+    getSummary: vi.fn().mockResolvedValue(mockSummary),
+    queryPrometheus: vi.fn().mockResolvedValue({ status: "success", data: {} }),
+    queryLoki: vi.fn().mockResolvedValue({ status: "success", data: {} }),
+    queryTempoTraces: vi.fn().mockResolvedValue({ traces: [] }),
+    queryTempoServices: vi
       .fn()
       .mockResolvedValue({ tagValues: [{ value: "farm-api" }] }),
-    queryTempoTrace: jest.fn().mockResolvedValue({ resourceSpans: [] }),
+    queryTempoTrace: vi.fn().mockResolvedValue({ resourceSpans: [] }),
   };
 
   beforeEach(async () => {
@@ -44,7 +43,7 @@ describe("ObservabilityController", () => {
     }).compile();
 
     controller = module.get<ObservabilityController>(ObservabilityController);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -154,12 +153,12 @@ describe("ObservabilityController", () => {
 describe("ObservabilityController — additional branches", () => {
   let controller: ObservabilityController;
   const mockService = {
-    getSummary: jest.fn().mockResolvedValue({}),
-    queryPrometheus: jest.fn().mockResolvedValue({}),
-    queryLoki: jest.fn().mockResolvedValue({ streams: [] }),
-    queryTempoTraces: jest.fn().mockResolvedValue({ traces: [] }),
-    queryTempoServices: jest.fn().mockResolvedValue({ tagValues: [] }),
-    queryTempoTrace: jest.fn().mockResolvedValue({ resourceSpans: [] }),
+    getSummary: vi.fn().mockResolvedValue({}),
+    queryPrometheus: vi.fn().mockResolvedValue({}),
+    queryLoki: vi.fn().mockResolvedValue({ streams: [] }),
+    queryTempoTraces: vi.fn().mockResolvedValue({ traces: [] }),
+    queryTempoServices: vi.fn().mockResolvedValue({ tagValues: [] }),
+    queryTempoTrace: vi.fn().mockResolvedValue({ resourceSpans: [] }),
   };
 
   beforeEach(async () => {
@@ -169,7 +168,7 @@ describe("ObservabilityController — additional branches", () => {
     }).compile();
 
     controller = module.get<ObservabilityController>(ObservabilityController);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("lokiLogs — with overridden limit", () => {

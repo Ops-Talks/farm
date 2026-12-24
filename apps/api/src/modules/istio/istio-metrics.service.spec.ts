@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { of, throwError } from "rxjs";
@@ -49,10 +51,10 @@ function buildSingleSeriesResponse(): AxiosResponse<PrometheusApiResponse> {
 
 describe("IstioMetricsService", () => {
   let service: IstioMetricsService;
-  let mockHttpService: { get: jest.Mock };
+  let mockHttpService: { get: Mock };
 
   beforeEach(async () => {
-    mockHttpService = { get: jest.fn() };
+    mockHttpService = { get: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

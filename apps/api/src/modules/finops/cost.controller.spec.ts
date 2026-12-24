@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
@@ -19,25 +21,25 @@ describe("CostController", () => {
   let controller: CostController;
 
   const mockComponentRepo = {
-    findOne: jest.fn(),
-    find: jest.fn(),
-    createQueryBuilder: jest.fn(),
+    findOne: vi.fn(),
+    find: vi.fn(),
+    createQueryBuilder: vi.fn(),
   };
   const mockActualCostRepo = {
-    find: jest.fn(),
-    createQueryBuilder: jest.fn(),
+    find: vi.fn(),
+    createQueryBuilder: vi.fn(),
   };
   const mockTeamRepo = {
-    findOne: jest.fn(),
+    findOne: vi.fn(),
   };
-  let mockHttpService: { head: jest.Mock };
+  let mockHttpService: { head: Mock };
 
   const mockOpenCostService = {
-    getAllocation: jest.fn(),
+    getAllocation: vi.fn(),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [CostController],
@@ -45,18 +47,18 @@ describe("CostController", () => {
         {
           provide: HttpService,
           useValue: {
-            get: jest.fn(),
-            post: jest.fn(),
-            put: jest.fn(),
-            delete: jest.fn(),
-            patch: jest.fn(),
-            head: jest.fn(),
+            get: vi.fn(),
+            post: vi.fn(),
+            put: vi.fn(),
+            delete: vi.fn(),
+            patch: vi.fn(),
+            head: vi.fn(),
           },
         },
         { provide: OpenCostService, useValue: mockOpenCostService },
         {
           provide: ConfigService,
-          useValue: { get: jest.fn().mockReturnValue("http://localhost:9090") },
+          useValue: { get: vi.fn().mockReturnValue("http://localhost:9090") },
         },
         { provide: getRepositoryToken(Component), useValue: mockComponentRepo },
         {
@@ -163,20 +165,20 @@ describe("CostController", () => {
       ]);
 
       const mockSubQb = {
-        subQuery: jest.fn().mockReturnThis(),
-        select: jest.fn().mockReturnThis(),
-        addSelect: jest.fn().mockReturnThis(),
-        from: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        groupBy: jest.fn().mockReturnThis(),
+        subQuery: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        addSelect: vi.fn().mockReturnThis(),
+        from: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        groupBy: vi.fn().mockReturnThis(),
       };
       const mockQb = {
-        innerJoin: jest.fn().mockImplementation((subQbFn: unknown) => {
+        innerJoin: vi.fn().mockImplementation((subQbFn: unknown) => {
           if (typeof subQbFn === "function")
             (subQbFn as (qb: unknown) => void)(mockSubQb);
           return mockQb;
         }),
-        getMany: jest.fn().mockResolvedValue([
+        getMany: vi.fn().mockResolvedValue([
           {
             componentId: "comp-1",
             totalCost: "40",
@@ -204,24 +206,24 @@ describe("CostController", () => {
 
   describe("getPlatformCostSummary()", () => {
     const buildSubQbMock = () => ({
-      subQuery: jest.fn().mockReturnThis(),
-      select: jest.fn().mockReturnThis(),
-      addSelect: jest.fn().mockReturnThis(),
-      from: jest.fn().mockReturnThis(),
-      groupBy: jest.fn().mockReturnThis(),
+      subQuery: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      addSelect: vi.fn().mockReturnThis(),
+      from: vi.fn().mockReturnThis(),
+      groupBy: vi.fn().mockReturnThis(),
     });
 
     const buildAcQb = (results: object[]) => {
       const subQb = buildSubQbMock();
       const qb = {
-        innerJoin: jest.fn().mockImplementation((subQbFn: unknown) => {
+        innerJoin: vi.fn().mockImplementation((subQbFn: unknown) => {
           if (typeof subQbFn === "function")
             (subQbFn as (qb: unknown) => void)(subQb);
           return qb;
         }),
-        orderBy: jest.fn().mockReturnThis(),
-        limit: jest.fn().mockReturnThis(),
-        getMany: jest.fn().mockResolvedValue(results),
+        orderBy: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockReturnThis(),
+        getMany: vi.fn().mockResolvedValue(results),
       };
       return qb;
     };
@@ -247,9 +249,9 @@ describe("CostController", () => {
       );
 
       const mockCompQb = {
-        select: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        getMany: jest
+        select: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        getMany: vi
           .fn()
           .mockResolvedValue([{ id: "comp-1", costBudgetUsd: 100 }]),
       };
@@ -275,9 +277,9 @@ describe("CostController", () => {
       );
 
       const mockCompQb = {
-        select: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        getMany: jest
+        select: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        getMany: vi
           .fn()
           .mockResolvedValue([{ id: "comp-1", costBudgetUsd: null }]),
       };

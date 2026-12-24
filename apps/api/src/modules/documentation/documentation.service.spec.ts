@@ -1,13 +1,15 @@
-jest.mock("axios", () => ({
+import { vi } from "vitest";
+import type { Mock } from "vitest";
+vi.mock("axios", () => ({
   __esModule: true,
   default: {
-    get: jest.fn(),
-    post: jest.fn(),
-    patch: jest.fn(),
-    put: jest.fn(),
-    delete: jest.fn(),
+    get: vi.fn(),
+    post: vi.fn(),
+    patch: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
   },
-  isAxiosError: jest.fn((err: unknown) => {
+  isAxiosError: vi.fn((err: unknown) => {
     return (
       typeof err === "object" &&
       err !== null &&
@@ -50,17 +52,17 @@ describe("DocumentationService", () => {
   };
 
   const mockRepository = {
-    create: jest.fn().mockImplementation((dto: Record<string, unknown>) => dto),
-    save: jest
+    create: vi.fn().mockImplementation((dto: Record<string, unknown>) => dto),
+    save: vi
       .fn()
       .mockImplementation((doc: Documentation) =>
         Promise.resolve({ ...doc, id: doc.id ?? "uuid" }),
       ),
-    find: jest.fn().mockResolvedValue([mockDoc]),
-    findAndCount: jest.fn().mockResolvedValue([[mockDoc], 1]),
-    findOne: jest.fn().mockResolvedValue(mockDoc),
-    findOneBy: jest.fn().mockResolvedValue(mockDoc),
-    merge: jest
+    find: vi.fn().mockResolvedValue([mockDoc]),
+    findAndCount: vi.fn().mockResolvedValue([[mockDoc], 1]),
+    findOne: vi.fn().mockResolvedValue(mockDoc),
+    findOneBy: vi.fn().mockResolvedValue(mockDoc),
+    merge: vi
       .fn()
       .mockImplementation(
         (entity: Documentation, dto: Record<string, unknown>) => ({
@@ -68,7 +70,7 @@ describe("DocumentationService", () => {
           ...dto,
         }),
       ),
-    remove: jest.fn().mockResolvedValue(mockDoc),
+    remove: vi.fn().mockResolvedValue(mockDoc),
   };
 
   beforeEach(async () => {
@@ -83,7 +85,7 @@ describe("DocumentationService", () => {
     }).compile();
 
     service = module.get<DocumentationService>(DocumentationService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
@@ -199,7 +201,7 @@ describe("DocumentationService", () => {
   describe("getContent", () => {
     it("should fetch and return content from sourceUrl", async () => {
       const markdownContent = "# Hello World";
-      (axios.get as jest.Mock).mockResolvedValue({ data: markdownContent });
+      (axios.get as Mock).mockResolvedValue({ data: markdownContent });
 
       const result = await service.getContent("uuid");
 
@@ -211,7 +213,7 @@ describe("DocumentationService", () => {
     });
 
     it("should throw InternalServerErrorException for non-Axios errors", async () => {
-      (axios.get as jest.Mock).mockRejectedValue(new Error("Network error"));
+      (axios.get as Mock).mockRejectedValue(new Error("Network error"));
       await expect(service.getContent("uuid")).rejects.toThrow(
         "Failed to fetch documentation content",
       );
@@ -226,7 +228,7 @@ describe("DocumentationService", () => {
           code: "ECONNREFUSED",
         },
       );
-      (axios.get as jest.Mock).mockRejectedValue(axiosNetworkError);
+      (axios.get as Mock).mockRejectedValue(axiosNetworkError);
       await expect(service.getContent("uuid")).rejects.toThrow(
         ServiceUnavailableException,
       );
@@ -237,7 +239,7 @@ describe("DocumentationService", () => {
         isAxiosError: true,
         response: { status: 404 },
       });
-      (axios.get as jest.Mock).mockRejectedValue(axiosNotFound);
+      (axios.get as Mock).mockRejectedValue(axiosNotFound);
       await expect(service.getContent("uuid")).rejects.toThrow(
         NotFoundException,
       );
@@ -248,7 +250,7 @@ describe("DocumentationService", () => {
         isAxiosError: true,
         response: { status: 503 },
       });
-      (axios.get as jest.Mock).mockRejectedValue(axiosUpstreamError);
+      (axios.get as Mock).mockRejectedValue(axiosUpstreamError);
       await expect(service.getContent("uuid")).rejects.toThrow(
         BadGatewayException,
       );
@@ -257,7 +259,7 @@ describe("DocumentationService", () => {
 
   describe("renderContent", () => {
     it("should render markdown to sanitized HTML", async () => {
-      (axios.get as jest.Mock).mockResolvedValue({ data: "# Hello" });
+      (axios.get as Mock).mockResolvedValue({ data: "# Hello" });
 
       const result = await service.renderContent("uuid");
 
@@ -266,7 +268,7 @@ describe("DocumentationService", () => {
     });
 
     it("should strip script tags from rendered output", async () => {
-      (axios.get as jest.Mock).mockResolvedValue({
+      (axios.get as Mock).mockResolvedValue({
         data: "Hello <script>alert('xss')</script>",
       });
 

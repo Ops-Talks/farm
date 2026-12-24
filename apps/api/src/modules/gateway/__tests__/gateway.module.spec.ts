@@ -1,11 +1,16 @@
-jest.mock("@aws-sdk/client-api-gateway", () => ({
-  APIGatewayClient: jest.fn().mockImplementation(() => ({ send: jest.fn() })),
-  GetRestApisCommand: jest.fn(),
-  GetResourcesCommand: jest.fn(),
+import { vi } from "vitest";
+vi.mock("@aws-sdk/client-api-gateway", () => ({
+  APIGatewayClient: vi.fn().mockImplementation(function () {
+    return { send: vi.fn() };
+  }),
+  GetRestApisCommand: vi.fn(),
+  GetResourcesCommand: vi.fn(),
 }));
-jest.mock("@aws-sdk/client-cloudwatch", () => ({
-  CloudWatchClient: jest.fn().mockImplementation(() => ({ send: jest.fn() })),
-  GetMetricStatisticsCommand: jest.fn(),
+vi.mock("@aws-sdk/client-cloudwatch", () => ({
+  CloudWatchClient: vi.fn().mockImplementation(function () {
+    return { send: vi.fn() };
+  }),
+  GetMetricStatisticsCommand: vi.fn(),
 }));
 import { ConfigService } from "@nestjs/config";
 import { gatewayAdaptersFactory } from "../gateway.module";
@@ -15,12 +20,12 @@ import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-b
 
 function buildConfig(values: Record<string, boolean>): ConfigService {
   return {
-    get: jest.fn((key: string) => values[key] ?? false),
+    get: vi.fn((key: string) => values[key] ?? false),
   } as unknown as ConfigService;
 }
 
 const mockCb = {
-  fire: jest.fn((_, fn: () => unknown) => fn()),
+  fire: vi.fn((_, fn: () => unknown) => fn()),
 } as unknown as CircuitBreakerService;
 
 describe("gatewayAdaptersFactory", () => {

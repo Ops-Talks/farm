@@ -1,3 +1,5 @@
+import { vi } from "vitest";
+import type { MockInstance } from "vitest";
 import { EventEmitter } from "events";
 import { Logger } from "@nestjs/common";
 import { RequestLoggerMiddleware } from "./request-logger.middleware";
@@ -5,17 +7,17 @@ import { Request, Response, NextFunction } from "express";
 
 describe("RequestLoggerMiddleware", () => {
   let middleware: RequestLoggerMiddleware;
-  let logSpy: jest.SpyInstance;
+  let logSpy: MockInstance;
 
   beforeEach(() => {
     middleware = new RequestLoggerMiddleware();
-    logSpy = jest
+    logSpy = vi
       .spyOn(Logger.prototype, "log")
       .mockImplementation(() => undefined);
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   function buildRes(): Response & EventEmitter {
@@ -35,7 +37,7 @@ describe("RequestLoggerMiddleware", () => {
   it("calls next()", () => {
     const req = buildReq();
     const res = buildRes();
-    const next: NextFunction = jest.fn();
+    const next: NextFunction = vi.fn();
 
     middleware.use(req, res, next);
 
@@ -46,7 +48,7 @@ describe("RequestLoggerMiddleware", () => {
     const req = buildReq({ method: "GET", originalUrl: "/api/health" });
     const res = buildRes();
     res.statusCode = 204;
-    const next: NextFunction = jest.fn();
+    const next: NextFunction = vi.fn();
 
     middleware.use(req, res, next);
     res.emit("finish");
@@ -65,7 +67,7 @@ describe("RequestLoggerMiddleware", () => {
     });
     const res = buildRes();
     res.statusCode = 201;
-    const next: NextFunction = jest.fn();
+    const next: NextFunction = vi.fn();
 
     middleware.use(req, res, next);
     res.emit("finish");
@@ -81,7 +83,7 @@ describe("RequestLoggerMiddleware", () => {
   it("includes the duration in milliseconds in the log message", () => {
     const req = buildReq();
     const res = buildRes();
-    const next: NextFunction = jest.fn();
+    const next: NextFunction = vi.fn();
 
     middleware.use(req, res, next);
     res.emit("finish");
@@ -93,7 +95,7 @@ describe("RequestLoggerMiddleware", () => {
   it("does not log before the finish event is emitted", () => {
     const req = buildReq();
     const res = buildRes();
-    const next: NextFunction = jest.fn();
+    const next: NextFunction = vi.fn();
 
     middleware.use(req, res, next);
 
@@ -108,7 +110,7 @@ describe("RequestLoggerMiddleware", () => {
     });
     const res = buildRes();
     res.statusCode = 200;
-    const next: NextFunction = jest.fn();
+    const next: NextFunction = vi.fn();
 
     middleware.use(req, res, next);
     res.emit("finish");
@@ -125,7 +127,7 @@ describe("RequestLoggerMiddleware", () => {
     });
     const res = buildRes();
     res.statusCode = 200;
-    const next: NextFunction = jest.fn();
+    const next: NextFunction = vi.fn();
 
     middleware.use(req, res, next);
     res.emit("finish");

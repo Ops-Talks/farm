@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { CloudResourceController } from "./cloud-resource.controller";
 import { CloudResourceService } from "./cloud-resource.service";
@@ -21,19 +22,19 @@ const mockResource: CloudResource = {
 };
 
 const mockCloudResourceService = {
-  discoverAll: jest.fn(),
-  discoverByProvider: jest.fn(),
-  getAggregatedCost: jest.fn(),
-  listConnectedProviders: jest.fn(),
-  resolveSecret: jest.fn(),
+  discoverAll: vi.fn(),
+  discoverByProvider: vi.fn(),
+  getAggregatedCost: vi.fn(),
+  listConnectedProviders: vi.fn(),
+  resolveSecret: vi.fn(),
 };
 
 const mockCloudCostService = {
-  getAggregatedCost: jest.fn(),
+  getAggregatedCost: vi.fn(),
 };
 
 const mockCloudSecretsService = {
-  resolve: jest.fn(),
+  resolve: vi.fn(),
 };
 
 describe("CloudResourceController", () => {
@@ -53,7 +54,7 @@ describe("CloudResourceController", () => {
   });
 
   afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should be defined", () => {
