@@ -1,11 +1,10 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { QueryFailedError, DataSource, Repository } from "typeorm";
 import { User } from "../../modules/auth/entities/user.entity.ts";
 import { Organization } from "../../modules/organization/entities/organization.entity.ts";
 import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 import { OrgRole } from "@farm/types";
 import dataSource from "./seed.data-source.ts";
+import { runIfEntrypoint } from "./run-if-entrypoint.ts";
 
 function requireAdminEnv() {
   const username = process.env.ADMIN_USERNAME;
@@ -176,9 +175,4 @@ export async function run(): Promise<void> {
 
 // Auto-execute only when this file is the Node.js entry point, not when
 // imported by tests or other modules.
-if (
-  process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
-  void run();
-}
+runIfEntrypoint(import.meta.url, run);
