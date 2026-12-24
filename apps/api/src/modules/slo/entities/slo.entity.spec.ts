@@ -1,5 +1,5 @@
 import { getMetadataArgsStorage } from "typeorm";
-import { Slo, SloMetricType, SloWindow } from "./slo.entity";
+import { Slo, SloMetricType, SloWindow } from "./slo.entity.ts";
 
 describe("Slo entity", () => {
   it("should define the slos table", () => {

@@ -16,10 +16,10 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { OpaService } from "./opa.service";
-import { EvaluateOpaDto } from "./dto/evaluate-opa.dto";
-import { OpaResultResponseDto } from "./dto/opa-result-response.dto";
-import { OpaStatusResponseDto } from "./dto/opa-status-response.dto";
+import { OpaService } from "./opa.service.ts";
+import { EvaluateOpaDto } from "./dto/evaluate-opa.dto.ts";
+import { OpaResultResponseDto } from "./dto/opa-result-response.dto.ts";
+import { OpaStatusResponseDto } from "./dto/opa-status-response.dto.ts";
 
 /**
  * Controller for Open Policy Agent (OPA) integration endpoints.

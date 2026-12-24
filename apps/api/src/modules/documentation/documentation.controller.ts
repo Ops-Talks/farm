@@ -21,24 +21,24 @@ import {
   ApiHeader,
   ApiBearerAuth,
 } from "@nestjs/swagger";
-import { DocumentationService } from "./documentation.service";
-import { DocumentationBuildService } from "./documentation-build.service";
-import { CreateDocumentationDto } from "./dto/create-documentation.dto";
-import { UpdateDocumentationDto } from "./dto/update-documentation.dto";
-import { Documentation } from "./entities/documentation.entity";
-import { DocumentationBuild } from "./entities/documentation-build.entity";
+import { DocumentationService } from "./documentation.service.ts";
+import { DocumentationBuildService } from "./documentation-build.service.ts";
+import { CreateDocumentationDto } from "./dto/create-documentation.dto.ts";
+import { UpdateDocumentationDto } from "./dto/update-documentation.dto.ts";
+import { Documentation } from "./entities/documentation.entity.ts";
+import { DocumentationBuild } from "./entities/documentation-build.entity.ts";
 import {
   DocumentationTreeNode,
   SearchResult,
-} from "./interfaces/documentation.interfaces";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { ListDocumentationQueryDto } from "./dto/list-documentation-query.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import { OrgRequired } from "../../common/decorators/org-required.decorator";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+} from "./interfaces/documentation.interfaces.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { ListDocumentationQueryDto } from "./dto/list-documentation-query.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 /**
  * Controller for managing technical documentation.

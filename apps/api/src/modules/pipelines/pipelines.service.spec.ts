@@ -9,11 +9,14 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { getToken } from "@willsoto/nestjs-prometheus";
-import { PipelinesService } from "./pipelines.service";
-import { Pipeline } from "./entities/pipeline.entity";
-import { PipelineRun, PipelineRunStatus } from "./entities/pipeline-run.entity";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { EventsGateway } from "../../common/events/events.gateway";
+import { PipelinesService } from "./pipelines.service.ts";
+import { Pipeline } from "./entities/pipeline.entity.ts";
+import {
+  PipelineRun,
+  PipelineRunStatus,
+} from "./entities/pipeline-run.entity.ts";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 
 describe("PipelinesService", () => {
   let service: PipelinesService;

@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { FeaturesController } from "./features.controller";
-import { FeaturesService } from "./features.service";
-import { FeatureAvailabilityMap } from "./features.service";
+import { FeaturesController } from "./features.controller.ts";
+import { FeaturesService } from "./features.service.ts";
+import { FeatureAvailabilityMap } from "./features.service.ts";
 
 describe("FeaturesController", () => {
   let controller: FeaturesController;

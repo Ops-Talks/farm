@@ -1,4 +1,4 @@
-import { LinkerdModule } from "./linkerd.module";
+import { LinkerdModule } from "./linkerd.module.ts";
 
 /**
  * Minimal spec that imports LinkerdModule to satisfy Istanbul coverage for the

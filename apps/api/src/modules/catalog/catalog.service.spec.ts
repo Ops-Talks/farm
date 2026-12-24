@@ -14,8 +14,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { getToken } from "@willsoto/nestjs-prometheus";
 import { BadRequestException, NotFoundException } from "@nestjs/common";
-import { CatalogService } from "./catalog.service";
-import { EventsGateway } from "../../common/events/events.gateway";
+import { CatalogService } from "./catalog.service.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 import * as fs from "fs/promises";
 import { EventEmitter } from "events";
 import {
@@ -23,7 +23,7 @@ import {
   ComponentKind,
   ComponentKindGroup,
   ComponentLifecycle,
-} from "./entities/component.entity";
+} from "./entities/component.entity.ts";
 
 describe("CatalogService", () => {
   let service: CatalogService;

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { CostEstimate } from "./entities/cost-estimate.entity";
+import { CostEstimate } from "./entities/cost-estimate.entity.ts";
 
 /**
  * Service responsible for managing infracost estimates and related FinOps data.

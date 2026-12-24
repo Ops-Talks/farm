@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Socket } from "socket.io";
-import { EventsGateway } from "./events.gateway";
-import { FarmEvent } from "./events.interfaces";
+import { EventsGateway } from "./events.gateway.ts";
+import { FarmEvent } from "./events.interfaces.ts";
 
 describe("EventsGateway", () => {
   let gateway: EventsGateway;

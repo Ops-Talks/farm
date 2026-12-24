@@ -7,7 +7,7 @@ import {
   Length,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { DashboardVisibility } from "../entities/dashboard.entity";
+import { DashboardVisibility } from "../entities/dashboard.entity.ts";
 
 /**
  * DTO for creating a new dashboard.

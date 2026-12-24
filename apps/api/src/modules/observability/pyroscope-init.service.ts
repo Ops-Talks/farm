@@ -16,11 +16,7 @@ export class PyroscopeInitService implements OnModuleInit {
     }
 
     try {
-      const _require =
-        typeof __filename !== "undefined"
-          ? createRequire(__filename)
-          : /* istanbul ignore next -- ESM fallback */
-            createRequire(eval("import.meta.url") as string);
+      const _require = createRequire(import.meta.url);
       const Pyroscope = _require("@pyroscope/nodejs");
       const serverAddress =
         this.configService.get<string>("pyroscope.url") ??

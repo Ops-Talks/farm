@@ -12,7 +12,7 @@ import {
 } from "class-validator";
 import { Type } from "class-transformer";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IacRunType, IacRunStatus } from "../entities/iac-run.entity";
+import { IacRunType, IacRunStatus } from "../entities/iac-run.entity.ts";
 
 /**
  * Nested DTO for the resource change summary in an IaC run report.

@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Reflector } from "@nestjs/core";
-import { LinkerdController } from "./linkerd.controller";
-import { LinkerdService } from "./linkerd.service";
-import { LinkerdMetricsService } from "./linkerd-metrics.service";
+import { LinkerdController } from "./linkerd.controller.ts";
+import { LinkerdService } from "./linkerd.service.ts";
+import { LinkerdMetricsService } from "./linkerd-metrics.service.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures

@@ -1,13 +1,13 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { CatalogService } from "./catalog.service";
+import { CatalogService } from "./catalog.service.ts";
 import {
   Component,
   ComponentKind,
   ComponentLifecycle,
-} from "./entities/component.entity";
-import { EventsGateway } from "../../common/events/events.gateway";
+} from "./entities/component.entity.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 
 /**
  * Unit tests for helmChart field persistence and catalog-info.yaml discovery.

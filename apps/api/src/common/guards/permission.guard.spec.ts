@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import { ExecutionContext, ForbiddenException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { Test, TestingModule } from "@nestjs/testing";
-import { PermissionGuard } from "./permission.guard";
+import { PermissionGuard } from "./permission.guard.ts";
 import { OrgRole, Permission } from "@farm/types";
 
 function buildContext(

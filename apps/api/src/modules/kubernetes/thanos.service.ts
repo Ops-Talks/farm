@@ -2,8 +2,8 @@ import { Injectable, Logger } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { KubernetesService } from "./kubernetes.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { KubernetesService } from "./kubernetes.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 
 // ---------------------------------------------------------------------------
 // Public interfaces

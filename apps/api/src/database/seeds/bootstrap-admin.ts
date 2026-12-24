@@ -1,9 +1,27 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { QueryFailedError, DataSource, Repository } from "typeorm";
-import { User } from "../../modules/auth/entities/user.entity";
-import { Organization } from "../../modules/organization/entities/organization.entity";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
+import { User } from "../../modules/auth/entities/user.entity.ts";
+import { Organization } from "../../modules/organization/entities/organization.entity.ts";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 import { OrgRole } from "@farm/types";
-import dataSource from "./seed.data-source";
+import dataSource from "./seed.data-source.ts";
+
+function requireAdminEnv() {
+  const username = process.env.ADMIN_USERNAME;
+  const email = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
+  const orgName = process.env.ADMIN_ORG_NAME;
+
+  if (!username || !email || !password) {
+    console.error(
+      "ERROR: ADMIN_USERNAME, ADMIN_EMAIL, and ADMIN_PASSWORD are all required.",
+    );
+    process.exit(1);
+  }
+
+  return { username, email, password, orgName };
+}
 
 /**
  * Creates the initial admin user and, when ADMIN_ORG_NAME is set, an
@@ -17,17 +35,7 @@ import dataSource from "./seed.data-source";
  * exist.
  */
 export async function runBootstrapAdmin(ds: DataSource): Promise<void> {
-  const username = process.env.ADMIN_USERNAME;
-  const email = process.env.ADMIN_EMAIL;
-  const password = process.env.ADMIN_PASSWORD;
-  const orgName = process.env.ADMIN_ORG_NAME;
-
-  if (!username || !email || !password) {
-    console.error(
-      "ERROR: ADMIN_USERNAME, ADMIN_EMAIL, and ADMIN_PASSWORD are all required.",
-    );
-    process.exit(1);
-  }
+  const { username, email, password, orgName } = requireAdminEnv();
 
   const userId = await resolveAdminUser(
     ds.getRepository(User),
@@ -146,6 +154,7 @@ function toSlug(name: string): string {
 }
 
 export async function run(): Promise<void> {
+  requireAdminEnv();
   console.log("Starting admin bootstrap...");
 
   try {
@@ -165,6 +174,11 @@ export async function run(): Promise<void> {
   }
 }
 
-if (require.main === module) {
+// Auto-execute only when this file is the Node.js entry point, not when
+// imported by tests or other modules.
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   void run();
 }

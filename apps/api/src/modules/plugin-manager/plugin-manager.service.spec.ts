@@ -5,7 +5,7 @@ vi.mock("fs", () => ({
   readdirSync: vi.fn(),
   readFileSync: vi.fn(),
 }));
-import { PluginManagerService } from "./plugin-manager.service";
+import { PluginManagerService } from "./plugin-manager.service.ts";
 import * as fs from "fs";
 import * as path from "path";
 

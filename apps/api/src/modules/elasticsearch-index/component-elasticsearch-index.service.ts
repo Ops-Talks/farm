@@ -6,8 +6,8 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOptionsWhere, QueryFailedError, Repository } from "typeorm";
-import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity";
-import { CreateComponentElasticsearchIndexDto } from "./dto/create-component-elasticsearch-index.dto";
+import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity.ts";
+import { CreateComponentElasticsearchIndexDto } from "./dto/create-component-elasticsearch-index.dto.ts";
 
 /**
  * Result row produced by

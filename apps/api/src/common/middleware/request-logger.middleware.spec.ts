@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import type { MockInstance } from "vitest";
 import { EventEmitter } from "events";
 import { Logger } from "@nestjs/common";
-import { RequestLoggerMiddleware } from "./request-logger.middleware";
+import { RequestLoggerMiddleware } from "./request-logger.middleware.ts";
 import { Request, Response, NextFunction } from "express";
 
 describe("RequestLoggerMiddleware", () => {

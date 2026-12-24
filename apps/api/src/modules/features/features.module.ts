@@ -1,12 +1,12 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
-import { KubernetesModule } from "../kubernetes/kubernetes.module";
-import { RegistryModule } from "../registry/registry.module";
-import { IstioModule } from "../istio/istio.module";
-import { LinkerdModule } from "../linkerd/linkerd.module";
-import { FeaturesService } from "./features.service";
-import { FeaturesController } from "./features.controller";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { KubernetesModule } from "../kubernetes/kubernetes.module.ts";
+import { RegistryModule } from "../registry/registry.module.ts";
+import { IstioModule } from "../istio/istio.module.ts";
+import { LinkerdModule } from "../linkerd/linkerd.module.ts";
+import { FeaturesService } from "./features.service.ts";
+import { FeaturesController } from "./features.controller.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Feature module that aggregates availability status for all optional

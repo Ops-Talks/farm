@@ -1,8 +1,8 @@
 import { vi } from "vitest";
-import { GithubStrategy } from "./github.strategy";
+import { GithubStrategy } from "./github.strategy.ts";
 import { ConfigService } from "@nestjs/config";
-import { AuthService } from "../auth.service";
-import { User } from "../entities/user.entity";
+import { AuthService } from "../auth.service.ts";
+import { User } from "../entities/user.entity.ts";
 import type { Profile } from "passport-github2";
 
 const mockConfigService = {

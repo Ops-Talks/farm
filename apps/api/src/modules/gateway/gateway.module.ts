@@ -2,19 +2,19 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
-import { GatewayRoute } from "./entities/gateway-route.entity";
-import { ApiHealthCheck } from "./entities/api-health-check.entity";
-import { GatewayService } from "./gateway.service";
-import { GatewayScheduler } from "./gateway.scheduler";
-import { GatewayController } from "./gateway.controller";
-import { KongAdapter } from "./adapters/kong.adapter";
-import { AwsApiGatewayAdapter } from "./adapters/aws-api-gateway.adapter";
-import { IGatewayAdapter } from "./interfaces/gateway-adapter.interface";
-import { GATEWAY_ADAPTERS } from "./gateway.constants";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { GatewayRoute } from "./entities/gateway-route.entity.ts";
+import { ApiHealthCheck } from "./entities/api-health-check.entity.ts";
+import { GatewayService } from "./gateway.service.ts";
+import { GatewayScheduler } from "./gateway.scheduler.ts";
+import { GatewayController } from "./gateway.controller.ts";
+import { KongAdapter } from "./adapters/kong.adapter.ts";
+import { AwsApiGatewayAdapter } from "./adapters/aws-api-gateway.adapter.ts";
+import { IGatewayAdapter } from "./interfaces/gateway-adapter.interface.ts";
+import { GATEWAY_ADAPTERS } from "./gateway.constants.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
-export { GATEWAY_ADAPTERS } from "./gateway.constants";
+export { GATEWAY_ADAPTERS } from "./gateway.constants.ts";
 
 /**
  * Factory that builds the list of enabled gateway adapters based on

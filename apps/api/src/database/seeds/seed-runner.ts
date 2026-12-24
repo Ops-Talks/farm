@@ -1,10 +1,12 @@
-import dataSource from "./seed.data-source";
-import { runInitialSeed } from "./initial-seed";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import dataSource from "./seed.data-source.ts";
+import { runInitialSeed } from "./initial-seed.ts";
 
 const ALLOWED_ENVIRONMENTS = ["development", "test", undefined];
 
-// Exported for unit testing. The require.main guard below prevents
-// auto-execution when this module is imported by Jest or other test runners.
+// Exported for unit testing. The ESM entrypoint guard below prevents
+// auto-execution when this module is imported by Vitest or other modules.
 export async function run(): Promise<void> {
   const nodeEnv = process.env.NODE_ENV;
   const seedForce = process.env.SEED_FORCE === "true";
@@ -49,6 +51,9 @@ export async function run(): Promise<void> {
 
 // Auto-execute only when this file is the Node.js entry point, not when
 // imported by tests or other modules.
-if (require.main === module) {
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   void run();
 }

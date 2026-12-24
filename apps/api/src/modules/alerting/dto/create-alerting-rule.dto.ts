@@ -10,7 +10,7 @@ import {
   Matches,
 } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
-import { AlertingSeverity } from "../entities/alerting-rule.entity";
+import { AlertingSeverity } from "../entities/alerting-rule.entity.ts";
 
 /**
  * DTO for creating a new alerting rule.

@@ -1,6 +1,6 @@
 import { validate } from "class-validator";
 import { plainToInstance } from "class-transformer";
-import { CreateOperatorBindingBodyDto } from "./create-operator-binding-body.dto";
+import { CreateOperatorBindingBodyDto } from "./create-operator-binding-body.dto.ts";
 
 describe("CreateOperatorBindingBodyDto", () => {
   function toDto(

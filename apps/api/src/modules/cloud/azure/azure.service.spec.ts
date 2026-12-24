@@ -53,9 +53,9 @@ vi.mock("axios", () => ({
 }));
 
 import { Test, TestingModule } from "@nestjs/testing";
-import { AzureService } from "./azure.service";
-import { IntegrationCredentialService } from "../../integrations/integration-credential.service";
-import { IntegrationType } from "../../integrations/entities/integration-credential.entity";
+import { AzureService } from "./azure.service.ts";
+import { IntegrationCredentialService } from "../../integrations/integration-credential.service.ts";
+import { IntegrationType } from "../../integrations/entities/integration-credential.entity.ts";
 
 import { ClientSecretCredential } from "@azure/identity";
 import { ResourceManagementClient } from "@azure/arm-resources";

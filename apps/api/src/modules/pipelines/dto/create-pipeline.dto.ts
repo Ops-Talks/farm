@@ -7,7 +7,7 @@ import {
   Length,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { PipelineStage } from "../entities/pipeline.entity";
+import { PipelineStage } from "../entities/pipeline.entity.ts";
 
 /**
  * DTO for creating a new pipeline definition.

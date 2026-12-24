@@ -6,10 +6,10 @@ import {
   ApiQuery,
   ApiResponse,
 } from "@nestjs/swagger";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { SearchService, QuickSearchResult } from "./search.service";
-import { AdvancedSearchQueryDto } from "./dto/advanced-search-query.dto";
-import type { AdvancedSearchResult } from "./interfaces/advanced-search-result.interface";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { SearchService, QuickSearchResult } from "./search.service.ts";
+import { AdvancedSearchQueryDto } from "./dto/advanced-search-query.dto.ts";
+import type { AdvancedSearchResult } from "./interfaces/advanced-search-result.interface.ts";
 
 /**
  * Controller exposing quick search and advanced faceted search

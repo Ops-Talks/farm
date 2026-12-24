@@ -4,9 +4,11 @@ import { ExecutionContext, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
-import { JwtAuthGuard } from "./jwt-auth.guard";
-import { JwtStrategy } from "../../modules/auth/strategies/jwt.strategy";
-import { TokenExpiredError, JsonWebTokenError } from "jsonwebtoken";
+import { JwtAuthGuard } from "./jwt-auth.guard.ts";
+import { JwtStrategy } from "../../modules/auth/strategies/jwt.strategy.ts";
+import jwt from "jsonwebtoken";
+
+const { TokenExpiredError, JsonWebTokenError } = jwt;
 
 describe("JwtAuthGuard", () => {
   let guard: JwtAuthGuard;

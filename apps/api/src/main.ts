@@ -9,13 +9,13 @@ import { ConfigService } from "@nestjs/config";
 import { SwaggerModule } from "@nestjs/swagger";
 import { WinstonModule } from "nest-winston";
 import helmet from "helmet";
-import { AppModule } from "./app.module";
-import { AllExceptionsFilter } from "./common/filters/http-exception.filter";
-import { createSwaggerConfig } from "./common/swagger/swagger-config";
-import { ApiVersionInterceptor } from "./common/interceptors/api-version.interceptor";
-import { loggerConfigFactory } from "./common/logger/logger.config";
-import { initTracing, shutdownTracing } from "./common/telemetry/tracing";
-import { WsAuthAdapter } from "./common/adapters/ws-auth.adapter";
+import { AppModule } from "./app.module.ts";
+import { AllExceptionsFilter } from "./common/filters/http-exception.filter.ts";
+import { createSwaggerConfig } from "./common/swagger/swagger-config.ts";
+import { ApiVersionInterceptor } from "./common/interceptors/api-version.interceptor.ts";
+import { loggerConfigFactory } from "./common/logger/logger.config.ts";
+import { initTracing, shutdownTracing } from "./common/telemetry/tracing.ts";
+import { WsAuthAdapter } from "./common/adapters/ws-auth.adapter.ts";
 
 // Initialize OpenTelemetry before NestJS bootstraps so auto-instrumentations
 // can patch HTTP, Express, and TypeORM modules at import time.

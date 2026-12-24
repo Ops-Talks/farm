@@ -26,23 +26,23 @@ import {
   ApiHeader,
 } from "@nestjs/swagger";
 import { SkipThrottle, Throttle } from "@nestjs/throttler";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { OrgRequired } from "../../common/decorators/org-required.decorator";
-import { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { IacService } from "./iac.service";
-import { IacResourceService } from "./iac-resource.service";
-import { IngestRunDto } from "./dto/ingest-run.dto";
-import { ImportStacksDto } from "./dto/import-stacks.dto";
-import { IngestModuleDriftDto } from "./dto/ingest-module-drift.dto";
-import { IngestResourcesDto } from "./dto/ingest-resources.dto";
-import { ResourceMapDto } from "./dto/resource-map.dto";
-import { DashboardDto } from "./dto/dashboard.dto";
-import { StackListQueryDto } from "./dto/stack-list-query.dto";
-import { StackDetailDto } from "./dto/stack-detail.dto";
-import { IacRun } from "./entities/iac-run.entity";
-import { IacModuleDrift } from "./entities/iac-module-drift.entity";
-import { Public } from "../../common/decorators/public.decorator";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { IacService } from "./iac.service.ts";
+import { IacResourceService } from "./iac-resource.service.ts";
+import { IngestRunDto } from "./dto/ingest-run.dto.ts";
+import { ImportStacksDto } from "./dto/import-stacks.dto.ts";
+import { IngestModuleDriftDto } from "./dto/ingest-module-drift.dto.ts";
+import { IngestResourcesDto } from "./dto/ingest-resources.dto.ts";
+import { ResourceMapDto } from "./dto/resource-map.dto.ts";
+import { DashboardDto } from "./dto/dashboard.dto.ts";
+import { StackListQueryDto } from "./dto/stack-list-query.dto.ts";
+import { StackDetailDto } from "./dto/stack-detail.dto.ts";
+import { IacRun } from "./entities/iac-run.entity.ts";
+import { IacModuleDrift } from "./entities/iac-module-drift.entity.ts";
+import { Public } from "../../common/decorators/public.decorator.ts";
 
 /**
  * Extracts the raw bearer token value from an Authorization header string.

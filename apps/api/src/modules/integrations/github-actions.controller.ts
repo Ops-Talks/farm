@@ -5,8 +5,8 @@ import {
   ApiOperation,
   ApiResponse,
 } from "@nestjs/swagger";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { GitHubActionsService } from "./github-actions.service";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { GitHubActionsService } from "./github-actions.service.ts";
 
 /**
  * Controller exposing GitHub Actions workflow run endpoints.

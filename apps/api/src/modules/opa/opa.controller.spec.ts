@@ -1,11 +1,11 @@
 import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { OpaController } from "./opa.controller";
-import { OpaService } from "./opa.service";
-import { OpaResult } from "./entities/opa-result.entity";
-import { EvaluateOpaDto } from "./dto/evaluate-opa.dto";
-import { OpaResultResponseDto } from "./dto/opa-result-response.dto";
+import { OpaController } from "./opa.controller.ts";
+import { OpaService } from "./opa.service.ts";
+import { OpaResult } from "./entities/opa-result.entity.ts";
+import { EvaluateOpaDto } from "./dto/evaluate-opa.dto.ts";
+import { OpaResultResponseDto } from "./dto/opa-result-response.dto.ts";
 
 describe("OpaController", () => {
   let controller: OpaController;

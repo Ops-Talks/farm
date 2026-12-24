@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsString, IsUUID } from "class-validator";
-import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto";
+import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto.ts";
 
 /**
  * Query parameters for listing service templates with optional filters.

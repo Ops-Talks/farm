@@ -3,8 +3,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import {
   NotificationProcessor,
   NotificationJobData,
-} from "./notification.processor";
-import { EmailService } from "../email/email.service";
+} from "./notification.processor.ts";
+import { EmailService } from "../email/email.service.ts";
 import { Job } from "bullmq";
 
 describe("NotificationProcessor", () => {

@@ -24,20 +24,20 @@ import {
   ApiHeader,
 } from "@nestjs/swagger";
 import { Request } from "express";
-import { SloService } from "./slo.service";
-import { SloCalculatorService } from "./slo-calculator.service";
-import { CreateSloDto } from "./dto/create-slo.dto";
-import { UpdateSloDto } from "./dto/update-slo.dto";
-import { ListSlosQueryDto } from "./dto/list-slos-query.dto";
-import { SloBudgetResponseDto } from "./dto/slo-budget-response.dto";
-import { Slo } from "./entities/slo.entity";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import { OrgRequired } from "../../common/decorators/org-required.decorator";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+import { SloService } from "./slo.service.ts";
+import { SloCalculatorService } from "./slo-calculator.service.ts";
+import { CreateSloDto } from "./dto/create-slo.dto.ts";
+import { UpdateSloDto } from "./dto/update-slo.dto.ts";
+import { ListSlosQueryDto } from "./dto/list-slos-query.dto.ts";
+import { SloBudgetResponseDto } from "./dto/slo-budget-response.dto.ts";
+import { Slo } from "./entities/slo.entity.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 /**
  * Controller for managing Service Level Objectives and querying

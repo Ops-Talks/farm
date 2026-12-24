@@ -15,14 +15,14 @@ import {
   parseVariables,
   parseOutputs,
   IacModuleSyncService,
-} from "./iac-module-sync.service";
+} from "./iac-module-sync.service.ts";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import {
   IacModule as IacModuleEntity,
   IacProvider,
-} from "./entities/iac-module.entity";
-import { IacModuleVersion } from "./entities/iac-module-version.entity";
+} from "./entities/iac-module.entity.ts";
+import { IacModuleVersion } from "./entities/iac-module-version.entity.ts";
 import { spawnSync } from "child_process";
 import { existsSync, readFileSync } from "fs";
 

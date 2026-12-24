@@ -2,14 +2,14 @@ import { Logger } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service";
-import { GatewayType } from "../enums/gateway-type.enum";
-import { HealthStatus } from "../enums/health-status.enum";
+import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service.ts";
+import { GatewayType } from "../enums/gateway-type.enum.ts";
+import { HealthStatus } from "../enums/health-status.enum.ts";
 import {
   IGatewayAdapter,
   GatewayRouteDto,
   GatewayHealthDto,
-} from "../interfaces/gateway-adapter.interface";
+} from "../interfaces/gateway-adapter.interface.ts";
 
 /**
  * Shape of a single route object returned by the Kong Admin API.

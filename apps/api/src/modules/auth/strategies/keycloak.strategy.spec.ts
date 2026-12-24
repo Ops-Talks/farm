@@ -3,12 +3,12 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
-import { KeycloakOidcService } from "../keycloak-oidc.service";
-import { AuthService } from "../auth.service";
+import { KeycloakOidcService } from "../keycloak-oidc.service.ts";
+import { AuthService } from "../auth.service.ts";
 import {
   IntegrationCredential,
   IntegrationType,
-} from "../../integrations/entities/integration-credential.entity";
+} from "../../integrations/entities/integration-credential.entity.ts";
 import * as crypto from "crypto";
 
 /**

@@ -4,11 +4,11 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
 import { IsNull, Not } from "typeorm";
-import { TagPolicyService } from "./tag-policy.service";
-import { TagPolicy } from "./entities/tag-policy.entity";
-import { ResourceViolation } from "./entities/resource-violation.entity";
-import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto";
-import { ListViolationsDto } from "./dto/list-violations.dto";
+import { TagPolicyService } from "./tag-policy.service.ts";
+import { TagPolicy } from "./entities/tag-policy.entity.ts";
+import { ResourceViolation } from "./entities/resource-violation.entity.ts";
+import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto.ts";
+import { ListViolationsDto } from "./dto/list-violations.dto.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures

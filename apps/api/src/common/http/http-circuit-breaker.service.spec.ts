@@ -3,8 +3,8 @@ import type { Mock, Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { ServiceUnavailableException } from "@nestjs/common";
-import { HttpCircuitBreakerService } from "./http-circuit-breaker.service";
-import { CircuitBreakerService } from "../circuit-breaker/circuit-breaker.service";
+import { HttpCircuitBreakerService } from "./http-circuit-breaker.service.ts";
+import { CircuitBreakerService } from "../circuit-breaker/circuit-breaker.service.ts";
 import { of, throwError, firstValueFrom } from "rxjs";
 
 const CIRCUIT_STATE_TOKEN = "PROM_METRIC_INTEGRATION_CIRCUIT_STATE";

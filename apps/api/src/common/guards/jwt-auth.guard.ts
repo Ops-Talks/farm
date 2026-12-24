@@ -6,8 +6,10 @@ import {
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { AuthGuard } from "@nestjs/passport";
-import { JsonWebTokenError, TokenExpiredError } from "jsonwebtoken";
-import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
+import jwt from "jsonwebtoken";
+import { IS_PUBLIC_KEY } from "../decorators/public.decorator.ts";
+
+const { JsonWebTokenError, TokenExpiredError } = jwt;
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard("jwt") {

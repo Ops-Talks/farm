@@ -2,10 +2,10 @@ import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { CacheModule } from "@nestjs/cache-manager";
 import { ConfigService } from "@nestjs/config";
-import { PluginManagerController } from "./plugin-manager.controller";
-import { PluginManagerService } from "./plugin-manager.service";
-import { PluginInstanceService } from "./services/plugin-instance.service";
-import { PluginRegistryService } from "./services/plugin-registry.service";
+import { PluginManagerController } from "./plugin-manager.controller.ts";
+import { PluginManagerService } from "./plugin-manager.service.ts";
+import { PluginInstanceService } from "./services/plugin-instance.service.ts";
+import { PluginRegistryService } from "./services/plugin-registry.service.ts";
 
 describe("PluginManagerController", () => {
   let controller: PluginManagerController;

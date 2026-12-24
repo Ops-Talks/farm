@@ -4,10 +4,10 @@ import request from "supertest";
 import { App } from "supertest/types";
 import { Repository } from "typeorm";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup";
-import { IstioService } from "../src/modules/istio/istio.service";
-import { IstioMetricsService } from "../src/modules/istio/istio-metrics.service";
-import { User } from "../src/modules/auth/entities/user.entity";
+import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup.ts";
+import { IstioService } from "../src/modules/istio/istio.service.ts";
+import { IstioMetricsService } from "../src/modules/istio/istio-metrics.service.ts";
+import { User } from "../src/modules/auth/entities/user.entity.ts";
 
 /**
  * E2E tests for the Istio service mesh integration module.

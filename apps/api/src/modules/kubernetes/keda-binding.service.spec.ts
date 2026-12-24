@@ -3,9 +3,9 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { KedaBindingService } from "./keda-binding.service";
-import { KedaBinding } from "./entities/keda-binding.entity";
-import { CreateKedaBindingDto } from "./dto/create-keda-binding.dto";
+import { KedaBindingService } from "./keda-binding.service.ts";
+import { KedaBinding } from "./entities/keda-binding.entity.ts";
+import { CreateKedaBindingDto } from "./dto/create-keda-binding.dto.ts";
 
 describe("KedaBindingService", () => {
   let service: KedaBindingService;

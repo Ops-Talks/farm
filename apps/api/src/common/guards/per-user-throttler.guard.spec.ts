@@ -1,4 +1,4 @@
-import { PerUserThrottlerGuard } from "./per-user-throttler.guard";
+import { PerUserThrottlerGuard } from "./per-user-throttler.guard.ts";
 
 describe("PerUserThrottlerGuard", () => {
   let guard: PerUserThrottlerGuard;

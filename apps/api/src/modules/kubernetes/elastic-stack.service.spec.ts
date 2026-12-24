@@ -3,9 +3,9 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
-import { ElasticStackService } from "./elastic-stack.service";
-import { KubernetesService } from "./kubernetes.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { ElasticStackService } from "./elastic-stack.service.ts";
+import { KubernetesService } from "./kubernetes.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { of } from "rxjs";
 
 // ---------------------------------------------------------------------------

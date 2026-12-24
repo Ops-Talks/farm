@@ -6,9 +6,9 @@ vi.mock("bcrypt", () => ({
   hash: vi.fn().mockResolvedValue("hashed-token"),
 }));
 import { Test, TestingModule } from "@nestjs/testing";
-import { AuthService } from "../auth.service";
+import { AuthService } from "../auth.service.ts";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { User } from "../entities/user.entity";
+import { User } from "../entities/user.entity.ts";
 import { JwtService } from "@nestjs/jwt";
 import * as bcrypt from "bcrypt";
 import {
@@ -17,9 +17,9 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
-import { LoginDto } from "../dto/login.dto";
-import { UpdateProfileDto, GenderEnum } from "../dto/update-profile.dto";
-import { ChangePasswordDto } from "../dto/change-password.dto";
+import { LoginDto } from "../dto/login.dto.ts";
+import { UpdateProfileDto, GenderEnum } from "../dto/update-profile.dto.ts";
+import { ChangePasswordDto } from "../dto/change-password.dto.ts";
 
 const mockUserRepo = {
   findOne: vi.fn(),

@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { ArgoCDController } from "./argocd.controller";
-import { ArgoCDService } from "./argocd.service";
+import { ArgoCDController } from "./argocd.controller.ts";
+import { ArgoCDService } from "./argocd.service.ts";
 
 describe("ArgoCDController", () => {
   let controller: ArgoCDController;

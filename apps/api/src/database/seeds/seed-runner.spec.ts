@@ -9,12 +9,12 @@ import type { Mock, MockInstance } from "vitest";
  *
  * Strategy: mock both external dependencies (seed.data-source and
  * initial-seed) so no real DB connection is needed. The run() function is
- * exported solely for testability; production entry runs via require.main guard.
+ * exported solely for testability; production entry runs via the ESM entrypoint guard.
  */
 
-import { run } from "./seed-runner";
-import dataSource from "./seed.data-source";
-import { runInitialSeed } from "./initial-seed";
+import { run } from "./seed-runner.ts";
+import dataSource from "./seed.data-source.ts";
+import { runInitialSeed } from "./initial-seed.ts";
 
 vi.mock("./seed.data-source", () => ({
   __esModule: true,

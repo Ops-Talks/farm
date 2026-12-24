@@ -1,7 +1,10 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsUUID, IsEnum } from "class-validator";
-import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto";
-import { IncidentSeverity, IncidentStatus } from "../entities/incident.entity";
+import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto.ts";
+import {
+  IncidentSeverity,
+  IncidentStatus,
+} from "../entities/incident.entity.ts";
 
 /**
  * Query parameters for listing incidents with optional filters.

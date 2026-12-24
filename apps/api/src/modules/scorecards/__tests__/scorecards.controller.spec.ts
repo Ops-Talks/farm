@@ -2,10 +2,10 @@ import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 
-import { ScorecardsController } from "../scorecards.controller";
-import { ScorecardsService } from "../scorecards.service";
-import { ScorecardLevel } from "../entities/scorecard-result.entity";
-import { ScorecardOverviewDto } from "../dto/scorecard-result.dto";
+import { ScorecardsController } from "../scorecards.controller.ts";
+import { ScorecardsService } from "../scorecards.service.ts";
+import { ScorecardLevel } from "../entities/scorecard-result.entity.ts";
+import { ScorecardOverviewDto } from "../dto/scorecard-result.dto.ts";
 
 // ---------------------------------------------------------------------------
 // Service mock

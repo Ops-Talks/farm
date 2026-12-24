@@ -1,7 +1,7 @@
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { App } from "supertest/types";
-import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup";
+import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup.ts";
 
 /**
  * End-to-end tests for the Registry module REST API.

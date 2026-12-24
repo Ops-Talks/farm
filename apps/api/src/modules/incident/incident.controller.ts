@@ -24,22 +24,22 @@ import {
   ApiHeader,
 } from "@nestjs/swagger";
 import { Request } from "express";
-import { IncidentService } from "./incident.service";
-import { IncidentUpdateService } from "./incident-update.service";
-import { CreateIncidentDto } from "./dto/create-incident.dto";
-import { UpdateIncidentDto } from "./dto/update-incident.dto";
-import { UpdateIncidentStatusDto } from "./dto/update-incident-status.dto";
-import { CreateIncidentUpdateDto } from "./dto/create-incident-update.dto";
-import { ListIncidentsQueryDto } from "./dto/list-incidents-query.dto";
-import { Incident } from "./entities/incident.entity";
-import { IncidentUpdate } from "./entities/incident-update.entity";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import { OrgRequired } from "../../common/decorators/org-required.decorator";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+import { IncidentService } from "./incident.service.ts";
+import { IncidentUpdateService } from "./incident-update.service.ts";
+import { CreateIncidentDto } from "./dto/create-incident.dto.ts";
+import { UpdateIncidentDto } from "./dto/update-incident.dto.ts";
+import { UpdateIncidentStatusDto } from "./dto/update-incident-status.dto.ts";
+import { CreateIncidentUpdateDto } from "./dto/create-incident-update.dto.ts";
+import { ListIncidentsQueryDto } from "./dto/list-incidents-query.dto.ts";
+import { Incident } from "./entities/incident.entity.ts";
+import { IncidentUpdate } from "./entities/incident-update.entity.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 /**
  * Controller for managing production incidents and their timelines.

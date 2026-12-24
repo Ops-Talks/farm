@@ -1,14 +1,14 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { AlertingController } from "./alerting.controller";
-import { AlertingService } from "./alerting.service";
+import { AlertingController } from "./alerting.controller.ts";
+import { AlertingService } from "./alerting.service.ts";
 import {
   AlertingRule,
   AlertingSeverity,
-} from "./entities/alerting-rule.entity";
-import { CreateAlertingRuleDto } from "./dto/create-alerting-rule.dto";
-import { ListAlertingRulesQueryDto } from "./dto/list-alerting-rules-query.dto";
-import { PaginatedResponseDto } from "../../common/dto";
+} from "./entities/alerting-rule.entity.ts";
+import { CreateAlertingRuleDto } from "./dto/create-alerting-rule.dto.ts";
+import { ListAlertingRulesQueryDto } from "./dto/list-alerting-rules-query.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
 
 describe("AlertingController", () => {
   let controller: AlertingController;

@@ -6,8 +6,8 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { OperatorBinding } from "./entities/operator-binding.entity";
-import { CreateOperatorBindingDto } from "./dto/create-operator-binding.dto";
+import { OperatorBinding } from "./entities/operator-binding.entity.ts";
+import { CreateOperatorBindingDto } from "./dto/create-operator-binding.dto.ts";
 
 /**
  * Service for managing operator-to-component bindings.

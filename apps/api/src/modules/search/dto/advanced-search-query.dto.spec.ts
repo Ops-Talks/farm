@@ -1,6 +1,6 @@
 import { plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
-import { AdvancedSearchQueryDto } from "./advanced-search-query.dto";
+import { AdvancedSearchQueryDto } from "./advanced-search-query.dto.ts";
 
 describe("AdvancedSearchQueryDto", () => {
   it("should pass validation with valid minimal input", async () => {

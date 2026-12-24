@@ -2,11 +2,11 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { AuditLogService } from "../audit-log.service";
-import { AuditLog } from "../entities/audit-log.entity";
-import { CreateAuditLogDto } from "../dto/create-audit-log.dto";
-import { EventsGateway } from "../../../common/events/events.gateway";
-import { FarmEvent } from "../../../common/events/events.interfaces";
+import { AuditLogService } from "../audit-log.service.ts";
+import { AuditLog } from "../entities/audit-log.entity.ts";
+import { CreateAuditLogDto } from "../dto/create-audit-log.dto.ts";
+import { EventsGateway } from "../../../common/events/events.gateway.ts";
+import { FarmEvent } from "../../../common/events/events.interfaces.ts";
 
 describe("AuditLogService", () => {
   let service: AuditLogService;

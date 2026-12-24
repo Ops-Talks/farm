@@ -9,7 +9,8 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { Component } from "../../catalog/entities/component.entity";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Maturity level awarded to a component after scorecard evaluation.
@@ -91,7 +92,7 @@ export class ScorecardResult {
    */
   @ManyToOne(() => Component, { onDelete: "CASCADE", nullable: false })
   @JoinColumn()
-  component: Component;
+  component: Relation<Component>;
 
   @ApiProperty({
     example: 82.5,

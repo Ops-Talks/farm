@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { InvitationStatus } from "../entities/org-invitation.entity";
+import { InvitationStatus } from "../entities/org-invitation.entity.ts";
 
 /**
  * Response shape for organization invitation resources.

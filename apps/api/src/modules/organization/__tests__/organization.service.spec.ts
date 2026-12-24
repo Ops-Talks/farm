@@ -8,16 +8,16 @@ import {
   ForbiddenException,
   NotFoundException,
 } from "@nestjs/common";
-import { OrganizationService } from "../organization.service";
-import { Organization } from "../entities/organization.entity";
-import { UserOrganization } from "../entities/user-organization.entity";
-import { User } from "../../auth/entities/user.entity";
+import { OrganizationService } from "../organization.service.ts";
+import { Organization } from "../entities/organization.entity.ts";
+import { UserOrganization } from "../entities/user-organization.entity.ts";
+import { User } from "../../auth/entities/user.entity.ts";
 import {
   OrgInvitation,
   InvitationStatus,
-} from "../entities/org-invitation.entity";
+} from "../entities/org-invitation.entity.ts";
 import { OrgRole } from "@farm/types";
-import { QUEUE_NAMES } from "../../../common/queues/queue-names";
+import { QUEUE_NAMES } from "../../../common/queues/queue-names.ts";
 
 describe("OrganizationService — member management", () => {
   let service: OrganizationService;

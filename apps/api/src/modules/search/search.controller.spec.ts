@@ -1,12 +1,12 @@
 import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { SearchController } from "./search.controller";
-import { SearchService } from "./search.service";
-import { QuickSearchResult } from "./search.service";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import type { AdvancedSearchQueryDto } from "./dto/advanced-search-query.dto";
-import type { AdvancedSearchResult } from "./interfaces/advanced-search-result.interface";
+import { SearchController } from "./search.controller.ts";
+import { SearchService } from "./search.service.ts";
+import { QuickSearchResult } from "./search.service.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import type { AdvancedSearchQueryDto } from "./dto/advanced-search-query.dto.ts";
+import type { AdvancedSearchResult } from "./interfaces/advanced-search-result.interface.ts";
 
 describe("SearchController", () => {
   let controller: SearchController;

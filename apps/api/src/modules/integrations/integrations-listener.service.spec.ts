@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { IntegrationsListenerService } from "./integrations-listener.service";
-import { WebhookService } from "./webhook.service";
-import { PipelinesService } from "../pipelines/pipelines.service";
+import { IntegrationsListenerService } from "./integrations-listener.service.ts";
+import { WebhookService } from "./webhook.service.ts";
+import { PipelinesService } from "../pipelines/pipelines.service.ts";
 
 describe("IntegrationsListenerService", () => {
   let service: IntegrationsListenerService;

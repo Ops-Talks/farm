@@ -8,7 +8,7 @@ import {
   Length,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IntegrationType } from "../entities/integration-credential.entity";
+import { IntegrationType } from "../entities/integration-credential.entity.ts";
 
 /**
  * DTO for creating a new integration credential.

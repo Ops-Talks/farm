@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { GatekeeperService } from "./gatekeeper.service";
-import { KubernetesService } from "./kubernetes.service";
+import { GatekeeperService } from "./gatekeeper.service.ts";
+import { KubernetesService } from "./kubernetes.service.ts";
 
 describe("GatekeeperService", () => {
   let service: GatekeeperService;

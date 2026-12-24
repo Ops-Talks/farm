@@ -1,14 +1,14 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getQueueToken } from "@nestjs/bullmq";
-import { ContainerImageSyncScheduler } from "../processors/container-image-sync.scheduler";
-import { CONTAINER_IMAGE_SYNC_QUEUE } from "../processors/container-image-sync.processor";
-import { CatalogService } from "../catalog.service";
+import { ContainerImageSyncScheduler } from "../processors/container-image-sync.scheduler.ts";
+import { CONTAINER_IMAGE_SYNC_QUEUE } from "../processors/container-image-sync.processor.ts";
+import { CatalogService } from "../catalog.service.ts";
 import {
   Component,
   ComponentKind,
   ComponentLifecycle,
-} from "../entities/component.entity";
+} from "../entities/component.entity.ts";
 
 describe("ContainerImageSyncScheduler", () => {
   let scheduler: ContainerImageSyncScheduler;

@@ -7,9 +7,9 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { OrgRole } from "@farm/types";
-import { InvitationController } from "../invitation.controller";
-import { InvitationService } from "../invitation.service";
-import { OrgRolesGuard } from "../../../common/guards/org-roles.guard";
+import { InvitationController } from "../invitation.controller.ts";
+import { InvitationService } from "../invitation.service.ts";
+import { OrgRolesGuard } from "../../../common/guards/org-roles.guard.ts";
 
 const mockReq = (userId = "u-1") =>
   ({ user: { userId, username: "admin", roles: ["admin"] } }) as never;

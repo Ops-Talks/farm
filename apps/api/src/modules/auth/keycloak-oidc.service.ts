@@ -7,8 +7,8 @@ import type { Profile, VerifyCallback } from "passport-openidconnect";
 import {
   IntegrationCredential,
   IntegrationType,
-} from "../integrations/entities/integration-credential.entity";
-import { AuthService } from "./auth.service";
+} from "../integrations/entities/integration-credential.entity.ts";
+import { AuthService } from "./auth.service.ts";
 import * as crypto from "crypto";
 
 /**

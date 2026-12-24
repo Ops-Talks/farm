@@ -11,8 +11,9 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { numericTransformer } from "../../../common/transformers/numeric.transformer";
-import { Team } from "../../teams/entities/team.entity";
+import { numericTransformer } from "../../../common/transformers/numeric.transformer.ts";
+import { Team } from "../../teams/entities/team.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Represents the kind of a catalog entity.
@@ -199,7 +200,7 @@ export class Component {
 
   @ManyToOne(() => Team, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "team_id" })
-  team: Team;
+  team: Relation<Team>;
 
   @ApiProperty({
     enum: ComponentLifecycle,

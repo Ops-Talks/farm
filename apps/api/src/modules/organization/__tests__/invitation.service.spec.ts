@@ -9,12 +9,12 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { OrgRole } from "@farm/types";
-import { InvitationService } from "../invitation.service";
-import { InvitationToken } from "../entities/invitation-token.entity";
-import { Organization } from "../entities/organization.entity";
-import { UserOrganization } from "../entities/user-organization.entity";
-import { User } from "../../auth/entities/user.entity";
-import { AuditLogService } from "../../audit-log/audit-log.service";
+import { InvitationService } from "../invitation.service.ts";
+import { InvitationToken } from "../entities/invitation-token.entity.ts";
+import { Organization } from "../entities/organization.entity.ts";
+import { UserOrganization } from "../entities/user-organization.entity.ts";
+import { User } from "../../auth/entities/user.entity.ts";
+import { AuditLogService } from "../../audit-log/audit-log.service.ts";
 
 const repoMock = () => ({
   findOne: vi.fn(),

@@ -1,10 +1,10 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException, ServiceUnavailableException } from "@nestjs/common";
-import { GitHubActionsService } from "./github-actions.service";
-import { IntegrationCredentialService } from "./integration-credential.service";
-import { IntegrationType } from "./entities/integration-credential.entity";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { GitHubActionsService } from "./github-actions.service.ts";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { IntegrationType } from "./entities/integration-credential.entity.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { HttpService } from "@nestjs/axios";
 import { of, throwError } from "rxjs";
 

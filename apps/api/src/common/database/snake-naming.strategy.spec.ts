@@ -1,4 +1,4 @@
-import { SnakeNamingStrategy } from "./snake-naming.strategy";
+import { SnakeNamingStrategy } from "./snake-naming.strategy.ts";
 
 describe("SnakeNamingStrategy", () => {
   const strategy = new SnakeNamingStrategy();

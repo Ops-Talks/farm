@@ -2,15 +2,15 @@ import { Injectable, Logger } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { SloService } from "./slo.service";
-import { Slo, SloMetricType, SloWindow } from "./entities/slo.entity";
+import { SloService } from "./slo.service.ts";
+import { Slo, SloMetricType, SloWindow } from "./entities/slo.entity.ts";
 import {
   SloBudgetResponseDto,
   SloBudgetStatus,
-} from "./dto/slo-budget-response.dto";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
-import { validateResponse } from "../../common/http/validate-response";
-import { PrometheusApiResponse } from "../../common/http/external-response.dto";
+} from "./dto/slo-budget-response.dto.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { validateResponse } from "../../common/http/validate-response.ts";
+import { PrometheusApiResponse } from "../../common/http/external-response.dto.ts";
 
 /**
  * Maps SLO window enum values to their duration in days.

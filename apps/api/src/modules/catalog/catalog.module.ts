@@ -1,22 +1,22 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { BullModule } from "@nestjs/bullmq";
-import { CatalogController } from "./catalog.controller";
-import { CatalogService } from "./catalog.service";
-import { Component } from "./entities/component.entity";
+import { CatalogController } from "./catalog.controller.ts";
+import { CatalogService } from "./catalog.service.ts";
+import { Component } from "./entities/component.entity.ts";
 import {
   CatalogDiscoveryProcessor,
   CATALOG_DISCOVERY_QUEUE,
-} from "./processors/catalog-discovery.processor";
+} from "./processors/catalog-discovery.processor.ts";
 import {
   ContainerImageSyncProcessor,
   CONTAINER_IMAGE_SYNC_QUEUE,
-} from "./processors/container-image-sync.processor";
-import { ContainerImageSyncScheduler } from "./processors/container-image-sync.scheduler";
-import { RegistryModule } from "../registry/registry.module";
-import { FinOpsModule } from "../finops/finops.module";
-import { PipelinesModule } from "../pipelines/pipelines.module";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+} from "./processors/container-image-sync.processor.ts";
+import { ContainerImageSyncScheduler } from "./processors/container-image-sync.scheduler.ts";
+import { RegistryModule } from "../registry/registry.module.ts";
+import { FinOpsModule } from "../finops/finops.module.ts";
+import { PipelinesModule } from "../pipelines/pipelines.module.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 const isTest = process.env.NODE_ENV === "test";
 

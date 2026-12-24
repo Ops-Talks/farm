@@ -3,7 +3,7 @@ import type { Mock } from "vitest";
 import { ArgumentsHost, HttpException, HttpStatus } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { QueryFailedError } from "typeorm";
-import { AllExceptionsFilter } from "./http-exception.filter";
+import { AllExceptionsFilter } from "./http-exception.filter.ts";
 
 interface ErrorResponseBody {
   statusCode: number;

@@ -10,7 +10,7 @@ import {
 import { ApiProperty } from "@nestjs/swagger";
 import { Exclude } from "class-transformer";
 import * as bcrypt from "bcrypt";
-import { dateTransformer } from "../../../common/transformers/date.transformer";
+import { dateTransformer } from "../../../common/transformers/date.transformer.ts";
 
 /**
  * Represents a user in the Farm system.

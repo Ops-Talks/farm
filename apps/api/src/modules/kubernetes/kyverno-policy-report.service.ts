@@ -1,6 +1,6 @@
 import { Injectable, Logger, Optional } from "@nestjs/common";
-import { KubernetesService } from "./kubernetes.service";
-import { TagPolicyService } from "../tag-policy/tag-policy.service";
+import { KubernetesService } from "./kubernetes.service.ts";
+import { TagPolicyService } from "../tag-policy/tag-policy.service.ts";
 
 /**
  * Represents a mapped Kyverno PolicyReport or ClusterPolicyReport entry.

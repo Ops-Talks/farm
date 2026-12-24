@@ -3,14 +3,14 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { BadRequestException, NotFoundException } from "@nestjs/common";
-import { ScaffoldService } from "./scaffold.service";
-import { ServiceTemplateService } from "./service-template.service";
-import { TemplateEngineService } from "./template-engine.service";
+import { ScaffoldService } from "./scaffold.service.ts";
+import { ServiceTemplateService } from "./service-template.service.ts";
+import { TemplateEngineService } from "./template-engine.service.ts";
 import {
   ScaffoldRequest,
   ScaffoldRequestStatus,
-} from "./entities/scaffold-request.entity";
-import { ServiceTemplate } from "./entities/service-template.entity";
+} from "./entities/scaffold-request.entity.ts";
+import { ServiceTemplate } from "./entities/service-template.entity.ts";
 
 describe("ScaffoldService", () => {
   let service: ScaffoldService;

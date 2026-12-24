@@ -53,9 +53,9 @@ vi.mock("@aws-sdk/client-lambda", () => ({
 }));
 
 import { Test, TestingModule } from "@nestjs/testing";
-import { AwsService } from "./aws.service";
-import { IntegrationCredentialService } from "../../integrations/integration-credential.service";
-import { IntegrationType } from "../../integrations/entities/integration-credential.entity";
+import { AwsService } from "./aws.service.ts";
+import { IntegrationCredentialService } from "../../integrations/integration-credential.service.ts";
+import { IntegrationType } from "../../integrations/entities/integration-credential.entity.ts";
 import { ResourceGroupsTaggingAPIClient } from "@aws-sdk/client-resource-groups-tagging-api";
 import { CostExplorerClient } from "@aws-sdk/client-cost-explorer";
 import { SecretsManagerClient } from "@aws-sdk/client-secrets-manager";

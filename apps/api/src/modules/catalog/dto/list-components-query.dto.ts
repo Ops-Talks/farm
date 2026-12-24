@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsEnum, IsOptional, IsUUID } from "class-validator";
-import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto";
-import { ComponentKindGroup } from "../entities/component.entity";
+import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto.ts";
+import { ComponentKindGroup } from "../entities/component.entity.ts";
 
 /**
  * Query parameters for listing components with optional filters.

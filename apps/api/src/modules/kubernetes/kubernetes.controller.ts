@@ -43,33 +43,33 @@ import {
   KedaScaledObject,
   KedaScaledJob,
   KedaScaledObjectTrigger,
-} from "./kubernetes.service";
+} from "./kubernetes.service.ts";
 import {
   KyvernoPolicyReportService,
   KyvernoPolicyReportResult,
-} from "./kyverno-policy-report.service";
+} from "./kyverno-policy-report.service.ts";
 import {
   GatekeeperService,
   GatekeeperConstraintTemplate,
   GatekeeperViolation,
-} from "./gatekeeper.service";
-import { OperatorBindingService } from "./operator-binding.service";
-import { OperatorBinding } from "./entities/operator-binding.entity";
-import { CreateOperatorBindingBodyDto } from "./dto/create-operator-binding-body.dto";
-import { DeleteOperatorBindingDto } from "./dto/delete-operator-binding.dto";
-import { FluxBindingService } from "./flux-binding.service";
-import { FluxBinding } from "./entities/flux-binding.entity";
-import { CreateFluxBindingDto } from "./dto/create-flux-binding.dto";
-import { KedaBindingService } from "./keda-binding.service";
-import { KedaBinding } from "./entities/keda-binding.entity";
-import { CreateKedaBindingDto } from "./dto/create-keda-binding.dto";
+} from "./gatekeeper.service.ts";
+import { OperatorBindingService } from "./operator-binding.service.ts";
+import { OperatorBinding } from "./entities/operator-binding.entity.ts";
+import { CreateOperatorBindingBodyDto } from "./dto/create-operator-binding-body.dto.ts";
+import { DeleteOperatorBindingDto } from "./dto/delete-operator-binding.dto.ts";
+import { FluxBindingService } from "./flux-binding.service.ts";
+import { FluxBinding } from "./entities/flux-binding.entity.ts";
+import { CreateFluxBindingDto } from "./dto/create-flux-binding.dto.ts";
+import { KedaBindingService } from "./keda-binding.service.ts";
+import { KedaBinding } from "./entities/keda-binding.entity.ts";
+import { CreateKedaBindingDto } from "./dto/create-keda-binding.dto.ts";
 import {
   ElasticStackService,
   ElasticStackResult,
-} from "./elastic-stack.service";
-import { ThanosService, ThanosResult } from "./thanos.service";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+} from "./elastic-stack.service.ts";
+import { ThanosService, ThanosResult } from "./thanos.service.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 /**
  * Controller for Kubernetes cluster discovery endpoints.

@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import { Queue } from "bullmq";
-import { NotificationListenerService } from "./notification-listener.service";
-import { NotificationJobData } from "./notification.processor";
-import { DeploymentStatus } from "../../modules/environments/entities/deployment.entity";
+import { NotificationListenerService } from "./notification-listener.service.ts";
+import { NotificationJobData } from "./notification.processor.ts";
+import { DeploymentStatus } from "../../modules/environments/entities/deployment.entity.ts";
 
 const mockQueue = {
   add: vi.fn(),

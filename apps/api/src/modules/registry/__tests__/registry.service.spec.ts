@@ -2,9 +2,9 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ServiceUnavailableException } from "@nestjs/common";
-import { RegistryService } from "../registry.service";
-import { REGISTRY_ADAPTER } from "../registry.constants";
-import { RegistryType } from "../enums/registry-type.enum";
+import { RegistryService } from "../registry.service.ts";
+import { REGISTRY_ADAPTER } from "../registry.constants.ts";
+import { RegistryType } from "../enums/registry-type.enum.ts";
 import {
   IRegistryAdapter,
   RepositoryDto,
@@ -12,7 +12,7 @@ import {
   ManifestDto,
   ScanResultDto,
   HarborReplicationPolicy,
-} from "../interfaces/registry-adapter.interface";
+} from "../interfaces/registry-adapter.interface.ts";
 
 const mockRepositories: RepositoryDto[] = [
   { name: "my-app", uri: "123.dkr.ecr.us-east-1.amazonaws.com/my-app" },

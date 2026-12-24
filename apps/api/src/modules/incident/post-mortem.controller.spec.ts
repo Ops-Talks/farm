@@ -2,12 +2,12 @@ import { vi } from "vitest";
 // Import incident-update.entity before incident.entity so the circular
 // reference between the two files resolves the IncidentStatus enum before
 // the decorator in incident-update.entity.ts evaluates it.
-import "./entities/incident-update.entity";
+import "./entities/incident-update.entity.ts";
 
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
-import { PostMortemController } from "./post-mortem.controller";
-import { PostMortemService } from "./post-mortem.service";
+import { PostMortemController } from "./post-mortem.controller.ts";
+import { PostMortemService } from "./post-mortem.service.ts";
 
 describe("PostMortemController", () => {
   let controller: PostMortemController;

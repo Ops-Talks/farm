@@ -4,7 +4,7 @@ import {
   PluginMenuItem,
   PluginRouteContribution,
   PluginManifest,
-} from "./interfaces/plugin.interface";
+} from "./interfaces/plugin.interface.ts";
 import * as fs from "fs";
 import * as path from "path";
 

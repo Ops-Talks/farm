@@ -2,10 +2,10 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
-import { AzureDevOpsService } from "./azure-devops.service";
-import { IntegrationCredentialService } from "./integration-credential.service";
-import { IntegrationType } from "./entities/integration-credential.entity";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { AzureDevOpsService } from "./azure-devops.service.ts";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { IntegrationType } from "./entities/integration-credential.entity.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { HttpService } from "@nestjs/axios";
 import { of } from "rxjs";
 

@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { CircleCIController } from "./circleci.controller";
-import { CircleCIService } from "./circleci.service";
+import { CircleCIController } from "./circleci.controller.ts";
+import { CircleCIService } from "./circleci.service.ts";
 
 describe("CircleCIController", () => {
   let controller: CircleCIController;

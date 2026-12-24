@@ -5,12 +5,12 @@ import { spawnSync } from "child_process";
 import { mkdtempSync, readFileSync, rmSync, existsSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { IacModule } from "./entities/iac-module.entity";
+import { IacModule } from "./entities/iac-module.entity.ts";
 import {
   IacModuleVersion,
   IacModuleVariable,
   IacModuleOutput,
-} from "./entities/iac-module-version.entity";
+} from "./entities/iac-module-version.entity.ts";
 
 // ---------------------------------------------------------------------------
 // HCL parser (regex-based, covers common variable and output patterns)

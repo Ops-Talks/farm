@@ -3,11 +3,11 @@ import type { Mock } from "vitest";
 /* eslint-disable @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
-import { SloCalculatorService } from "./slo-calculator.service";
-import { SloService } from "./slo.service";
-import { Slo, SloMetricType, SloWindow } from "./entities/slo.entity";
-import { SloBudgetStatus } from "./dto/slo-budget-response.dto";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { SloCalculatorService } from "./slo-calculator.service.ts";
+import { SloService } from "./slo.service.ts";
+import { Slo, SloMetricType, SloWindow } from "./entities/slo.entity.ts";
+import { SloBudgetStatus } from "./dto/slo-budget-response.dto.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { HttpService } from "@nestjs/axios";
 import { of } from "rxjs";
 

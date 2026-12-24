@@ -1,18 +1,18 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { SloController } from "./slo.controller";
-import { SloService } from "./slo.service";
-import { SloCalculatorService } from "./slo-calculator.service";
-import { Slo, SloMetricType, SloWindow } from "./entities/slo.entity";
-import { CreateSloDto } from "./dto/create-slo.dto";
-import { UpdateSloDto } from "./dto/update-slo.dto";
+import { SloController } from "./slo.controller.ts";
+import { SloService } from "./slo.service.ts";
+import { SloCalculatorService } from "./slo-calculator.service.ts";
+import { Slo, SloMetricType, SloWindow } from "./entities/slo.entity.ts";
+import { CreateSloDto } from "./dto/create-slo.dto.ts";
+import { UpdateSloDto } from "./dto/update-slo.dto.ts";
 import {
   SloBudgetResponseDto,
   SloBudgetStatus,
-} from "./dto/slo-budget-response.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
+} from "./dto/slo-budget-response.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 
 const mockSloService = {
   create: vi.fn(),

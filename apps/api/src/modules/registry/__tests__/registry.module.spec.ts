@@ -1,12 +1,12 @@
 import { vi } from "vitest";
 import { ConfigService } from "@nestjs/config";
-import { registryAdapterFactory } from "../registry.module";
-import { EcrAdapter } from "../adapters/ecr.adapter";
-import { GcrAdapter } from "../adapters/gcr.adapter";
-import { DockerHubAdapter } from "../adapters/docker-hub.adapter";
-import { HarborAdapter } from "../adapters/harbor.adapter";
-import { RegistryType } from "../enums/registry-type.enum";
-import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service";
+import { registryAdapterFactory } from "../registry.module.ts";
+import { EcrAdapter } from "../adapters/ecr.adapter.ts";
+import { GcrAdapter } from "../adapters/gcr.adapter.ts";
+import { DockerHubAdapter } from "../adapters/docker-hub.adapter.ts";
+import { HarborAdapter } from "../adapters/harbor.adapter.ts";
+import { RegistryType } from "../enums/registry-type.enum.ts";
+import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service.ts";
 
 vi.mock("@aws-sdk/client-ecr", () => ({
   ECRClient: vi.fn().mockImplementation(function () {

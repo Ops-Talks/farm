@@ -1,14 +1,14 @@
 import { DynamicModule, Module, Global, Provider, Type } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { PluginManagerService } from "./plugin-manager.service";
-import { FarmPlugin, PluginMetadata } from "./interfaces/plugin.interface";
-import { PluginManagerController } from "./plugin-manager.controller";
-import { PluginInstance } from "./entities/plugin-instance.entity";
-import { PluginRegistryEntry } from "./entities/plugin-registry-entry.entity";
-import { PluginValidatorService } from "./services/plugin-validator.service";
-import { PluginInstanceService } from "./services/plugin-instance.service";
-import { PluginRegistryService } from "./services/plugin-registry.service";
+import { PluginManagerService } from "./plugin-manager.service.ts";
+import { FarmPlugin, PluginMetadata } from "./interfaces/plugin.interface.ts";
+import { PluginManagerController } from "./plugin-manager.controller.ts";
+import { PluginInstance } from "./entities/plugin-instance.entity.ts";
+import { PluginRegistryEntry } from "./entities/plugin-registry-entry.entity.ts";
+import { PluginValidatorService } from "./services/plugin-validator.service.ts";
+import { PluginInstanceService } from "./services/plugin-instance.service.ts";
+import { PluginRegistryService } from "./services/plugin-registry.service.ts";
 
 type ModuleWithPluginMetadata = Type<unknown> & {
   PLUGIN_METADATA?: PluginMetadata;

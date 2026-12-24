@@ -10,10 +10,10 @@ import {
   IacModule,
   IacEngine,
   IacProvider,
-} from "./entities/iac-module.entity";
-import { IacModuleVersion } from "./entities/iac-module-version.entity";
-import { CreateIacModuleDto } from "./dto/create-iac-module.dto";
-import { UpdateIacModuleDto } from "./dto/update-iac-module.dto";
+} from "./entities/iac-module.entity.ts";
+import { IacModuleVersion } from "./entities/iac-module-version.entity.ts";
+import { CreateIacModuleDto } from "./dto/create-iac-module.dto.ts";
+import { UpdateIacModuleDto } from "./dto/update-iac-module.dto.ts";
 
 export interface IacModuleListQuery {
   search?: string;

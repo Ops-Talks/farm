@@ -1,11 +1,14 @@
-import { IacModule } from "./iac.module";
-import { IngestRunDto, ResourceChangesDto } from "./dto/ingest-run.dto";
-import { ImportStacksDto, ImportStackItemDto } from "./dto/import-stacks.dto";
+import { IacModule } from "./iac.module.ts";
+import { IngestRunDto, ResourceChangesDto } from "./dto/ingest-run.dto.ts";
+import {
+  ImportStacksDto,
+  ImportStackItemDto,
+} from "./dto/import-stacks.dto.ts";
 import {
   IngestModuleDriftDto,
   ModuleDriftItemDto,
-} from "./dto/ingest-module-drift.dto";
-import { DashboardDto, StackSummaryDto } from "./dto/dashboard.dto";
+} from "./dto/ingest-module-drift.dto.ts";
+import { DashboardDto, StackSummaryDto } from "./dto/dashboard.dto.ts";
 
 /**
  * Minimal compilation tests for IacModule and associated DTOs.

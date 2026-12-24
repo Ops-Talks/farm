@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { loggerConfigFactory } from "./logger.config";
+import { loggerConfigFactory } from "./logger.config.ts";
 import * as otelApi from "@opentelemetry/api";
 
 describe("LoggerConfig", () => {

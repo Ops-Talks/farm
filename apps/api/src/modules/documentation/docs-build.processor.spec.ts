@@ -1,14 +1,17 @@
 import { vi } from "vitest";
 import type { Mock, Mocked } from "vitest";
-import { MkDocsBuilder } from "./builders/mkdocs.builder";
-import { DocBuilder } from "./builders/doc-builder.interface";
+import { MkDocsBuilder } from "./builders/mkdocs.builder.ts";
+import { DocBuilder } from "./builders/doc-builder.interface.ts";
 import { Test, TestingModule } from "@nestjs/testing";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 import { Job } from "bullmq";
-import { DocsBuildProcessor, DocsBuildJobData } from "./docs-build.processor";
-import { DocumentationBuildService } from "./documentation-build.service";
-import { DocBuilderFactory } from "./builders/doc-builder.factory";
-import { DocumentationBuild } from "./entities/documentation-build.entity";
+import {
+  DocsBuildProcessor,
+  DocsBuildJobData,
+} from "./docs-build.processor.ts";
+import { DocumentationBuildService } from "./documentation-build.service.ts";
+import { DocBuilderFactory } from "./builders/doc-builder.factory.ts";
+import { DocumentationBuild } from "./entities/documentation-build.entity.ts";
 
 const makeBuild = (
   overrides: Partial<DocumentationBuild> = {},

@@ -13,12 +13,12 @@ import {
   ApiBearerAuth,
   ApiQuery,
 } from "@nestjs/swagger";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import { HelmService } from "./helm.service";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
-import { HelmRelease } from "./helm-release.interface";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { HelmService } from "./helm.service.ts";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
+import { HelmRelease } from "./helm-release.interface.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 /**
  * Controller for Helm release discovery and synchronization endpoints.

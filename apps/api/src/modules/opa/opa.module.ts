@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { OpaResult } from "./entities/opa-result.entity";
-import { OpaService } from "./opa.service";
-import { OpaController } from "./opa.controller";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { OpaResult } from "./entities/opa-result.entity.ts";
+import { OpaService } from "./opa.service.ts";
+import { OpaController } from "./opa.controller.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Feature module for Open Policy Agent (OPA) integration.

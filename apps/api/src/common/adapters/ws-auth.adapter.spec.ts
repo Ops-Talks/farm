@@ -3,7 +3,7 @@ import type { Mock } from "vitest";
 import { INestApplicationContext } from "@nestjs/common";
 import { IoAdapter } from "@nestjs/platform-socket.io";
 import { JwtService } from "@nestjs/jwt";
-import { WsAuthAdapter } from "./ws-auth.adapter";
+import { WsAuthAdapter } from "./ws-auth.adapter.ts";
 
 const mockServer = { use: vi.fn() };
 

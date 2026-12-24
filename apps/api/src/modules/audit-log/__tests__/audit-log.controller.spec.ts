@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { AuditLogController } from "../audit-log.controller";
-import { AuditLogService } from "../audit-log.service";
-import { AuditLog } from "../entities/audit-log.entity";
-import type { RequestWithOrg } from "../../../common/interfaces/request-with-org.interface";
+import { AuditLogController } from "../audit-log.controller.ts";
+import { AuditLogService } from "../audit-log.service.ts";
+import { AuditLog } from "../entities/audit-log.entity.ts";
+import type { RequestWithOrg } from "../../../common/interfaces/request-with-org.interface.ts";
 
 describe("AuditLogController", () => {
   let controller: AuditLogController;

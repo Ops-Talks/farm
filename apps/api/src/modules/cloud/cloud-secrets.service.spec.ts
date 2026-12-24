@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { CloudSecretsService } from "./cloud-secrets.service";
-import { AwsService } from "./aws/aws.service";
-import { GcpService } from "./gcp/gcp.service";
-import { AzureService } from "./azure/azure.service";
+import { CloudSecretsService } from "./cloud-secrets.service.ts";
+import { AwsService } from "./aws/aws.service.ts";
+import { GcpService } from "./gcp/gcp.service.ts";
+import { AzureService } from "./azure/azure.service.ts";
 
 const ORG_ID = "org-uuid-secrets";
 

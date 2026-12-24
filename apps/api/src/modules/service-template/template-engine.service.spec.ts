@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { BadRequestException } from "@nestjs/common";
-import { TemplateEngineService } from "./template-engine.service";
+import { TemplateEngineService } from "./template-engine.service.ts";
 
 describe("TemplateEngineService", () => {
   let service: TemplateEngineService;

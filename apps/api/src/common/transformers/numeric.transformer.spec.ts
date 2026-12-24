@@ -1,4 +1,4 @@
-import { numericTransformer } from "./numeric.transformer";
+import { numericTransformer } from "./numeric.transformer.ts";
 
 describe("numericTransformer", () => {
   describe("to()", () => {

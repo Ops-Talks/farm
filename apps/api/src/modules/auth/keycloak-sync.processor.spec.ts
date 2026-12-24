@@ -2,12 +2,12 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Job } from "bullmq";
-import { KeycloakSyncProcessor } from "./keycloak-sync.processor";
+import { KeycloakSyncProcessor } from "./keycloak-sync.processor.ts";
 import {
   KeycloakSyncService,
   KeycloakSyncJobData,
   KeycloakSyncResult,
-} from "./keycloak-sync.service";
+} from "./keycloak-sync.service.ts";
 
 // ---------------------------------------------------------------------------
 // Helpers

@@ -1,5 +1,5 @@
 import { getMetadataArgsStorage } from "typeorm";
-import { ServiceTemplate } from "./service-template.entity";
+import { ServiceTemplate } from "./service-template.entity.ts";
 
 describe("ServiceTemplate entity", () => {
   it("should create an instance", () => {

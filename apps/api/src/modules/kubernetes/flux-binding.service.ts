@@ -6,8 +6,8 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { FluxBinding } from "./entities/flux-binding.entity";
-import { CreateFluxBindingDto } from "./dto/create-flux-binding.dto";
+import { FluxBinding } from "./entities/flux-binding.entity.ts";
+import { CreateFluxBindingDto } from "./dto/create-flux-binding.dto.ts";
 
 /**
  * Service for managing Flux-resource-to-component bindings.

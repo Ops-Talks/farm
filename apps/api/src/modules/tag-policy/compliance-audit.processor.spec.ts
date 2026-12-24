@@ -2,14 +2,14 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Job } from "bullmq";
-import { ComplianceAuditProcessor } from "./compliance-audit.processor";
-import { TagPolicyService } from "./tag-policy.service";
-import { CloudResourceService } from "../cloud/cloud-resource.service";
-import { EventsGateway } from "../../common/events/events.gateway";
-import { FarmEvent } from "../../common/events/events.interfaces";
-import { TagPolicy } from "./entities/tag-policy.entity";
-import { CloudResource } from "../cloud/interfaces/cloud-resource.interface";
-import { ComplianceAuditJobData } from "./compliance-audit.service";
+import { ComplianceAuditProcessor } from "./compliance-audit.processor.ts";
+import { TagPolicyService } from "./tag-policy.service.ts";
+import { CloudResourceService } from "../cloud/cloud-resource.service.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
+import { FarmEvent } from "../../common/events/events.interfaces.ts";
+import { TagPolicy } from "./entities/tag-policy.entity.ts";
+import { CloudResource } from "../cloud/interfaces/cloud-resource.interface.ts";
+import { ComplianceAuditJobData } from "./compliance-audit.service.ts";
 
 // ---------------------------------------------------------------------------
 // Helpers

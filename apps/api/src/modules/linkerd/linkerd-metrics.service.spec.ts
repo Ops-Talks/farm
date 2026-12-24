@@ -3,9 +3,9 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { of, throwError } from "rxjs";
-import { LinkerdMetricsService } from "./linkerd-metrics.service";
+import { LinkerdMetricsService } from "./linkerd-metrics.service.ts";
 import type { AxiosResponse } from "axios";
-import type { PrometheusApiResponse } from "./interfaces/linkerd.interfaces";
+import type { PrometheusApiResponse } from "./interfaces/linkerd.interfaces.ts";
 
 // ---------------------------------------------------------------------------
 // Helpers

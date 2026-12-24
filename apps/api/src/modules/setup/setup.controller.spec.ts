@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { SetupController } from "./setup.controller";
-import { SetupService, SetupChecklistItem } from "./setup.service";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+import { SetupController } from "./setup.controller.ts";
+import { SetupService, SetupChecklistItem } from "./setup.service.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 describe("SetupController", () => {
   let controller: SetupController;

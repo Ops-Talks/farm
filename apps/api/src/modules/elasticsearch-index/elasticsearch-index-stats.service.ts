@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 
 /** Allowed health states reported by Elasticsearch's _cat/indices API. */
 export type IndexHealth = "green" | "yellow" | "red" | "unknown";

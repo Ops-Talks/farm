@@ -3,14 +3,14 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { getQueueToken } from "@nestjs/bullmq";
 import { NotFoundException } from "@nestjs/common";
-import { CatalogController } from "./catalog.controller";
-import { CatalogService } from "./catalog.service";
-import { FinOpsService } from "../finops/finops.service";
-import { CreateComponentDto } from "./dto/create-component.dto";
-import { UpdateComponentDto } from "./dto/update-component.dto";
-import { ComponentKind } from "./entities/component.entity";
-import { PaginatedResponseDto } from "../../common/dto";
-import { CATALOG_DISCOVERY_QUEUE } from "./processors/catalog-discovery.processor";
+import { CatalogController } from "./catalog.controller.ts";
+import { CatalogService } from "./catalog.service.ts";
+import { FinOpsService } from "../finops/finops.service.ts";
+import { CreateComponentDto } from "./dto/create-component.dto.ts";
+import { UpdateComponentDto } from "./dto/update-component.dto.ts";
+import { ComponentKind } from "./entities/component.entity.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { CATALOG_DISCOVERY_QUEUE } from "./processors/catalog-discovery.processor.ts";
 
 const mockCatalogService = {
   create: vi.fn(),
@@ -346,9 +346,9 @@ describe("CatalogController — getCostEstimate with FinOpsService", () => {
 // CatalogController — findComponentPipelines
 // ---------------------------------------------------------------------------
 
-import { PipelinesService } from "../pipelines/pipelines.service";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
+import { PipelinesService } from "../pipelines/pipelines.service.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 
 describe("CatalogController — findComponentPipelines", () => {
   const mockCatalogSvc = {

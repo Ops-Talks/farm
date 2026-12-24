@@ -3,10 +3,10 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ExecutionContext } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { IstioController } from "./istio.controller";
-import { IstioService } from "./istio.service";
-import { IstioMetricsService } from "./istio-metrics.service";
-import { RolesGuard } from "../../common/guards/roles.guard";
+import { IstioController } from "./istio.controller.ts";
+import { IstioService } from "./istio.service.ts";
+import { IstioMetricsService } from "./istio-metrics.service.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures

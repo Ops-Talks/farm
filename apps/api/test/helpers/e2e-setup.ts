@@ -6,10 +6,10 @@ import {
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { Test, TestingModule } from "@nestjs/testing";
-import { AppModule } from "../../src/app.module";
-import { User } from "../../src/modules/auth/entities/user.entity";
-import { Organization } from "../../src/modules/organization/entities/organization.entity";
-import { UserOrganization } from "../../src/modules/organization/entities/user-organization.entity";
+import { AppModule } from "../../src/app.module.ts";
+import { User } from "../../src/modules/auth/entities/user.entity.ts";
+import { Organization } from "../../src/modules/organization/entities/organization.entity.ts";
+import { UserOrganization } from "../../src/modules/organization/entities/user-organization.entity.ts";
 import { OrgRole } from "@farm/types";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Repository } from "typeorm";

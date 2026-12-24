@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { QueuesController } from "./queues.controller";
-import { QueuesService } from "./queues.service";
+import { QueuesController } from "./queues.controller.ts";
+import { QueuesService } from "./queues.service.ts";
 
 describe("QueuesController", () => {
   let controller: QueuesController;

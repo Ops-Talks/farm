@@ -3,15 +3,15 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
-import { EnvironmentRequestService } from "./environment-request.service";
+import { EnvironmentRequestService } from "./environment-request.service.ts";
 import {
   EnvironmentRequest,
   EnvironmentRequestStatus,
   EnvironmentType,
   EnvironmentTier,
-} from "./entities/environment-request.entity";
-import { CreateEnvironmentRequestDto } from "./dto/create-environment-request.dto";
-import { ListEnvironmentRequestsQueryDto } from "./dto/list-environment-requests-query.dto";
+} from "./entities/environment-request.entity.ts";
+import { CreateEnvironmentRequestDto } from "./dto/create-environment-request.dto.ts";
+import { ListEnvironmentRequestsQueryDto } from "./dto/list-environment-requests-query.dto.ts";
 
 describe("EnvironmentRequestService", () => {
   let service: EnvironmentRequestService;

@@ -2,12 +2,12 @@ import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { ConfigService } from "@nestjs/config";
-import { FeaturesService } from "./features.service";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
-import { RegistryService } from "../registry/registry.service";
-import { IstioService } from "../istio/istio.service";
-import { LinkerdService } from "../linkerd/linkerd.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { FeaturesService } from "./features.service.ts";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
+import { RegistryService } from "../registry/registry.service.ts";
+import { IstioService } from "../istio/istio.service.ts";
+import { LinkerdService } from "../linkerd/linkerd.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { of, throwError } from "rxjs";
 
 const mockHttpService = {

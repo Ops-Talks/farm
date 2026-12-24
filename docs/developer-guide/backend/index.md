@@ -109,7 +109,7 @@ Key patterns:
 - **Idempotency**: Seeds use `findOrCreate` patterns to avoid duplicate inserts on retries
 - **Bypass flag**: `SEED_FORCE=true` bypasses the seed-runner environment guard (allows seeding when `NODE_ENV` is not in the allowed list, e.g. in a controlled Kubernetes Job)
 - **Node environment**: Seeds set `NODE_ENV=production` when running in K8s
-- **Exclusivity**: Seeds never run during application startup (seed-runner has `require.main === module` guard)
+- **Exclusivity**: Seeds never run during application startup (seed-runner has an ESM entrypoint guard (`import.meta.url` vs `process.argv[1]`))
 
 See `src/database/seeds/seed-runner.ts` for implementation details and test coverage.
 

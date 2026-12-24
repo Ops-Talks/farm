@@ -2,13 +2,13 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getDataSourceToken } from "@nestjs/typeorm";
-import { SearchSubscriber } from "./search.subscriber";
-import { SearchIndexService } from "./search-index.service";
-import { Component } from "../catalog/entities/component.entity";
-import { Team } from "../teams/entities/team.entity";
-import { Documentation } from "../documentation/entities/documentation.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { Pipeline } from "../pipelines/entities/pipeline.entity";
+import { SearchSubscriber } from "./search.subscriber.ts";
+import { SearchIndexService } from "./search-index.service.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { Documentation } from "../documentation/entities/documentation.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { Pipeline } from "../pipelines/entities/pipeline.entity.ts";
 
 /**
  * Unit tests for SearchSubscriber.

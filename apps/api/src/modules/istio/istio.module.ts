@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
-import { KubernetesModule } from "../kubernetes/kubernetes.module";
-import { IstioController } from "./istio.controller";
-import { IstioService } from "./istio.service";
-import { IstioMetricsService } from "./istio-metrics.service";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { KubernetesModule } from "../kubernetes/kubernetes.module.ts";
+import { IstioController } from "./istio.controller.ts";
+import { IstioService } from "./istio.service.ts";
+import { IstioMetricsService } from "./istio-metrics.service.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Feature module for Istio service mesh integration.

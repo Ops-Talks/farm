@@ -62,9 +62,9 @@ import {
   KubernetesService,
   CrdResource,
   ArgoRolloutStatus,
-} from "./kubernetes.service";
-import { CatalogService } from "../catalog/catalog.service";
-import { EventsGateway } from "../../common/events/events.gateway";
+} from "./kubernetes.service.ts";
+import { CatalogService } from "../catalog/catalog.service.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 
 // ---------------------------------------------------------------------------
 // Helper fixtures

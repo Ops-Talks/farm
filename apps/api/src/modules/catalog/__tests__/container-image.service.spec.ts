@@ -4,14 +4,14 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
 import { SelectQueryBuilder } from "typeorm";
-import { CatalogService } from "../catalog.service";
+import { CatalogService } from "../catalog.service.ts";
 import {
   Component,
   ComponentKind,
   ComponentLifecycle,
-} from "../entities/component.entity";
-import { SetContainerImageDto } from "../dto/set-container-image.dto";
-import { RegistryService } from "../../registry/registry.service";
+} from "../entities/component.entity.ts";
+import { SetContainerImageDto } from "../dto/set-container-image.dto.ts";
+import { RegistryService } from "../../registry/registry.service.ts";
 
 describe("CatalogService — container image methods", () => {
   let service: CatalogService;

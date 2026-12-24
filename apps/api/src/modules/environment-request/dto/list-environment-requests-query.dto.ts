@@ -1,10 +1,10 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsUUID, IsEnum } from "class-validator";
-import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto";
+import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto.ts";
 import {
   EnvironmentRequestStatus,
   EnvironmentType,
-} from "../entities/environment-request.entity";
+} from "../entities/environment-request.entity.ts";
 
 /**
  * Query parameters for listing environment requests with optional filters.

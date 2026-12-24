@@ -3,7 +3,7 @@ import type { Mock } from "vitest";
 import { createHmac } from "node:crypto";
 import { Test, TestingModule } from "@nestjs/testing";
 import { UnauthorizedException } from "@nestjs/common";
-import { WebhookReceiverController } from "./webhook-receiver.controller";
+import { WebhookReceiverController } from "./webhook-receiver.controller.ts";
 import { EventEmitter2 } from "@nestjs/event-emitter";
 
 describe("WebhookReceiverController", () => {

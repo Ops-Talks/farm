@@ -30,9 +30,9 @@ import {
   DocumentationService,
   sanitizeHtml,
   sanitizeInput,
-} from "./documentation.service";
-import { Documentation } from "./entities/documentation.entity";
-import { CreateDocumentationDto } from "./dto/create-documentation.dto";
+} from "./documentation.service.ts";
+import { Documentation } from "./entities/documentation.entity.ts";
+import { CreateDocumentationDto } from "./dto/create-documentation.dto.ts";
 
 describe("DocumentationService", () => {
   let service: DocumentationService;

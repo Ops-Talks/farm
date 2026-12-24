@@ -1,2 +1,2 @@
-export { PaginatedResponseDto } from "./paginated-response.dto";
-export { PaginationQueryDto } from "./pagination-query.dto";
+export { PaginatedResponseDto } from "./paginated-response.dto.ts";
+export { PaginationQueryDto } from "./pagination-query.dto.ts";

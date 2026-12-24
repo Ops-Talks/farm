@@ -3,10 +3,10 @@ import { Global, Module } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigModule } from "@nestjs/config";
-import { OpaModule } from "./opa.module";
-import { OpaResult } from "./entities/opa-result.entity";
-import { OpaService } from "./opa.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { OpaModule } from "./opa.module.ts";
+import { OpaResult } from "./entities/opa-result.entity.ts";
+import { OpaService } from "./opa.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 
 /**
  * Minimal mock of CircuitBreakerModule.

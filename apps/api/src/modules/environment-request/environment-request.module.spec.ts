@@ -1,4 +1,4 @@
-import { EnvironmentRequestModule } from "./environment-request.module";
+import { EnvironmentRequestModule } from "./environment-request.module.ts";
 
 describe("EnvironmentRequestModule", () => {
   it("is defined as a NestJS module", () => {

@@ -3,8 +3,8 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { ConfigService } from "@nestjs/config";
-import { OpenCostService } from "./open-cost.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { OpenCostService } from "./open-cost.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { of } from "rxjs";
 
 describe("OpenCostService", () => {

@@ -4,7 +4,7 @@ vi.mock("bcrypt", () => ({
   hash: vi.fn(),
 }));
 import * as bcrypt from "bcrypt";
-import { User } from "./user.entity";
+import { User } from "./user.entity.ts";
 
 /**
  * Unit tests for the User entity's hashPassword lifecycle hook.

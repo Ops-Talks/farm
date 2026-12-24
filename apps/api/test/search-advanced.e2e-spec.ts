@@ -1,10 +1,10 @@
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { App } from "supertest/types";
-import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup";
+import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup.ts";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { User } from "../src/modules/auth/entities/user.entity";
+import { User } from "../src/modules/auth/entities/user.entity.ts";
 
 /**
  * E2E tests for the Advanced Search endpoints (FARM-S316 / FARM-S317).

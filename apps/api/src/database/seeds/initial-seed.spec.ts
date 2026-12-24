@@ -16,39 +16,39 @@ import {
   seedTagPolicy,
   seedTeams,
   seedComponents,
-} from "./initial-seed";
+} from "./initial-seed.ts";
 import {
   Deployment,
   DeploymentStatus,
-} from "../../modules/environments/entities/deployment.entity";
+} from "../../modules/environments/entities/deployment.entity.ts";
 import {
   Slo,
   SloMetricType,
   SloWindow,
-} from "../../modules/slo/entities/slo.entity";
+} from "../../modules/slo/entities/slo.entity.ts";
 import {
   AlertingRule,
   AlertingSeverity,
-} from "../../modules/alerting/entities/alerting-rule.entity";
-import { ServiceTemplate } from "../../modules/service-template/entities/service-template.entity";
-import { Documentation } from "../../modules/documentation/entities/documentation.entity";
-import { Component } from "../../modules/catalog/entities/component.entity";
-import { Environment } from "../../modules/environments/entities/environment.entity";
-import { Organization } from "../../modules/organization/entities/organization.entity";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
+} from "../../modules/alerting/entities/alerting-rule.entity.ts";
+import { ServiceTemplate } from "../../modules/service-template/entities/service-template.entity.ts";
+import { Documentation } from "../../modules/documentation/entities/documentation.entity.ts";
+import { Component } from "../../modules/catalog/entities/component.entity.ts";
+import { Environment } from "../../modules/environments/entities/environment.entity.ts";
+import { Organization } from "../../modules/organization/entities/organization.entity.ts";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 import {
   Dashboard,
   DashboardVisibility,
-} from "../../modules/dashboard/entities/dashboard.entity";
-import { DashboardWidget } from "../../modules/dashboard/entities/dashboard-widget.entity";
-import { Pipeline } from "../../modules/pipelines/entities/pipeline.entity";
+} from "../../modules/dashboard/entities/dashboard.entity.ts";
+import { DashboardWidget } from "../../modules/dashboard/entities/dashboard-widget.entity.ts";
+import { Pipeline } from "../../modules/pipelines/entities/pipeline.entity.ts";
 import {
   Incident,
   IncidentSeverity,
   IncidentStatus,
-} from "../../modules/incident/entities/incident.entity";
-import { TagPolicy } from "../../modules/tag-policy/entities/tag-policy.entity";
-import { User } from "../../modules/auth/entities/user.entity";
+} from "../../modules/incident/entities/incident.entity.ts";
+import { TagPolicy } from "../../modules/tag-policy/entities/tag-policy.entity.ts";
+import { User } from "../../modules/auth/entities/user.entity.ts";
 // FARM-S355 / FARM-S356 -- additional imports for TEST_USERS matrix tests.
 // These imports are appended (existing imports above are untouched).
 import {
@@ -56,8 +56,8 @@ import {
   seedUsers as seedUsersFn,
   seedOrganizations as seedOrganizationsFn,
   runInitialSeed,
-} from "./initial-seed";
-import { Team } from "../../modules/teams/entities/team.entity";
+} from "./initial-seed.ts";
+import { Team } from "../../modules/teams/entities/team.entity.ts";
 import * as bcryptLib from "bcrypt";
 import { OrgRole } from "@farm/types";
 
@@ -759,7 +759,7 @@ describe("seedTeams", () => {
       id: "team-id",
       name: "platform-team",
       organizationId: "org-id",
-    } as unknown as import("../../modules/teams/entities/team.entity").Team;
+    } as unknown as import("../../modules/teams/entities/team.entity.ts").Team;
     const repo = buildMockRepo(existingTeam);
     const dataSource = buildMockDataSource(repo);
 
@@ -776,7 +776,7 @@ describe("seedTeams", () => {
       id: "team-id",
       name: "platform-team",
       organizationId: null,
-    } as unknown as import("../../modules/teams/entities/team.entity").Team;
+    } as unknown as import("../../modules/teams/entities/team.entity.ts").Team;
     const repo = buildMockRepo(existingTeam);
     const dataSource = buildMockDataSource(repo);
 
@@ -791,7 +791,7 @@ describe("seedTeams", () => {
 
   it("creates team when it does not exist", async () => {
     const repo =
-      buildMockRepo<import("../../modules/teams/entities/team.entity").Team>(
+      buildMockRepo<import("../../modules/teams/entities/team.entity.ts").Team>(
         null,
       );
     const dataSource = buildMockDataSource(repo);
@@ -815,11 +815,11 @@ describe("seedComponents", () => {
     "platform-team": {
       id: "platform-id",
       name: "platform-team",
-    } as unknown as import("../../modules/catalog/entities/component.entity").Component,
+    } as unknown as import("../../modules/catalog/entities/component.entity.ts").Component,
     "backend-team": {
       id: "backend-id",
       name: "backend-team",
-    } as unknown as import("../../modules/catalog/entities/component.entity").Component,
+    } as unknown as import("../../modules/catalog/entities/component.entity.ts").Component,
   };
 
   it("skips update and logs 'already exists' when component exists and has an organizationId", async () => {
@@ -827,7 +827,7 @@ describe("seedComponents", () => {
       id: "comp-id",
       name: "user-service",
       organizationId: "org-id",
-    } as unknown as import("../../modules/catalog/entities/component.entity").Component;
+    } as unknown as import("../../modules/catalog/entities/component.entity.ts").Component;
     const repo = buildMockRepo(existingComponent);
     const dataSource = buildMockDataSource(repo);
 
@@ -843,7 +843,7 @@ describe("seedComponents", () => {
       id: "comp-id",
       name: "user-service",
       organizationId: null,
-    } as unknown as import("../../modules/catalog/entities/component.entity").Component;
+    } as unknown as import("../../modules/catalog/entities/component.entity.ts").Component;
     const repo = buildMockRepo(existingComponent);
     const dataSource = buildMockDataSource(repo);
 
@@ -859,7 +859,7 @@ describe("seedComponents", () => {
   it("creates component when it does not exist", async () => {
     const repo =
       buildMockRepo<
-        import("../../modules/catalog/entities/component.entity").Component
+        import("../../modules/catalog/entities/component.entity.ts").Component
       >(null);
     const dataSource = buildMockDataSource(repo);
 

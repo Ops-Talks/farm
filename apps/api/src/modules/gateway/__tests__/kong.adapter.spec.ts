@@ -3,9 +3,9 @@ import type { Mock } from "vitest";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
 import { of, throwError } from "rxjs";
-import { KongAdapter } from "../adapters/kong.adapter";
-import { GatewayType } from "../enums/gateway-type.enum";
-import { HealthStatus } from "../enums/health-status.enum";
+import { KongAdapter } from "../adapters/kong.adapter.ts";
+import { GatewayType } from "../enums/gateway-type.enum.ts";
+import { HealthStatus } from "../enums/health-status.enum.ts";
 
 function mockHttpService(): HttpService {
   return {

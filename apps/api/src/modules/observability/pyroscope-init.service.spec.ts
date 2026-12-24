@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { createRequire } from "node:module";
 import { ConfigService } from "@nestjs/config";
-import { PyroscopeInitService } from "./pyroscope-init.service";
+import { PyroscopeInitService } from "./pyroscope-init.service.ts";
 
 const nodeRequire = createRequire(import.meta.url);
 const Pyroscope = nodeRequire("@pyroscope/nodejs") as {

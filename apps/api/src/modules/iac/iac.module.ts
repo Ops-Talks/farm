@@ -1,19 +1,19 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { IacService } from "./iac.service";
-import { IacController } from "./iac.controller";
-import { IacResourceService } from "./iac-resource.service";
-import { IacModuleService } from "./iac-module.service";
-import { IacModuleSyncService } from "./iac-module-sync.service";
-import { IacModuleController } from "./iac-module.controller";
-import { IacStack } from "./entities/iac-stack.entity";
-import { IacRun } from "./entities/iac-run.entity";
-import { IacModuleDrift } from "./entities/iac-module-drift.entity";
-import { IacModule as IacModuleEntity } from "./entities/iac-module.entity";
-import { IacModuleVersion } from "./entities/iac-module-version.entity";
-import { IacResource } from "./entities/iac-resource.entity";
-import { IacResourceDependency } from "./entities/iac-resource-dependency.entity";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { IacService } from "./iac.service.ts";
+import { IacController } from "./iac.controller.ts";
+import { IacResourceService } from "./iac-resource.service.ts";
+import { IacModuleService } from "./iac-module.service.ts";
+import { IacModuleSyncService } from "./iac-module-sync.service.ts";
+import { IacModuleController } from "./iac-module.controller.ts";
+import { IacStack } from "./entities/iac-stack.entity.ts";
+import { IacRun } from "./entities/iac-run.entity.ts";
+import { IacModuleDrift } from "./entities/iac-module-drift.entity.ts";
+import { IacModule as IacModuleEntity } from "./entities/iac-module.entity.ts";
+import { IacModuleVersion } from "./entities/iac-module-version.entity.ts";
+import { IacResource } from "./entities/iac-resource.entity.ts";
+import { IacResourceDependency } from "./entities/iac-resource-dependency.entity.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Feature module for IaC visibility:

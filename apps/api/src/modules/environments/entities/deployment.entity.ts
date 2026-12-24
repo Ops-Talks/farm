@@ -9,8 +9,9 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { Component } from "../../catalog/entities/component.entity";
-import { Environment } from "./environment.entity";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import { Environment } from "./environment.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Represents the status of a deployment.
@@ -122,7 +123,7 @@ export class Deployment {
 
   @ManyToOne(() => Component, { onDelete: "CASCADE" })
   @JoinColumn({ name: "component_id" })
-  component: Component;
+  component: Relation<Component>;
 
   @ApiProperty({
     example: "550e8400-e29b-41d4-a716-446655440010",
@@ -133,7 +134,7 @@ export class Deployment {
 
   @ManyToOne(() => Environment, { onDelete: "CASCADE" })
   @JoinColumn({ name: "environment_id" })
-  environment: Environment;
+  environment: Relation<Environment>;
 
   @ApiProperty({
     example: "2023-06-15T10:30:00Z",

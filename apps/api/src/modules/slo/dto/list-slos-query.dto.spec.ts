@@ -1,7 +1,7 @@
 import { plainToInstance } from "class-transformer";
 import { validate } from "class-validator";
-import { ListSlosQueryDto } from "./list-slos-query.dto";
-import { SloMetricType, SloWindow } from "../entities/slo.entity";
+import { ListSlosQueryDto } from "./list-slos-query.dto.ts";
+import { SloMetricType, SloWindow } from "../entities/slo.entity.ts";
 
 describe("ListSlosQueryDto", () => {
   it("should pass validation with no filters", async () => {

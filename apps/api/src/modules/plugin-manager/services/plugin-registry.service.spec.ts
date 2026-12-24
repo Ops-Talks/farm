@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
-import { PluginRegistryService } from "./plugin-registry.service";
-import { PluginRegistryEntry } from "../entities/plugin-registry-entry.entity";
-import { PluginManifestV2 } from "../interfaces/plugin-manifest-v2.interface";
+import { PluginRegistryService } from "./plugin-registry.service.ts";
+import { PluginRegistryEntry } from "../entities/plugin-registry-entry.entity.ts";
+import { PluginManifestV2 } from "../interfaces/plugin-manifest-v2.interface.ts";
 
 describe("PluginRegistryService", () => {
   let service: PluginRegistryService;

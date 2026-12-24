@@ -1,5 +1,5 @@
 import { PartialType } from "@nestjs/swagger";
-import { CreateAlertingRuleDto } from "./create-alerting-rule.dto";
+import { CreateAlertingRuleDto } from "./create-alerting-rule.dto.ts";
 
 /**
  * DTO for updating an existing alerting rule.

@@ -5,9 +5,9 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { getQueueToken } from "@nestjs/bullmq";
 import { ForbiddenException, UnauthorizedException } from "@nestjs/common";
-import { DocsWebhookController } from "./docs-webhook.controller";
-import { DocsWebhookDto } from "./dto/docs-webhook.dto";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
+import { DocsWebhookController } from "./docs-webhook.controller.ts";
+import { DocsWebhookDto } from "./dto/docs-webhook.dto.ts";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
 
 const SECRET = "test-hmac-secret";
 

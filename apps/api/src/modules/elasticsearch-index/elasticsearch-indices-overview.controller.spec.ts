@@ -1,10 +1,10 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { ElasticsearchIndicesOverviewController } from "./elasticsearch-indices-overview.controller";
-import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service";
-import { ElasticsearchIndexStatsService } from "./elasticsearch-index-stats.service";
-import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity";
+import { ElasticsearchIndicesOverviewController } from "./elasticsearch-indices-overview.controller.ts";
+import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service.ts";
+import { ElasticsearchIndexStatsService } from "./elasticsearch-index-stats.service.ts";
+import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity.ts";
 
 /**
  * Unit tests for the admin overview controller (FARM-T407).

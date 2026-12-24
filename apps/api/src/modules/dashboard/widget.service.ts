@@ -4,10 +4,10 @@ import { Repository } from "typeorm";
 import {
   DashboardWidget,
   WidgetType,
-} from "./entities/dashboard-widget.entity";
-import { Dashboard } from "./entities/dashboard.entity";
-import { CreateWidgetDto } from "./dto/create-widget.dto";
-import { UpdateWidgetDto } from "./dto/update-widget.dto";
+} from "./entities/dashboard-widget.entity.ts";
+import { Dashboard } from "./entities/dashboard.entity.ts";
+import { CreateWidgetDto } from "./dto/create-widget.dto.ts";
+import { UpdateWidgetDto } from "./dto/update-widget.dto.ts";
 
 /**
  * Response shape returned by getWidgetData.

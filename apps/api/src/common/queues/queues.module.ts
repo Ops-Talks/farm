@@ -4,13 +4,13 @@ import { BullModule } from "@nestjs/bullmq";
 import { BullBoardModule } from "@bull-board/nestjs";
 import { ExpressAdapter } from "@bull-board/express";
 import { BullMQAdapter } from "@bull-board/api/bullMQAdapter";
-import { NotificationProcessor } from "./notification.processor";
-import { NotificationListenerService } from "./notification-listener.service";
-import { QueuesService } from "./queues.service";
-import { QueuesController } from "./queues.controller";
-import { QUEUE_NAMES } from "./queue-names";
+import { NotificationProcessor } from "./notification.processor.ts";
+import { NotificationListenerService } from "./notification-listener.service.ts";
+import { QueuesService } from "./queues.service.ts";
+import { QueuesController } from "./queues.controller.ts";
+import { QUEUE_NAMES } from "./queue-names.ts";
 
-export { QUEUE_NAMES } from "./queue-names";
+export { QUEUE_NAMES } from "./queue-names.ts";
 
 @Module({})
 export class QueuesModule {

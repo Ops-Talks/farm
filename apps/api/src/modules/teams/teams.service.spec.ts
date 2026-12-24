@@ -4,10 +4,10 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { getToken } from "@willsoto/nestjs-prometheus";
-import { TeamsService } from "./teams.service";
-import { Team, TeamType } from "./entities/team.entity";
-import { User } from "../auth/entities/user.entity";
-import { Component } from "../catalog/entities/component.entity";
+import { TeamsService } from "./teams.service.ts";
+import { Team, TeamType } from "./entities/team.entity.ts";
+import { User } from "../auth/entities/user.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
 
 describe("TeamsService", () => {
   let service: TeamsService;

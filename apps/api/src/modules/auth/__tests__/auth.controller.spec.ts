@@ -3,11 +3,11 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getQueueToken } from "@nestjs/bullmq";
 import { ConfigService } from "@nestjs/config";
-import { AuthController } from "../auth.controller";
-import { AuthService } from "../auth.service";
-import { KeycloakOidcService } from "../keycloak-oidc.service";
-import { QUEUE_NAMES } from "../../../common/queues/queue-names";
-import { LoginDto } from "../dto/login.dto";
+import { AuthController } from "../auth.controller.ts";
+import { AuthService } from "../auth.service.ts";
+import { KeycloakOidcService } from "../keycloak-oidc.service.ts";
+import { QUEUE_NAMES } from "../../../common/queues/queue-names.ts";
+import { LoginDto } from "../dto/login.dto.ts";
 
 const mockAuthService = {
   login: vi.fn(),

@@ -5,7 +5,7 @@ import {
   ApiOperation,
   ApiResponse,
 } from "@nestjs/swagger";
-import { FeaturesService, FeatureAvailabilityMap } from "./features.service";
+import { FeaturesService, FeatureAvailabilityMap } from "./features.service.ts";
 
 /**
  * Controller exposing the bulk feature availability endpoint.

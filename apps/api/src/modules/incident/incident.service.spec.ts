@@ -3,20 +3,20 @@ import type { Mock } from "vitest";
 // Import incident-update.entity before incident.entity so the circular
 // reference between the two files resolves the IncidentStatus enum before
 // the decorator in incident-update.entity.ts evaluates it.
-import { IncidentUpdate } from "./entities/incident-update.entity";
+import { IncidentUpdate } from "./entities/incident-update.entity.ts";
 
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
-import { IncidentService } from "./incident.service";
+import { IncidentService } from "./incident.service.ts";
 import {
   Incident,
   IncidentSeverity,
   IncidentStatus,
-} from "./entities/incident.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { EventsGateway } from "../../common/events/events.gateway";
+} from "./entities/incident.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 
 describe("IncidentService", () => {
   let service: IncidentService;

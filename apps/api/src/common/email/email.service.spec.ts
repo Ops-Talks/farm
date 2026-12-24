@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import * as nodemailer from "nodemailer";
-import { EmailService } from "./email.service";
+import { EmailService } from "./email.service.ts";
 
 vi.mock("nodemailer", async (importOriginal) => {
   const actual = await importOriginal<typeof import("nodemailer")>();

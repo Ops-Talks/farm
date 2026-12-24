@@ -3,17 +3,17 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { GatewayService } from "../gateway.service";
-import { GatewayRoute } from "../entities/gateway-route.entity";
-import { ApiHealthCheck } from "../entities/api-health-check.entity";
-import { GATEWAY_ADAPTERS } from "../gateway.constants";
-import { GatewayType } from "../enums/gateway-type.enum";
-import { HealthStatus } from "../enums/health-status.enum";
-import { EventsGateway } from "../../../common/events/events.gateway";
+import { GatewayService } from "../gateway.service.ts";
+import { GatewayRoute } from "../entities/gateway-route.entity.ts";
+import { ApiHealthCheck } from "../entities/api-health-check.entity.ts";
+import { GATEWAY_ADAPTERS } from "../gateway.constants.ts";
+import { GatewayType } from "../enums/gateway-type.enum.ts";
+import { HealthStatus } from "../enums/health-status.enum.ts";
+import { EventsGateway } from "../../../common/events/events.gateway.ts";
 import {
   GatewayRouteDto,
   GatewayHealthDto,
-} from "../interfaces/gateway-adapter.interface";
+} from "../interfaces/gateway-adapter.interface.ts";
 
 const mockRoute: GatewayRoute = {
   id: "route-uuid-1",

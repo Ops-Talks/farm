@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { Reflector } from "@nestjs/core";
 import { ExecutionContext } from "@nestjs/common";
-import { RolesGuard } from "./roles.guard";
+import { RolesGuard } from "./roles.guard.ts";
 
 describe("RolesGuard", () => {
   let guard: RolesGuard;

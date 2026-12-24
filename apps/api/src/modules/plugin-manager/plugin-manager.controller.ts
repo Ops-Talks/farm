@@ -21,24 +21,24 @@ import {
 } from "@nestjs/swagger";
 import { CacheInterceptor } from "@nestjs/cache-manager";
 import { ConfigService } from "@nestjs/config";
-import { PluginManagerService } from "./plugin-manager.service";
+import { PluginManagerService } from "./plugin-manager.service.ts";
 import {
   PluginMetadata,
   PluginMenuItem,
   PluginRouteContribution,
   PluginManifest,
-} from "./interfaces/plugin.interface";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PluginInstanceService } from "./services/plugin-instance.service";
-import { PluginRegistryService } from "./services/plugin-registry.service";
-import { InstallPluginDto } from "./dto/install-plugin.dto";
-import { PublishPluginDto } from "./dto/publish-plugin.dto";
-import { RegistrySearchDto } from "./dto/registry-search.dto";
-import { ListInstancesDto } from "./dto/list-instances.dto";
-import { PluginInstance } from "./entities/plugin-instance.entity";
-import { PluginRegistryEntry } from "./entities/plugin-registry-entry.entity";
+} from "./interfaces/plugin.interface.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { PluginInstanceService } from "./services/plugin-instance.service.ts";
+import { PluginRegistryService } from "./services/plugin-registry.service.ts";
+import { InstallPluginDto } from "./dto/install-plugin.dto.ts";
+import { PublishPluginDto } from "./dto/publish-plugin.dto.ts";
+import { RegistrySearchDto } from "./dto/registry-search.dto.ts";
+import { ListInstancesDto } from "./dto/list-instances.dto.ts";
+import { PluginInstance } from "./entities/plugin-instance.entity.ts";
+import { PluginRegistryEntry } from "./entities/plugin-registry-entry.entity.ts";
 
 @ApiTags("Plugins")
 @ApiBearerAuth()

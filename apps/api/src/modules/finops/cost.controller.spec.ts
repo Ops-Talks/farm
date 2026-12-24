@@ -6,13 +6,13 @@ import { NotFoundException } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { of, throwError } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { CostController } from "./cost.controller";
-import { OpenCostService } from "./open-cost.service";
-import { Component } from "../catalog/entities/component.entity";
-import { ActualCost } from "./entities/actual-cost.entity";
-import { Team } from "../teams/entities/team.entity";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
+import { CostController } from "./cost.controller.ts";
+import { OpenCostService } from "./open-cost.service.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { ActualCost } from "./entities/actual-cost.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 
 /**
  * Unit tests for CostController.

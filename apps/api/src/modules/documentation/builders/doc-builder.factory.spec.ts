@@ -14,9 +14,9 @@ vi.mock("fs/promises", () => ({
 }));
 import { execFile } from "child_process";
 import * as fs from "fs/promises";
-import { DocBuilderFactory } from "./doc-builder.factory";
-import { MarkdownBuilder } from "./markdown.builder";
-import { MkDocsBuilder } from "./mkdocs.builder";
+import { DocBuilderFactory } from "./doc-builder.factory.ts";
+import { MarkdownBuilder } from "./markdown.builder.ts";
+import { MkDocsBuilder } from "./mkdocs.builder.ts";
 
 const mockedExecFile = execFile as MockedFunction<typeof execFile>;
 const mockedFs = fs as Mocked<typeof fs>;

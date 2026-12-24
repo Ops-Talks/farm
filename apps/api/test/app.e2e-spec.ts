@@ -1,7 +1,7 @@
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { App } from "supertest/types";
-import { createE2EApp } from "./helpers/e2e-setup";
+import { createE2EApp } from "./helpers/e2e-setup.ts";
 
 describe("AppController (e2e)", () => {
   let app: INestApplication<App>;

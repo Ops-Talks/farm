@@ -23,18 +23,18 @@ import {
   ApiBearerAuth,
   ApiHeader,
 } from "@nestjs/swagger";
-import { EnvironmentsService } from "./environments.service";
-import { CreateEnvironmentDto } from "./dto/create-environment.dto";
-import { UpdateEnvironmentDto } from "./dto/update-environment.dto";
-import { ListEnvironmentsQueryDto } from "./dto/list-environments-query.dto";
-import { Environment } from "./entities/environment.entity";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import { OrgRequired } from "../../common/decorators/org-required.decorator";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+import { EnvironmentsService } from "./environments.service.ts";
+import { CreateEnvironmentDto } from "./dto/create-environment.dto.ts";
+import { UpdateEnvironmentDto } from "./dto/update-environment.dto.ts";
+import { ListEnvironmentsQueryDto } from "./dto/list-environments-query.dto.ts";
+import { Environment } from "./entities/environment.entity.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 /**
  * Controller for managing deployment environments.

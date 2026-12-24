@@ -5,12 +5,12 @@ import {
   ApiOperation,
   ApiResponse,
 } from "@nestjs/swagger";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { SearchService } from "./search.service";
-import { UpdateSearchConfigDto } from "./dto/update-search-config.dto";
-import type { SearchConfig } from "./entities/search-config.entity";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { SearchService } from "./search.service.ts";
+import { UpdateSearchConfigDto } from "./dto/update-search-config.dto.ts";
+import type { SearchConfig } from "./entities/search-config.entity.ts";
 
 /**
  * Admin-only controller for reading and updating the SearchConfig that

@@ -1,7 +1,7 @@
 import { Injectable, CanActivate, ExecutionContext } from "@nestjs/common";
 import { Response } from "express";
-import { KeycloakOidcService } from "../keycloak-oidc.service";
-import * as passport from "passport";
+import { KeycloakOidcService } from "../keycloak-oidc.service.ts";
+import passport from "passport";
 
 @Injectable()
 export class KeycloakDynamicGuard implements CanActivate {

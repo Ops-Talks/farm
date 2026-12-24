@@ -3,8 +3,8 @@ import type { Mock } from "vitest";
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { App } from "supertest/types";
-import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup";
-import { OpaService } from "../src/modules/opa/opa.service";
+import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup.ts";
+import { OpaService } from "../src/modules/opa/opa.service.ts";
 
 /**
  * E2E tests for the OPA integration module.

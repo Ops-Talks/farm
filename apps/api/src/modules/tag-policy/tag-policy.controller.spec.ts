@@ -2,13 +2,13 @@ import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
-import { TagPolicyController } from "./tag-policy.controller";
-import { TagPolicyService } from "./tag-policy.service";
-import { KyvernoExportService } from "./kyverno-export.service";
-import { TagPolicy } from "./entities/tag-policy.entity";
-import { ResourceViolation } from "./entities/resource-violation.entity";
-import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto";
-import { ListViolationsDto } from "./dto/list-violations.dto";
+import { TagPolicyController } from "./tag-policy.controller.ts";
+import { TagPolicyService } from "./tag-policy.service.ts";
+import { KyvernoExportService } from "./kyverno-export.service.ts";
+import { TagPolicy } from "./entities/tag-policy.entity.ts";
+import { ResourceViolation } from "./entities/resource-violation.entity.ts";
+import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto.ts";
+import { ListViolationsDto } from "./dto/list-violations.dto.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures

@@ -1,8 +1,8 @@
 import { Injectable, Logger, Inject } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
-import { GatewayService } from "./gateway.service";
-import { IGatewayAdapter } from "./interfaces/gateway-adapter.interface";
-import { GATEWAY_ADAPTERS } from "./gateway.constants";
+import { GatewayService } from "./gateway.service.ts";
+import { IGatewayAdapter } from "./interfaces/gateway-adapter.interface.ts";
+import { GATEWAY_ADAPTERS } from "./gateway.constants.ts";
 
 /**
  * Scheduler that periodically triggers gateway route synchronization and

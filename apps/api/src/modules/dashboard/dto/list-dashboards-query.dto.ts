@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsUUID, IsEnum } from "class-validator";
-import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto";
-import { DashboardVisibility } from "../entities/dashboard.entity";
+import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto.ts";
+import { DashboardVisibility } from "../entities/dashboard.entity.ts";
 
 /**
  * Query parameters for listing dashboards with optional filters.

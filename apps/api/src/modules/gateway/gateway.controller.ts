@@ -20,13 +20,13 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import { GatewayService } from "./gateway.service";
-import { GatewayRoute } from "./entities/gateway-route.entity";
-import { ApiHealthCheck } from "./entities/api-health-check.entity";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { GatewayService } from "./gateway.service.ts";
+import { GatewayRoute } from "./entities/gateway-route.entity.ts";
+import { ApiHealthCheck } from "./entities/api-health-check.entity.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 /**
  * Controller exposing gateway route discovery and health check endpoints.

@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { ObservabilityController } from "./observability.controller";
-import { ObservabilityService } from "./observability.service";
+import { ObservabilityController } from "./observability.controller.ts";
+import { ObservabilityService } from "./observability.service.ts";
 
 describe("ObservabilityController", () => {
   let controller: ObservabilityController;

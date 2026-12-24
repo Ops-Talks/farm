@@ -1,6 +1,6 @@
 import { Global, Module } from "@nestjs/common";
 import { makeGaugeProvider } from "@willsoto/nestjs-prometheus";
-import { CircuitBreakerService } from "./circuit-breaker.service";
+import { CircuitBreakerService } from "./circuit-breaker.service.ts";
 
 /**
  * Global module that provides the CircuitBreakerService and the associated

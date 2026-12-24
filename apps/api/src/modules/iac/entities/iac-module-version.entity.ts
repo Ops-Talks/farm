@@ -9,7 +9,8 @@ import {
   JoinColumn,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { IacModule } from "./iac-module.entity";
+import { IacModule } from "./iac-module.entity.ts";
+import type { Relation } from "typeorm";
 
 /** Parsed variable declaration from variables.tf. */
 export interface IacModuleVariable {
@@ -52,7 +53,7 @@ export class IacModuleVersion {
 
   @ManyToOne(() => IacModule, (m) => m.versions, { onDelete: "CASCADE" })
   @JoinColumn({ name: "module_id" })
-  module: IacModule;
+  module: Relation<IacModule>;
 
   @ApiProperty({
     example: "v5.1.2",

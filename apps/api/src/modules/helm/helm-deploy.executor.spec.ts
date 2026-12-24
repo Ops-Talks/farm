@@ -26,7 +26,10 @@ vi.mock("child_process", () => ({
   },
 }));
 import { Test, TestingModule } from "@nestjs/testing";
-import { HelmDeployExecutor, HelmDeployConfig } from "./helm-deploy.executor";
+import {
+  HelmDeployExecutor,
+  HelmDeployConfig,
+} from "./helm-deploy.executor.ts";
 
 // ---------------------------------------------------------------------------
 // Test fixtures

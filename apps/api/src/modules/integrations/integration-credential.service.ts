@@ -6,9 +6,9 @@ import * as crypto from "crypto";
 import {
   IntegrationCredential,
   IntegrationType,
-} from "./entities/integration-credential.entity";
-import { CreateIntegrationCredentialDto } from "./dto/create-integration-credential.dto";
-import { UpdateIntegrationCredentialDto } from "./dto/update-integration-credential.dto";
+} from "./entities/integration-credential.entity.ts";
+import { CreateIntegrationCredentialDto } from "./dto/create-integration-credential.dto.ts";
+import { UpdateIntegrationCredentialDto } from "./dto/update-integration-credential.dto.ts";
 
 /**
  * Encryption algorithm and parameters used for credential storage.

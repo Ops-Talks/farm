@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import type { Mock, MockedClass } from "vitest";
 import { ConfigService } from "@nestjs/config";
-import { GatewayType } from "../enums/gateway-type.enum";
-import { HealthStatus } from "../enums/health-status.enum";
+import { GatewayType } from "../enums/gateway-type.enum.ts";
+import { HealthStatus } from "../enums/health-status.enum.ts";
 
 // Mock AWS SDK modules before importing the adapter.
 vi.mock("@aws-sdk/client-api-gateway", async (importOriginal) => {
@@ -16,7 +16,7 @@ vi.mock("@aws-sdk/client-cloudwatch", async (importOriginal) => {
   return { ...actual, CloudWatchClient: vi.fn() };
 });
 
-import { AwsApiGatewayAdapter } from "../adapters/aws-api-gateway.adapter";
+import { AwsApiGatewayAdapter } from "../adapters/aws-api-gateway.adapter.ts";
 import {
   APIGatewayClient,
   GetRestApisCommand,

@@ -31,8 +31,8 @@ vi.mock("@kubernetes/client-node", () => {
   };
 });
 import { Test, TestingModule } from "@nestjs/testing";
-import { LinkerdService } from "./linkerd.service";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
+import { LinkerdService } from "./linkerd.service.ts";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures

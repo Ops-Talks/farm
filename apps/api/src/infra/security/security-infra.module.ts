@@ -2,9 +2,9 @@ import { DynamicModule, Global, Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { ThrottlerModule } from "@nestjs/throttler";
-import { CircuitBreakerModule } from "../../common/circuit-breaker/circuit-breaker.module";
-import { HttpModule } from "../../common/http/http.module";
-import { PerUserThrottlerGuard } from "../../common/guards/per-user-throttler.guard";
+import { CircuitBreakerModule } from "../../common/circuit-breaker/circuit-breaker.module.ts";
+import { HttpModule } from "../../common/http/http.module.ts";
+import { PerUserThrottlerGuard } from "../../common/guards/per-user-throttler.guard.ts";
 
 @Global()
 @Module({})

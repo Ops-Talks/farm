@@ -10,8 +10,8 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { JwtService } from "@nestjs/jwt";
 import { UnauthorizedException } from "@nestjs/common";
 import * as bcrypt from "bcrypt";
-import { AuthService } from "./auth.service";
-import { User } from "./entities/user.entity";
+import { AuthService } from "./auth.service.ts";
+import { User } from "./entities/user.entity.ts";
 
 describe("AuthService", () => {
   let service: AuthService;

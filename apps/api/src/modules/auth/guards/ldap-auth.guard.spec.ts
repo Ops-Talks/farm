@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { ExecutionContext, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { LdapAuthGuard } from "./ldap-auth.guard";
+import { LdapAuthGuard } from "./ldap-auth.guard.ts";
 
 // Mock passport strategy to avoid real LDAP connection attempts.
 vi.mock("passport-ldapauth", () => {

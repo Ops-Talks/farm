@@ -1,8 +1,8 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { firstValueFrom } from "rxjs";
-import { translateHttpError } from "./http-error";
-import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service";
+import { translateHttpError } from "./http-error.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 
 /**
  * Service responsible for sending HTTP POST payloads to configured webhook URLs.

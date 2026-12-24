@@ -46,7 +46,7 @@ describe("tracing", () => {
       delete process.env.OTEL_ENABLED;
 
       vi.resetModules();
-      const { initTracing } = await import("./tracing");
+      const { initTracing } = await import("./tracing.ts");
       initTracing();
       expect(mockNodeSDKConstructor).not.toHaveBeenCalled();
       expect(mockSdkStart).not.toHaveBeenCalled();
@@ -56,7 +56,7 @@ describe("tracing", () => {
       delete process.env.OTEL_ENABLED;
 
       vi.resetModules();
-      const { shutdownTracing } = await import("./tracing");
+      const { shutdownTracing } = await import("./tracing.ts");
       await shutdownTracing();
 
       expect(mockSdkShutdown).not.toHaveBeenCalled();
@@ -74,7 +74,7 @@ describe("tracing", () => {
 
     it("initTracing() constructs and starts the NodeSDK", async () => {
       vi.resetModules();
-      const { initTracing } = await import("./tracing");
+      const { initTracing } = await import("./tracing.ts");
       initTracing();
       expect(mockNodeSDKConstructor).toHaveBeenCalledTimes(1);
       expect(mockSdkStart).toHaveBeenCalledTimes(1);
@@ -82,7 +82,7 @@ describe("tracing", () => {
 
     it("shutdownTracing() calls sdk.shutdown() after initTracing()", async () => {
       vi.resetModules();
-      const { initTracing, shutdownTracing } = await import("./tracing");
+      const { initTracing, shutdownTracing } = await import("./tracing.ts");
       initTracing();
       await shutdownTracing();
 
@@ -91,7 +91,7 @@ describe("tracing", () => {
 
     it("does not start SDK a second time if initTracing() is called twice", async () => {
       vi.resetModules();
-      const { initTracing } = await import("./tracing");
+      const { initTracing } = await import("./tracing.ts");
       initTracing();
       // The module-level `sdk` is already set; a second call still creates a
       // new SDK because OTEL_ENABLED is checked and the guard is `!OTEL_ENABLED`.

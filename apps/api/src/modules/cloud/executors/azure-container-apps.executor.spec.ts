@@ -3,8 +3,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import {
   AzureContainerAppsExecutor,
   AzureContainerAppsDeployConfig,
-} from "./azure-container-apps.executor";
-import { AzureService } from "../azure/azure.service";
+} from "./azure-container-apps.executor.ts";
+import { AzureService } from "../azure/azure.service.ts";
 
 const mockAzureService = { deployToContainerApps: vi.fn() };
 

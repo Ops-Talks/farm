@@ -7,9 +7,9 @@ import {
   BadRequestException,
   ConflictException,
 } from "@nestjs/common";
-import { InvitationsController } from "../invitations.controller";
-import { OrganizationService } from "../organization.service";
-import { MemberResponseDto } from "../dto/member-response.dto";
+import { InvitationsController } from "../invitations.controller.ts";
+import { OrganizationService } from "../organization.service.ts";
+import { MemberResponseDto } from "../dto/member-response.dto.ts";
 import { OrgRole } from "@farm/types";
 
 interface AuthenticatedRequest extends ExpressRequest {

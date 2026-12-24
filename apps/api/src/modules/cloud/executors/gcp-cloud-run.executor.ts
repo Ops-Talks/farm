@@ -1,5 +1,5 @@
 import { Injectable, Logger, Optional } from "@nestjs/common";
-import { GcpService } from "../gcp/gcp.service";
+import { GcpService } from "../gcp/gcp.service.ts";
 
 /**
  * Configuration for a Cloud Run deploy stage in a pipeline.

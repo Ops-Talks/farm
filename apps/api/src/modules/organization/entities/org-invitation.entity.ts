@@ -9,7 +9,8 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { Organization } from "./organization.entity";
+import { Organization } from "./organization.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Enumeration of possible invitation states.
@@ -40,7 +41,7 @@ export class OrgInvitation {
 
   @ManyToOne(() => Organization, { onDelete: "CASCADE" })
   @JoinColumn({ name: "organization_id" })
-  organization: Organization;
+  organization: Relation<Organization>;
 
   @ApiProperty({ description: "Email address of the invitee" })
   @Column({ type: "varchar", length: 255 })

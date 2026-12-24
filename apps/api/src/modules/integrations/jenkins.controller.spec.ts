@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { JenkinsController } from "./jenkins.controller";
-import { JenkinsService } from "./jenkins.service";
+import { JenkinsController } from "./jenkins.controller.ts";
+import { JenkinsService } from "./jenkins.service.ts";
 
 describe("JenkinsController", () => {
   let controller: JenkinsController;

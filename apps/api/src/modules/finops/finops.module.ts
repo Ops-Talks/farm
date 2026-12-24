@@ -1,18 +1,18 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { BullModule } from "@nestjs/bullmq";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
-import { CostEstimate } from "./entities/cost-estimate.entity";
-import { ActualCost } from "./entities/actual-cost.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { Deployment } from "../environments/entities/deployment.entity";
-import { Team } from "../teams/entities/team.entity";
-import { FinOpsService } from "./finops.service";
-import { OpenCostService } from "./open-cost.service";
-import { CostController } from "./cost.controller";
-import { ActualCostSyncProcessor } from "./actual-cost-sync.processor";
-import { FinOpsScheduler } from "./finops-scheduler.service";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
+import { CostEstimate } from "./entities/cost-estimate.entity.ts";
+import { ActualCost } from "./entities/actual-cost.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Deployment } from "../environments/entities/deployment.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { FinOpsService } from "./finops.service.ts";
+import { OpenCostService } from "./open-cost.service.ts";
+import { CostController } from "./cost.controller.ts";
+import { ActualCostSyncProcessor } from "./actual-cost-sync.processor.ts";
+import { FinOpsScheduler } from "./finops-scheduler.service.ts";
 
 const isTest = process.env.NODE_ENV === "test";
 

@@ -1,11 +1,11 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { WebhookService } from "./webhook.service";
+import { WebhookService } from "./webhook.service.ts";
 import { ConfigService } from "@nestjs/config";
 import { of, throwError } from "rxjs";
 import { AxiosResponse, InternalAxiosRequestConfig } from "axios";
-import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 
 const mockAxiosResponse = (data: unknown): AxiosResponse => ({
   data,

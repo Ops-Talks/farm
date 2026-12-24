@@ -1,6 +1,6 @@
 import { vi } from "vitest";
-import { ServiceTemplateModule } from "./service-template.module";
-import { ServiceTemplateService } from "./service-template.service";
+import { ServiceTemplateModule } from "./service-template.module.ts";
+import { ServiceTemplateService } from "./service-template.service.ts";
 
 describe("ServiceTemplateModule", () => {
   it("is defined as a NestJS module", () => {

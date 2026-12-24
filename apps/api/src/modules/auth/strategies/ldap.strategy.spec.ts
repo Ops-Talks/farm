@@ -17,10 +17,10 @@ vi.mock("passport-ldapauth", () => {
   return MockLdapStrategy;
 });
 
-import { LdapAuthStrategy } from "./ldap.strategy";
+import { LdapAuthStrategy } from "./ldap.strategy.ts";
 import { ConfigService } from "@nestjs/config";
-import { AuthService } from "../auth.service";
-import { User } from "../entities/user.entity";
+import { AuthService } from "../auth.service.ts";
+import { User } from "../entities/user.entity.ts";
 
 // ---------------------------------------------------------------------------
 // Shared mock helpers

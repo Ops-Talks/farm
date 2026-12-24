@@ -8,15 +8,15 @@ import {
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, FindOptionsWhere, IsNull } from "typeorm";
 import { ConfigService } from "@nestjs/config";
-import { IacStack } from "./entities/iac-stack.entity";
-import { IacRun, IacRunStatus } from "./entities/iac-run.entity";
-import { IacModuleDrift } from "./entities/iac-module-drift.entity";
-import { IngestRunDto } from "./dto/ingest-run.dto";
-import { ImportStacksDto } from "./dto/import-stacks.dto";
-import { IngestModuleDriftDto } from "./dto/ingest-module-drift.dto";
-import { DashboardDto, StackSummaryDto } from "./dto/dashboard.dto";
-import { StackListQueryDto } from "./dto/stack-list-query.dto";
-import { StackDetailDto } from "./dto/stack-detail.dto";
+import { IacStack } from "./entities/iac-stack.entity.ts";
+import { IacRun, IacRunStatus } from "./entities/iac-run.entity.ts";
+import { IacModuleDrift } from "./entities/iac-module-drift.entity.ts";
+import { IngestRunDto } from "./dto/ingest-run.dto.ts";
+import { ImportStacksDto } from "./dto/import-stacks.dto.ts";
+import { IngestModuleDriftDto } from "./dto/ingest-module-drift.dto.ts";
+import { DashboardDto, StackSummaryDto } from "./dto/dashboard.dto.ts";
+import { StackListQueryDto } from "./dto/stack-list-query.dto.ts";
+import { StackDetailDto } from "./dto/stack-detail.dto.ts";
 
 /**
  * Parses a version tag of the form "vX.Y.Z" or "X.Y.Z" and returns the

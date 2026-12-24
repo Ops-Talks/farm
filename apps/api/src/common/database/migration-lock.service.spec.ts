@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { MigrationLockService } from "./migration-lock.service";
+import { MigrationLockService } from "./migration-lock.service.ts";
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
 

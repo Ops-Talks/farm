@@ -22,16 +22,16 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service";
-import { CreateComponentElasticsearchIndexDto } from "./dto/create-component-elasticsearch-index.dto";
-import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service.ts";
+import { CreateComponentElasticsearchIndexDto } from "./dto/create-component-elasticsearch-index.dto.ts";
+import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity.ts";
 import {
   ElasticsearchIndexStatsService,
   IndexStats,
-} from "./elasticsearch-index-stats.service";
-import { CatalogService } from "../catalog/catalog.service";
+} from "./elasticsearch-index-stats.service.ts";
+import { CatalogService } from "../catalog/catalog.service.ts";
 
 /**
  * Per-record stats payload returned by the

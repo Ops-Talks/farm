@@ -11,13 +11,13 @@ import { FindOptionsWhere, Repository } from "typeorm";
 import axios from "axios";
 import { isAxiosError } from "axios";
 import { marked } from "marked";
-import { Documentation } from "./entities/documentation.entity";
-import { CreateDocumentationDto } from "./dto/create-documentation.dto";
-import { UpdateDocumentationDto } from "./dto/update-documentation.dto";
+import { Documentation } from "./entities/documentation.entity.ts";
+import { CreateDocumentationDto } from "./dto/create-documentation.dto.ts";
+import { UpdateDocumentationDto } from "./dto/update-documentation.dto.ts";
 import {
   DocumentationTreeNode,
   SearchResult,
-} from "./interfaces/documentation.interfaces";
+} from "./interfaces/documentation.interfaces.ts";
 
 /**
  * Maximum number of sanitization loop iterations for any single pass.

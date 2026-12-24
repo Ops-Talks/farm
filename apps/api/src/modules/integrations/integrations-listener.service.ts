@@ -1,8 +1,8 @@
 import { Injectable, Logger, Optional } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
-import { WebhookService } from "./webhook.service";
-import { FarmEvent } from "../../common/events/events.interfaces";
-import { PipelinesService } from "../pipelines/pipelines.service";
+import { WebhookService } from "./webhook.service.ts";
+import { FarmEvent } from "../../common/events/events.interfaces.ts";
+import { PipelinesService } from "../pipelines/pipelines.service.ts";
 
 /**
  * Service that listens to domain events via EventEmitter2 and

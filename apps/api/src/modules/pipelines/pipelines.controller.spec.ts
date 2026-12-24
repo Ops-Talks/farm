@@ -1,11 +1,11 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { BadRequestException } from "@nestjs/common";
-import { PipelinesController } from "./pipelines.controller";
-import { PipelinesService } from "./pipelines.service";
-import { PipelineRunStatus } from "./entities/pipeline-run.entity";
-import { PaginatedResponseDto } from "../../common/dto";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
+import { PipelinesController } from "./pipelines.controller.ts";
+import { PipelinesService } from "./pipelines.service.ts";
+import { PipelineRunStatus } from "./entities/pipeline-run.entity.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 
 describe("PipelinesController", () => {
   let controller: PipelinesController;
@@ -39,7 +39,7 @@ describe("PipelinesController", () => {
   const mockRequest = {
     user: { userId: "user-uuid-1" },
     organizationId: "org-uuid",
-  } as unknown as import("../../common/interfaces/request-with-org.interface").RequestWithOrg;
+  } as unknown as import("../../common/interfaces/request-with-org.interface.ts").RequestWithOrg;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -315,7 +315,7 @@ describe("PipelinesController", () => {
   describe("create — req.user missing (anonymous fallback)", () => {
     it("should use 'anonymous' when req.user is undefined", async () => {
       const requestWithNoUser =
-        {} as unknown as import("../../common/interfaces/request-with-org.interface").RequestWithOrg;
+        {} as unknown as import("../../common/interfaces/request-with-org.interface.ts").RequestWithOrg;
       await controller.create({ name: "new-pipeline" }, requestWithNoUser);
       expect(service.create).toHaveBeenCalledWith(
         { name: "new-pipeline" },
@@ -328,7 +328,7 @@ describe("PipelinesController", () => {
   describe("trigger — req.user missing (anonymous fallback)", () => {
     it("should use 'anonymous' when req.user is undefined", async () => {
       const requestWithNoUser =
-        {} as unknown as import("../../common/interfaces/request-with-org.interface").RequestWithOrg;
+        {} as unknown as import("../../common/interfaces/request-with-org.interface.ts").RequestWithOrg;
       await controller.trigger("pipeline-uuid-1", {}, requestWithNoUser);
       expect(service.triggerRun).toHaveBeenCalledWith(
         "pipeline-uuid-1",

@@ -2,13 +2,13 @@ import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { ApiSpecsService } from "../api-specs.service";
-import { ApiSpec } from "../entities/api-spec.entity";
-import { ApiConsumer } from "../entities/api-consumer.entity";
-import { ApiSpecStatus } from "../enums/api-spec-status.enum";
-import { ApiSpecFormat } from "../enums/api-spec-format.enum";
-import { EventsGateway } from "../../../common/events/events.gateway";
-import { SpecDiffService, SpecDiffResult } from "../spec-diff.service";
+import { ApiSpecsService } from "../api-specs.service.ts";
+import { ApiSpec } from "../entities/api-spec.entity.ts";
+import { ApiConsumer } from "../entities/api-consumer.entity.ts";
+import { ApiSpecStatus } from "../enums/api-spec-status.enum.ts";
+import { ApiSpecFormat } from "../enums/api-spec-format.enum.ts";
+import { EventsGateway } from "../../../common/events/events.gateway.ts";
+import { SpecDiffService, SpecDiffResult } from "../spec-diff.service.ts";
 
 const SAMPLE_SPEC = `
 openapi: "3.0.0"

@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IacRunStatus, IacRunType } from "../entities/iac-run.entity";
+import { IacRunStatus, IacRunType } from "../entities/iac-run.entity.ts";
 
 /**
  * Minimal last-run summary embedded inside StackDetailDto.

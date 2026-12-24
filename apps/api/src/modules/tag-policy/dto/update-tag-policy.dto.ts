@@ -1,5 +1,5 @@
 import { PartialType } from "@nestjs/swagger";
-import { CreateTagPolicyDto } from "./create-tag-policy.dto";
+import { CreateTagPolicyDto } from "./create-tag-policy.dto.ts";
 
 /**
  * DTO for partially updating an existing tag governance policy.

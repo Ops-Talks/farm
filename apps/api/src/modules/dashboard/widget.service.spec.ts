@@ -2,12 +2,12 @@ import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
-import { WidgetService } from "./widget.service";
+import { WidgetService } from "./widget.service.ts";
 import {
   DashboardWidget,
   WidgetType,
-} from "./entities/dashboard-widget.entity";
-import { Dashboard } from "./entities/dashboard.entity";
+} from "./entities/dashboard-widget.entity.ts";
+import { Dashboard } from "./entities/dashboard.entity.ts";
 
 describe("WidgetService", () => {
   let service: WidgetService;

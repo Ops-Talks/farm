@@ -3,9 +3,9 @@ import type { Mock } from "vitest";
 import { Reflector } from "@nestjs/core";
 import { ExecutionContext, ForbiddenException } from "@nestjs/common";
 import { Repository } from "typeorm";
-import { OrgRequiredGuard } from "./org-required.guard";
-import { ORG_REQUIRED_KEY } from "../decorators/org-required.decorator";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
+import { OrgRequiredGuard } from "./org-required.guard.ts";
+import { ORG_REQUIRED_KEY } from "../decorators/org-required.decorator.ts";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 
 describe("OrgRequiredGuard", () => {
   let guard: OrgRequiredGuard;

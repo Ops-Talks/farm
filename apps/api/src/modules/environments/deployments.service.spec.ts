@@ -5,16 +5,16 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
 import { getToken } from "@willsoto/nestjs-prometheus";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-import { DeploymentsService } from "./deployments.service";
-import { Deployment, DeploymentStatus } from "./entities/deployment.entity";
-import { Environment, EnvironmentType } from "./entities/environment.entity";
+import { DeploymentsService } from "./deployments.service.ts";
+import { Deployment, DeploymentStatus } from "./entities/deployment.entity.ts";
+import { Environment, EnvironmentType } from "./entities/environment.entity.ts";
 import {
   Component,
   ComponentKind,
   ComponentKindGroup,
   ComponentLifecycle,
-} from "../catalog/entities/component.entity";
-import { EventsGateway } from "../../common/events/events.gateway";
+} from "../catalog/entities/component.entity.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 
 describe("DeploymentsService", () => {
   let service: DeploymentsService;

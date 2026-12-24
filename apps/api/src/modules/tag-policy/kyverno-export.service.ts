@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import * as yaml from "js-yaml";
-import { TagPolicyService } from "./tag-policy.service";
+import { TagPolicyService } from "./tag-policy.service.ts";
 
 /**
  * Maps Farm resource type identifiers to their corresponding Kubernetes kind

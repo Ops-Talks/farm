@@ -3,10 +3,10 @@ import * as fs from "fs/promises";
 import * as os from "os";
 import * as path from "path";
 import { promisify } from "util";
-import { DocBuilder } from "./doc-builder.interface";
-import { MarkdownBuilder } from "./markdown.builder";
-import { MkDocsBuilder } from "./mkdocs.builder";
-import { normalizeRef } from "./normalize-ref";
+import { DocBuilder } from "./doc-builder.interface.ts";
+import { MarkdownBuilder } from "./markdown.builder.ts";
+import { MkDocsBuilder } from "./mkdocs.builder.ts";
+import { normalizeRef } from "./normalize-ref.ts";
 
 const execFileAsync = promisify(execFile);
 

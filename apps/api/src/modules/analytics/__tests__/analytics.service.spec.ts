@@ -2,16 +2,16 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { AnalyticsService } from "../analytics.service";
+import { AnalyticsService } from "../analytics.service.ts";
 import {
   Component,
   ComponentLifecycle,
-} from "../../catalog/entities/component.entity";
+} from "../../catalog/entities/component.entity.ts";
 import {
   Deployment,
   DeploymentStatus,
-} from "../../environments/entities/deployment.entity";
-import { AuditLog } from "../../audit-log/entities/audit-log.entity";
+} from "../../environments/entities/deployment.entity.ts";
+import { AuditLog } from "../../audit-log/entities/audit-log.entity.ts";
 
 /**
  * Returns a Jest mock SelectQueryBuilder whose terminal methods resolve to

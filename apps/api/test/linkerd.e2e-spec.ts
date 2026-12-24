@@ -2,9 +2,9 @@ import { vi } from "vitest";
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { App } from "supertest/types";
-import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup";
-import { LinkerdService } from "../src/modules/linkerd/linkerd.service";
-import { LinkerdMetricsService } from "../src/modules/linkerd/linkerd-metrics.service";
+import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup.ts";
+import { LinkerdService } from "../src/modules/linkerd/linkerd.service.ts";
+import { LinkerdMetricsService } from "../src/modules/linkerd/linkerd-metrics.service.ts";
 
 /**
  * E2E tests for the Linkerd 2.x service mesh integration module.

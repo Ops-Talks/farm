@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { Logger } from "@nestjs/common";
 import { IsString, IsOptional, IsNumber } from "class-validator";
-import { validateResponse } from "./validate-response";
+import { validateResponse } from "./validate-response.ts";
 
 class TestDto {
   @IsString()

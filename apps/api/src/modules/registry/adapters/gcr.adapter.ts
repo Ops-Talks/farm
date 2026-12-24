@@ -3,15 +3,15 @@ import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
 import { GoogleAuth } from "google-auth-library";
-import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service";
-import { RegistryType } from "../enums/registry-type.enum";
+import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service.ts";
+import { RegistryType } from "../enums/registry-type.enum.ts";
 import {
   IRegistryAdapter,
   RepositoryDto,
   TagDto,
   ManifestDto,
   ScanResultDto,
-} from "../interfaces/registry-adapter.interface";
+} from "../interfaces/registry-adapter.interface.ts";
 
 /**
  * Parsed GCP service account credentials.

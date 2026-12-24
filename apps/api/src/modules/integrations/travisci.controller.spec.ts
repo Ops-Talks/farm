@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { TravisCIController } from "./travisci.controller";
-import { TravisCIService } from "./travisci.service";
+import { TravisCIController } from "./travisci.controller.ts";
+import { TravisCIService } from "./travisci.service.ts";
 
 describe("TravisCIController", () => {
   let controller: TravisCIController;

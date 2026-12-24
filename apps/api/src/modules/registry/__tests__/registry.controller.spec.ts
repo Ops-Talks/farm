@@ -5,9 +5,9 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { RegistryController } from "../registry.controller";
-import { RegistryService } from "../registry.service";
-import { VulnerabilityService } from "../vulnerability.service";
+import { RegistryController } from "../registry.controller.ts";
+import { RegistryService } from "../registry.service.ts";
+import { VulnerabilityService } from "../vulnerability.service.ts";
 import { getQueueToken } from "@nestjs/bullmq";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import {
@@ -16,12 +16,12 @@ import {
   ManifestDto,
   ScanResultDto,
   HarborReplicationPolicy,
-} from "../interfaces/registry-adapter.interface";
-import { ContainerVulnerability } from "../entities/container-vulnerability.entity";
-import { VulnerabilitySeverity } from "../enums/vulnerability-severity.enum";
-import { VULNERABILITY_SYNC_QUEUE } from "../processors/vulnerability-sync.processor";
-import { Component } from "../../catalog/entities/component.entity";
-import { OrgRequiredGuard } from "../../../common/guards/org-required.guard";
+} from "../interfaces/registry-adapter.interface.ts";
+import { ContainerVulnerability } from "../entities/container-vulnerability.entity.ts";
+import { VulnerabilitySeverity } from "../enums/vulnerability-severity.enum.ts";
+import { VULNERABILITY_SYNC_QUEUE } from "../processors/vulnerability-sync.processor.ts";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import { OrgRequiredGuard } from "../../../common/guards/org-required.guard.ts";
 
 const mockRepositories: RepositoryDto[] = [
   { name: "my-app", uri: "123.dkr.ecr.us-east-1.amazonaws.com/my-app" },

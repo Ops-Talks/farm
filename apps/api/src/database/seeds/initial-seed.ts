@@ -1,51 +1,51 @@
 import { DataSource } from "typeorm";
-import { User } from "../../modules/auth/entities/user.entity";
-import { Organization } from "../../modules/organization/entities/organization.entity";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
+import { User } from "../../modules/auth/entities/user.entity.ts";
+import { Organization } from "../../modules/organization/entities/organization.entity.ts";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 import { OrgRole } from "@farm/types";
-import { Team, TeamType } from "../../modules/teams/entities/team.entity";
+import { Team, TeamType } from "../../modules/teams/entities/team.entity.ts";
 import {
   Component,
   ComponentKind,
   ComponentLifecycle,
-} from "../../modules/catalog/entities/component.entity";
+} from "../../modules/catalog/entities/component.entity.ts";
 import {
   Environment,
   EnvironmentType,
-} from "../../modules/environments/entities/environment.entity";
+} from "../../modules/environments/entities/environment.entity.ts";
 import {
   Deployment,
   DeploymentStatus,
-} from "../../modules/environments/entities/deployment.entity";
+} from "../../modules/environments/entities/deployment.entity.ts";
 import {
   Slo,
   SloMetricType,
   SloWindow,
-} from "../../modules/slo/entities/slo.entity";
+} from "../../modules/slo/entities/slo.entity.ts";
 import {
   AlertingRule,
   AlertingSeverity,
-} from "../../modules/alerting/entities/alerting-rule.entity";
-import { ServiceTemplate } from "../../modules/service-template/entities/service-template.entity";
-import { Documentation } from "../../modules/documentation/entities/documentation.entity";
+} from "../../modules/alerting/entities/alerting-rule.entity.ts";
+import { ServiceTemplate } from "../../modules/service-template/entities/service-template.entity.ts";
+import { Documentation } from "../../modules/documentation/entities/documentation.entity.ts";
 import {
   Dashboard,
   DashboardVisibility,
-} from "../../modules/dashboard/entities/dashboard.entity";
+} from "../../modules/dashboard/entities/dashboard.entity.ts";
 import {
   DashboardWidget,
   WidgetType,
-} from "../../modules/dashboard/entities/dashboard-widget.entity";
+} from "../../modules/dashboard/entities/dashboard-widget.entity.ts";
 import {
   Pipeline,
   PipelineStage,
-} from "../../modules/pipelines/entities/pipeline.entity";
+} from "../../modules/pipelines/entities/pipeline.entity.ts";
 import {
   Incident,
   IncidentSeverity,
   IncidentStatus,
-} from "../../modules/incident/entities/incident.entity";
-import { TagPolicy } from "../../modules/tag-policy/entities/tag-policy.entity";
+} from "../../modules/incident/entities/incident.entity.ts";
+import { TagPolicy } from "../../modules/tag-policy/entities/tag-policy.entity.ts";
 import * as bcrypt from "bcrypt";
 
 /**

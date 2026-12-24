@@ -2,8 +2,8 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getQueueToken } from "@nestjs/bullmq";
-import { FinOpsScheduler } from "./finops-scheduler.service";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
+import { FinOpsScheduler } from "./finops-scheduler.service.ts";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
 
 describe("FinOpsScheduler", () => {
   let scheduler: FinOpsScheduler;

@@ -15,11 +15,11 @@ import {
   ApiBearerAuth,
   ApiQuery,
 } from "@nestjs/swagger";
-import { TravisCIService, TravisCIBuild } from "./travisci.service";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
+import { TravisCIService, TravisCIBuild } from "./travisci.service.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 /**
  * Controller exposing Travis CI build management endpoints.

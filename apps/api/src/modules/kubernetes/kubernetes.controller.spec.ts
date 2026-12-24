@@ -1,22 +1,22 @@
 import { vi } from "vitest";
 import type { Mock, Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { KubernetesController } from "./kubernetes.controller";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { KubernetesController } from "./kubernetes.controller.ts";
 import {
   KubernetesService,
   OperatorInfo,
   CustomResourceInstance,
   NodeRuntimeInfo,
   CrioStorageMetrics,
-} from "./kubernetes.service";
-import { KyvernoPolicyReportService } from "./kyverno-policy-report.service";
-import { GatekeeperService } from "./gatekeeper.service";
-import { OperatorBindingService } from "./operator-binding.service";
-import { OperatorBinding } from "./entities/operator-binding.entity";
-import { CreateOperatorBindingBodyDto } from "./dto/create-operator-binding-body.dto";
-import { FluxBindingService } from "./flux-binding.service";
-import { KedaBindingService } from "./keda-binding.service";
+} from "./kubernetes.service.ts";
+import { KyvernoPolicyReportService } from "./kyverno-policy-report.service.ts";
+import { GatekeeperService } from "./gatekeeper.service.ts";
+import { OperatorBindingService } from "./operator-binding.service.ts";
+import { OperatorBinding } from "./entities/operator-binding.entity.ts";
+import { CreateOperatorBindingBodyDto } from "./dto/create-operator-binding-body.dto.ts";
+import { FluxBindingService } from "./flux-binding.service.ts";
+import { KedaBindingService } from "./keda-binding.service.ts";
 
 describe("KubernetesController", () => {
   let controller: KubernetesController;

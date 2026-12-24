@@ -4,13 +4,13 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
 import { NotFoundException } from "@nestjs/common";
-import { IntegrationCredentialService } from "./integration-credential.service";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
 import {
   IntegrationCredential,
   IntegrationType,
-} from "./entities/integration-credential.entity";
-import { CreateIntegrationCredentialDto } from "./dto/create-integration-credential.dto";
-import { UpdateIntegrationCredentialDto } from "./dto/update-integration-credential.dto";
+} from "./entities/integration-credential.entity.ts";
+import { CreateIntegrationCredentialDto } from "./dto/create-integration-credential.dto.ts";
+import { UpdateIntegrationCredentialDto } from "./dto/update-integration-credential.dto.ts";
 
 describe("IntegrationCredentialService", () => {
   let service: IntegrationCredentialService;

@@ -1,6 +1,6 @@
 import { validate } from "class-validator";
 import { plainToInstance } from "class-transformer";
-import { DeleteOperatorBindingDto } from "./delete-operator-binding.dto";
+import { DeleteOperatorBindingDto } from "./delete-operator-binding.dto.ts";
 
 describe("DeleteOperatorBindingDto", () => {
   function toDto(

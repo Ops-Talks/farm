@@ -3,10 +3,10 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { SloService } from "./slo.service";
-import { Slo, SloMetricType, SloWindow } from "./entities/slo.entity";
-import { CreateSloDto } from "./dto/create-slo.dto";
-import { ListSlosQueryDto } from "./dto/list-slos-query.dto";
+import { SloService } from "./slo.service.ts";
+import { Slo, SloMetricType, SloWindow } from "./entities/slo.entity.ts";
+import { CreateSloDto } from "./dto/create-slo.dto.ts";
+import { ListSlosQueryDto } from "./dto/list-slos-query.dto.ts";
 
 describe("SloService", () => {
   let service: SloService;

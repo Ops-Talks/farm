@@ -10,12 +10,12 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { OrgRole } from "@farm/types";
-import { UserManagementService } from "../user-management.service";
-import { User } from "../entities/user.entity";
-import { PasswordReset } from "../entities/password-reset.entity";
-import { Organization } from "../../organization/entities/organization.entity";
-import { UserOrganization } from "../../organization/entities/user-organization.entity";
-import { AuditLogService } from "../../audit-log/audit-log.service";
+import { UserManagementService } from "../user-management.service.ts";
+import { User } from "../entities/user.entity.ts";
+import { PasswordReset } from "../entities/password-reset.entity.ts";
+import { Organization } from "../../organization/entities/organization.entity.ts";
+import { UserOrganization } from "../../organization/entities/user-organization.entity.ts";
+import { AuditLogService } from "../../audit-log/audit-log.service.ts";
 
 const repoMock = () => ({
   findOne: vi.fn(),

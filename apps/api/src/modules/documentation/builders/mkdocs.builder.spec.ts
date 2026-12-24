@@ -16,7 +16,7 @@ vi.mock("fs/promises", () => ({
 import { execFile, spawn } from "child_process";
 import * as fs from "fs/promises";
 import { EventEmitter } from "events";
-import { MkDocsBuilder } from "./mkdocs.builder";
+import { MkDocsBuilder } from "./mkdocs.builder.ts";
 
 const mockedExecFile = execFile as MockedFunction<typeof execFile>;
 const mockedSpawn = spawn as MockedFunction<typeof spawn>;

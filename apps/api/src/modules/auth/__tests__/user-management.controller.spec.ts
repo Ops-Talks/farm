@@ -3,9 +3,9 @@ import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException, ForbiddenException } from "@nestjs/common";
 import { OrgRole } from "@farm/types";
-import { UserManagementController } from "../user-management.controller";
-import { UserManagementService } from "../user-management.service";
-import { AuditLogService } from "../../audit-log/audit-log.service";
+import { UserManagementController } from "../user-management.controller.ts";
+import { UserManagementService } from "../user-management.service.ts";
+import { AuditLogService } from "../../audit-log/audit-log.service.ts";
 
 const mockUser = {
   userId: "admin-1",

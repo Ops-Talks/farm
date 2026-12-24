@@ -7,15 +7,15 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOptionsWhere, In, Repository } from "typeorm";
-import { Incident, IncidentStatus } from "./entities/incident.entity";
-import { IncidentUpdate } from "./entities/incident-update.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { CreateIncidentDto } from "./dto/create-incident.dto";
-import { UpdateIncidentDto } from "./dto/update-incident.dto";
-import { UpdateIncidentStatusDto } from "./dto/update-incident-status.dto";
-import { ListIncidentsQueryDto } from "./dto/list-incidents-query.dto";
-import { EventsGateway } from "../../common/events/events.gateway";
+import { Incident, IncidentStatus } from "./entities/incident.entity.ts";
+import { IncidentUpdate } from "./entities/incident-update.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { CreateIncidentDto } from "./dto/create-incident.dto.ts";
+import { UpdateIncidentDto } from "./dto/update-incident.dto.ts";
+import { UpdateIncidentStatusDto } from "./dto/update-incident-status.dto.ts";
+import { ListIncidentsQueryDto } from "./dto/list-incidents-query.dto.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 
 /**
  * Allowed status transitions.

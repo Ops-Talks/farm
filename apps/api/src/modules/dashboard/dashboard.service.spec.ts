@@ -2,9 +2,9 @@ import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken, getDataSourceToken } from "@nestjs/typeorm";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
-import { DashboardService } from "./dashboard.service";
-import { Dashboard, DashboardVisibility } from "./entities/dashboard.entity";
-import { DashboardWidget } from "./entities/dashboard-widget.entity";
+import { DashboardService } from "./dashboard.service.ts";
+import { Dashboard, DashboardVisibility } from "./entities/dashboard.entity.ts";
+import { DashboardWidget } from "./entities/dashboard-widget.entity.ts";
 
 describe("DashboardService", () => {
   let service: DashboardService;

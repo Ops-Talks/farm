@@ -3,13 +3,13 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { IacModuleService } from "./iac-module.service";
+import { IacModuleService } from "./iac-module.service.ts";
 import {
   IacModule as IacModuleEntity,
   IacProvider,
-} from "./entities/iac-module.entity";
-import { IacModuleVersion } from "./entities/iac-module-version.entity";
-import { CreateIacModuleDto } from "./dto/create-iac-module.dto";
+} from "./entities/iac-module.entity.ts";
+import { IacModuleVersion } from "./entities/iac-module-version.entity.ts";
+import { CreateIacModuleDto } from "./dto/create-iac-module.dto.ts";
 
 describe("IacModuleService", () => {
   let service: IacModuleService;

@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
-import { ElasticsearchService } from "./elasticsearch.service";
-import type { SearchDocument, SearchFilters } from "./elasticsearch.types";
+import { ElasticsearchService } from "./elasticsearch.service.ts";
+import type { SearchDocument, SearchFilters } from "./elasticsearch.types.ts";
 
 /**
  * Unit tests for ElasticsearchService.

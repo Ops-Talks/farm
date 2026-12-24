@@ -1,11 +1,11 @@
 import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { SearchConfigController } from "./search-config.controller";
-import { SearchService } from "./search.service";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import type { SearchConfig } from "./entities/search-config.entity";
-import type { UpdateSearchConfigDto } from "./dto/update-search-config.dto";
+import { SearchConfigController } from "./search-config.controller.ts";
+import { SearchService } from "./search.service.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import type { SearchConfig } from "./entities/search-config.entity.ts";
+import type { UpdateSearchConfigDto } from "./dto/update-search-config.dto.ts";
 
 /**
  * Unit tests for SearchConfigController.

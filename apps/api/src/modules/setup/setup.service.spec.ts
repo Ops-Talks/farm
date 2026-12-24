@@ -1,13 +1,13 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { SetupService } from "./setup.service";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
-import { RegistryService } from "../registry/registry.service";
-import { Component } from "../catalog/entities/component.entity";
-import { Team } from "../teams/entities/team.entity";
-import { IntegrationCredential } from "../integrations/entities/integration-credential.entity";
-import { Organization } from "../organization/entities/organization.entity";
+import { SetupService } from "./setup.service.ts";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
+import { RegistryService } from "../registry/registry.service.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { IntegrationCredential } from "../integrations/entities/integration-credential.entity.ts";
+import { Organization } from "../organization/entities/organization.entity.ts";
 
 describe("SetupService", () => {
   let service: SetupService;

@@ -12,23 +12,23 @@ import { Repository } from "typeorm";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { randomBytes, createHash } from "crypto";
-import { Organization } from "./entities/organization.entity";
-import { UserOrganization } from "./entities/user-organization.entity";
-import { User } from "../auth/entities/user.entity";
+import { Organization } from "./entities/organization.entity.ts";
+import { UserOrganization } from "./entities/user-organization.entity.ts";
+import { User } from "../auth/entities/user.entity.ts";
 import {
   OrgInvitation,
   InvitationStatus,
-} from "./entities/org-invitation.entity";
-import { CreateOrganizationDto } from "./dto/create-organization.dto";
-import { UpdateOrganizationDto } from "./dto/update-organization.dto";
-import { AddMemberDto } from "./dto/add-member.dto";
-import { UpdateMemberRoleDto } from "./dto/update-member-role.dto";
-import { MemberResponseDto } from "./dto/member-response.dto";
-import { InviteMemberDto } from "./dto/invite-member.dto";
-import { InvitationResponseDto } from "./dto/invitation-response.dto";
+} from "./entities/org-invitation.entity.ts";
+import { CreateOrganizationDto } from "./dto/create-organization.dto.ts";
+import { UpdateOrganizationDto } from "./dto/update-organization.dto.ts";
+import { AddMemberDto } from "./dto/add-member.dto.ts";
+import { UpdateMemberRoleDto } from "./dto/update-member-role.dto.ts";
+import { MemberResponseDto } from "./dto/member-response.dto.ts";
+import { InviteMemberDto } from "./dto/invite-member.dto.ts";
+import { InvitationResponseDto } from "./dto/invitation-response.dto.ts";
 import { OrgRole } from "@farm/types";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { NotificationJobData } from "../../common/queues/notification.processor";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { NotificationJobData } from "../../common/queues/notification.processor.ts";
 
 /**
  * Service responsible for managing organizations and organization membership.

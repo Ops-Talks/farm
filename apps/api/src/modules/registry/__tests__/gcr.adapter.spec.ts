@@ -11,8 +11,8 @@ import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
 import { of } from "rxjs";
 import { GoogleAuth } from "google-auth-library";
-import { GcrAdapter } from "../adapters/gcr.adapter";
-import { RegistryType } from "../enums/registry-type.enum";
+import { GcrAdapter } from "../adapters/gcr.adapter.ts";
+import { RegistryType } from "../enums/registry-type.enum.ts";
 
 function mockHttpService(): HttpService {
   return {

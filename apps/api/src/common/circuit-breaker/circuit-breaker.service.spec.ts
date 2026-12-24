@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ServiceUnavailableException } from "@nestjs/common";
-import { CircuitBreakerService } from "./circuit-breaker.service";
+import { CircuitBreakerService } from "./circuit-breaker.service.ts";
 
 // The @InjectMetric("integration_circuit_state") decorator resolves to the
 // token "PROM_METRIC_INTEGRATION_CIRCUIT_STATE" at runtime.

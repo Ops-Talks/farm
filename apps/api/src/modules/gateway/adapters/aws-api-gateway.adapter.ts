@@ -10,13 +10,13 @@ import {
   CloudWatchClient,
   GetMetricStatisticsCommand,
 } from "@aws-sdk/client-cloudwatch";
-import { GatewayType } from "../enums/gateway-type.enum";
-import { HealthStatus } from "../enums/health-status.enum";
+import { GatewayType } from "../enums/gateway-type.enum.ts";
+import { HealthStatus } from "../enums/health-status.enum.ts";
 import {
   IGatewayAdapter,
   GatewayRouteDto,
   GatewayHealthDto,
-} from "../interfaces/gateway-adapter.interface";
+} from "../interfaces/gateway-adapter.interface.ts";
 
 /**
  * Adapter that integrates with AWS API Gateway (REST APIs) and CloudWatch to

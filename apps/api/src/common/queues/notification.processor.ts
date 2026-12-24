@@ -1,7 +1,7 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger, Optional } from "@nestjs/common";
 import { Job } from "bullmq";
-import { EmailService } from "../email/email.service";
+import { EmailService } from "../email/email.service.ts";
 
 export const NOTIFICATION_QUEUE = "notifications";
 

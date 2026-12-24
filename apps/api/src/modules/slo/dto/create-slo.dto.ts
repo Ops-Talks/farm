@@ -11,7 +11,7 @@ import {
   Max,
 } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
-import { SloMetricType, SloWindow } from "../entities/slo.entity";
+import { SloMetricType, SloWindow } from "../entities/slo.entity.ts";
 
 /**
  * DTO for creating a new Service Level Objective.

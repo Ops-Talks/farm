@@ -3,18 +3,18 @@ import type { Mock } from "vitest";
 // Import incident-update.entity before incident.entity so the circular
 // reference between the two files resolves the IncidentStatus enum before
 // the decorator in incident-update.entity.ts evaluates it.
-import "./entities/incident-update.entity";
+import "./entities/incident-update.entity.ts";
 
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException, ConflictException } from "@nestjs/common";
-import { PostMortemService } from "./post-mortem.service";
-import { PostMortem } from "./entities/post-mortem.entity";
+import { PostMortemService } from "./post-mortem.service.ts";
+import { PostMortem } from "./entities/post-mortem.entity.ts";
 import {
   Incident,
   IncidentSeverity,
   IncidentStatus,
-} from "./entities/incident.entity";
+} from "./entities/incident.entity.ts";
 
 describe("PostMortemService", () => {
   let service: PostMortemService;

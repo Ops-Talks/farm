@@ -5,48 +5,48 @@ import { firstValueFrom } from "rxjs";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Job } from "bullmq";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { EventsGateway } from "../../common/events/events.gateway";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 import {
   FarmEvent,
   PipelineStageUpdatedPayload,
-} from "../../common/events/events.interfaces";
+} from "../../common/events/events.interfaces.ts";
 import {
   PipelineRun,
   PipelineRunStatus,
   StageResult,
-} from "./entities/pipeline-run.entity";
-import { Pipeline } from "./entities/pipeline.entity";
+} from "./entities/pipeline-run.entity.ts";
+import { Pipeline } from "./entities/pipeline.entity.ts";
 import {
   HelmDeployExecutor,
   HelmDeployConfig,
-} from "../helm/helm-deploy.executor";
-import { BuildStageExecutor } from "./build-stage.executor";
-import { InfracostStageExecutor } from "./infracost-stage.executor";
+} from "../helm/helm-deploy.executor.ts";
+import { BuildStageExecutor } from "./build-stage.executor.ts";
+import { InfracostStageExecutor } from "./infracost-stage.executor.ts";
 import {
   AwsEcsExecutor,
   AwsEcsDeployConfig,
-} from "../cloud/executors/aws-ecs.executor";
+} from "../cloud/executors/aws-ecs.executor.ts";
 import {
   AwsLambdaExecutor,
   AwsLambdaDeployConfig,
-} from "../cloud/executors/aws-lambda.executor";
+} from "../cloud/executors/aws-lambda.executor.ts";
 import {
   GcpCloudRunExecutor,
   GcpCloudRunDeployConfig,
-} from "../cloud/executors/gcp-cloud-run.executor";
+} from "../cloud/executors/gcp-cloud-run.executor.ts";
 import {
   AzureContainerAppsExecutor,
   AzureContainerAppsDeployConfig,
-} from "../cloud/executors/azure-container-apps.executor";
-import { CloudSecretsService } from "../cloud/cloud-secrets.service";
+} from "../cloud/executors/azure-container-apps.executor.ts";
+import { CloudSecretsService } from "../cloud/cloud-secrets.service.ts";
 import {
   IntegrationCredential,
   IntegrationType,
-} from "../integrations/entities/integration-credential.entity";
-import { GitHubActionsService } from "../integrations/github-actions.service";
-import { ArgoCDService } from "../integrations/argocd.service";
-import { DeploymentsService } from "../environments/deployments.service";
+} from "../integrations/entities/integration-credential.entity.ts";
+import { GitHubActionsService } from "../integrations/github-actions.service.ts";
+import { ArgoCDService } from "../integrations/argocd.service.ts";
+import { DeploymentsService } from "../environments/deployments.service.ts";
 import * as crypto from "crypto";
 
 /**

@@ -1,13 +1,13 @@
 import { Module, OnModuleInit, Logger } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ServiceTemplateService } from "./service-template.service";
-import { ScaffoldService } from "./scaffold.service";
-import { ServiceTemplateController } from "./service-template.controller";
-import { TemplateEngineService } from "./template-engine.service";
-import { ServiceTemplate } from "./entities/service-template.entity";
-import { ScaffoldRequest } from "./entities/scaffold-request.entity";
-import { DatabaseModule } from "../../common/database/database.module";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { ServiceTemplateService } from "./service-template.service.ts";
+import { ScaffoldService } from "./scaffold.service.ts";
+import { ServiceTemplateController } from "./service-template.controller.ts";
+import { TemplateEngineService } from "./template-engine.service.ts";
+import { ServiceTemplate } from "./entities/service-template.entity.ts";
+import { ScaffoldRequest } from "./entities/scaffold-request.entity.ts";
+import { DatabaseModule } from "../../common/database/database.module.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Module for managing service templates and scaffold operations

@@ -2,8 +2,8 @@ import { Injectable, Logger, Optional } from "@nestjs/common";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { Cron } from "@nestjs/schedule";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { TagPolicyService } from "./tag-policy.service";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { TagPolicyService } from "./tag-policy.service.ts";
 
 /**
  * Job data payload for a compliance audit job.

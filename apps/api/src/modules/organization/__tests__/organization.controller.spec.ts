@@ -2,14 +2,14 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { Request as ExpressRequest } from "express";
-import { OrganizationController } from "../organization.controller";
-import { OrganizationService } from "../organization.service";
-import { Organization } from "../entities/organization.entity";
-import { MemberResponseDto } from "../dto/member-response.dto";
-import { InvitationResponseDto } from "../dto/invitation-response.dto";
-import { InvitationStatus } from "../entities/org-invitation.entity";
-import { PaginatedResponseDto } from "../../../common/dto";
-import { OrgRolesGuard } from "../../../common/guards/org-roles.guard";
+import { OrganizationController } from "../organization.controller.ts";
+import { OrganizationService } from "../organization.service.ts";
+import { Organization } from "../entities/organization.entity.ts";
+import { MemberResponseDto } from "../dto/member-response.dto.ts";
+import { InvitationResponseDto } from "../dto/invitation-response.dto.ts";
+import { InvitationStatus } from "../entities/org-invitation.entity.ts";
+import { PaginatedResponseDto } from "../../../common/dto/index.ts";
+import { OrgRolesGuard } from "../../../common/guards/org-roles.guard.ts";
 import { OrgRole } from "@farm/types";
 
 /**

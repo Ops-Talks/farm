@@ -21,12 +21,12 @@ import type { Mock, Mocked, MockInstance } from "vitest";
  */
 
 import { QueryFailedError, DataSource, Repository } from "typeorm";
-import { runBootstrapAdmin, run } from "./bootstrap-admin";
-import { User } from "../../modules/auth/entities/user.entity";
-import { Organization } from "../../modules/organization/entities/organization.entity";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
+import { runBootstrapAdmin, run } from "./bootstrap-admin.ts";
+import { User } from "../../modules/auth/entities/user.entity.ts";
+import { Organization } from "../../modules/organization/entities/organization.entity.ts";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 import { OrgRole } from "@farm/types";
-import dataSource from "./seed.data-source";
+import dataSource from "./seed.data-source.ts";
 
 // ─── Sentinel used to detect process.exit(1) calls ────────────────────────
 const EXIT_ERROR = new Error("process.exit:1");
@@ -519,6 +519,19 @@ describe("run()", () => {
       delete process.env.ADMIN_ORG_NAME;
     }
     vi.restoreAllMocks();
+  });
+
+  it("exits with code 1 before connecting when admin credentials are missing", async () => {
+    delete process.env.ADMIN_USERNAME;
+
+    await expect(run()).rejects.toBe(EXIT_ERROR);
+
+    expect(mockedDs.initialize).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "ADMIN_USERNAME, ADMIN_EMAIL, and ADMIN_PASSWORD",
+      ),
+    );
   });
 
   it("initializes the data source, runs bootstrap, then destroys", async () => {

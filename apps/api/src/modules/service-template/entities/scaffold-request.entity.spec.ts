@@ -2,7 +2,7 @@ import { getMetadataArgsStorage } from "typeorm";
 import {
   ScaffoldRequest,
   ScaffoldRequestStatus,
-} from "./scaffold-request.entity";
+} from "./scaffold-request.entity.ts";
 
 describe("ScaffoldRequest entity", () => {
   it("should create an instance", () => {

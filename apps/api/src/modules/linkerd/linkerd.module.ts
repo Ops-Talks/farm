@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
-import { KubernetesModule } from "../kubernetes/kubernetes.module";
-import { LinkerdController } from "./linkerd.controller";
-import { LinkerdService } from "./linkerd.service";
-import { LinkerdMetricsService } from "./linkerd-metrics.service";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { KubernetesModule } from "../kubernetes/kubernetes.module.ts";
+import { LinkerdController } from "./linkerd.controller.ts";
+import { LinkerdService } from "./linkerd.service.ts";
+import { LinkerdMetricsService } from "./linkerd-metrics.service.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Feature module for Linkerd 2.x service mesh integration.

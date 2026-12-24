@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
-import { TracesIngestController } from "./traces-ingest.controller";
+import { TracesIngestController } from "./traces-ingest.controller.ts";
 import { of, throwError } from "rxjs";
 
 // ---------------------------------------------------------------------------

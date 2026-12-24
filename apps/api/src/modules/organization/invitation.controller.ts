@@ -16,12 +16,12 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Request as ExpressRequest } from "express";
 import { Throttle } from "@nestjs/throttler";
 import { OrgRole } from "@farm/types";
-import { OrgRolesGuard } from "../../common/guards/org-roles.guard";
-import { OrgRoles } from "../../common/decorators/org-roles.decorator";
-import { InvitationPreview, InvitationService } from "./invitation.service";
-import { CreateInvitationDto } from "./dto/create-invitation.dto";
-import { InvitationToken } from "./entities/invitation-token.entity";
-import { Public } from "../../common/decorators/public.decorator";
+import { OrgRolesGuard } from "../../common/guards/org-roles.guard.ts";
+import { OrgRoles } from "../../common/decorators/org-roles.decorator.ts";
+import { InvitationPreview, InvitationService } from "./invitation.service.ts";
+import { CreateInvitationDto } from "./dto/create-invitation.dto.ts";
+import { InvitationToken } from "./entities/invitation-token.entity.ts";
+import { Public } from "../../common/decorators/public.decorator.ts";
 
 interface AuthenticatedRequest extends ExpressRequest {
   user?: {

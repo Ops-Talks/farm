@@ -8,7 +8,7 @@ import type {
   EsSearchResponse,
   EsHit,
   EsFacetBucket,
-} from "./elasticsearch.types";
+} from "./elasticsearch.types.ts";
 
 /** Name of the shared Elasticsearch index used by the Farm platform. */
 const FARM_INDEX = "farm-search";

@@ -22,10 +22,10 @@ import {
   LambdaClient,
   UpdateFunctionCodeCommand,
 } from "@aws-sdk/client-lambda";
-import { IntegrationCredentialService } from "../../integrations/integration-credential.service";
-import { IntegrationType } from "../../integrations/entities/integration-credential.entity";
-import { CloudResource } from "../interfaces/cloud-resource.interface";
-import { CloudCostEntry } from "../dto/cloud-cost.dto";
+import { IntegrationCredentialService } from "../../integrations/integration-credential.service.ts";
+import { IntegrationType } from "../../integrations/entities/integration-credential.entity.ts";
+import { CloudResource } from "../interfaces/cloud-resource.interface.ts";
+import { CloudCostEntry } from "../dto/cloud-cost.dto.ts";
 
 /**
  * Decrypted payload stored for AWS credentials.

@@ -1,8 +1,8 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { IsOptional, IsUUID, IsEnum, IsBoolean } from "class-validator";
 import { Type } from "class-transformer";
-import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto";
-import { SloMetricType, SloWindow } from "../entities/slo.entity";
+import { PaginationQueryDto } from "../../../common/dto/pagination-query.dto.ts";
+import { SloMetricType, SloWindow } from "../entities/slo.entity.ts";
 
 /**
  * Query parameters for listing SLOs with optional filters.

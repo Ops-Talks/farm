@@ -10,10 +10,10 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { Component } from "../../catalog/entities/component.entity";
-import { Environment } from "../../environments/entities/environment.entity";
-import { IncidentUpdate } from "./incident-update.entity";
-import { IncidentSeverity, IncidentStatus } from "./incident.enums";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import { Environment } from "../../environments/entities/environment.entity.ts";
+import { IncidentUpdate } from "./incident-update.entity.ts";
+import { IncidentSeverity, IncidentStatus } from "./incident.enums.ts";
 
 // Re-export enums so existing consumers are unaffected.
 export { IncidentSeverity, IncidentStatus };

@@ -1,12 +1,12 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { ActualCostSyncProcessor } from "./actual-cost-sync.processor";
-import { Component } from "../catalog/entities/component.entity";
-import { ActualCost } from "./entities/actual-cost.entity";
-import { OpenCostService } from "./open-cost.service";
-import { EventsGateway } from "../../common/events/events.gateway";
-import { Deployment } from "../environments/entities/deployment.entity";
+import { ActualCostSyncProcessor } from "./actual-cost-sync.processor.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { ActualCost } from "./entities/actual-cost.entity.ts";
+import { OpenCostService } from "./open-cost.service.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
+import { Deployment } from "../environments/entities/deployment.entity.ts";
 
 /**
  * Unit tests for ActualCostSyncProcessor.

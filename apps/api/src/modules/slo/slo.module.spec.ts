@@ -1,4 +1,4 @@
-import { SloModule } from "./slo.module";
+import { SloModule } from "./slo.module.ts";
 
 describe("SloModule", () => {
   it("is defined as a NestJS module", () => {

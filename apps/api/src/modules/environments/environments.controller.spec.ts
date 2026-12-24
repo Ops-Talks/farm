@@ -1,11 +1,11 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { EnvironmentsController } from "./environments.controller";
-import { EnvironmentsService } from "./environments.service";
-import { EnvironmentType } from "./entities/environment.entity";
-import { PaginatedResponseDto } from "../../common/dto";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
+import { EnvironmentsController } from "./environments.controller.ts";
+import { EnvironmentsService } from "./environments.service.ts";
+import { EnvironmentType } from "./entities/environment.entity.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 
 describe("EnvironmentsController", () => {
   let controller: EnvironmentsController;

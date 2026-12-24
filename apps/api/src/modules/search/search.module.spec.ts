@@ -1,4 +1,4 @@
-import { SearchModule } from "./search.module";
+import { SearchModule } from "./search.module.ts";
 
 /**
  * Minimal spec for SearchModule.

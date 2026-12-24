@@ -11,8 +11,9 @@ import {
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
 import { OrgRole } from "@farm/types";
-import { Organization } from "./organization.entity";
-import { User } from "../../auth/entities/user.entity";
+import { Organization } from "./organization.entity.ts";
+import { User } from "../../auth/entities/user.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Join entity representing a user's membership in an organization with an assigned role.
@@ -53,13 +54,13 @@ export class UserOrganization {
 
   @ManyToOne(() => User, { onDelete: "CASCADE" })
   @JoinColumn({ name: "user_id" })
-  user: User;
+  user: Relation<User>;
 
   @ManyToOne(() => Organization, (org) => org.userOrganizations, {
     onDelete: "CASCADE",
   })
   @JoinColumn({ name: "organization_id" })
-  organization: Organization;
+  organization: Relation<Organization>;
 
   @ApiProperty({
     example: "2023-01-01T00:00:00Z",

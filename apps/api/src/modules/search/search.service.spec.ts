@@ -1,16 +1,16 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { SearchService } from "./search.service";
-import { Component } from "../catalog/entities/component.entity";
-import { Team } from "../teams/entities/team.entity";
-import { Documentation } from "../documentation/entities/documentation.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { Pipeline } from "../pipelines/entities/pipeline.entity";
-import { ElasticsearchService } from "../elasticsearch/elasticsearch.service";
-import { SearchConfig } from "./entities/search-config.entity";
-import type { EsSearchResponse } from "../elasticsearch/elasticsearch.types";
-import type { AdvancedSearchQueryDto } from "./dto/advanced-search-query.dto";
+import { SearchService } from "./search.service.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { Documentation } from "../documentation/entities/documentation.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { Pipeline } from "../pipelines/entities/pipeline.entity.ts";
+import { ElasticsearchService } from "../elasticsearch/elasticsearch.service.ts";
+import { SearchConfig } from "./entities/search-config.entity.ts";
+import type { EsSearchResponse } from "../elasticsearch/elasticsearch.types.ts";
+import type { AdvancedSearchQueryDto } from "./dto/advanced-search-query.dto.ts";
 
 /**
  * Unit tests for SearchService.

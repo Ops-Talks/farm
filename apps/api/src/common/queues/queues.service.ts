@@ -6,8 +6,8 @@ import {
 } from "@nestjs/common";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue, JobType } from "bullmq";
-import { QUEUE_NAMES } from "./queue-names";
-import { QueueInfoDto, JobInfoDto } from "./dto/queue-info.dto";
+import { QUEUE_NAMES } from "./queue-names.ts";
+import { QueueInfoDto, JobInfoDto } from "./dto/queue-info.dto.ts";
 
 @Injectable()
 export class QueuesService {

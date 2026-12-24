@@ -22,13 +22,13 @@ import {
   ComponentKindGroup,
   ComponentLifecycle,
   COMPONENT_KIND_GROUPS,
-} from "./entities/component.entity";
-import { CreateComponentDto } from "./dto/create-component.dto";
-import { UpdateComponentDto } from "./dto/update-component.dto";
-import { SetContainerImageDto } from "./dto/set-container-image.dto";
-import { EventsGateway } from "../../common/events/events.gateway";
+} from "./entities/component.entity.ts";
+import { CreateComponentDto } from "./dto/create-component.dto.ts";
+import { UpdateComponentDto } from "./dto/update-component.dto.ts";
+import { SetContainerImageDto } from "./dto/set-container-image.dto.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-import { RegistryService } from "../registry/registry.service";
+import { RegistryService } from "../registry/registry.service.ts";
 
 /**
  * Interface representing the structure of a catalog-info.yaml file.

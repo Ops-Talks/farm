@@ -2,15 +2,15 @@ import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ConfigService } from "@nestjs/config";
-import { EventsGateway } from "../../common/events/events.gateway";
-import { FarmEvent } from "../../common/events/events.interfaces";
-import { GatewayRoute } from "./entities/gateway-route.entity";
-import { ApiHealthCheck } from "./entities/api-health-check.entity";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
+import { FarmEvent } from "../../common/events/events.interfaces.ts";
+import { GatewayRoute } from "./entities/gateway-route.entity.ts";
+import { ApiHealthCheck } from "./entities/api-health-check.entity.ts";
 import {
   IGatewayAdapter,
   GatewayHealthDto,
-} from "./interfaces/gateway-adapter.interface";
-import { GATEWAY_ADAPTERS } from "./gateway.constants";
+} from "./interfaces/gateway-adapter.interface.ts";
+import { GATEWAY_ADAPTERS } from "./gateway.constants.ts";
 
 /**
  * Service responsible for synchronizing gateway routes, executing health

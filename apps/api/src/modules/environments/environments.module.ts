@@ -1,13 +1,13 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { Environment } from "./entities/environment.entity";
-import { Deployment } from "./entities/deployment.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { EnvironmentsService } from "./environments.service";
-import { DeploymentsService } from "./deployments.service";
-import { EnvironmentsController } from "./environments.controller";
-import { DeploymentsController } from "./deployments.controller";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { Environment } from "./entities/environment.entity.ts";
+import { Deployment } from "./entities/deployment.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { EnvironmentsService } from "./environments.service.ts";
+import { DeploymentsService } from "./deployments.service.ts";
+import { EnvironmentsController } from "./environments.controller.ts";
+import { DeploymentsController } from "./deployments.controller.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Module for managing deployment environments and deployment tracking.

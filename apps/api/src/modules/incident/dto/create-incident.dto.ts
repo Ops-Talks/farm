@@ -8,7 +8,7 @@ import {
   Length,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IncidentSeverity } from "../entities/incident.entity";
+import { IncidentSeverity } from "../entities/incident.entity.ts";
 
 /**
  * DTO for creating a new incident.

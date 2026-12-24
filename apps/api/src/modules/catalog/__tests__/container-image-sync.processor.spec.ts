@@ -4,8 +4,8 @@ import { Job } from "bullmq";
 import {
   ContainerImageSyncProcessor,
   ContainerImageSyncJobData,
-} from "../processors/container-image-sync.processor";
-import { CatalogService } from "../catalog.service";
+} from "../processors/container-image-sync.processor.ts";
+import { CatalogService } from "../catalog.service.ts";
 
 describe("ContainerImageSyncProcessor", () => {
   let processor: ContainerImageSyncProcessor;

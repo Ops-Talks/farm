@@ -3,8 +3,8 @@ import type { Mock } from "vitest";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
 import { of } from "rxjs";
-import { DockerHubAdapter } from "../adapters/docker-hub.adapter";
-import { RegistryType } from "../enums/registry-type.enum";
+import { DockerHubAdapter } from "../adapters/docker-hub.adapter.ts";
+import { RegistryType } from "../enums/registry-type.enum.ts";
 
 function mockHttpService(): HttpService {
   return {

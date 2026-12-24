@@ -1,6 +1,6 @@
 import { getMetadataArgsStorage } from "typeorm";
-import { PostMortem } from "./post-mortem.entity";
-import { Incident } from "./incident.entity";
+import { PostMortem } from "./post-mortem.entity.ts";
+import { Incident } from "./incident.entity.ts";
 
 describe("PostMortem entity", () => {
   it("should define the post_mortems table", () => {

@@ -20,19 +20,19 @@ import {
   ApiOkResponse,
   ApiBearerAuth,
 } from "@nestjs/swagger";
-import { DeploymentsService } from "./deployments.service";
-import { CreateDeploymentDto } from "./dto/create-deployment.dto";
-import { UpdateDeploymentDto } from "./dto/update-deployment.dto";
-import { Deployment, DeploymentStatus } from "./entities/deployment.entity";
+import { DeploymentsService } from "./deployments.service.ts";
+import { CreateDeploymentDto } from "./dto/create-deployment.dto.ts";
+import { UpdateDeploymentDto } from "./dto/update-deployment.dto.ts";
+import { Deployment, DeploymentStatus } from "./entities/deployment.entity.ts";
 import {
   ComponentKindGroup,
   ComponentLifecycle,
-} from "../catalog/entities/component.entity";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { ListDeploymentsQueryDto } from "./dto/list-deployments-query.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
+} from "../catalog/entities/component.entity.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { ListDeploymentsQueryDto } from "./dto/list-deployments-query.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
 
 /**
  * Controller for managing component deployments to environments.

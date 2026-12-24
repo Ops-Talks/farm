@@ -15,9 +15,9 @@ import {
   ApiResponse,
 } from "@nestjs/swagger";
 import { Request as ExpressRequest } from "express";
-import { OrganizationService } from "./organization.service";
-import { MemberResponseDto } from "./dto/member-response.dto";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
+import { OrganizationService } from "./organization.service.ts";
+import { MemberResponseDto } from "./dto/member-response.dto.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 interface AuthenticatedRequest extends ExpressRequest {
   user: {

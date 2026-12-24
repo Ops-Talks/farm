@@ -3,8 +3,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import {
   CatalogDiscoveryProcessor,
   CatalogDiscoveryJobData,
-} from "./catalog-discovery.processor";
-import { CatalogService } from "../catalog.service";
+} from "./catalog-discovery.processor.ts";
+import { CatalogService } from "../catalog.service.ts";
 import { Job } from "bullmq";
 
 const mockCatalogService = {

@@ -4,9 +4,9 @@ import { Test, TestingModule } from "@nestjs/testing";
 import {
   KyvernoPolicyReportService,
   KyvernoPolicyReportResult,
-} from "./kyverno-policy-report.service";
-import { KubernetesService } from "./kubernetes.service";
-import { TagPolicyService } from "../tag-policy/tag-policy.service";
+} from "./kyverno-policy-report.service.ts";
+import { KubernetesService } from "./kubernetes.service.ts";
+import { TagPolicyService } from "../tag-policy/tag-policy.service.ts";
 
 // ---------------------------------------------------------------------------
 // Shared mock state for the CustomObjectsApi.

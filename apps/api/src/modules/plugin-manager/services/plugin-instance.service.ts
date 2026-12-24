@@ -10,11 +10,11 @@ import {
   PluginInstance,
   PluginStatus,
   PluginHealthStatus,
-} from "../entities/plugin-instance.entity";
-import { PluginRegistryEntry } from "../entities/plugin-registry-entry.entity";
-import { PluginManifestV2 } from "../interfaces/plugin-manifest-v2.interface";
-import { PluginValidatorService } from "./plugin-validator.service";
-import { PluginManagerService } from "../plugin-manager.service";
+} from "../entities/plugin-instance.entity.ts";
+import { PluginRegistryEntry } from "../entities/plugin-registry-entry.entity.ts";
+import { PluginManifestV2 } from "../interfaces/plugin-manifest-v2.interface.ts";
+import { PluginValidatorService } from "./plugin-validator.service.ts";
+import { PluginManagerService } from "../plugin-manager.service.ts";
 
 /**
  * Manages the lifecycle of plugin instances: install, enable, disable, and

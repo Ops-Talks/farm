@@ -27,22 +27,22 @@ import {
   ApiQuery,
   ApiHeader,
 } from "@nestjs/swagger";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { PermissionGuard } from "../../common/guards/permission.guard";
-import { OrgRequired } from "../../common/decorators/org-required.decorator";
-import { RequiresPermission } from "../../common/decorators/requires-permission.decorator";
-import { Permission } from "../../common/rbac/permissions";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { PipelinesService } from "./pipelines.service";
-import { CreatePipelineDto } from "./dto/create-pipeline.dto";
-import { UpdatePipelineDto } from "./dto/update-pipeline.dto";
-import { TriggerPipelineDto } from "./dto/trigger-pipeline.dto";
-import { ListPipelinesQueryDto } from "./dto/list-pipelines-query.dto";
-import { ListRunsQueryDto } from "./dto/list-runs-query.dto";
-import { Pipeline } from "./entities/pipeline.entity";
-import { PipelineRun } from "./entities/pipeline-run.entity";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { PermissionGuard } from "../../common/guards/permission.guard.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import { RequiresPermission } from "../../common/decorators/requires-permission.decorator.ts";
+import { Permission } from "../../common/rbac/permissions.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { PipelinesService } from "./pipelines.service.ts";
+import { CreatePipelineDto } from "./dto/create-pipeline.dto.ts";
+import { UpdatePipelineDto } from "./dto/update-pipeline.dto.ts";
+import { TriggerPipelineDto } from "./dto/trigger-pipeline.dto.ts";
+import { ListPipelinesQueryDto } from "./dto/list-pipelines-query.dto.ts";
+import { ListRunsQueryDto } from "./dto/list-runs-query.dto.ts";
+import { Pipeline } from "./entities/pipeline.entity.ts";
+import { PipelineRun } from "./entities/pipeline-run.entity.ts";
 
 /**
  * Controller exposing REST endpoints for pipeline definition management,

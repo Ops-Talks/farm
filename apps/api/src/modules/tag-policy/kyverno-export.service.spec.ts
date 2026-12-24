@@ -2,9 +2,9 @@ import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import * as yaml from "js-yaml";
-import { KyvernoExportService } from "./kyverno-export.service";
-import { TagPolicyService } from "./tag-policy.service";
-import { TagPolicy } from "./entities/tag-policy.entity";
+import { KyvernoExportService } from "./kyverno-export.service.ts";
+import { TagPolicyService } from "./tag-policy.service.ts";
+import { TagPolicy } from "./entities/tag-policy.entity.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures

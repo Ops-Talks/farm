@@ -1,7 +1,11 @@
 import { readFileSync, readdirSync, statSync } from "fs";
-import { extname, join, resolve } from "path";
+import { dirname, extname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ENTITIES_DIR = resolve(__dirname, "../src/modules");
+const ENTITIES_DIR = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../src/modules",
+);
 
 function findEntityFiles(dir: string): string[] {
   const files: string[] = [];

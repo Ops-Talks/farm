@@ -2,9 +2,9 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { ComponentElasticsearchIndexController } from "./component-elasticsearch-index.controller";
-import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service";
-import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity";
+import { ComponentElasticsearchIndexController } from "./component-elasticsearch-index.controller.ts";
+import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service.ts";
+import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity.ts";
 
 describe("ComponentElasticsearchIndexController", () => {
   let controller: ComponentElasticsearchIndexController;

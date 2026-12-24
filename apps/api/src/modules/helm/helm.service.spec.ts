@@ -2,14 +2,14 @@ import { vi } from "vitest";
 import type { Mock, Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { HelmService } from "./helm.service";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
+import { HelmService } from "./helm.service.ts";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
 import {
   Deployment,
   DeploymentStatus,
-} from "../environments/entities/deployment.entity";
-import { Component } from "../catalog/entities/component.entity";
-import { Environment } from "../environments/entities/environment.entity";
+} from "../environments/entities/deployment.entity.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
 import * as zlib from "zlib";
 import { promisify } from "util";
 

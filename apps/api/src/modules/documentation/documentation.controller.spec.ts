@@ -1,11 +1,11 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { DocumentationController } from "./documentation.controller";
-import { DocumentationService } from "./documentation.service";
-import { DocumentationBuildService } from "./documentation-build.service";
-import { PaginatedResponseDto } from "../../common/dto";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
+import { DocumentationController } from "./documentation.controller.ts";
+import { DocumentationService } from "./documentation.service.ts";
+import { DocumentationBuildService } from "./documentation-build.service.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 
 describe("DocumentationController", () => {
   let controller: DocumentationController;

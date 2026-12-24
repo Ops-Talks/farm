@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { ObservabilityService } from "./observability.service";
+import { ObservabilityService } from "./observability.service.ts";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
 import { getToken } from "@willsoto/nestjs-prometheus";

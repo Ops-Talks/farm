@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { UnauthorizedException } from "@nestjs/common";
-import { LocalStrategy } from "./local.strategy";
-import { AuthService } from "../auth.service";
-import { User } from "../entities/user.entity";
+import { LocalStrategy } from "./local.strategy.ts";
+import { AuthService } from "../auth.service.ts";
+import { User } from "../entities/user.entity.ts";
 
 describe("LocalStrategy", () => {
   let strategy: LocalStrategy;

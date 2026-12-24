@@ -2,16 +2,19 @@ import { vi } from "vitest";
 // Import incident-update.entity before incident.entity so the circular
 // reference between the two files resolves the IncidentStatus enum before
 // the decorator in incident-update.entity.ts evaluates it.
-import "./entities/incident-update.entity";
+import "./entities/incident-update.entity.ts";
 
 import { Test, TestingModule } from "@nestjs/testing";
-import { IncidentController } from "./incident.controller";
-import { IncidentService } from "./incident.service";
-import { IncidentUpdateService } from "./incident-update.service";
-import { IncidentSeverity, IncidentStatus } from "./entities/incident.entity";
-import { PaginatedResponseDto } from "../../common/dto";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
+import { IncidentController } from "./incident.controller.ts";
+import { IncidentService } from "./incident.service.ts";
+import { IncidentUpdateService } from "./incident-update.service.ts";
+import {
+  IncidentSeverity,
+  IncidentStatus,
+} from "./entities/incident.entity.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 
 describe("IncidentController", () => {
   let controller: IncidentController;

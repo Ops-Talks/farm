@@ -1,11 +1,11 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { TeamsController } from "./teams.controller";
-import { TeamsService } from "./teams.service";
-import { TeamType } from "./entities/team.entity";
-import { PaginatedResponseDto } from "../../common/dto";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
-import { PermissionGuard } from "../../common/guards/permission.guard";
+import { TeamsController } from "./teams.controller.ts";
+import { TeamsService } from "./teams.service.ts";
+import { TeamType } from "./entities/team.entity.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { PermissionGuard } from "../../common/guards/permission.guard.ts";
 
 /** Reusable pass-through guard stub. */
 const mockGuard = { canActivate: () => true };

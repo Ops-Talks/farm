@@ -10,7 +10,8 @@ import {
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
 import { PipelineRunStatus } from "@farm/types";
-import { Pipeline } from "./pipeline.entity";
+import { Pipeline } from "./pipeline.entity.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Represents the result of a single stage execution within a pipeline run.
@@ -53,7 +54,7 @@ export class PipelineRun {
     onDelete: "CASCADE",
   })
   @JoinColumn({ name: "pipeline_id" })
-  pipeline: Pipeline;
+  pipeline: Relation<Pipeline>;
 
   @ApiProperty({
     enum: PipelineRunStatus,

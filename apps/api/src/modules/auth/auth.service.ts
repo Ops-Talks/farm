@@ -10,10 +10,10 @@ import { Repository } from "typeorm";
 import { JwtService } from "@nestjs/jwt";
 import * as bcrypt from "bcrypt";
 import { randomBytes } from "crypto";
-import { User } from "./entities/user.entity";
-import { LoginDto } from "./dto/login.dto";
-import { UpdateProfileDto } from "./dto/update-profile.dto";
-import { ChangePasswordDto } from "./dto/change-password.dto";
+import { User } from "./entities/user.entity.ts";
+import { LoginDto } from "./dto/login.dto.ts";
+import { UpdateProfileDto } from "./dto/update-profile.dto.ts";
+import { ChangePasswordDto } from "./dto/change-password.dto.ts";
 
 /**
  * Service handling authentication and user-related business logic.

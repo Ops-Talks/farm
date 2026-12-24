@@ -3,9 +3,9 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { FluxBindingService } from "./flux-binding.service";
-import { FluxBinding } from "./entities/flux-binding.entity";
-import { CreateFluxBindingDto } from "./dto/create-flux-binding.dto";
+import { FluxBindingService } from "./flux-binding.service.ts";
+import { FluxBinding } from "./entities/flux-binding.entity.ts";
+import { CreateFluxBindingDto } from "./dto/create-flux-binding.dto.ts";
 
 describe("FluxBindingService", () => {
   let service: FluxBindingService;

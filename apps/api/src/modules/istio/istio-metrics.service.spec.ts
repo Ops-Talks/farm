@@ -3,9 +3,9 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { of, throwError } from "rxjs";
-import { IstioMetricsService } from "./istio-metrics.service";
+import { IstioMetricsService } from "./istio-metrics.service.ts";
 import type { AxiosResponse } from "axios";
-import type { PrometheusApiResponse } from "./interfaces/istio.interfaces";
+import type { PrometheusApiResponse } from "./interfaces/istio.interfaces.ts";
 
 // ---------------------------------------------------------------------------
 // Helpers

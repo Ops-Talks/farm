@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test } from "@nestjs/testing";
-import { DatabaseMetricsService } from "./database-metrics.service";
+import { DatabaseMetricsService } from "./database-metrics.service.ts";
 import { getDataSourceToken } from "@nestjs/typeorm";
 
 // @InjectMetric("db_pool_size") resolves to "PROM_METRIC_DB_POOL_SIZE"

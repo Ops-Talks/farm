@@ -1,16 +1,17 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { ExecutionContext } from "@nestjs/common";
-import { KeycloakDynamicGuard } from "./keycloak-auth.guard";
-import { KeycloakOidcService } from "../keycloak-oidc.service";
+import { KeycloakDynamicGuard } from "./keycloak-auth.guard.ts";
+import { KeycloakOidcService } from "../keycloak-oidc.service.ts";
 
 vi.mock("passport", () => {
   const mockAuthFn = vi.fn();
-  return {
+  const api = {
     use: vi.fn(),
     unuse: vi.fn(),
     authenticate: vi.fn(() => mockAuthFn),
   };
+  return { ...api, default: api };
 });
 
 const mockKeycloakOidcService = {

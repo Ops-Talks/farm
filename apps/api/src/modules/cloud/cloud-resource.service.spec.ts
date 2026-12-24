@@ -1,13 +1,13 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { CloudResourceService } from "./cloud-resource.service";
-import { AwsService } from "./aws/aws.service";
-import { GcpService } from "./gcp/gcp.service";
-import { AzureService } from "./azure/azure.service";
-import { CloudResource } from "./interfaces/cloud-resource.interface";
-import { IntegrationCredentialService } from "../integrations/integration-credential.service";
-import { IntegrationType } from "../integrations/entities/integration-credential.entity";
+import { CloudResourceService } from "./cloud-resource.service.ts";
+import { AwsService } from "./aws/aws.service.ts";
+import { GcpService } from "./gcp/gcp.service.ts";
+import { AzureService } from "./azure/azure.service.ts";
+import { CloudResource } from "./interfaces/cloud-resource.interface.ts";
+import { IntegrationCredentialService } from "../integrations/integration-credential.service.ts";
+import { IntegrationType } from "../integrations/entities/integration-credential.entity.ts";
 
 const ORG_ID = "org-uuid-resource";
 

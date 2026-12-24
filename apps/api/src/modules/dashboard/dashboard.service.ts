@@ -6,12 +6,12 @@ import {
 } from "@nestjs/common";
 import { InjectRepository, InjectDataSource } from "@nestjs/typeorm";
 import { DataSource, FindOptionsWhere, Repository } from "typeorm";
-import { Dashboard } from "./entities/dashboard.entity";
-import { DashboardWidget } from "./entities/dashboard-widget.entity";
-import { CreateDashboardDto } from "./dto/create-dashboard.dto";
-import { UpdateDashboardDto } from "./dto/update-dashboard.dto";
-import { UpdateLayoutDto } from "./dto/update-layout.dto";
-import { ListDashboardsQueryDto } from "./dto/list-dashboards-query.dto";
+import { Dashboard } from "./entities/dashboard.entity.ts";
+import { DashboardWidget } from "./entities/dashboard-widget.entity.ts";
+import { CreateDashboardDto } from "./dto/create-dashboard.dto.ts";
+import { UpdateDashboardDto } from "./dto/update-dashboard.dto.ts";
+import { UpdateLayoutDto } from "./dto/update-layout.dto.ts";
+import { ListDashboardsQueryDto } from "./dto/list-dashboards-query.dto.ts";
 
 /**
  * Service responsible for managing custom dashboards and their layouts.

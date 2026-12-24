@@ -4,7 +4,7 @@ import { ExecutionContext, CallHandler } from "@nestjs/common";
 import { firstValueFrom, of, throwError } from "rxjs";
 import { getToken } from "@willsoto/nestjs-prometheus";
 import * as otelApi from "@opentelemetry/api";
-import { MetricsInterceptor } from "./metrics.interceptor";
+import { MetricsInterceptor } from "./metrics.interceptor.ts";
 
 describe("MetricsInterceptor", () => {
   let interceptor: MetricsInterceptor;

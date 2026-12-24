@@ -1,10 +1,10 @@
 import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { AzureDevOpsController } from "./azure-devops.controller";
-import { AzureDevOpsService } from "./azure-devops.service";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import type { AzureDevOpsPipelineRun } from "./azure-devops.service";
+import { AzureDevOpsController } from "./azure-devops.controller.ts";
+import { AzureDevOpsService } from "./azure-devops.service.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import type { AzureDevOpsPipelineRun } from "./azure-devops.service.ts";
 
 describe("AzureDevOpsController", () => {
   let controller: AzureDevOpsController;

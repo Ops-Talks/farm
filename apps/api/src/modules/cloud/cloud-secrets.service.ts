@@ -4,9 +4,9 @@ import {
   Optional,
   BadRequestException,
 } from "@nestjs/common";
-import { AwsService } from "./aws/aws.service";
-import { GcpService } from "./gcp/gcp.service";
-import { AzureService } from "./azure/azure.service";
+import { AwsService } from "./aws/aws.service.ts";
+import { GcpService } from "./gcp/gcp.service.ts";
+import { AzureService } from "./azure/azure.service.ts";
 
 /**
  * Parses and resolves cloud secret references from pipeline stage configuration.

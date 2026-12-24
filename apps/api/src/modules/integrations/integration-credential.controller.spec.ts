@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { IntegrationCredentialController } from "./integration-credential.controller";
-import { IntegrationCredentialService } from "./integration-credential.service";
-import { IntegrationType } from "./entities/integration-credential.entity";
+import { IntegrationCredentialController } from "./integration-credential.controller.ts";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { IntegrationType } from "./entities/integration-credential.entity.ts";
 
 describe("IntegrationCredentialController", () => {
   let controller: IntegrationCredentialController;

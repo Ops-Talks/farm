@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { AwsEcsExecutor, AwsEcsDeployConfig } from "./aws-ecs.executor";
-import { AwsService } from "../aws/aws.service";
+import { AwsEcsExecutor, AwsEcsDeployConfig } from "./aws-ecs.executor.ts";
+import { AwsService } from "../aws/aws.service.ts";
 
 const mockAwsService = { deployToEcs: vi.fn() };
 

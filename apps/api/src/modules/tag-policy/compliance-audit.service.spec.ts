@@ -2,9 +2,9 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getQueueToken } from "@nestjs/bullmq";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { ComplianceAuditService } from "./compliance-audit.service";
-import { TagPolicyService } from "./tag-policy.service";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { ComplianceAuditService } from "./compliance-audit.service.ts";
+import { TagPolicyService } from "./tag-policy.service.ts";
 
 describe("ComplianceAuditService", () => {
   let service: ComplianceAuditService;

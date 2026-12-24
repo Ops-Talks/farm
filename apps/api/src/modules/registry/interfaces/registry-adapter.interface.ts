@@ -1,4 +1,4 @@
-import { RegistryType } from "../enums/registry-type.enum";
+import { RegistryType } from "../enums/registry-type.enum.ts";
 
 export interface RepositoryDto {
   name: string;

@@ -13,10 +13,10 @@ vi.mock("@aws-sdk/client-cloudwatch", () => ({
   GetMetricStatisticsCommand: vi.fn(),
 }));
 import { ConfigService } from "@nestjs/config";
-import { gatewayAdaptersFactory } from "../gateway.module";
-import { KongAdapter } from "../adapters/kong.adapter";
-import { AwsApiGatewayAdapter } from "../adapters/aws-api-gateway.adapter";
-import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service";
+import { gatewayAdaptersFactory } from "../gateway.module.ts";
+import { KongAdapter } from "../adapters/kong.adapter.ts";
+import { AwsApiGatewayAdapter } from "../adapters/aws-api-gateway.adapter.ts";
+import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service.ts";
 
 function buildConfig(values: Record<string, boolean>): ConfigService {
   return {

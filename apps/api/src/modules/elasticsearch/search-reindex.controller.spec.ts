@@ -1,8 +1,8 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { SearchReindexController } from "./search-reindex.controller";
-import { SearchIndexService } from "./search-index.service";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
+import { SearchReindexController } from "./search-reindex.controller.ts";
+import { SearchIndexService } from "./search-index.service.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 /**
  * Unit tests for SearchReindexController.

@@ -8,7 +8,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { AxiosError, AxiosHeaders } from "axios";
-import { translateHttpError } from "./http-error";
+import { translateHttpError } from "./http-error.ts";
 
 function makeAxiosError(
   status?: number,

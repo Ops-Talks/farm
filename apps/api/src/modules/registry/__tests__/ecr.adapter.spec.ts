@@ -15,8 +15,8 @@ import {
   DescribeImagesCommand,
   DescribeImageScanFindingsCommand,
 } from "@aws-sdk/client-ecr";
-import { EcrAdapter } from "../adapters/ecr.adapter";
-import { RegistryType } from "../enums/registry-type.enum";
+import { EcrAdapter } from "../adapters/ecr.adapter.ts";
+import { RegistryType } from "../enums/registry-type.enum.ts";
 
 const MockedECRClient = ECRClient as MockedClass<typeof ECRClient>;
 

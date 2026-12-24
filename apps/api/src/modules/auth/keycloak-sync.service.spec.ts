@@ -3,19 +3,19 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
-import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { getQueueToken } from "@nestjs/bullmq";
 import {
   KeycloakSyncService,
   KeycloakSyncResult,
-} from "./keycloak-sync.service";
+} from "./keycloak-sync.service.ts";
 import {
   IntegrationCredential,
   IntegrationType,
-} from "../../modules/integrations/entities/integration-credential.entity";
-import { Team } from "../teams/entities/team.entity";
-import { User } from "./entities/user.entity";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
+} from "../integrations/entities/integration-credential.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { User } from "./entities/user.entity.ts";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
 import * as crypto from "crypto";
 import { of } from "rxjs";
 

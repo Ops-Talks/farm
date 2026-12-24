@@ -21,14 +21,14 @@ vi.mock("child_process", () => ({
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { InfracostStageExecutor } from "./infracost-stage.executor";
-import { PipelineRun } from "./entities/pipeline-run.entity";
-import { Pipeline } from "./entities/pipeline.entity";
-import { PipelineStage } from "./entities/pipeline.entity";
-import { PipelineRunStatus } from "./entities/pipeline-run.entity";
-import { FinOpsService } from "../finops/finops.service";
-import { Component } from "../catalog/entities/component.entity";
-import { EventsGateway } from "../../common/events/events.gateway";
+import { InfracostStageExecutor } from "./infracost-stage.executor.ts";
+import { PipelineRun } from "./entities/pipeline-run.entity.ts";
+import { Pipeline } from "./entities/pipeline.entity.ts";
+import { PipelineStage } from "./entities/pipeline.entity.ts";
+import { PipelineRunStatus } from "./entities/pipeline-run.entity.ts";
+import { FinOpsService } from "../finops/finops.service.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures

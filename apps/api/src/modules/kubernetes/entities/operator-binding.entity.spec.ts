@@ -1,5 +1,5 @@
 import { getMetadataArgsStorage } from "typeorm";
-import { OperatorBinding } from "./operator-binding.entity";
+import { OperatorBinding } from "./operator-binding.entity.ts";
 
 describe("OperatorBinding entity", () => {
   it("should create an instance", () => {

@@ -11,7 +11,7 @@ import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ApiTags, ApiOperation, ApiOkResponse } from "@nestjs/swagger";
 import type { Request, Response } from "express";
-import { Public } from "../decorators/public.decorator";
+import { Public } from "../decorators/public.decorator.ts";
 
 /**
  * TracesIngestController — lightweight OTLP proxy for browser spans.

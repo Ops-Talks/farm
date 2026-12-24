@@ -1,6 +1,6 @@
 import { getMetadataArgsStorage } from "typeorm";
-import { IncidentUpdate } from "./incident-update.entity";
-import { Incident } from "./incident.entity";
+import { IncidentUpdate } from "./incident-update.entity.ts";
+import { Incident } from "./incident.entity.ts";
 
 describe("IncidentUpdate entity", () => {
   it("should define the incident_updates table", () => {

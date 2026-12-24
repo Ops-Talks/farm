@@ -1,6 +1,6 @@
 import { getMetadataArgsStorage } from "typeorm";
-import { DashboardWidget, WidgetType } from "./dashboard-widget.entity";
-import { Dashboard } from "./dashboard.entity";
+import { DashboardWidget, WidgetType } from "./dashboard-widget.entity.ts";
+import { Dashboard } from "./dashboard.entity.ts";
 
 describe("DashboardWidget entity", () => {
   it("should define the dashboard_widgets table", () => {

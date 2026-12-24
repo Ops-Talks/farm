@@ -3,13 +3,13 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
-import { IncidentUpdateService } from "./incident-update.service";
-import { IncidentUpdate } from "./entities/incident-update.entity";
+import { IncidentUpdateService } from "./incident-update.service.ts";
+import { IncidentUpdate } from "./entities/incident-update.entity.ts";
 import {
   Incident,
   IncidentSeverity,
   IncidentStatus,
-} from "./entities/incident.entity";
+} from "./entities/incident.entity.ts";
 
 describe("IncidentUpdateService", () => {
   let service: IncidentUpdateService;

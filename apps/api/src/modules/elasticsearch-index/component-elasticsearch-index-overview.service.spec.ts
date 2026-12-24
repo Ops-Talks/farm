@@ -2,8 +2,8 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service";
-import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity";
+import { ComponentElasticsearchIndexService } from "./component-elasticsearch-index.service.ts";
+import { ComponentElasticsearchIndex } from "./entities/component-elasticsearch-index.entity.ts";
 
 /**
  * Unit tests for the admin overview helper added in FARM-T407.

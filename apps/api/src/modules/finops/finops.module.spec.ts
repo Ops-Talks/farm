@@ -1,5 +1,5 @@
-import { FinOpsModule } from "./finops.module";
-import { CostEstimateResponseDto } from "./dto/cost-estimate-response.dto";
+import { FinOpsModule } from "./finops.module.ts";
+import { CostEstimateResponseDto } from "./dto/cost-estimate-response.dto.ts";
 
 /**
  * Minimal compilation tests for FinOpsModule and associated DTOs.

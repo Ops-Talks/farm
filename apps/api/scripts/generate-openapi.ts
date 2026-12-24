@@ -1,10 +1,11 @@
 import { Test } from "@nestjs/testing";
 import { SwaggerModule } from "@nestjs/swagger";
-import { AppModule } from "../src/app.module";
-import { createSwaggerConfig } from "../src/common/swagger/swagger-config";
+import { AppModule } from "../src/app.module.ts";
+import { createSwaggerConfig } from "../src/common/swagger/swagger-config.ts";
 import { DataSource } from "typeorm";
 import * as fs from "fs";
 import * as path from "path";
+import { fileURLToPath } from "node:url";
 
 function deferred<T>(value: T): (...args: unknown[]) => Promise<T> {
   return () => Promise.resolve(value);
@@ -129,7 +130,11 @@ async function generate(): Promise<void> {
   const config = createSwaggerConfig();
   const document = SwaggerModule.createDocument(app, config);
 
-  const outputPath = path.join(__dirname, "..", "openapi.json");
+  const outputPath = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+    "openapi.json",
+  );
   fs.writeFileSync(outputPath, JSON.stringify(document, null, 2), "utf-8");
   console.error(`openapi.json written to ${outputPath}`);
 

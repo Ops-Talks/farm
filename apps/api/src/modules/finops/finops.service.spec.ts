@@ -3,8 +3,8 @@ import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { FinOpsService } from "./finops.service";
-import { CostEstimate } from "./entities/cost-estimate.entity";
+import { FinOpsService } from "./finops.service.ts";
+import { CostEstimate } from "./entities/cost-estimate.entity.ts";
 
 /**
  * Unit tests for FinOpsService.

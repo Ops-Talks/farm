@@ -63,7 +63,7 @@ describe("configuration", () => {
     // Re-import the module after clearing env so the factory function is called
     // with clean state.
     vi.resetModules();
-    const { configuration } = await import("./configuration");
+    const { configuration } = await import("./configuration.ts");
     const config = configuration();
 
     expect(config.env).toBe("development");
@@ -133,7 +133,7 @@ describe("configuration", () => {
     process.env.GRAFANA_URL = "https://grafana.example.com";
 
     vi.resetModules();
-    const { configuration } = await import("./configuration");
+    const { configuration } = await import("./configuration.ts");
     const config = configuration();
 
     expect(config.env).toBe("production");
@@ -171,7 +171,7 @@ describe("configuration", () => {
     process.env.DATABASE_SYNC = "false";
 
     vi.resetModules();
-    const { configuration } = await import("./configuration");
+    const { configuration } = await import("./configuration.ts");
     expect(configuration().database.synchronize).toBe(false);
   });
 
@@ -179,7 +179,7 @@ describe("configuration", () => {
     process.env.SMTP_SECURE = "0";
 
     vi.resetModules();
-    const { configuration } = await import("./configuration");
+    const { configuration } = await import("./configuration.ts");
     expect(configuration().smtp.secure).toBe(false);
   });
 
@@ -187,7 +187,7 @@ describe("configuration", () => {
     process.env.OTEL_ENABLED = "1";
 
     vi.resetModules();
-    const { configuration } = await import("./configuration");
+    const { configuration } = await import("./configuration.ts");
     expect(configuration().otel.enabled).toBe(false);
   });
 });
@@ -195,7 +195,7 @@ describe("configuration", () => {
 describe("validationSchema", () => {
   it("is defined and is a Joi object schema", async () => {
     vi.resetModules();
-    const { validationSchema } = await import("./configuration");
+    const { validationSchema } = await import("./configuration.ts");
     expect(validationSchema).toBeDefined();
     // Joi schemas expose a `validate` function
     expect(typeof validationSchema.validate).toBe("function");
@@ -203,21 +203,21 @@ describe("validationSchema", () => {
 
   it("validates successfully with all defaults", async () => {
     vi.resetModules();
-    const { validationSchema } = await import("./configuration");
+    const { validationSchema } = await import("./configuration.ts");
     const { error } = validationSchema.validate({});
     expect(error).toBeUndefined();
   });
 
   it("rejects unknown NODE_ENV values", async () => {
     vi.resetModules();
-    const { validationSchema } = await import("./configuration");
+    const { validationSchema } = await import("./configuration.ts");
     const { error } = validationSchema.validate({ NODE_ENV: "unknown" });
     expect(error).toBeDefined();
   });
 
   it("rejects DATABASE_TYPE values other than postgres", async () => {
     vi.resetModules();
-    const { validationSchema } = await import("./configuration");
+    const { validationSchema } = await import("./configuration.ts");
     const { error: e1 } = validationSchema.validate({
       DATABASE_TYPE: "sqlite",
     });
@@ -230,7 +230,7 @@ describe("validationSchema", () => {
 
   it("accepts production config without SMTP_HOST (SMTP is optional)", async () => {
     vi.resetModules();
-    const { validationSchema } = await import("./configuration");
+    const { validationSchema } = await import("./configuration.ts");
     const { error } = validationSchema.validate({
       NODE_ENV: "production",
       JWT_SECRET: "a-sufficiently-long-secret-key-here",
@@ -240,7 +240,7 @@ describe("validationSchema", () => {
 
   it("accepts production config with SMTP_HOST configured", async () => {
     vi.resetModules();
-    const { validationSchema } = await import("./configuration");
+    const { validationSchema } = await import("./configuration.ts");
     const { error } = validationSchema.validate({
       NODE_ENV: "production",
       JWT_SECRET: "a-sufficiently-long-secret-key-here",

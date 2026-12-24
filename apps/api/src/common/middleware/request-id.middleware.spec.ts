@@ -4,7 +4,7 @@ import { Request, Response, NextFunction } from "express";
 import {
   RequestIdMiddleware,
   REQUEST_ID_HEADER,
-} from "./request-id.middleware";
+} from "./request-id.middleware.ts";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

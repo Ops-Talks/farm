@@ -1,13 +1,13 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { NotFoundException, BadRequestException } from "@nestjs/common";
-import { PluginInstanceService } from "./plugin-instance.service";
+import { PluginInstanceService } from "./plugin-instance.service.ts";
 import {
   PluginInstance,
   PluginStatus,
   PluginHealthStatus,
-} from "../entities/plugin-instance.entity";
-import { PluginRegistryEntry } from "../entities/plugin-registry-entry.entity";
+} from "../entities/plugin-instance.entity.ts";
+import { PluginRegistryEntry } from "../entities/plugin-registry-entry.entity.ts";
 
 describe("PluginInstanceService", () => {
   let service: PluginInstanceService;

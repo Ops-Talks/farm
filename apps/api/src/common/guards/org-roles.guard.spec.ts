@@ -2,8 +2,8 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Reflector } from "@nestjs/core";
 import { ExecutionContext, ForbiddenException } from "@nestjs/common";
-import { OrgRolesGuard } from "./org-roles.guard";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
+import { OrgRolesGuard } from "./org-roles.guard.ts";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 import { OrgRole } from "@farm/types";
 
 describe("OrgRolesGuard", () => {

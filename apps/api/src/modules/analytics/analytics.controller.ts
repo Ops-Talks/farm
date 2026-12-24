@@ -7,11 +7,11 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import type { Response } from "express";
-import { AnalyticsService } from "./analytics.service";
-import { CatalogAnalyticsDto } from "./dto/catalog-analytics.dto";
-import { DoraAnalyticsDto } from "./dto/dora-analytics.dto";
-import { UsageAnalyticsDto } from "./dto/usage-analytics.dto";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
+import { AnalyticsService } from "./analytics.service.ts";
+import { CatalogAnalyticsDto } from "./dto/catalog-analytics.dto.ts";
+import { DoraAnalyticsDto } from "./dto/dora-analytics.dto.ts";
+import { UsageAnalyticsDto } from "./dto/usage-analytics.dto.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 /**
  * Serializes a flat array of record objects to a CSV string.

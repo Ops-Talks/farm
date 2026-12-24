@@ -21,16 +21,16 @@ import {
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import { ApiSpecsService } from "./api-specs.service";
-import { ApiSpec } from "./entities/api-spec.entity";
-import { ApiConsumer } from "./entities/api-consumer.entity";
-import { CreateApiSpecDto } from "./dto/create-api-spec.dto";
-import { UpdateApiSpecDto } from "./dto/update-api-spec.dto";
-import { AddConsumerDto } from "./dto/add-consumer.dto";
-import { DiffQueryDto } from "./dto/diff-query.dto";
-import { SpecDiffResult } from "./spec-diff.service";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { ApiSpecsService } from "./api-specs.service.ts";
+import { ApiSpec } from "./entities/api-spec.entity.ts";
+import { ApiConsumer } from "./entities/api-consumer.entity.ts";
+import { CreateApiSpecDto } from "./dto/create-api-spec.dto.ts";
+import { UpdateApiSpecDto } from "./dto/update-api-spec.dto.ts";
+import { AddConsumerDto } from "./dto/add-consumer.dto.ts";
+import { DiffQueryDto } from "./dto/diff-query.dto.ts";
+import { SpecDiffResult } from "./spec-diff.service.ts";
 
 /**
  * Controller for component-scoped API spec management.

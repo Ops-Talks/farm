@@ -1,4 +1,4 @@
-import { DocumentationModule } from "./documentation.module";
+import { DocumentationModule } from "./documentation.module.ts";
 
 /**
  * Minimal spec that imports DocumentationModule to satisfy Istanbul coverage

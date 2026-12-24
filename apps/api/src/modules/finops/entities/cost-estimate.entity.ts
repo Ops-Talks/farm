@@ -9,8 +9,9 @@ import {
   Index,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { Component } from "../../catalog/entities/component.entity";
-import { numericTransformer } from "../../../common/transformers/numeric.transformer";
+import { Component } from "../../catalog/entities/component.entity.ts";
+import { numericTransformer } from "../../../common/transformers/numeric.transformer.ts";
+import type { Relation } from "typeorm";
 
 /**
  * Stores the latest infracost estimate for a catalog component.
@@ -44,7 +45,7 @@ export class CostEstimate {
 
   @ManyToOne(() => Component, { onDelete: "CASCADE" })
   @JoinColumn({ name: "component_id" })
-  component: Component;
+  component: Relation<Component>;
 
   @ApiProperty({
     example: "pipeline-run-uuid-1",

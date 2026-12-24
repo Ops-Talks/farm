@@ -14,7 +14,7 @@ import {
   ComponentKind,
   ComponentLifecycle,
   HelmChartMetadata,
-} from "../entities/component.entity";
+} from "../entities/component.entity.ts";
 
 /**
  * Data Transfer Object for the optional Helm chart metadata nested in a component.

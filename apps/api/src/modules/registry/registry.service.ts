@@ -4,7 +4,7 @@ import {
   Logger,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { REGISTRY_ADAPTER } from "./registry.constants";
+import { REGISTRY_ADAPTER } from "./registry.constants.ts";
 import {
   IRegistryAdapter,
   RepositoryDto,
@@ -12,8 +12,8 @@ import {
   ManifestDto,
   ScanResultDto,
   HarborReplicationPolicy,
-} from "./interfaces/registry-adapter.interface";
-import { RegistryType } from "./enums/registry-type.enum";
+} from "./interfaces/registry-adapter.interface.ts";
+import { RegistryType } from "./enums/registry-type.enum.ts";
 
 /**
  * Extracts the adapter-specific repository identifier from a full image

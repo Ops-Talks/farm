@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { Cron } from "@nestjs/schedule";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
 
 /**
  * Scheduler that enqueues a periodic cost-sync job via BullMQ.

@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ServiceUnavailableException } from "@nestjs/common";
-import { HealthController } from "./health.controller";
+import { HealthController } from "./health.controller.ts";
 import {
   HealthCheckService,
   TypeOrmHealthIndicator,

@@ -12,10 +12,10 @@ import {
   ApiOperation,
   ApiResponse,
 } from "@nestjs/swagger";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { SearchIndexService } from "./search-index.service";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { SearchIndexService } from "./search-index.service.ts";
 
 /**
  * Controller exposing the admin-only reindex endpoint for the Elasticsearch

@@ -19,7 +19,7 @@ import {
   ContainerVulnerabilityFoundPayload,
   CostBudgetExceededPayload,
   CostActualBudgetExceededPayload,
-} from "./events.interfaces";
+} from "./events.interfaces.ts";
 
 /**
  * WebSocket gateway for broadcasting real-time events to connected clients.

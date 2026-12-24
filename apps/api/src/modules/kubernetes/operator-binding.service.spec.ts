@@ -3,9 +3,9 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { OperatorBindingService } from "./operator-binding.service";
-import { OperatorBinding } from "./entities/operator-binding.entity";
-import { CreateOperatorBindingDto } from "./dto/create-operator-binding.dto";
+import { OperatorBindingService } from "./operator-binding.service.ts";
+import { OperatorBinding } from "./entities/operator-binding.entity.ts";
+import { CreateOperatorBindingDto } from "./dto/create-operator-binding.dto.ts";
 
 describe("OperatorBindingService", () => {
   let service: OperatorBindingService;

@@ -3,8 +3,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { EnvironmentsService } from "./environments.service";
-import { Environment, EnvironmentType } from "./entities/environment.entity";
+import { EnvironmentsService } from "./environments.service.ts";
+import { Environment, EnvironmentType } from "./entities/environment.entity.ts";
 
 describe("EnvironmentsService", () => {
   let service: EnvironmentsService;

@@ -4,7 +4,7 @@ import {
   EnvironmentRequestStatus,
   EnvironmentType,
   EnvironmentTier,
-} from "./environment-request.entity";
+} from "./environment-request.entity.ts";
 
 describe("EnvironmentRequest entity", () => {
   it("should create an instance", () => {

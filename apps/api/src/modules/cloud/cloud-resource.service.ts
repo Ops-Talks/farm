@@ -1,11 +1,11 @@
 import { Injectable, Logger, Optional } from "@nestjs/common";
-import { AwsService } from "./aws/aws.service";
-import { GcpService } from "./gcp/gcp.service";
-import { AzureService } from "./azure/azure.service";
-import { CloudResource } from "./interfaces/cloud-resource.interface";
-import { CloudCostEntry } from "./dto/cloud-cost.dto";
-import { IntegrationCredentialService } from "../integrations/integration-credential.service";
-import { IntegrationType } from "../integrations/entities/integration-credential.entity";
+import { AwsService } from "./aws/aws.service.ts";
+import { GcpService } from "./gcp/gcp.service.ts";
+import { AzureService } from "./azure/azure.service.ts";
+import { CloudResource } from "./interfaces/cloud-resource.interface.ts";
+import { CloudCostEntry } from "./dto/cloud-cost.dto.ts";
+import { IntegrationCredentialService } from "../integrations/integration-credential.service.ts";
+import { IntegrationType } from "../integrations/entities/integration-credential.entity.ts";
 
 /**
  * Aggregated cost result per provider.

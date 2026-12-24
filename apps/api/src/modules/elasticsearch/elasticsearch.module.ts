@@ -1,15 +1,15 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { Component } from "../catalog/entities/component.entity";
-import { Team } from "../teams/entities/team.entity";
-import { Documentation } from "../documentation/entities/documentation.entity";
-import { Environment } from "../environments/entities/environment.entity";
-import { Pipeline } from "../pipelines/entities/pipeline.entity";
-import { ElasticsearchService } from "./elasticsearch.service";
-import { SearchIndexService } from "./search-index.service";
-import { SearchSubscriber } from "./search.subscriber";
-import { SearchReindexController } from "./search-reindex.controller";
-import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { Team } from "../teams/entities/team.entity.ts";
+import { Documentation } from "../documentation/entities/documentation.entity.ts";
+import { Environment } from "../environments/entities/environment.entity.ts";
+import { Pipeline } from "../pipelines/entities/pipeline.entity.ts";
+import { ElasticsearchService } from "./elasticsearch.service.ts";
+import { SearchIndexService } from "./search-index.service.ts";
+import { SearchSubscriber } from "./search.subscriber.ts";
+import { SearchReindexController } from "./search-reindex.controller.ts";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
 /**
  * Feature module that provides Elasticsearch indexing and advanced search

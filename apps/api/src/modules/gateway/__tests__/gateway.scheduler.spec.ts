@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
-import { GatewayScheduler } from "../gateway.scheduler";
-import { GatewayService } from "../gateway.service";
-import { GATEWAY_ADAPTERS } from "../gateway.constants";
+import { GatewayScheduler } from "../gateway.scheduler.ts";
+import { GatewayService } from "../gateway.service.ts";
+import { GATEWAY_ADAPTERS } from "../gateway.constants.ts";
 
 const mockGatewayService = {
   syncRoutes: vi.fn().mockResolvedValue(undefined),

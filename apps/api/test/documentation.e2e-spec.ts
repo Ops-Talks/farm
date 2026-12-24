@@ -1,8 +1,8 @@
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { App } from "supertest/types";
-import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup";
-import { DocumentationBuildService } from "../src/modules/documentation/documentation-build.service";
+import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup.ts";
+import { DocumentationBuildService } from "../src/modules/documentation/documentation-build.service.ts";
 
 interface ComponentResponse {
   id: string;

@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { IncidentUpdate } from "./entities/incident-update.entity";
-import { Incident } from "./entities/incident.entity";
-import { CreateIncidentUpdateDto } from "./dto/create-incident-update.dto";
+import { IncidentUpdate } from "./entities/incident-update.entity.ts";
+import { Incident } from "./entities/incident.entity.ts";
+import { CreateIncidentUpdateDto } from "./dto/create-incident-update.dto.ts";
 
 /**
  * Service responsible for managing manual incident timeline entries.

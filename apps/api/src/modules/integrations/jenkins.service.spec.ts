@@ -5,10 +5,10 @@ import { NotFoundException } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { of } from "rxjs";
 import { AxiosResponse, InternalAxiosRequestConfig } from "axios";
-import { JenkinsService, JenkinsJob, JenkinsBuild } from "./jenkins.service";
-import { IntegrationCredentialService } from "./integration-credential.service";
-import { IntegrationType } from "./entities/integration-credential.entity";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { JenkinsService, JenkinsJob, JenkinsBuild } from "./jenkins.service.ts";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { IntegrationType } from "./entities/integration-credential.entity.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 
 function makeAxiosResponse<T>(data: T): AxiosResponse<T> {
   return {

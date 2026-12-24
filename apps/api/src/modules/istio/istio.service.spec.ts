@@ -32,8 +32,8 @@ vi.mock("@kubernetes/client-node", () => {
 });
 import { BadRequestException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
-import { IstioService } from "./istio.service";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
+import { IstioService } from "./istio.service.ts";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures

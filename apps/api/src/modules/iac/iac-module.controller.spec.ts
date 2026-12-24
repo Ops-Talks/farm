@@ -1,13 +1,13 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { IacModuleController } from "./iac-module.controller";
-import { IacModuleService } from "./iac-module.service";
-import { IacModuleSyncService } from "./iac-module-sync.service";
+import { IacModuleController } from "./iac-module.controller.ts";
+import { IacModuleService } from "./iac-module.service.ts";
+import { IacModuleSyncService } from "./iac-module-sync.service.ts";
 import {
   IacModule as IacModuleEntity,
   IacProvider,
-} from "./entities/iac-module.entity";
+} from "./entities/iac-module.entity.ts";
 
 describe("IacModuleController", () => {
   let controller: IacModuleController;

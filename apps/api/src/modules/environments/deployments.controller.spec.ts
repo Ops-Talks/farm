@@ -1,9 +1,9 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { DeploymentsController } from "./deployments.controller";
-import { DeploymentsService } from "./deployments.service";
-import { DeploymentStatus } from "./entities/deployment.entity";
-import { PaginatedResponseDto } from "../../common/dto";
+import { DeploymentsController } from "./deployments.controller.ts";
+import { DeploymentsService } from "./deployments.service.ts";
+import { DeploymentStatus } from "./entities/deployment.entity.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
 
 describe("DeploymentsController", () => {
   let controller: DeploymentsController;

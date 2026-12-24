@@ -1,7 +1,4 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.RolePermissions = exports.Permission = exports.OrgRole = exports.PipelineRunStatus = exports.FarmEvent = exports.TeamType = exports.EnvironmentType = exports.DeploymentStatus = exports.ComponentKindGroup = exports.ComponentLifecycle = exports.ComponentKind = void 0;
-var ComponentKind;
+export var ComponentKind;
 (function (ComponentKind) {
     ComponentKind["SERVICE"] = "service";
     ComponentKind["LIBRARY"] = "library";
@@ -23,38 +20,38 @@ var ComponentKind;
     ComponentKind["SECRET"] = "secret";
     ComponentKind["POLICY"] = "policy";
     ComponentKind["CERTIFICATE"] = "certificate";
-})(ComponentKind || (exports.ComponentKind = ComponentKind = {}));
-var ComponentLifecycle;
+})(ComponentKind || (ComponentKind = {}));
+export var ComponentLifecycle;
 (function (ComponentLifecycle) {
     ComponentLifecycle["PLANNED"] = "planned";
     ComponentLifecycle["EXPERIMENTAL"] = "experimental";
     ComponentLifecycle["PRODUCTION"] = "production";
     ComponentLifecycle["DEPRECATED"] = "deprecated";
     ComponentLifecycle["DECOMMISSIONED"] = "decommissioned";
-})(ComponentLifecycle || (exports.ComponentLifecycle = ComponentLifecycle = {}));
-var ComponentKindGroup;
+})(ComponentLifecycle || (ComponentLifecycle = {}));
+export var ComponentKindGroup;
 (function (ComponentKindGroup) {
     ComponentKindGroup["DEV"] = "dev";
     ComponentKindGroup["INFRA"] = "infra";
     ComponentKindGroup["DATA"] = "data";
     ComponentKindGroup["SECURITY"] = "security";
-})(ComponentKindGroup || (exports.ComponentKindGroup = ComponentKindGroup = {}));
-var DeploymentStatus;
+})(ComponentKindGroup || (ComponentKindGroup = {}));
+export var DeploymentStatus;
 (function (DeploymentStatus) {
     DeploymentStatus["PENDING"] = "pending";
     DeploymentStatus["IN_PROGRESS"] = "in_progress";
     DeploymentStatus["SUCCEEDED"] = "succeeded";
     DeploymentStatus["FAILED"] = "failed";
     DeploymentStatus["ROLLED_BACK"] = "rolled_back";
-})(DeploymentStatus || (exports.DeploymentStatus = DeploymentStatus = {}));
-var EnvironmentType;
+})(DeploymentStatus || (DeploymentStatus = {}));
+export var EnvironmentType;
 (function (EnvironmentType) {
     EnvironmentType["DEVELOPMENT"] = "development";
     EnvironmentType["STAGING"] = "staging";
     EnvironmentType["PRODUCTION"] = "production";
     EnvironmentType["SANDBOX"] = "sandbox";
-})(EnvironmentType || (exports.EnvironmentType = EnvironmentType = {}));
-var TeamType;
+})(EnvironmentType || (EnvironmentType = {}));
+export var TeamType;
 (function (TeamType) {
     TeamType["DEV"] = "dev";
     TeamType["INFRA"] = "infra";
@@ -62,8 +59,8 @@ var TeamType;
     TeamType["DATA"] = "data";
     TeamType["PLATFORM"] = "platform";
     TeamType["OTHER"] = "other";
-})(TeamType || (exports.TeamType = TeamType = {}));
-var FarmEvent;
+})(TeamType || (TeamType = {}));
+export var FarmEvent;
 (function (FarmEvent) {
     FarmEvent["COMPONENT_CREATED"] = "component.created";
     FarmEvent["COMPONENT_UPDATED"] = "component.updated";
@@ -75,11 +72,11 @@ var FarmEvent;
     FarmEvent["AUDIT_LOG_CREATED"] = "audit-log.created";
     // FinOps (Phase 19)
     FarmEvent["COST_ACTUAL_BUDGET_EXCEEDED"] = "cost:actual-budget-exceeded";
-})(FarmEvent || (exports.FarmEvent = FarmEvent = {}));
+})(FarmEvent || (FarmEvent = {}));
 /**
  * Represents the lifecycle status of a pipeline run.
  */
-var PipelineRunStatus;
+export var PipelineRunStatus;
 (function (PipelineRunStatus) {
     PipelineRunStatus["QUEUED"] = "queued";
     PipelineRunStatus["RUNNING"] = "running";
@@ -87,24 +84,24 @@ var PipelineRunStatus;
     PipelineRunStatus["FAILED"] = "failed";
     PipelineRunStatus["CANCELLED"] = "cancelled";
     PipelineRunStatus["WAITING_APPROVAL"] = "waiting_approval";
-})(PipelineRunStatus || (exports.PipelineRunStatus = PipelineRunStatus = {}));
+})(PipelineRunStatus || (PipelineRunStatus = {}));
 /**
  * Represents the role a user holds within an organization.
  * OWNER has full control, ADMIN can manage resources, MEMBER can contribute,
  * VIEWER has read-only access (no write permissions required).
  */
-var OrgRole;
+export var OrgRole;
 (function (OrgRole) {
     OrgRole["OWNER"] = "owner";
     OrgRole["ADMIN"] = "admin";
     OrgRole["MEMBER"] = "member";
     OrgRole["VIEWER"] = "viewer";
-})(OrgRole || (exports.OrgRole = OrgRole = {}));
+})(OrgRole || (OrgRole = {}));
 /**
  * Fine-grained permissions that can be required on individual API endpoints.
  * Each permission string uses a resource:action convention.
  */
-var Permission;
+export var Permission;
 (function (Permission) {
     Permission["CATALOG_WRITE"] = "catalog:write";
     Permission["CATALOG_DELETE"] = "catalog:delete";
@@ -114,7 +111,7 @@ var Permission;
     Permission["TEAM_MANAGE"] = "team:manage";
     Permission["ORG_MANAGE"] = "org:manage";
     Permission["IAC_WRITE"] = "iac:write";
-})(Permission || (exports.Permission = Permission = {}));
+})(Permission || (Permission = {}));
 /**
  * Statically maps each OrgRole to the set of permissions it grants.
  * Higher roles accumulate all permissions of lower roles.
@@ -126,7 +123,7 @@ var Permission;
  *            delete pipelines, and manage teams
  * - owner:   admin permissions plus org-level management
  */
-exports.RolePermissions = {
+export const RolePermissions = {
     [OrgRole.VIEWER]: [],
     [OrgRole.MEMBER]: [
         Permission.CATALOG_WRITE,

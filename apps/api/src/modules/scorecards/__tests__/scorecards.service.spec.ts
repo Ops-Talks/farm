@@ -6,13 +6,13 @@ import { NotFoundException } from "@nestjs/common";
 import {
   ScorecardsService,
   ScorecardResultWithComponent,
-} from "../scorecards.service";
+} from "../scorecards.service.ts";
 import {
   ScorecardResult,
   ScorecardLevel,
-} from "../entities/scorecard-result.entity";
-import { ScorecardEvaluatorService } from "../scorecard-evaluator.service";
-import { Team } from "../../teams/entities/team.entity";
+} from "../entities/scorecard-result.entity.ts";
+import { ScorecardEvaluatorService } from "../scorecard-evaluator.service.ts";
+import { Team } from "../../teams/entities/team.entity.ts";
 
 // ---------------------------------------------------------------------------
 // Repository and service mocks

@@ -27,9 +27,9 @@ vi.mock("axios", () => ({
 
 import { Test, TestingModule } from "@nestjs/testing";
 import { BadRequestException } from "@nestjs/common";
-import { GcpService } from "./gcp.service";
-import { IntegrationCredentialService } from "../../integrations/integration-credential.service";
-import { IntegrationType } from "../../integrations/entities/integration-credential.entity";
+import { GcpService } from "./gcp.service.ts";
+import { IntegrationCredentialService } from "../../integrations/integration-credential.service.ts";
+import { IntegrationType } from "../../integrations/entities/integration-credential.entity.ts";
 
 import { GoogleAuth } from "google-auth-library";
 import axios from "axios";

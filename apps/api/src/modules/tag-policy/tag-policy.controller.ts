@@ -21,17 +21,17 @@ import {
   ApiNoContentResponse,
   ApiResponse,
 } from "@nestjs/swagger";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { TagPolicyService } from "./tag-policy.service";
-import { KyvernoExportService } from "./kyverno-export.service";
-import { TagPolicy } from "./entities/tag-policy.entity";
-import { ResourceViolation } from "./entities/resource-violation.entity";
-import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto";
-import { UpdateTagPolicyDto } from "./dto/update-tag-policy.dto";
-import { ListViolationsDto } from "./dto/list-violations.dto";
-import { ComplianceSummaryDto } from "./dto/compliance-summary.dto";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { TagPolicyService } from "./tag-policy.service.ts";
+import { KyvernoExportService } from "./kyverno-export.service.ts";
+import { TagPolicy } from "./entities/tag-policy.entity.ts";
+import { ResourceViolation } from "./entities/resource-violation.entity.ts";
+import { CreateTagPolicyDto } from "./dto/create-tag-policy.dto.ts";
+import { UpdateTagPolicyDto } from "./dto/update-tag-policy.dto.ts";
+import { ListViolationsDto } from "./dto/list-violations.dto.ts";
+import { ComplianceSummaryDto } from "./dto/compliance-summary.dto.ts";
 
 /**
  * Controller that exposes REST endpoints for tag governance policy management,

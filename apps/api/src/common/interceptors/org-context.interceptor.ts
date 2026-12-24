@@ -9,8 +9,8 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Observable } from "rxjs";
 import type { Request } from "express";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
-import { RequestWithOrg } from "../interfaces/request-with-org.interface";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
+import { RequestWithOrg } from "../interfaces/request-with-org.interface.ts";
 
 type OrgRequest = Request & RequestWithOrg;
 

@@ -3,8 +3,8 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
 import { getQueueToken } from "@nestjs/bullmq";
-import { QueuesService } from "./queues.service";
-import { QUEUE_NAMES } from "./queue-names";
+import { QueuesService } from "./queues.service.ts";
+import { QUEUE_NAMES } from "./queue-names.ts";
 
 describe("QueuesService", () => {
   let service: QueuesService;

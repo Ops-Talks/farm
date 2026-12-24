@@ -7,8 +7,8 @@ import {
 } from "@nestjs/common";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { of } from "rxjs";
-import { OrgContextInterceptor } from "./org-context.interceptor";
-import { UserOrganization } from "../../modules/organization/entities/user-organization.entity";
+import { OrgContextInterceptor } from "./org-context.interceptor.ts";
+import { UserOrganization } from "../../modules/organization/entities/user-organization.entity.ts";
 
 describe("OrgContextInterceptor", () => {
   let interceptor: OrgContextInterceptor;

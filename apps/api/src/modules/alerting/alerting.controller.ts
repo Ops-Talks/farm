@@ -21,15 +21,15 @@ import {
   ApiNoContentResponse,
   ApiBearerAuth,
 } from "@nestjs/swagger";
-import { AlertingService } from "./alerting.service";
-import { CreateAlertingRuleDto } from "./dto/create-alerting-rule.dto";
-import { UpdateAlertingRuleDto } from "./dto/update-alerting-rule.dto";
-import { ListAlertingRulesQueryDto } from "./dto/list-alerting-rules-query.dto";
-import { AlertingRule } from "./entities/alerting-rule.entity";
-import { ErrorResponseDto } from "../../common/dto/error-response.dto";
-import { PaginatedResponseDto } from "../../common/dto";
-import { RolesGuard } from "../../common/guards/roles.guard";
-import { Roles } from "../../common/decorators/roles.decorator";
+import { AlertingService } from "./alerting.service.ts";
+import { CreateAlertingRuleDto } from "./dto/create-alerting-rule.dto.ts";
+import { UpdateAlertingRuleDto } from "./dto/update-alerting-rule.dto.ts";
+import { ListAlertingRulesQueryDto } from "./dto/list-alerting-rules-query.dto.ts";
+import { AlertingRule } from "./entities/alerting-rule.entity.ts";
+import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import { RolesGuard } from "../../common/guards/roles.guard.ts";
+import { Roles } from "../../common/decorators/roles.decorator.ts";
 
 /**
  * Controller for managing PromQL-based alerting rules.

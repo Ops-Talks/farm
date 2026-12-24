@@ -1,6 +1,6 @@
 import { IsEnum, IsOptional, IsObject, IsDateString } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
-import { DeploymentStatus } from "../entities/deployment.entity";
+import { DeploymentStatus } from "../entities/deployment.entity.ts";
 
 /**
  * Data Transfer Object for updating a deployment status.

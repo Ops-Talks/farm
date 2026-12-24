@@ -3,10 +3,10 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import { ServiceTemplateService } from "./service-template.service";
-import { ServiceTemplate } from "./entities/service-template.entity";
-import { CreateServiceTemplateDto } from "./dto/create-service-template.dto";
-import { ListTemplatesQueryDto } from "./dto/list-templates-query.dto";
+import { ServiceTemplateService } from "./service-template.service.ts";
+import { ServiceTemplate } from "./entities/service-template.entity.ts";
+import { CreateServiceTemplateDto } from "./dto/create-service-template.dto.ts";
+import { ListTemplatesQueryDto } from "./dto/list-templates-query.dto.ts";
 
 describe("ServiceTemplateService", () => {
   let service: ServiceTemplateService;

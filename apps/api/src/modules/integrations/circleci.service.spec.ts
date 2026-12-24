@@ -6,10 +6,10 @@ import { HttpService } from "@nestjs/axios";
 import { of } from "rxjs";
 import { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import * as crypto from "crypto";
-import { CircleCIService, CircleCIPipeline } from "./circleci.service";
-import { IntegrationCredentialService } from "./integration-credential.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
-import { IntegrationType } from "./entities/integration-credential.entity";
+import { CircleCIService, CircleCIPipeline } from "./circleci.service.ts";
+import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { IntegrationType } from "./entities/integration-credential.entity.ts";
 
 function makeAxiosResponse<T>(data: T): AxiosResponse<T> {
   return {

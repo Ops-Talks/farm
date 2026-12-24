@@ -4,9 +4,9 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { Logger } from "@nestjs/common";
 
-import { ScorecardSchedulerService } from "../scorecard-scheduler.service";
-import { ScorecardsService } from "../scorecards.service";
-import { Component } from "../../catalog/entities/component.entity";
+import { ScorecardSchedulerService } from "../scorecard-scheduler.service.ts";
+import { ScorecardsService } from "../scorecards.service.ts";
+import { Component } from "../../catalog/entities/component.entity.ts";
 
 // ---------------------------------------------------------------------------
 // Helpers

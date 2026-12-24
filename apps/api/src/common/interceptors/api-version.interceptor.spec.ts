@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { ExecutionContext, CallHandler } from "@nestjs/common";
 import { firstValueFrom, of, throwError } from "rxjs";
-import { ApiVersionInterceptor } from "./api-version.interceptor";
+import { ApiVersionInterceptor } from "./api-version.interceptor.ts";
 
 describe("ApiVersionInterceptor", () => {
   let interceptor: ApiVersionInterceptor;

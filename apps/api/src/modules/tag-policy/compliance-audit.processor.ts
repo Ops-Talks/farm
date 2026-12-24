@@ -1,13 +1,13 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger, Optional } from "@nestjs/common";
 import { Job } from "bullmq";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { EventsGateway } from "../../common/events/events.gateway";
-import { FarmEvent } from "../../common/events/events.interfaces";
-import { CloudResourceService } from "../cloud/cloud-resource.service";
-import { TagPolicyService } from "./tag-policy.service";
-import { ComplianceAuditJobData } from "./compliance-audit.service";
-import { TagPolicy } from "./entities/tag-policy.entity";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
+import { FarmEvent } from "../../common/events/events.interfaces.ts";
+import { CloudResourceService } from "../cloud/cloud-resource.service.ts";
+import { TagPolicyService } from "./tag-policy.service.ts";
+import { ComplianceAuditJobData } from "./compliance-audit.service.ts";
+import { TagPolicy } from "./entities/tag-policy.entity.ts";
 
 /**
  * Summary returned from a completed compliance audit job.

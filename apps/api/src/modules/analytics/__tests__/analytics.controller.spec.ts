@@ -2,11 +2,11 @@ import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpStatus } from "@nestjs/common";
 import type { Response } from "express";
-import { AnalyticsController } from "../analytics.controller";
-import { AnalyticsService } from "../analytics.service";
-import { CatalogAnalyticsDto } from "../dto/catalog-analytics.dto";
-import { DoraAnalyticsDto } from "../dto/dora-analytics.dto";
-import { UsageAnalyticsDto } from "../dto/usage-analytics.dto";
+import { AnalyticsController } from "../analytics.controller.ts";
+import { AnalyticsService } from "../analytics.service.ts";
+import { CatalogAnalyticsDto } from "../dto/catalog-analytics.dto.ts";
+import { DoraAnalyticsDto } from "../dto/dora-analytics.dto.ts";
+import { UsageAnalyticsDto } from "../dto/usage-analytics.dto.ts";
 
 const mockCatalogData: CatalogAnalyticsDto = {
   ownershipCoverage: {

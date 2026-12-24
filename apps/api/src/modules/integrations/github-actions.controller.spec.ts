@@ -1,10 +1,10 @@
 import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { GitHubActionsController } from "./github-actions.controller";
-import { GitHubActionsService } from "./github-actions.service";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import type { GitHubActionsWorkflowRun } from "./github-actions.service";
+import { GitHubActionsController } from "./github-actions.controller.ts";
+import { GitHubActionsService } from "./github-actions.service.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import type { GitHubActionsWorkflowRun } from "./github-actions.service.ts";
 
 describe("GitHubActionsController", () => {
   let controller: GitHubActionsController;

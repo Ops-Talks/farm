@@ -1,10 +1,10 @@
 import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { HelmController } from "./helm.controller";
-import { HelmService } from "./helm.service";
-import { KubernetesService } from "../kubernetes/kubernetes.service";
-import { HelmRelease } from "./helm-release.interface";
+import { HelmController } from "./helm.controller.ts";
+import { HelmService } from "./helm.service.ts";
+import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
+import { HelmRelease } from "./helm-release.interface.ts";
 
 const mockReleases: HelmRelease[] = [
   {

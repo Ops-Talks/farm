@@ -2,15 +2,15 @@ import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { QUEUE_NAMES } from "../../common/queues/queue-names";
-import { EventsGateway } from "../../common/events/events.gateway";
-import { Component } from "../catalog/entities/component.entity";
-import { ActualCost } from "./entities/actual-cost.entity";
-import { OpenCostService } from "./open-cost.service";
+import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
+import { EventsGateway } from "../../common/events/events.gateway.ts";
+import { Component } from "../catalog/entities/component.entity.ts";
+import { ActualCost } from "./entities/actual-cost.entity.ts";
+import { OpenCostService } from "./open-cost.service.ts";
 import {
   Deployment,
   DeploymentStatus,
-} from "../environments/entities/deployment.entity";
+} from "../environments/entities/deployment.entity.ts";
 
 /**
  * BullMQ processor that syncs actual cost data from OpenCost for all

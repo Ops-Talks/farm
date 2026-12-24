@@ -1,4 +1,4 @@
-import { IacModuleVersion } from "./iac-module-version.entity";
+import { IacModuleVersion } from "./iac-module-version.entity.ts";
 
 const makeVersion = (
   overrides: Partial<IacModuleVersion> = {},

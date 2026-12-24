@@ -9,7 +9,7 @@ import {
   Length,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { TemplateVariable } from "../entities/service-template.entity";
+import { TemplateVariable } from "../entities/service-template.entity.ts";
 
 /**
  * DTO for creating a new service template.

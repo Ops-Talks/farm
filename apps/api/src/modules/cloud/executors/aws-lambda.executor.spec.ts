@@ -3,8 +3,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import {
   AwsLambdaExecutor,
   AwsLambdaDeployConfig,
-} from "./aws-lambda.executor";
-import { AwsService } from "../aws/aws.service";
+} from "./aws-lambda.executor.ts";
+import { AwsService } from "../aws/aws.service.ts";
 
 const mockAwsService = { deployToLambda: vi.fn() };
 

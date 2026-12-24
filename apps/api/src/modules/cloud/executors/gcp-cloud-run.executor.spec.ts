@@ -3,8 +3,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import {
   GcpCloudRunExecutor,
   GcpCloudRunDeployConfig,
-} from "./gcp-cloud-run.executor";
-import { GcpService } from "../gcp/gcp.service";
+} from "./gcp-cloud-run.executor.ts";
+import { GcpService } from "../gcp/gcp.service.ts";
 
 const mockGcpService = { deployToCloudRun: vi.fn() };
 

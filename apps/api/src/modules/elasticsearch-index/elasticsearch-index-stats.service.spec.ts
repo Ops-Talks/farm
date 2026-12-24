@@ -5,8 +5,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { of, throwError } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { ElasticsearchIndexStatsService } from "./elasticsearch-index-stats.service";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service";
+import { ElasticsearchIndexStatsService } from "./elasticsearch-index-stats.service.ts";
+import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 
 describe("ElasticsearchIndexStatsService", () => {
   let service: ElasticsearchIndexStatsService;

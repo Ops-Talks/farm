@@ -1,4 +1,4 @@
-import { IntegrationsModule } from "./integrations.module";
+import { IntegrationsModule } from "./integrations.module.ts";
 
 describe("IntegrationsModule", () => {
   it("is defined as a NestJS module", () => {

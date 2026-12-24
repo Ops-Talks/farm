@@ -1,4 +1,4 @@
-import { SpecDiffService } from "../spec-diff.service";
+import { SpecDiffService } from "../spec-diff.service.ts";
 
 const OPENAPI_USERS = `
 openapi: "3.0.0"

@@ -1,15 +1,15 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { IacController } from "./iac.controller";
-import { IacService } from "./iac.service";
-import { IacResourceService } from "./iac-resource.service";
-import { IacRunType, IacRunStatus } from "./entities/iac-run.entity";
-import type { IacRun } from "./entities/iac-run.entity";
-import type { IacModuleDrift } from "./entities/iac-module-drift.entity";
-import type { DashboardDto } from "./dto/dashboard.dto";
-import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface";
-import { OrgRequiredGuard } from "../../common/guards/org-required.guard";
+import { IacController } from "./iac.controller.ts";
+import { IacService } from "./iac.service.ts";
+import { IacResourceService } from "./iac-resource.service.ts";
+import { IacRunType, IacRunStatus } from "./entities/iac-run.entity.ts";
+import type { IacRun } from "./entities/iac-run.entity.ts";
+import type { IacModuleDrift } from "./entities/iac-module-drift.entity.ts";
+import type { DashboardDto } from "./dto/dashboard.dto.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 
 describe("IacController", () => {
   let controller: IacController;

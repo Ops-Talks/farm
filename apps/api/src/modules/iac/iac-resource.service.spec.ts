@@ -8,10 +8,10 @@ import {
   NotFoundException,
   BadRequestException,
 } from "@nestjs/common";
-import { IacResourceService } from "./iac-resource.service";
-import { IacStack } from "./entities/iac-stack.entity";
-import { IacResource } from "./entities/iac-resource.entity";
-import { IacResourceDependency } from "./entities/iac-resource-dependency.entity";
+import { IacResourceService } from "./iac-resource.service.ts";
+import { IacStack } from "./entities/iac-stack.entity.ts";
+import { IacResource } from "./entities/iac-resource.entity.ts";
+import { IacResourceDependency } from "./entities/iac-resource-dependency.entity.ts";
 
 const VALID_TOKEN = "test-ingest-token";
 
