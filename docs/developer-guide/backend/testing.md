@@ -4,7 +4,7 @@ This guide covers testing strategies and practices for Farm development.
 
 ## Overview
 
-Farm uses Jest as its testing framework. The test suite includes:
+API tests run with Vitest in ESM mode. The test suite includes:
 
 - Unit tests for individual components
 - End-to-end tests for API validation
@@ -37,7 +37,7 @@ farm/
         api-specs.e2e-spec.ts              # API spec lifecycle
         istio.e2e-spec.ts                  # Istio service mesh integration
         rbac.e2e-spec.ts                   # RBAC permission enforcement across modules
-        jest-e2e.json                      # E2E Jest configuration
+        vitest.e2e.config.ts               # E2E Vitest configuration
 ```
 
 ## Running Tests
@@ -231,7 +231,7 @@ Coverage reports are generated in the `coverage/` directory.
 
 ### Coverage Goals
 
-The project enforces coverage thresholds via Jest configuration in `package.json`. The current minimum thresholds are:
+The project enforces coverage thresholds via Vitest configuration in `vitest.config.ts`. The current minimum thresholds are:
 
 | Type | Threshold |
 |------|-----------|
@@ -262,8 +262,8 @@ When testing units in isolation, mock dependencies:
 
 ```typescript
 const mockService = {
-  findAll: jest.fn().mockReturnValue([]),
-  findOne: jest.fn().mockReturnValue(mockComponent),
+  findAll: vi.fn().mockReturnValue([]),
+  findOne: vi.fn().mockReturnValue(mockComponent),
 };
 
 const module: TestingModule = await Test.createTestingModule({

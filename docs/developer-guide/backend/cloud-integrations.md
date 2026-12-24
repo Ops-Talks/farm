@@ -177,12 +177,12 @@ Secret resolution via `CloudSecretsService.resolveConfigSecrets` is applied to t
 
 ## Testing
 
-Unit tests use `jest.fn()` mock factories for all SDK clients. The pattern mirrors `aws.service.spec.ts`:
+Unit tests use `vi.fn()` mock factories for all SDK clients. The pattern mirrors `aws.service.spec.ts`:
 
-1. `jest.mock('@aws-sdk/...')` (or equivalent) at the top of the spec file — hoisted above imports.
-2. Import the mocked constructors after the `jest.mock` calls to access `.mockImplementation`.
+1. `vi.mock('@aws-sdk/...')` (or equivalent) at the top of the spec file — hoisted above imports.
+2. Import the mocked constructors after the `vi.mock` calls to access `.mockImplementation`.
 3. Re-configure `mockImplementation` per test case to simulate specific SDK responses.
-4. `jest.clearAllMocks()` in `beforeEach` and `afterEach`.
+4. `vi.clearAllMocks()` in `beforeEach` and `afterEach`.
 
 All provider services are designed to return empty results (not throw) when credentials are missing — verify this behavior with explicit test cases.
 
