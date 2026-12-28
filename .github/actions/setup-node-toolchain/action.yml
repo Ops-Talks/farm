@@ -1,5 +1,5 @@
 name: Setup Node toolchain
-description: Set up Node 26 and pin npm to v11 via corepack. Caller must checkout the repo first.
+description: Set up Node 26 and pin npm to 11.21.3 via corepack. Caller must checkout the repo first.
 
 runs:
   using: composite
@@ -10,8 +10,8 @@ runs:
         node-version: '26'
         cache: 'npm'
 
-    - name: Pin npm to v11
+    - name: Pin npm to 11.21.3
       shell: bash
       run: |
         corepack enable
-        corepack install -g npm@^11
+        corepack install -g npm@11.21.3
