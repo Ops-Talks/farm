@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /**
- * Fails when a root npm `overrides` entry pins a version that cannot satisfy
- * a workspace's direct dependency range for the same package.
+ * Fails when a root npm `overrides` entry targets a workspace's direct
+ * dependency. Flat overrides for direct dependencies and selector overrides
+ * whose selector intersects a direct range are both prohibited.
  *
  * Dependabot updates workspace manifests but does not reconcile root overrides.
  * PR #310 updated apps/web to react ^19.3.1 while root still pinned 19.2.6,
- * producing a lockfile rejected by `npm ci` in every CI job.
+ * producing a lockfile rejected by `npm ci` in every CI job. Even matching
+ * overrides are blocked so direct dependencies are owned solely by the
+ * workspace manifest range.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -17,17 +20,6 @@ const DEPENDENCY_FIELDS = [
   'devDependencies',
   'optionalDependencies',
 ];
-
-const PRERELEASE_VERSION = /\d+\.\d+\.\d+-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*/;
-
-/**
- * Only opt into prerelease matching when the direct range itself mentions a
- * prerelease version. Otherwise a prerelease override must not silently
- * satisfy a stable range.
- */
-function rangeIncludesPrerelease(range) {
-  return PRERELEASE_VERSION.test(range);
-}
 
 /**
  * Expand the simple workspace patterns used in this repository (`apps/*`,
@@ -98,14 +90,9 @@ export function findOverrideConflicts(manifests) {
           if (overrideName !== name) continue;
           if (selector && !semver.validRange(selector)) continue;
           if (selector && !semver.intersects(range, selector)) continue;
-          const options = rangeIncludesPrerelease(range)
-            ? { includePrerelease: true }
-            : {};
-          if (!semver.satisfies(overrideValue, range, options)) {
-            violations.push(
-              `${path} ${field}.${name} requires "${range}", but root override "${overrideKey}" pins "${overrideValue}"`,
-            );
-          }
+          violations.push(
+            `${path} ${field}.${name} is a direct dependency, but root override "${overrideKey}" pins "${overrideValue}"`,
+          );
         }
       }
     }
@@ -119,17 +106,15 @@ function main() {
   const violations = findOverrideConflicts(resolveWorkspaceManifests(rootDir));
 
   if (violations.length > 0) {
-    console.error('Root overrides conflict with direct workspace dependencies:');
+    console.error('Root overrides target direct workspace dependencies:');
     for (const violation of violations) console.error(`- ${violation}`);
     console.error(
-      '\nUpdate or remove the conflicting override, then regenerate package-lock.json with npm 11.',
+      '\nRemove the override and let the workspace manifest own the dependency range, then regenerate package-lock.json with npm 11.',
     );
     process.exit(1);
   }
 
-  console.log(
-    'Root overrides are compatible with all direct workspace dependency ranges.',
-  );
+  console.log('Root overrides do not target direct workspace dependencies.');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
