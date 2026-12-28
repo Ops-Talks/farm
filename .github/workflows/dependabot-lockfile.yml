@@ -1,0 +1,72 @@
+name: Dependabot lockfile normalization
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'apps/*/package.json'
+      - 'packages/*/package.json'
+      - '.github/workflows/dependabot-lockfile.yml'
+      - '.github/actions/setup-node-toolchain/action.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependabot-lockfile-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  normalize-lockfile:
+    name: Normalize Dependabot lockfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      startsWith(github.head_ref, 'dependabot/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Dependabot branch
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+
+      - name: Set up Node toolchain
+        uses: ./.github/actions/setup-node-toolchain
+
+      - name: Regenerate canonical lockfile
+        run: |
+          npm install --package-lock-only --no-audit --no-fund
+          npm dedupe --package-lock-only --no-audit --no-fund
+
+      - name: Validate lockfile and dependency guard
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run deps:check:test
+          npm run deps:check
+
+      - name: Commit and push lockfile fix
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "package-lock.json is already canonical."
+            exit 0
+          fi
+
+          if ! git diff --exit-code -- package.json apps packages; then
+            echo "::error::Lockfile regeneration modified manifests; refusing to push."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore(deps): normalize package-lock.json"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${GITHUB_HEAD_REF}"
