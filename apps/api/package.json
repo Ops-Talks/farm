@@ -97,7 +97,7 @@
     "jsonwebtoken": "9.0.3",
     "marked": "^18.0.6",
     "nest-winston": "^2.0.0",
-    "nodemailer": "^10.6.10",
+    "nodemailer": "^11.2.0",
     "nunjucks": "^3.2.4",
     "opossum": "^10.0.0",
     "passport": "^0.7.0",
