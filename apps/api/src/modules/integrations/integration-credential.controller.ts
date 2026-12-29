@@ -5,6 +5,7 @@ import {
   Body,
   Patch,
   Param,
+  ParseUUIDPipe,
   Delete,
   HttpCode,
   HttpStatus,
@@ -112,7 +113,7 @@ export class IntegrationCredentialController {
     type: ErrorResponseDto,
   })
   async findOne(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<IntegrationCredential> {
     return this.credentialService.findOne(id, req.organizationId!);
@@ -135,7 +136,7 @@ export class IntegrationCredentialController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateIntegrationCredentialDto,
     @Req() req: RequestWithOrg,
   ): Promise<IntegrationCredential> {
@@ -156,7 +157,7 @@ export class IntegrationCredentialController {
     type: ErrorResponseDto,
   })
   async remove(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<void> {
     return this.credentialService.remove(id, req.organizationId!);

@@ -146,6 +146,24 @@ const localPlugin = {
         schema: [],
       },
       create(context) {
+        const checkModuleSource = (node, source) => {
+          if (source === '@nestjs/axios') {
+            context.report({
+              node,
+              messageId: 'noDirectHttp',
+              data: { source },
+            });
+            return true;
+          }
+          if (source === 'axios') {
+            context.report({
+              node,
+              messageId: 'noDefaultAxios',
+            });
+            return true;
+          }
+          return false;
+        };
         return {
           ImportDeclaration(node) {
             const source = node.source.value;
@@ -169,6 +187,25 @@ const localPlugin = {
                   messageId: 'noDefaultAxios',
                 });
               }
+            }
+          },
+          CallExpression(node) {
+            if (
+              node.callee.type === 'Identifier' &&
+              node.callee.name === 'require' &&
+              node.arguments.length > 0 &&
+              node.arguments[0].type === 'Literal' &&
+              typeof node.arguments[0].value === 'string'
+            ) {
+              checkModuleSource(node, node.arguments[0].value);
+            }
+          },
+          ImportExpression(node) {
+            if (
+              node.source.type === 'Literal' &&
+              typeof node.source.value === 'string'
+            ) {
+              checkModuleSource(node, node.source.value);
             }
           },
         };

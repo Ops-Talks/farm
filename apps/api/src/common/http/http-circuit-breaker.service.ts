@@ -1,13 +1,8 @@
-import { Injectable, Optional } from "@nestjs/common";
+import { GatewayTimeoutException, Injectable, Optional } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { ConfigService } from "@nestjs/config";
 import { CircuitBreakerService } from "../circuit-breaker/circuit-breaker.service.ts";
-import {
-  AxiosError,
-  AxiosRequestConfig,
-  AxiosResponse,
-  InternalAxiosRequestConfig,
-} from "axios";
+import { AxiosRequestConfig, AxiosResponse, isAxiosError } from "axios";
 import { Observable, from, firstValueFrom } from "rxjs";
 
 export type HttpMethod = "get" | "post" | "put" | "patch" | "delete" | "head";
@@ -115,23 +110,42 @@ export class HttpCircuitBreakerService {
     data?: unknown,
     config?: AxiosRequestConfig,
   ): Observable<AxiosResponse<T>> {
+    const timeout = this.resolveEffectiveTimeout(config?.timeout);
     return from(
       this.circuitBreaker.fire(integration, () =>
-        this.performRequest<T>(method, url, data, config),
+        this.performRequest<T>(integration, method, url, data, config, timeout),
       ),
     );
   }
 
+  /**
+   * Derives the effective wrapper timeout. Caller timeouts are clamped to the
+   * configured `http.timeout` ceiling so the breaker timeout (configured with
+   * a buffer above `http.timeout`) always fires after the wrapper abort.
+   */
+  private resolveEffectiveTimeout(requested?: number): number {
+    if (
+      typeof requested === "number" &&
+      Number.isFinite(requested) &&
+      requested > 0
+    ) {
+      return Math.min(requested, this.defaultTimeout);
+    }
+    return this.defaultTimeout;
+  }
+
   private async performRequest<T>(
+    integration: string,
     method: HttpMethod,
     url: string,
     data: unknown,
-    config?: AxiosRequestConfig,
+    config: AxiosRequestConfig | undefined,
+    timeout: number,
   ): Promise<AxiosResponse<T>> {
-    const timeout = config?.timeout ?? this.defaultTimeout;
     const mergedConfig: AxiosRequestConfig = {
       maxRedirects: this.defaultMaxRedirects,
       ...config,
+      timeout,
     };
 
     const controller = new AbortController();
@@ -149,35 +163,30 @@ export class HttpCircuitBreakerService {
     }
 
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let timeoutRejection: Promise<never> | undefined;
 
-    if (timeout > 0) {
-      mergedConfig.timeout = timeout;
-      mergedConfig.signal = controller.signal;
-      timeoutRejection = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => {
-          controller.abort();
-          reject(
-            new AxiosError(
-              `timeout of ${timeout}ms exceeded`,
-              AxiosError.ECONNABORTED,
-              mergedConfig as InternalAxiosRequestConfig,
-            ),
-          );
-        }, timeout);
-        timer.unref?.();
-      });
-    } else if (config?.signal) {
-      mergedConfig.signal = controller.signal;
-    }
+    mergedConfig.timeout = timeout;
+    mergedConfig.signal = controller.signal;
+    const timeoutRejection = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(this.timeoutException(integration, timeout));
+      }, timeout);
+      timer.unref?.();
+    });
 
     try {
       const responsePromise = firstValueFrom(
         this.dispatch<T>(method, url, data, mergedConfig),
       );
-      return timeoutRejection
-        ? await Promise.race([responsePromise, timeoutRejection])
-        : await responsePromise;
+      return await Promise.race([responsePromise, timeoutRejection]);
+    } catch (err) {
+      if (err instanceof GatewayTimeoutException) {
+        throw err;
+      }
+      if (this.isTimeoutOrAbortError(err)) {
+        throw this.timeoutException(integration, timeout);
+      }
+      throw err;
     } finally {
       if (timer) {
         clearTimeout(timer);
@@ -186,6 +195,35 @@ export class HttpCircuitBreakerService {
         callerSignal.removeEventListener("abort", callerAbortHandler);
       }
     }
+  }
+
+  private timeoutException(
+    integration: string,
+    timeout: number,
+  ): GatewayTimeoutException {
+    return new GatewayTimeoutException({
+      errorCode: "INTEGRATION_TIMEOUT",
+      integration,
+      timeoutMs: timeout,
+    });
+  }
+
+  private isTimeoutOrAbortError(err: unknown): boolean {
+    if (isAxiosError(err)) {
+      return (
+        err.code === "ECONNABORTED" ||
+        err.code === "ETIMEDOUT" ||
+        err.code === "ERR_CANCELED"
+      );
+    }
+    if (err instanceof Error) {
+      return (
+        err.name === "AbortError" ||
+        err.name === "TimeoutError" ||
+        err.name === "CanceledError"
+      );
+    }
+    return false;
   }
 
   private dispatch<T>(

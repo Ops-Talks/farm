@@ -3,6 +3,7 @@ import {
   NotFoundException,
   Logger,
   ServiceUnavailableException,
+  GatewayTimeoutException,
   BadGatewayException,
   InternalServerErrorException,
 } from "@nestjs/common";
@@ -174,6 +175,12 @@ export class DocumentationService {
       );
       return response.data;
     } catch (err) {
+      if (
+        err instanceof ServiceUnavailableException ||
+        err instanceof GatewayTimeoutException
+      ) {
+        throw err;
+      }
       if (isAxiosError(err)) {
         if (!err.response) {
           this.logger.error(

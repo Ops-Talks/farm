@@ -129,6 +129,31 @@ describe("LinkerdMetricsService", () => {
       expect(result.timeseries).toEqual([]);
     });
 
+    it("degrades to empty timeseries for invalid Prometheus data point tuples", async () => {
+      mockHttpService.get.mockReturnValue(
+        of({
+          data: {
+            status: "success",
+            data: {
+              result: [
+                {
+                  metric: {},
+                  values: [["not-a-timestamp", "0.5"]],
+                },
+              ],
+            },
+          },
+          status: 200,
+          statusText: "OK",
+          headers: {},
+          config: {},
+        }),
+      );
+
+      const result = await service.getServiceRps("svc", "ns", "5m");
+      expect(result.timeseries).toEqual([]);
+    });
+
     it("returns empty timeseries when Prometheus is unreachable", async () => {
       mockHttpService.get.mockReturnValue(
         throwError(() => new Error("connect ECONNREFUSED")),

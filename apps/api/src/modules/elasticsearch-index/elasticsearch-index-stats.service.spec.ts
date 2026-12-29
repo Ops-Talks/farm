@@ -191,6 +191,14 @@ describe("ElasticsearchIndexStatsService", () => {
     });
   });
 
+  it("returns { reachable: false } for an invalid cat-indices entry", async () => {
+    mockFetchOk([{ health: "green", status: "open" }]);
+
+    const result = await service.getIndexStats(["logs-*"], "http://es.test");
+
+    expect(result).toEqual({ reachable: false });
+  });
+
   it("normalizes an unknown health color to 'unknown'", async () => {
     mockFetchOk([
       {

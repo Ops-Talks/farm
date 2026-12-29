@@ -38,7 +38,7 @@ export function translateHttpError(
 
   // Native fetch() raises TypeError for network-level failures (DNS, connection
   // refused, etc.).  Kept for the documented fetch() exception (opa.service.ts).
-  // All other services have been converged to @nestjs/axios HttpService.
+  // All other services have been converged to HttpCircuitBreakerService.
   if (err instanceof TypeError) {
     logger.error(`${operation}: service unreachable`, {
       message: err.message,

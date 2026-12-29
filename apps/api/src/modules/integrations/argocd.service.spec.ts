@@ -28,6 +28,8 @@ const TOKEN = "my-argocd-token";
 const CREDENTIAL_PAYLOAD = JSON.stringify({ url: ARGOCD_URL, token: TOKEN });
 
 const SAMPLE_APP: ArgoCDApplication = {
+  apiVersion: "argoproj.io/v1alpha1",
+  kind: "Application",
   metadata: { name: "my-app", namespace: "argocd" },
   status: { health: { status: "Healthy" } },
 };

@@ -5,9 +5,38 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  ValidateBy,
   ValidateNested,
+  type ValidationOptions,
 } from "class-validator";
 import { Type } from "class-transformer";
+
+function IsPrometheusDataPoints(
+  options?: ValidationOptions,
+): PropertyDecorator {
+  return ValidateBy(
+    {
+      name: "isPrometheusDataPoints",
+      validator: {
+        validate(value: unknown): boolean {
+          return (
+            Array.isArray(value) &&
+            value.every(
+              (point) =>
+                Array.isArray(point) &&
+                point.length === 2 &&
+                typeof point[0] === "number" &&
+                typeof point[1] === "string",
+            )
+          );
+        },
+        defaultMessage: () =>
+          "$property must be an array of [timestamp, value] pairs",
+      },
+    },
+    options,
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Prometheus
@@ -20,6 +49,7 @@ export class PrometheusRangeSeriesDto {
 
   @IsOptional()
   @IsArray()
+  @IsPrometheusDataPoints()
   values?: unknown[];
 }
 
@@ -65,9 +95,8 @@ export class ElasticsearchClusterHealth {
 }
 
 export class ElasticsearchCatIndicesEntryDto {
-  @IsOptional()
   @IsString()
-  index?: string;
+  index: string;
 
   @IsOptional()
   @IsString()
@@ -89,6 +118,31 @@ export class ElasticsearchCatIndicesEntryDto {
 // ---------------------------------------------------------------------------
 // OpenCost
 // ---------------------------------------------------------------------------
+
+export class OpenCostAllocationEntryDto {
+  @IsNumber()
+  totalCost: number;
+
+  @IsOptional()
+  @IsNumber()
+  cpuCost?: number;
+
+  @IsOptional()
+  @IsNumber()
+  memoryCost?: number;
+
+  @IsOptional()
+  @IsNumber()
+  pvCost?: number;
+
+  @IsOptional()
+  @IsNumber()
+  networkCost?: number;
+
+  @IsOptional()
+  @IsString()
+  currency?: string;
+}
 
 export class OpenCostAllocationResponse {
   @IsOptional()
@@ -183,8 +237,9 @@ export class JenkinsLastBuildDto {
   @IsNumber()
   number: number;
 
+  @IsOptional()
   @IsString()
-  result: string;
+  result?: string | null;
 
   @IsNumber()
   timestamp: number;
@@ -222,8 +277,9 @@ export class JenkinsBuildDto {
   @IsNumber()
   number: number;
 
+  @IsOptional()
   @IsString()
-  result: string;
+  result?: string | null;
 
   @IsNumber()
   timestamp: number;
@@ -298,10 +354,18 @@ export class GcpAssetsResponseDto {
   assets?: GcpAssetDto[];
 }
 
+export class GcpServiceDto {
+  @IsOptional()
+  @IsString()
+  displayName?: string;
+}
+
 export class GcpServicesResponseDto {
   @IsOptional()
   @IsArray()
-  services?: Array<{ displayName?: string }>;
+  @ValidateNested({ each: true })
+  @Type(() => GcpServiceDto)
+  services?: GcpServiceDto[];
 }
 
 export class GcpSecretPayloadDto {
@@ -317,6 +381,32 @@ export class GcpSecretResponseDto {
   payload?: GcpSecretPayloadDto;
 }
 
+export class AzureContainerAppContainerDto {
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  image?: string;
+}
+
+export class AzureContainerAppTemplateDto {
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AzureContainerAppContainerDto)
+  containers?: AzureContainerAppContainerDto[];
+}
+
+export class AzureContainerAppPropertiesDto {
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => AzureContainerAppTemplateDto)
+  template?: AzureContainerAppTemplateDto;
+}
+
 export class AzureContainerAppDto {
   @IsOptional()
   @IsString()
@@ -324,5 +414,7 @@ export class AzureContainerAppDto {
 
   @IsOptional()
   @IsObject()
-  properties?: Record<string, unknown>;
+  @ValidateNested()
+  @Type(() => AzureContainerAppPropertiesDto)
+  properties?: AzureContainerAppPropertiesDto;
 }

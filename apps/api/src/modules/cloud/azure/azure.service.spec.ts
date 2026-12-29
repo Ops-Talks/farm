@@ -259,6 +259,10 @@ describe("AzureService", () => {
     it("should return success when Container Apps PATCH succeeds", async () => {
       mockAxiosGet.mockResolvedValue({
         data: {
+          id: "/subscriptions/sub/resourceGroups/my-rg/providers/Microsoft.App/containerApps/my-app",
+          name: "my-app",
+          type: "Microsoft.App/containerApps",
+          location: "eastus",
           properties: {
             template: {
               containers: [{ name: "main", image: "old-image:v1" }],
@@ -276,6 +280,28 @@ describe("AzureService", () => {
 
       expect(result.success).toBe(true);
       expect(result.output).toContain("my-app");
+      const patchBody = mockAxiosPatch.mock.calls[0][1] as Record<
+        string,
+        unknown
+      >;
+      expect(patchBody["id"]).toContain("containerApps/my-app");
+      expect(patchBody["location"]).toBe("eastus");
+      expect(patchBody["type"]).toBe("Microsoft.App/containerApps");
+    });
+
+    it("should return failure for an invalid Container App response", async () => {
+      mockAxiosGet.mockResolvedValue({
+        data: { properties: "not-an-object" },
+      });
+
+      const result = await service.deployToContainerApps(ORG_ID, {
+        resourceGroup: "my-rg",
+        appName: "my-app",
+        image: "my-image:v2",
+      });
+
+      expect(result.success).toBe(false);
+      expect(mockAxiosPatch).not.toHaveBeenCalled();
     });
 
     it("should return failure when credentials are not configured", async () => {

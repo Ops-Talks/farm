@@ -18,7 +18,7 @@ Farm integrates with OpenCost to display infrastructure cost data per component 
 ## Prerequisites
 
 - OpenCost must be running and accessible from Farm
-- `OPENCOST_URL` environment variable set to the OpenCost base URL (default: `http://localhost:9090`)
+- `OPENCOST_URL` environment variable set to the OpenCost base URL (required; no default)
 
 ---
 
@@ -116,7 +116,7 @@ No manual action is needed. The sync runs on the configured cron schedule as lon
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `OPENCOST_URL` | Yes | Base URL of the OpenCost instance (default: `http://localhost:9090`) |
+| `OPENCOST_URL` | Yes | Base URL of the OpenCost instance (required; no default) |
 | `COST_SYNC_CRON` | No | Cron expression for the background cost sync schedule (default: `0 3 * * *` -- daily at 03:00 UTC) |
 
 ---

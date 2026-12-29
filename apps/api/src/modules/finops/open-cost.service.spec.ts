@@ -6,6 +6,7 @@ import { createHttpCircuitBreakerMock } from "../../../test/helpers/http-circuit
 import { ConfigService } from "@nestjs/config";
 import { OpenCostService } from "./open-cost.service.ts";
 import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { configuration } from "../../config/configuration.ts";
 import { of } from "rxjs";
 
 describe("OpenCostService", () => {
@@ -154,6 +155,21 @@ describe("OpenCostService", () => {
       expect(result).toBeNull();
     });
 
+    it("returns null for an invalid allocation entry payload", async () => {
+      mockHttpService.get.mockReturnValue(
+        of({
+          data: { data: { "my-app": { totalCost: "not-a-number" } } },
+          status: 200,
+          statusText: "OK",
+          headers: {},
+          config: {},
+        }),
+      );
+
+      const result = await service.getAllocation("my-app", "30d");
+      expect(result).toBeNull();
+    });
+
     it("returns null for an invalid allocation response payload", async () => {
       mockHttpService.get.mockReturnValue(
         of({
@@ -185,6 +201,45 @@ describe("OpenCostService", () => {
       const result = await unconfigured.getAllocation("my-app", "30d");
       expect(result).toBeNull();
       expect(mockHttpService.get).not.toHaveBeenCalled();
+    });
+
+    it("uses the real configuration factory to treat an unset OPENCOST_URL as unavailable", async () => {
+      const previous = process.env.OPENCOST_URL;
+      delete process.env.OPENCOST_URL;
+      try {
+        const realConfig = configuration();
+        expect(realConfig.opencost.url).toBe("");
+        const getByPath = (
+          obj: Record<string, unknown>,
+          key: string,
+        ): unknown =>
+          key.split(".").reduce<unknown>((acc, part) => {
+            if (acc && typeof acc === "object") {
+              return (acc as Record<string, unknown>)[part];
+            }
+            return undefined;
+          }, obj);
+        const module = await Test.createTestingModule({
+          providers: [
+            OpenCostService,
+            { provide: HttpCircuitBreakerService, useValue: mockHttpService },
+            {
+              provide: ConfigService,
+              useValue: {
+                get: (key: string) => getByPath(realConfig, key),
+              },
+            },
+          ],
+        }).compile();
+        const unconfigured = module.get(OpenCostService);
+
+        const result = await unconfigured.getAllocation("my-app", "30d");
+        expect(result).toBeNull();
+        expect(mockHttpService.get).not.toHaveBeenCalled();
+      } finally {
+        if (previous === undefined) delete process.env.OPENCOST_URL;
+        else process.env.OPENCOST_URL = previous;
+      }
     });
 
     it("URL-encodes labelSelector and window params", async () => {

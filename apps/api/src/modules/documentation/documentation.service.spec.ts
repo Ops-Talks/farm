@@ -24,6 +24,7 @@ import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breake
 import { getRepositoryToken } from "@nestjs/typeorm";
 import {
   BadGatewayException,
+  GatewayTimeoutException,
   NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
@@ -252,6 +253,26 @@ describe("DocumentationService", () => {
       (axios.get as Mock).mockRejectedValue(axiosNotFound);
       await expect(service.getContent("uuid")).rejects.toThrow(
         NotFoundException,
+      );
+    });
+
+    it("should rethrow ServiceUnavailableException from the HTTP wrapper", async () => {
+      (axios.get as Mock).mockRejectedValue(
+        new ServiceUnavailableException({
+          errorCode: "INTEGRATION_UNAVAILABLE",
+        }),
+      );
+      await expect(service.getContent("uuid")).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    });
+
+    it("should rethrow GatewayTimeoutException (504) from the HTTP wrapper", async () => {
+      (axios.get as Mock).mockRejectedValue(
+        new GatewayTimeoutException({ errorCode: "INTEGRATION_TIMEOUT" }),
+      );
+      await expect(service.getContent("uuid")).rejects.toBeInstanceOf(
+        GatewayTimeoutException,
       );
     });
 

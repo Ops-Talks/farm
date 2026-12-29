@@ -134,6 +134,24 @@ describe("JenkinsService", () => {
       await expect(service.listJobs(ORG_ID)).rejects.toThrow(NotFoundException);
     });
 
+    it("should accept a lastBuild with null result (in-progress build)", async () => {
+      mockCredentialService.findByType.mockResolvedValue({
+        encryptedValue: "enc",
+        type: IntegrationType.JENKINS,
+      });
+      const inProgressJob = {
+        ...SAMPLE_JOB,
+        lastBuild: { ...SAMPLE_JOB.lastBuild!, result: null },
+      };
+      mockHttpGet.mockReturnValue(
+        of(makeAxiosResponse({ jobs: [inProgressJob] })),
+      );
+
+      const result = await service.listJobs(ORG_ID);
+      expect(result).toHaveLength(1);
+      expect(result[0].lastBuild?.result).toBeNull();
+    });
+
     it("should throw BadGatewayException for an invalid jobs response", async () => {
       mockCredentialService.findByType.mockResolvedValue({
         encryptedValue: "enc",
@@ -195,6 +213,21 @@ describe("JenkinsService", () => {
 
       const [url] = mockHttpGet.mock.calls[0] as [string];
       expect(url).toContain("{0,5}");
+    });
+
+    it("should accept a build with null result (in-progress build)", async () => {
+      mockCredentialService.findByType.mockResolvedValue({
+        encryptedValue: "enc",
+        type: IntegrationType.JENKINS,
+      });
+      const inProgressBuild = { ...SAMPLE_BUILD, result: null };
+      mockHttpGet.mockReturnValue(
+        of(makeAxiosResponse({ builds: [inProgressBuild] })),
+      );
+
+      const result = await service.getBuildHistory(ORG_ID, "my-job");
+      expect(result).toHaveLength(1);
+      expect(result[0].result).toBeNull();
     });
 
     it("should throw BadGatewayException for an invalid builds response", async () => {

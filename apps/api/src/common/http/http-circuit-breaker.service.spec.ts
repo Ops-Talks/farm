@@ -3,11 +3,14 @@ import type { Mock, Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
 import { ConfigService } from "@nestjs/config";
-import { ServiceUnavailableException } from "@nestjs/common";
+import {
+  GatewayTimeoutException,
+  ServiceUnavailableException,
+} from "@nestjs/common";
 import { HttpCircuitBreakerService } from "./http-circuit-breaker.service.ts";
 import { CircuitBreakerService } from "../circuit-breaker/circuit-breaker.service.ts";
 import { Observable, of, throwError, firstValueFrom } from "rxjs";
-import { isAxiosError } from "axios";
+import { AxiosError } from "axios";
 
 const CIRCUIT_STATE_TOKEN = "PROM_METRIC_INTEGRATION_CIRCUIT_STATE";
 
@@ -151,12 +154,20 @@ describe("HttpCircuitBreakerService", () => {
       );
     });
 
-    it("aborts the underlying request and rejects when the timeout elapses", async () => {
+    it("aborts the underlying request and maps timeout to GatewayTimeoutException", async () => {
       let capturedSignal: AbortSignal | undefined;
+      let abortObserved = false;
       httpService.get.mockImplementation((_url, config) => {
         capturedSignal = config?.signal as AbortSignal | undefined;
-        return new Observable(() => {
-          // Intentionally never emits; the wrapper timeout must reject.
+        return new Observable((subscriber) => {
+          const onAbort = () => {
+            abortObserved = true;
+            const canceled = new Error("canceled");
+            canceled.name = "CanceledError";
+            subscriber.error(canceled);
+          };
+          capturedSignal?.addEventListener("abort", onAbort, { once: true });
+          return () => capturedSignal?.removeEventListener("abort", onAbort);
         });
       });
 
@@ -170,10 +181,82 @@ describe("HttpCircuitBreakerService", () => {
       } catch (err) {
         caught = err;
       }
-      expect(isAxiosError(caught)).toBe(true);
-      expect((caught as { code?: string }).code).toBe("ECONNABORTED");
-      expect((caught as Error).message).toContain("timeout of 25ms exceeded");
+      expect(caught).toBeInstanceOf(GatewayTimeoutException);
+      expect((caught as GatewayTimeoutException).getStatus()).toBe(504);
       expect(capturedSignal?.aborted).toBe(true);
+      expect(abortObserved).toBe(true);
+    });
+
+    it("maps an axios abort/timeout error to GatewayTimeoutException", async () => {
+      httpService.get.mockReturnValue(
+        throwError(
+          () =>
+            new AxiosError("timeout of 5000ms exceeded", "ECONNABORTED", {
+              url: "https://example.com",
+            } as never),
+        ),
+      );
+
+      await expect(
+        firstValueFrom(service.get("axios-timeout", "https://example.com")),
+      ).rejects.toBeInstanceOf(GatewayTimeoutException);
+    });
+
+    it("clamps caller timeout to the configured http.timeout ceiling", async () => {
+      httpService.get.mockReturnValue(of(mockAxiosResponse(null)));
+
+      await firstValueFrom(
+        service.get("clamped", "https://example.com", { timeout: 999_999 }),
+      );
+
+      expect(httpService.get).toHaveBeenCalledWith(
+        "https://example.com",
+        expect.objectContaining({ timeout: 10000 }),
+      );
+    });
+
+    it("ensures wrapper timeout wins over breaker timeout for default timeout", async () => {
+      const localConfigGet = vi.fn((key: string, fallback?: unknown) => {
+        if (key === "http.timeout") return 30;
+        if (key === "http.maxRedirects") return 5;
+        return fallback;
+      });
+      let capturedSignal: AbortSignal | undefined;
+      const module = await Test.createTestingModule({
+        providers: [
+          HttpCircuitBreakerService,
+          {
+            provide: HttpService,
+            useValue: {
+              get: vi.fn((_url: string, config?: { signal?: AbortSignal }) => {
+                capturedSignal = config?.signal;
+                return new Observable(() => {
+                  // Never emits; wrapper must abort before breaker timeout.
+                });
+              }),
+            },
+          },
+          { provide: ConfigService, useValue: { get: localConfigGet } },
+          CircuitBreakerService,
+          { provide: CIRCUIT_STATE_TOKEN, useValue: mockGauge },
+        ],
+      }).compile();
+      const raceService = module.get(HttpCircuitBreakerService);
+      const raceBreaker = module.get(CircuitBreakerService);
+
+      let caught: unknown;
+      try {
+        await firstValueFrom(
+          raceService.get("race-integration", "https://example.com"),
+        );
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(GatewayTimeoutException);
+      expect(capturedSignal?.aborted).toBe(true);
+      const breaker = raceBreaker.getBreakers().get("race-integration") as
+        { options?: { timeout?: number } } | undefined;
+      expect(breaker?.options?.timeout).toBeGreaterThan(30);
     });
 
     it("throws ServiceUnavailableException when circuit is open", async () => {

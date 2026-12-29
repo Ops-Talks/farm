@@ -3,7 +3,10 @@ import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
 import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { validateResponse } from "../../common/http/validate-response.ts";
-import { OpenCostAllocationResponse } from "../../common/http/external-response.dto.ts";
+import {
+  OpenCostAllocationEntryDto,
+  OpenCostAllocationResponse,
+} from "../../common/http/external-response.dto.ts";
 
 /**
  * Aggregated cost allocation returned by OpenCost for a single label selector.
@@ -76,13 +79,19 @@ export class OpenCostService {
       const entry = Object.values(allocations)[0] as
         Record<string, unknown> | undefined;
       if (!entry) return null;
+      const validatedEntry = validateResponse(
+        OpenCostAllocationEntryDto,
+        entry,
+        "OpenCostService.getAllocation",
+        this.logger,
+      );
       return {
-        cpuCost: Number(entry.cpuCost ?? 0),
-        memoryCost: Number(entry.memoryCost ?? 0),
-        pvCost: Number(entry.pvCost ?? 0),
-        networkCost: Number(entry.networkCost ?? 0),
-        totalCost: Number(entry.totalCost ?? 0),
-        currency: typeof entry.currency === "string" ? entry.currency : "USD",
+        cpuCost: Number(validatedEntry.cpuCost ?? 0),
+        memoryCost: Number(validatedEntry.memoryCost ?? 0),
+        pvCost: Number(validatedEntry.pvCost ?? 0),
+        networkCost: Number(validatedEntry.networkCost ?? 0),
+        totalCost: Number(validatedEntry.totalCost ?? 0),
+        currency: validatedEntry.currency ?? "USD",
       };
     } catch (error) {
       this.logger.error(

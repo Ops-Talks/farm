@@ -3,7 +3,10 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { ServiceUnavailableException } from "@nestjs/common";
-import { CircuitBreakerService } from "./circuit-breaker.service.ts";
+import {
+  CIRCUIT_BREAKER_TIMEOUT_BUFFER_MS,
+  CircuitBreakerService,
+} from "./circuit-breaker.service.ts";
 
 // The @InjectMetric("integration_circuit_state") decorator resolves to the
 // token "PROM_METRIC_INTEGRATION_CIRCUIT_STATE" at runtime.
@@ -89,7 +92,7 @@ describe("CircuitBreakerService", () => {
   });
 
   describe("timeout alignment", () => {
-    it("uses the configured http.timeout for breaker timeouts", async () => {
+    it("configures breaker timeout above http.timeout with a buffer", async () => {
       const module = await Test.createTestingModule({
         providers: [
           CircuitBreakerService,
@@ -108,14 +111,13 @@ describe("CircuitBreakerService", () => {
         CircuitBreakerService,
       );
 
-      const started = Date.now();
-      await expect(
-        configured.fire(
-          "timeout-integration",
-          () => new Promise<never>(() => {}),
-        ),
-      ).rejects.toThrow(/timed out/i);
-      expect(Date.now() - started).toBeLessThan(1000);
+      await configured.fire("timeout-integration", () => Promise.resolve("ok"));
+      const breaker = configured.getBreakers().get("timeout-integration") as
+        { options?: { timeout?: number } } | undefined;
+      expect(breaker?.options?.timeout).toBe(
+        50 + CIRCUIT_BREAKER_TIMEOUT_BUFFER_MS,
+      );
+      expect(breaker?.options?.timeout).toBeGreaterThan(50);
     });
   });
 

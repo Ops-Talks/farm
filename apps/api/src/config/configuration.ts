@@ -183,7 +183,7 @@ export const configuration = () => ({
     credentials: process.env.REGISTRY_CREDENTIALS || "",
   },
   opencost: {
-    url: process.env.OPENCOST_URL || "http://localhost:9090",
+    url: process.env.OPENCOST_URL || "",
   },
   opa: {
     url: process.env.OPA_URL || "http://localhost:8181",
@@ -416,7 +416,7 @@ export const validationSchema = Joi.object({
   REGISTRY_URL: Joi.string().allow("").default(""),
   REGISTRY_CREDENTIALS: Joi.string().allow("").default(""),
   // OpenCost integration (optional — no default; fails cleanly when absent)
-  OPENCOST_URL: Joi.string().uri().optional(),
+  OPENCOST_URL: Joi.string().uri().allow("").optional(),
   // OPA integration (optional — no default; fails cleanly when absent)
   OPA_URL: Joi.string().uri().optional(),
   // IaC ingest token (optional — required when using Cultivator/Agronomist integration)

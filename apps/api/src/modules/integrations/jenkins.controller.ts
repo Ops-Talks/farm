@@ -18,6 +18,7 @@ import {
   ApiHeader,
 } from "@nestjs/swagger";
 import { JenkinsService, JenkinsJob, JenkinsBuild } from "./jenkins.service.ts";
+import { JenkinsBuildHistoryQueryDto } from "./dto/jenkins-query.dto.ts";
 import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
 import { RequiresPermission } from "../../common/decorators/requires-permission.decorator.ts";
 import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
@@ -84,14 +85,13 @@ export class JenkinsController {
   })
   async getBuildHistory(
     @Param("name") name: string,
-    @Query("limit") limit: string | undefined,
+    @Query() query: JenkinsBuildHistoryQueryDto = {},
     @Req() req: RequestWithOrg,
   ): Promise<JenkinsBuild[]> {
-    const parsedLimit = limit ? parseInt(limit, 10) : 10;
     return this.jenkinsService.getBuildHistory(
       req.organizationId!,
       name,
-      parsedLimit,
+      query.limit ?? 10,
     );
   }
 

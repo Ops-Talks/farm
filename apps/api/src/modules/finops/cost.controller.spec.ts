@@ -13,6 +13,7 @@ import { ActualCost } from "./entities/actual-cost.entity.ts";
 import { Team } from "../teams/entities/team.entity.ts";
 import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { configuration } from "../../config/configuration.ts";
 
 /**
  * Unit tests for CostController.
@@ -323,6 +324,63 @@ describe("CostController", () => {
       const result = await controller.getAvailability();
       expect(result.available).toBe(false);
       expect(result.reason).toContain("503");
+    });
+
+    it("uses real configuration factory empty opencost.url without requesting", async () => {
+      const previous = process.env.OPENCOST_URL;
+      delete process.env.OPENCOST_URL;
+      try {
+        const realConfig = configuration();
+        expect(realConfig.opencost.url).toBe("");
+        const getByPath = (
+          obj: Record<string, unknown>,
+          key: string,
+        ): unknown =>
+          key.split(".").reduce<unknown>((acc, part) => {
+            if (acc && typeof acc === "object") {
+              return (acc as Record<string, unknown>)[part];
+            }
+            return undefined;
+          }, obj);
+        const module = await Test.createTestingModule({
+          controllers: [CostController],
+          providers: [
+            {
+              provide: HttpCircuitBreakerService,
+              useValue: { head: vi.fn() },
+            },
+            { provide: OpenCostService, useValue: mockOpenCostService },
+            {
+              provide: ConfigService,
+              useValue: {
+                get: (key: string) => getByPath(realConfig, key),
+              },
+            },
+            {
+              provide: getRepositoryToken(Component),
+              useValue: mockComponentRepo,
+            },
+            {
+              provide: getRepositoryToken(ActualCost),
+              useValue: mockActualCostRepo,
+            },
+            { provide: getRepositoryToken(Team), useValue: mockTeamRepo },
+          ],
+        })
+          .overrideGuard(OrgRequiredGuard)
+          .useValue({ canActivate: () => true })
+          .compile();
+        const realController = module.get(CostController);
+        const realHttp = module.get<{ head: Mock }>(HttpCircuitBreakerService);
+
+        const result = await realController.getAvailability();
+        expect(result.available).toBe(false);
+        expect(result.reason).toContain("not configured");
+        expect(realHttp.head).not.toHaveBeenCalled();
+      } finally {
+        if (previous === undefined) delete process.env.OPENCOST_URL;
+        else process.env.OPENCOST_URL = previous;
+      }
     });
 
     it("returns available: false without a request when opencost.url is unset", async () => {

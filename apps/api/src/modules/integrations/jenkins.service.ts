@@ -16,7 +16,7 @@ export interface JenkinsJob {
   color?: string;
   lastBuild?: {
     number: number;
-    result: string;
+    result: string | null;
     timestamp: number;
     duration: number;
   };
@@ -27,7 +27,7 @@ export interface JenkinsJob {
  */
 export interface JenkinsBuild {
   number: number;
-  result: string;
+  result: string | null;
   timestamp: number;
   duration: number;
   url?: string;
@@ -143,7 +143,7 @@ export class JenkinsService {
         "JenkinsService.listJobs",
         this.logger,
       );
-      return validated.jobs ?? [];
+      return (validated.jobs ?? []) as unknown as JenkinsJob[];
     } catch (err) {
       this.translateHttpError(err, "JenkinsService.listJobs");
     }
@@ -180,7 +180,7 @@ export class JenkinsService {
         "JenkinsService.getBuildHistory",
         this.logger,
       );
-      return validated.builds ?? [];
+      return (validated.builds ?? []) as unknown as JenkinsBuild[];
     } catch (err) {
       this.translateHttpError(err, "JenkinsService.getBuildHistory");
     }

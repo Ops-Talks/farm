@@ -136,7 +136,7 @@ export class TagPolicyController {
     type: ComplianceSummaryDto,
   })
   async getComplianceSummary(
-    @Query("orgId") orgId: string,
+    @Query("orgId", new ParseUUIDPipe()) orgId: string,
   ): Promise<ComplianceSummaryDto> {
     return this.tagPolicyService.getComplianceSummary(orgId);
   }
@@ -154,7 +154,9 @@ export class TagPolicyController {
     description: "Array of tag policies for the organization.",
     type: [TagPolicy],
   })
-  async findAll(@Query("orgId") orgId: string): Promise<TagPolicy[]> {
+  async findAll(
+    @Query("orgId", new ParseUUIDPipe()) orgId: string,
+  ): Promise<TagPolicy[]> {
     return this.tagPolicyService.findAll(orgId);
   }
 

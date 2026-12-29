@@ -168,6 +168,19 @@ describe("GcpService", () => {
 
       expect(result).toEqual([]);
     });
+
+    it("should return empty array for an invalid assets response", async () => {
+      mockAxiosGet.mockResolvedValue({
+        status: 200,
+        data: {
+          assets: [{ name: 123, assetType: "run.googleapis.com/Service" }],
+        },
+      });
+
+      const result = await service.discoverResources(ORG_ID);
+
+      expect(result).toEqual([]);
+    });
   });
 
   // ---------------------------------------------------------------------------
@@ -196,6 +209,17 @@ describe("GcpService", () => {
 
     it("should return empty array when API throws", async () => {
       mockAxiosGet.mockRejectedValue(new Error("Billing API error"));
+
+      const result = await service.getMonthlyCost(ORG_ID, 30);
+
+      expect(result).toEqual([]);
+    });
+
+    it("should return empty array for an invalid services response", async () => {
+      mockAxiosGet.mockResolvedValue({
+        status: 200,
+        data: { services: [{ displayName: 42 }] },
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 

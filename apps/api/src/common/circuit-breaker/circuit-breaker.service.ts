@@ -10,6 +10,11 @@ import CircuitBreaker from "opossum";
 import { Gauge } from "@prometheus-io/client";
 
 const DEFAULT_BREAKER_TIMEOUT_MS = 10_000;
+/**
+ * Buffer added to the HTTP wrapper timeout so the wrapper's AbortController
+ * deadline always fires before opossum's safety-net timeout.
+ */
+export const CIRCUIT_BREAKER_TIMEOUT_BUFFER_MS = 1_000;
 
 /**
  * Service providing per-integration circuit breakers backed by opossum.
@@ -18,8 +23,9 @@ const DEFAULT_BREAKER_TIMEOUT_MS = 10_000;
  * lazily on first use and stored for the lifetime of the process. Circuit state
  * changes are reflected in the `integration_circuit_state` Prometheus gauge.
  *
- * The breaker timeout is aligned with the configured `http.timeout` value so
- * that HTTP requests are aborted by the same deadline that trips the breaker.
+ * The breaker timeout is configured slightly above the HTTP wrapper timeout
+ * (with a buffer) so the wrapper always aborts first and maps timeouts
+ * consistently; opossum's timeout remains only a safety net.
  */
 @Injectable()
 export class CircuitBreakerService {
@@ -39,12 +45,14 @@ export class CircuitBreakerService {
       "http.timeout",
       DEFAULT_BREAKER_TIMEOUT_MS,
     );
-    this.breakerTimeoutMs =
+    const wrapperTimeoutMs =
       typeof configured === "number" &&
       Number.isFinite(configured) &&
       configured > 0
         ? configured
         : DEFAULT_BREAKER_TIMEOUT_MS;
+    this.breakerTimeoutMs =
+      wrapperTimeoutMs + CIRCUIT_BREAKER_TIMEOUT_BUFFER_MS;
   }
 
   private getBreaker(
