@@ -8,8 +8,10 @@
  * cross-tenant resource existence.
  */
 import { INestApplication } from "@nestjs/common";
+import { HttpService } from "@nestjs/axios";
 import request from "supertest";
 import { App } from "supertest/types";
+import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { createE2EApp, registerAndLogin } from "./helpers/e2e-setup.ts";
 
 describe("Cross-tenant security (e2e)", () => {
@@ -641,17 +643,139 @@ describe("Cross-tenant security (e2e)", () => {
   });
 
   describe("Integration controllers", () => {
+    let interceptorId: number;
+    const outboundRequests: string[] = [];
+
     beforeAll(async () => {
-      await request(app.getHttpServer())
-        .post("/api/v1/integrations/credentials")
-        .set("Authorization", `Bearer ${tokenA}`)
-        .set("X-Organization-Id", orgA)
-        .send({
+      const httpService = app.get(HttpService);
+      interceptorId = httpService.axiosRef.interceptors.request.use(
+        (config: InternalAxiosRequestConfig) => {
+          config.adapter = (
+            cfg: InternalAxiosRequestConfig,
+          ): Promise<AxiosResponse> => {
+            const url = cfg.url ?? "";
+            outboundRequests.push(
+              `${(cfg.method ?? "get").toUpperCase()} ${url}`,
+            );
+            let data: unknown = {};
+            if (url === "https://circleci.com/api/v2/pipeline") {
+              data = {
+                items: [
+                  { state: "success", created_at: "2026-01-01T00:00:00Z" },
+                ],
+              };
+            } else if (url.startsWith("https://circleci.com/api/v2/project/")) {
+              data = { state: "created", created_at: "2026-01-01T00:00:00Z" };
+            } else if (url === "https://api.travis-ci.com/builds") {
+              data = {
+                builds: [
+                  { state: "passed", started_at: null, finished_at: null },
+                ],
+              };
+            } else if (url.startsWith("https://api.travis-ci.com/build/")) {
+              data = { state: "started" };
+            } else if (
+              url.startsWith(
+                "https://api.github.com/orgs/org-a/actions/runs",
+              ) ||
+              url.startsWith(
+                "https://api.github.com/repos/org-a/repo-a/actions/runs",
+              )
+            ) {
+              data = { workflow_runs: [] };
+            } else if (
+              url.startsWith(
+                "https://dev.azure.com/org-a/project-a/_apis/build/builds",
+              )
+            ) {
+              data = { value: [] };
+            } else if (url.includes("/crumbIssuer/api/json")) {
+              data = {
+                crumbRequestField: "Jenkins-Crumb",
+                crumb: "test-crumb",
+              };
+            } else if (url.startsWith("http://127.0.0.1:1/api/json")) {
+              data = {
+                jobs: [
+                  {
+                    name: "org-a-job",
+                    url: "http://127.0.0.1:1/job/org-a-job",
+                  },
+                ],
+              };
+            } else if (url.includes("/api/v1/applications")) {
+              data = url.endsWith("/api/v1/applications")
+                ? { items: [{ metadata: { name: "org-a-app" } }] }
+                : {
+                    metadata: { name: "some-app" },
+                    status: { health: { status: "Healthy" } },
+                  };
+            }
+            return Promise.resolve({
+              data,
+              status: 200,
+              statusText: "OK",
+              headers: {},
+              config: cfg,
+            });
+          };
+          return config;
+        },
+      );
+
+      // Every integration type has a valid org A credential. If org B could
+      // force org A through a forged orgId query, the mocked adapter would
+      // return a successful response (or ArgoCD data) instead of 404/[].
+      const orgACredentials = [
+        {
           type: "argocd",
           name: "org-a-argocd",
-          plainValue: '{"url":"http://127.0.0.1:1","token":"org-a-token"}',
-        })
-        .expect(201);
+          plainValue:
+            '{"url":"http://127.0.0.1:1","token":"org-a-argocd-token"}',
+        },
+        {
+          type: "jenkins",
+          name: "org-a-jenkins-controller",
+          plainValue:
+            '{"url":"http://127.0.0.1:1","user":"org-a","apiToken":"org-a-jenkins-token"}',
+        },
+        {
+          type: "circleci",
+          name: "org-a-circleci",
+          plainValue: '{"apiToken":"org-a-circleci-token"}',
+        },
+        {
+          type: "travisci",
+          name: "org-a-travisci",
+          plainValue: '{"apiToken":"org-a-travisci-token"}',
+        },
+        {
+          type: "github-actions",
+          name: "org-a-github-actions",
+          plainValue:
+            '{"token":"org-a-github-token","owner":"org-a","repo":"repo-a"}',
+        },
+        {
+          type: "azure-devops",
+          name: "org-a-azure-devops",
+          plainValue:
+            '{"token":"org-a-azure-token","organization":"org-a","project":"project-a"}',
+        },
+      ];
+
+      for (const credential of orgACredentials) {
+        await request(app.getHttpServer())
+          .post("/api/v1/integrations/credentials")
+          .set("Authorization", `Bearer ${tokenA}`)
+          .set("X-Organization-Id", orgA)
+          .send(credential)
+          .expect(201);
+      }
+    });
+
+    afterAll(() => {
+      const httpService = app.get(HttpService);
+      httpService.axiosRef.interceptors.request.eject(interceptorId);
     });
 
     it("org B cannot use org A Jenkins credential via forged orgId query", async () => {
@@ -687,13 +811,13 @@ describe("Cross-tenant security (e2e)", () => {
       expect(list.body).toEqual([]);
 
       await request(app.getHttpServer())
-        .get("/api/v1/argocd/applications/some-app")
+        .get(`/api/v1/argocd/applications/some-app?orgId=${orgA}`)
         .set("Authorization", `Bearer ${tokenB}`)
         .set("X-Organization-Id", orgB)
         .expect(404);
 
       await request(app.getHttpServer())
-        .post("/api/v1/argocd/applications/some-app/sync")
+        .post(`/api/v1/argocd/applications/some-app/sync?orgId=${orgA}`)
         .set("Authorization", `Bearer ${tokenB}`)
         .set("X-Organization-Id", orgB)
         .expect(404);
@@ -733,6 +857,10 @@ describe("Cross-tenant security (e2e)", () => {
         .set("Authorization", `Bearer ${tokenB}`)
         .set("X-Organization-Id", orgB)
         .expect(404);
+    });
+
+    it("never calls external provider APIs for org B forged requests", () => {
+      expect(outboundRequests).toEqual([]);
     });
   });
 });
