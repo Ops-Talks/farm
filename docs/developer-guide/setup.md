@@ -39,11 +39,21 @@ cd farm
 npm install
 ```
 
-Copy the example environment file and adjust values as needed:
+Copy the example environment file and set the required secrets:
 
 ```bash
 cp .env.example .env
 ```
+
+Generate strong values and place them in `.env`:
+
+```bash
+openssl rand -hex 24   # POSTGRES_PASSWORD and DATABASE_PASSWORD (must match)
+openssl rand -hex 32   # JWT_SECRET (minimum 32 characters)
+openssl rand -hex 24   # GRAFANA_ADMIN_PASSWORD (when using observability stack)
+```
+
+Docker Compose refuses to start while required secrets are empty.
 
 ### 3. Start the Development Server
 
@@ -61,7 +71,7 @@ This builds all images and starts all containers. Access points:
 |---------|-----|
 | Web UI | [http://localhost:3001](http://localhost:3001) |
 | API | [http://localhost:3000/api](http://localhost:3000/api) |
-| Swagger UI | [http://localhost:3000/api/docs](http://localhost:3000/api/docs) (Basic Auth: `farm` / `farm`) |
+| Swagger UI | [http://localhost:3000/api/docs](http://localhost:3000/api/docs) (disabled by default; set `SWAGGER_ENABLED=true`, `SWAGGER_USER`, and `SWAGGER_PASSWORD`) |
 | Grafana | [http://localhost:3002](http://localhost:3002) |
 | Prometheus | [http://localhost:9090](http://localhost:9090) |
 | MkDocs | [http://localhost:8000](http://localhost:8000) |
@@ -311,15 +321,16 @@ npm run start:debug
 | `DATABASE_HOST` | `localhost` | Database hostname |
 | `DATABASE_PORT` | `5432` | Database port |
 | `DATABASE_USER` | `postgres` | Database username |
-| `DATABASE_PASSWORD` | `postgres` | Database password |
+| `DATABASE_PASSWORD` | `postgres` (development/test only) | Database password; required in production/provision |
 | `DATABASE_NAME` | `farm` | Database name |
 | `DATABASE_SYNC` | `false` | Enable TypeORM auto-sync |
 | `DATABASE_POOL_SIZE` | `10` | Database connection pool size |
-| `JWT_SECRET` | (auto-generated in dev) | Secret key for JWT signing (min 32 chars in production) |
+| `JWT_SECRET` | development/test-only default | Secret key for JWT signing; required with min 32 chars in production/provision |
 | `JWT_EXPIRATION` | `3600s` | JWT token expiration time |
-| `ALLOWED_ORIGINS` | `*` | CORS allowed origins |
-| `SWAGGER_USER` | `farm` | HTTP Basic Auth username for `/api/docs` |
-| `SWAGGER_PASSWORD` | `farm` | HTTP Basic Auth password for `/api/docs` |
+| `ALLOWED_ORIGINS` | *(empty)* | Comma-separated explicit http(s) origins; empty disables CORS, wildcard rejected in production |
+| `SWAGGER_ENABLED` | `false` | Mount Swagger UI at `/api/docs` |
+| `SWAGGER_USER` | *(empty)* | HTTP Basic Auth username for `/api/docs`; required when Swagger enabled in production |
+| `SWAGGER_PASSWORD` | *(empty)* | HTTP Basic Auth password for `/api/docs`; required (min 16 chars in production) when Swagger enabled |
 | `THROTTLE_TTL` | `60000` | Rate limit time window (ms) |
 | `THROTTLE_LIMIT` | `10` | Maximum requests per TTL window |
 | `REDIS_HOST` | *(empty)* | Redis hostname (empty for in-memory cache) |

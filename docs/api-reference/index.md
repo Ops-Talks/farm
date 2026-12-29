@@ -18,7 +18,7 @@ Farm provides an interactive API documentation interface using Swagger UI. This 
 
 **Swagger UI Endpoint**: `http://localhost:3000/api/docs`
 
-Access requires HTTP Basic Auth credentials. The defaults for local development are `farm` / `farm`. Set `SWAGGER_USER` and `SWAGGER_PASSWORD` environment variables to change them in production.
+Swagger UI is disabled by default. Enable it with `SWAGGER_ENABLED=true` and configure `SWAGGER_USER` and `SWAGGER_PASSWORD`; there are no default credentials. When enabled in production, both credentials are required at startup and the password must be at least 16 characters.
 
 ## Authentication
 
@@ -111,7 +111,7 @@ The full machine-readable OpenAPI 3.0 specification is available at:
 - **Live (requires running server):** `/api/docs-json`
 - **Repository snapshot:** `apps/api/openapi.json` (a static placeholder; CI uploads an `openapi-spec` artifact on every merge to `main` but does not commit updates to this file)
 
-The spec is also browsable via Swagger UI at `/api/docs` (HTTP Basic Auth protected; default credentials `farm`/`farm` are for **local/dev use only** — set `SWAGGER_USER` and `SWAGGER_PASSWORD` env vars to override in production).
+The spec is also browsable via Swagger UI at `/api/docs` when `SWAGGER_ENABLED=true` (HTTP Basic Auth protected with `SWAGGER_USER`/`SWAGGER_PASSWORD`; no default credentials are provided).
 
 
 

@@ -226,7 +226,11 @@
           "description": "Non-sensitive environment variables rendered into a ConfigMap.",
           "type": "object",
           "additionalProperties": {
-            "type": "string"
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
           }
         },
         "observability": {
@@ -253,9 +257,20 @@
           "type": "object",
           "properties": {
             "JWT_SECRET": {
-              "description": "HS256/HS512 signing secret. Must be at least 32 characters. Never use the placeholder default in production.",
-              "type": "string",
+              "description": "HS256/HS512 signing secret. Must be at least 32 characters and set explicitly (null default fails template validation). Never use a placeholder value in production.",
+              "type": [
+                "string",
+                "null"
+              ],
               "minLength": 32
+            },
+            "SWAGGER_PASSWORD": {
+              "description": "HTTP Basic Auth password for /api/docs. Required with at least 16 characters when SWAGGER_ENABLED is true in production.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 16
             }
           },
           "additionalProperties": {

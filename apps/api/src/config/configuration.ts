@@ -8,6 +8,20 @@ const { version: pkgVersion } = _require("../../package.json") as {
 };
 
 /**
+ * Explicit development/test-only defaults. Production and provision
+ * environments must provide real secrets and fail validation otherwise.
+ */
+export const DEV_TEST_ONLY_DEFAULTS = {
+  jwtSecret: "dev-only-insecure-jwt-secret-not-for-production",
+  databasePassword: "postgres",
+} as const;
+
+const PRODUCTION_ENVS = ["production", "provision"];
+
+const isProductionEnv = (env: string | undefined): boolean =>
+  env === "production" || env === "provision";
+
+/**
  * Configuration factory that maps environment variables to a configuration object.
  */
 export const configuration = () => ({
@@ -22,7 +36,7 @@ export const configuration = () => ({
     host: process.env.DATABASE_HOST || "localhost",
     port: parseInt(process.env.DATABASE_PORT ?? "5432", 10) || 5432,
     username: process.env.DATABASE_USER || "postgres",
-    password: process.env.DATABASE_PASSWORD || "postgres",
+    password: process.env.DATABASE_PASSWORD ?? "",
     name: process.env.DATABASE_NAME || "farm",
     synchronize: process.env.DATABASE_SYNC === "true",
     poolSize: parseInt(process.env.DATABASE_POOL_SIZE ?? "10", 10) || 10,
@@ -40,12 +54,11 @@ export const configuration = () => ({
     ),
   },
   auth: {
-    jwtSecret:
-      process.env.JWT_SECRET || "super-secret-key-change-me-in-production",
+    jwtSecret: process.env.JWT_SECRET ?? "",
     jwtExpiresIn: process.env.JWT_EXPIRATION || "3600s",
   },
   cors: {
-    allowedOrigins: process.env.ALLOWED_ORIGINS || "*",
+    allowedOrigins: process.env.ALLOWED_ORIGINS ?? "",
   },
   throttle: {
     ttl: parseInt(process.env.THROTTLE_TTL ?? "60000", 10) || 60000,
@@ -120,8 +133,9 @@ export const configuration = () => ({
     dir: process.env.PLUGINS_DIR || "./plugins",
   },
   swagger: {
-    user: process.env.SWAGGER_USER || "farm",
-    password: process.env.SWAGGER_PASSWORD || "farm",
+    enabled: process.env.SWAGGER_ENABLED === "true",
+    user: process.env.SWAGGER_USER ?? "",
+    password: process.env.SWAGGER_PASSWORD ?? "",
   },
   gateway: {
     kong: {
@@ -190,7 +204,11 @@ export const validationSchema = Joi.object({
   DATABASE_HOST: Joi.string().default("localhost"),
   DATABASE_PORT: Joi.number().default(5432),
   DATABASE_USER: Joi.string().default("postgres"),
-  DATABASE_PASSWORD: Joi.string().default("postgres"),
+  DATABASE_PASSWORD: Joi.string().when("NODE_ENV", {
+    is: Joi.valid(...PRODUCTION_ENVS),
+    then: Joi.string().required(),
+    otherwise: Joi.string().default(DEV_TEST_ONLY_DEFAULTS.databasePassword),
+  }),
   DATABASE_NAME: Joi.string().default("farm"),
   DATABASE_SYNC: Joi.boolean().default(false),
   DATABASE_POOL_SIZE: Joi.number().integer().min(1).max(100).default(10),
@@ -200,13 +218,58 @@ export const validationSchema = Joi.object({
   LOG_LEVEL: Joi.string()
     .valid("error", "warn", "info", "http", "verbose", "debug", "silly")
     .default("info"),
-  JWT_SECRET: Joi.string().when("NODE_ENV", {
-    is: "production",
-    then: Joi.string().min(32).required(),
-    otherwise: Joi.string().default("super-secret-key-change-me-in-production"),
-  }),
+  JWT_SECRET: Joi.string()
+    .min(32)
+    .invalid(
+      "super-secret-key-change-me-in-production",
+      "change-me-this-must-be-at-least-32-characters-long",
+    )
+    .when("NODE_ENV", {
+      is: Joi.valid(...PRODUCTION_ENVS),
+      then: Joi.string().required(),
+      otherwise: Joi.string().default(DEV_TEST_ONLY_DEFAULTS.jwtSecret),
+    })
+    .messages({
+      "any.invalid":
+        "JWT_SECRET must not use a known placeholder value; generate a unique secret",
+      "string.min": "JWT_SECRET must be at least 32 characters long",
+      "any.required": "JWT_SECRET is required in production and provision",
+    }),
   JWT_EXPIRATION: Joi.string().default("3600s"),
-  ALLOWED_ORIGINS: Joi.string().allow("").default("*"),
+  ALLOWED_ORIGINS: Joi.string()
+    .allow("")
+    .default("")
+    .custom((value: string, helpers) => {
+      const origins = value
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter((origin) => origin.length > 0);
+
+      for (const origin of origins) {
+        if (origin === "*") {
+          return helpers.message({
+            custom:
+              "ALLOWED_ORIGINS must not contain wildcard '*'; configure explicit http(s) origins",
+          });
+        }
+        try {
+          const parsed = new URL(origin);
+          if (
+            (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+            parsed.origin !== origin
+          ) {
+            return helpers.message({
+              custom: `ALLOWED_ORIGINS entry "${origin}" must be a valid http(s) origin`,
+            });
+          }
+        } catch {
+          return helpers.message({
+            custom: `ALLOWED_ORIGINS entry "${origin}" must be a valid http(s) origin`,
+          });
+        }
+      }
+      return value;
+    }),
   THROTTLE_TTL: Joi.number().default(60000),
   THROTTLE_LIMIT: Joi.number().default(10),
   OTEL_ENABLED: Joi.boolean().default(false),
@@ -251,9 +314,10 @@ export const validationSchema = Joi.object({
   KUBERNETES_IN_CLUSTER: Joi.boolean().default(false),
   // Plugin directory
   PLUGINS_DIR: Joi.string().default("./plugins"),
-  // Swagger Basic Auth
-  SWAGGER_USER: Joi.string().default("farm"),
-  SWAGGER_PASSWORD: Joi.string().default("farm"),
+  // Swagger UI (disabled by default; requires explicit credentials when enabled)
+  SWAGGER_ENABLED: Joi.boolean().default(false),
+  SWAGGER_USER: Joi.string().allow("").default(""),
+  SWAGGER_PASSWORD: Joi.string().allow("").default(""),
   // Gateway integration (all optional)
   GATEWAY_KONG_ENABLED: Joi.boolean().default(false),
   GATEWAY_KONG_URL: Joi.string().allow("").default(""),
@@ -292,4 +356,32 @@ export const validationSchema = Joi.object({
     .uri({ allowRelative: true })
     .default("http://pyroscope:4040"),
   EXPOSE_CORRELATION_IDS: Joi.string().valid("true", "false").default("false"),
+}).custom((value: Record<string, unknown>, helpers) => {
+  const nodeEnv =
+    typeof value.NODE_ENV === "string" ? value.NODE_ENV : "development";
+  if (isProductionEnv(nodeEnv) && value.SWAGGER_ENABLED === true) {
+    const swaggerUser =
+      typeof value.SWAGGER_USER === "string" ? value.SWAGGER_USER : "";
+    const swaggerPassword =
+      typeof value.SWAGGER_PASSWORD === "string" ? value.SWAGGER_PASSWORD : "";
+    if (!swaggerUser) {
+      return helpers.message({
+        custom:
+          "SWAGGER_USER is required when SWAGGER_ENABLED=true in production and provision",
+      });
+    }
+    if (!swaggerPassword) {
+      return helpers.message({
+        custom:
+          "SWAGGER_PASSWORD is required when SWAGGER_ENABLED=true in production and provision",
+      });
+    }
+    if (swaggerPassword.length < 16) {
+      return helpers.message({
+        custom:
+          "SWAGGER_PASSWORD must be at least 16 characters when SWAGGER_ENABLED=true in production and provision",
+      });
+    }
+  }
+  return value;
 });

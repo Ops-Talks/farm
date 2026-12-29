@@ -185,6 +185,6 @@ Authentication endpoints are rate-limited to prevent brute force attacks:
 
 - Use HTTPS in production
 - Set a strong `JWT_SECRET` (minimum 32 characters, enforced in production)
-- Configure `ALLOWED_ORIGINS` for CORS instead of using the wildcard default
+- Configure explicit `ALLOWED_ORIGINS` for CORS (empty disables CORS; wildcard rejected in production)
 - Use strong passwords with a mix of characters
 - Never expose tokens in URLs or logs

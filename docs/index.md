@@ -86,7 +86,7 @@ make healthcheck
 The API server starts on port 3000 by default. You can access:
 
 - **Health Endpoint**: `http://localhost:3000/api/health`
-- **Interactive API Documentation (Swagger)**: `http://localhost:3000/api/docs`
+- **Interactive API Documentation (Swagger)**: `http://localhost:3000/api/docs` (enable with `SWAGGER_ENABLED=true` and explicit credentials)
 - **Web UI**: `http://localhost:3001`
 
 ## License

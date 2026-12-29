@@ -33,7 +33,7 @@ make seed           # Populates the Postgres DB with users
 make healthcheck    # verify the API is up
 ```
 
-API: `http://localhost:3000/api` — Swagger UI: `http://localhost:3000/api/docs`
+API: `http://localhost:3000/api` — Swagger UI: `http://localhost:3000/api/docs` (disabled by default; set `SWAGGER_ENABLED=true` with `SWAGGER_USER` and `SWAGGER_PASSWORD`)
 
 ## Development
 

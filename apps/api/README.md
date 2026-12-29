@@ -10,7 +10,7 @@ NestJS 11 backend for the Farm developer portal. Provides RESTful APIs for catal
 - **Queue:** BullMQ (Redis-backed)
 - **Validation:** class-validator + global ValidationPipe
 - **Auth:** JWT (passport), RBAC, and org-scoped permissions
-- **API Docs:** Swagger/OpenAPI at `/api/docs`
+- **API Docs:** Swagger/OpenAPI at `/api/docs` (disabled by default; enable with `SWAGGER_ENABLED=true` and explicit credentials)
 
 ## Quick Start
 
@@ -45,8 +45,10 @@ All configuration is loaded from environment variables and validated via Joi sch
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `DATABASE_URL` | PostgreSQL connection string | — |
-| `REDIS_URL` | Redis connection string | — |
-| `JWT_SECRET` | Token signing secret | — |
+| `DATABASE_PASSWORD` | PostgreSQL password | development/test-only default; required in production/provision |
+| `JWT_SECRET` | Token signing secret | development/test-only default; required (min 32 chars) in production/provision |
+| `ALLOWED_ORIGINS` | Comma-separated explicit http(s) CORS origins | `""` (CORS disabled) |
+| `SWAGGER_ENABLED` | Mount Swagger UI at `/api/docs` | `false` |
+| `SWAGGER_USER` / `SWAGGER_PASSWORD` | HTTP Basic Auth credentials for `/api/docs` | `""` (required when Swagger enabled in production; password min 16 chars) |
 
 See `deploy/helm/farm/README.md` for the full parameter reference.

@@ -10,8 +10,8 @@ This guide covers everything required to run Farm in a production environment. A
 - [ ] Point `DATABASE_*` variables to a managed PostgreSQL instance
 - [ ] Set `DATABASE_SYNC=false` and run migrations manually
 - [ ] Set `NODE_ENV=production`
-- [ ] Restrict `ALLOWED_ORIGINS` to your domain
-- [ ] Change `SWAGGER_USER` and `SWAGGER_PASSWORD`
+- [ ] Restrict `ALLOWED_ORIGINS` to explicit http(s) origins (empty disables CORS; wildcard rejected)
+- [ ] Leave Swagger disabled, or if needed set `SWAGGER_ENABLED=true` with `SWAGGER_USER` and a `SWAGGER_PASSWORD` of at least 16 characters
 - [ ] Configure Redis (`REDIS_HOST`) for queues and real-time notifications
 - [ ] Set `NEXT_PUBLIC_API_URL` on the frontend to the public API URL
 - [ ] Run `GET /api/health` after deploy and confirm all indicators are `up`
@@ -53,7 +53,7 @@ graph TB
 
 | Variable | Example | Description |
 |----------|---------|-------------|
-| `NODE_ENV` | `production` | Enables strict validation (JWT_SECRET becomes required) |
+| `NODE_ENV` | `production` | Enables strict validation (`JWT_SECRET` and `DATABASE_PASSWORD` become required) |
 | `JWT_SECRET` | *(see below)* | JWT signing secret -- minimum 32 characters |
 | `DATABASE_HOST` | `db.internal` | PostgreSQL host |
 | `DATABASE_PORT` | `5432` | PostgreSQL port |
@@ -72,12 +72,13 @@ openssl rand -hex 32
 
 | Variable | Recommended value | Description |
 |----------|-------------------|-------------|
-| `ALLOWED_ORIGINS` | `https://yourdomain.com` | CORS allowed origins -- never use `*` in production |
+| `ALLOWED_ORIGINS` | `https://yourdomain.com` | Comma-separated explicit http(s) origins -- empty disables CORS, wildcard `*` is rejected |
 | `JWT_EXPIRATION` | `900s` | Access token lifetime (15 min is more secure than the default 1 hour) |
 | `THROTTLE_TTL` | `60000` | Rate limit window in milliseconds |
 | `THROTTLE_LIMIT` | `30` | Max requests per window per IP |
-| `SWAGGER_USER` | *(custom user)* | HTTP Basic Auth user for `/api/docs` |
-| `SWAGGER_PASSWORD` | *(strong password)* | HTTP Basic Auth password for `/api/docs` |
+| `SWAGGER_ENABLED` | `false` | Mount Swagger UI at `/api/docs` (disabled by default) |
+| `SWAGGER_USER` | *(custom user)* | HTTP Basic Auth user for `/api/docs`; required when Swagger enabled in production |
+| `SWAGGER_PASSWORD` | *(strong password)* | HTTP Basic Auth password for `/api/docs`; required (>=16 chars) when Swagger enabled in production |
 | `LOG_LEVEL` | `warn` | Reduces log volume in production (`error`, `warn`, `info`) |
 | `DATABASE_POOL_SIZE` | `20` | Connection pool size -- tune based on load |
 
@@ -204,8 +205,10 @@ JWT_SECRET=<openssl rand -hex 32 output>
 DATABASE_PASSWORD=strong_db_password
 DATABASE_POOL_SIZE=20
 ALLOWED_ORIGINS=https://yourdomain.com
-SWAGGER_USER=ops
-SWAGGER_PASSWORD=strong_swagger_password
+SWAGGER_ENABLED=false
+# If enabling Swagger UI in production, also set:
+# SWAGGER_USER=ops
+# SWAGGER_PASSWORD=strong_swagger_password
 REDIS_HOST=redis
 NEXT_PUBLIC_API_URL=https://api.yourdomain.com/api
 API_INTERNAL_URL=http://api:3000/api
@@ -221,9 +224,9 @@ Farm ships Helm charts under `charts/farm/`. See the [Helm Integration](helm-int
 ```bash
 helm upgrade --install farm ./charts/farm \
   --set api.env.NODE_ENV=production \
-  --set api.env.JWT_SECRET="$(openssl rand -hex 32)" \
-  --set api.env.DATABASE_HOST=postgres.namespace.svc.cluster.local \
-  --set api.env.DATABASE_PASSWORD=strongpassword \
+  --set api.secrets.JWT_SECRET="$(openssl rand -hex 32)" \
+  --set externalDatabase.host=postgres.namespace.svc.cluster.local \
+  --set externalDatabase.password=strongpassword \
   --set api.env.ALLOWED_ORIGINS=https://yourdomain.com \
   -n farm --create-namespace
 ```
@@ -273,7 +276,7 @@ All subsequent role management can be done through the API using an admin JWT.
 ## Security Hardening
 
 - **TLS**: Terminate TLS at your load balancer or reverse proxy (nginx, Traefik, AWS ALB). The API itself does not handle TLS directly.
-- **Swagger UI**: Restrict `/api/docs` at the network level if possible, in addition to the HTTP Basic Auth already in place. Consider disabling it entirely in production by not exposing the route.
+- **Swagger UI**: Disabled by default in production. If you enable it (`SWAGGER_ENABLED=true`), set `SWAGGER_USER` and a strong `SWAGGER_PASSWORD` (>=16 chars) and restrict `/api/docs` at the network level if possible.
 - **Secrets management**: Use your platform's secret store (AWS Secrets Manager, HashiCorp Vault, Kubernetes Secrets) instead of plain `.env` files.
 - **Database**: Use a dedicated PostgreSQL user with only the permissions required (`SELECT`, `INSERT`, `UPDATE`, `DELETE` on the `farm` database -- no superuser).
 - **Redis**: Enable authentication (`requirepass`) and restrict network access to the API container only.

@@ -18,6 +18,36 @@ its contents.
   {{- end -}}
 {{- end -}}
 
+{{- /* ── CORS and Swagger validation ─────────────────────────────────────── */}}
+{{- $apiEnv := .Values.api.env | default (dict) -}}
+{{- $nodeEnv := toString ($apiEnv.NODE_ENV | default "production") -}}
+{{- $isProduction := or (eq $nodeEnv "production") (eq $nodeEnv "provision") -}}
+{{- $allowedOrigins := toString ($apiEnv.ALLOWED_ORIGINS | default "") -}}
+{{- range $entry := splitList "," $allowedOrigins -}}
+  {{- $origin := trim $entry -}}
+  {{- if $origin -}}
+    {{- if and $isProduction (contains "*" $origin) -}}
+      {{- fail (printf "ALLOWED_ORIGINS must not contain wildcard '*' in production (found %q). Configure explicit http(s) origins." $origin) -}}
+    {{- end -}}
+    {{- if not (regexMatch "^https?://[^/?#@[:space:]]+$" $origin) -}}
+      {{- fail (printf "ALLOWED_ORIGINS entry %q is not a valid http(s) origin." $origin) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $swaggerEnabled := eq (lower (toString ($apiEnv.SWAGGER_ENABLED | default "false"))) "true" -}}
+{{- if and $isProduction $swaggerEnabled -}}
+  {{- $swaggerUser := trim (toString ($apiEnv.SWAGGER_USER | default "")) -}}
+  {{- if eq $swaggerUser "" -}}
+    {{- fail "SWAGGER_USER is required when api.env.SWAGGER_ENABLED=true in production." -}}
+  {{- end -}}
+  {{- if not .Values.api.existingSecret -}}
+    {{- $swaggerPassword := toString (.Values.api.secrets.SWAGGER_PASSWORD | default "") -}}
+    {{- if lt (len $swaggerPassword) 16 -}}
+      {{- fail (printf "api.secrets.SWAGGER_PASSWORD must be at least 16 characters when api.env.SWAGGER_ENABLED=true in production (current length: %d)." (len $swaggerPassword)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
 {{- /* ── FARM-S583: externalDatabase.host required when subchart is off ───── */}}
 {{- /*
      When postgresql.enabled=false the application connects to an operator-

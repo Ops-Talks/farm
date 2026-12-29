@@ -217,8 +217,14 @@ Required keys in the external secret:
 Optional keys:
 
 `SMTP_PASS`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_SECRET`,
-`KEYCLOAK_CLIENT_SECRET`, `LDAP_BIND_PASSWORD`, `IAC_INGEST_TOKEN`,
-`SWAGGER_PASSWORD`
+`KEYCLOAK_CLIENT_SECRET`, `LDAP_BIND_PASSWORD`, `IAC_INGEST_TOKEN`
+
+`SWAGGER_PASSWORD` is required (minimum 16 characters) when
+`api.env.SWAGGER_ENABLED` is `"true"` in production; the chart also requires
+`api.env.SWAGGER_USER` to be set in that case. Swagger is disabled by default.
+`api.secrets.JWT_SECRET` has no default and must be at least 32 characters (or
+provided via `api.existingSecret`); Helm rendering fails otherwise. Wildcard
+`"*"` is rejected in `api.env.ALLOWED_ORIGINS`.
 
 ## Observability Integration
 
@@ -336,7 +342,12 @@ the `@grafana/faro-web-sdk` integration in the Next.js frontend.
 | `api.env.THROTTLE_LIMIT` | Maximum requests per throttle window | `"10"` |
 | `api.env.LOG_LEVEL` | Application log level | `"info"` |
 | `api.env.DATABASE_POOL_SIZE` | TypeORM connection pool size | `"10"` |
+| `api.env.ALLOWED_ORIGINS` | Comma-separated explicit http(s) origins; empty disables CORS, wildcard rejected in production | `""` |
+| `api.env.SWAGGER_ENABLED` | Mount Swagger UI at `/api/docs` | `"false"` |
+| `api.env.SWAGGER_USER` | HTTP Basic Auth user for `/api/docs` (required when Swagger enabled in production) | `""` |
 | `api.secrets.*` | Sensitive env vars (only used if no existingSecret) | `""` |
+| `api.secrets.JWT_SECRET` | JWT signing secret; required, minimum 32 characters | *(none)* |
+| `api.secrets.SWAGGER_PASSWORD` | Swagger Basic Auth password; required (>=16 chars) when Swagger enabled in production | *(none)* |
 | `api.resources` | CPU/memory requests and limits | see values.yaml |
 | `api.startupProbe` | Startup probe (httpGet /api/health, failureThreshold 20, periodSeconds 5) | see values.yaml |
 | `api.autoscaling.enabled` | Enable HPA | `false` |

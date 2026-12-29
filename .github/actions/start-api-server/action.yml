@@ -13,9 +13,8 @@ inputs:
     required: false
     default: 'farm'
   swagger-password:
-    description: Basic auth password for /api/docs
-    required: false
-    default: 'farm'
+    description: Basic auth password for /api/docs (generate per run)
+    required: true
   health-timeout:
     description: Maximum seconds to wait for /api/health to respond
     required: false
@@ -44,6 +43,7 @@ runs:
         REDIS_HOST: localhost
         REDIS_PORT: '6379'
         NODE_ENV: test
+        SWAGGER_ENABLED: "true"
         SWAGGER_USER: ${{ inputs.swagger-user }}
         SWAGGER_PASSWORD: ${{ inputs.swagger-password }}
         HEALTH_TIMEOUT: ${{ inputs.health-timeout }}

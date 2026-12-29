@@ -73,15 +73,18 @@ jobs:
         with:
           compile-types: 'false'
 
-      # Generate an ephemeral JWT secret so no static credential is stored in YAML.
-      - name: Generate ephemeral JWT secret
+      # Generate ephemeral secrets so no static credential is stored in YAML.
+      - name: Generate ephemeral test secrets
         id: secrets
-        run: echo "jwt=$(openssl rand -hex 32)" >> $GITHUB_OUTPUT
+        run: |
+          echo "jwt=$(openssl rand -hex 32)" >> $GITHUB_OUTPUT
+          echo "swagger=$(openssl rand -hex 24)" >> $GITHUB_OUTPUT
 
       - name: Start API server
         uses: ./.github/actions/start-api-server
         with:
           jwt-secret: ${{ steps.secrets.outputs.jwt }}
+          swagger-password: ${{ steps.secrets.outputs.swagger }}
 
       - name: ZAP Baseline Scan
         uses: zaproxy/action-baseline@7c4deb10e6261301961c86d65d54a516394f9aed # v0.14.0
@@ -148,22 +151,23 @@ jobs:
         with:
           compile-types: 'false'
 
-      # Generate an ephemeral JWT secret so no static credential is stored in YAML.
-      - name: Generate ephemeral JWT secret
+      # Generate ephemeral secrets so no static credential is stored in YAML.
+      - name: Generate ephemeral test secrets
         id: secrets
-        run: echo "jwt=$(openssl rand -hex 32)" >> $GITHUB_OUTPUT
+        run: |
+          echo "jwt=$(openssl rand -hex 32)" >> $GITHUB_OUTPUT
+          echo "swagger=$(openssl rand -hex 24)" >> $GITHUB_OUTPUT
 
       - name: Start API server
         uses: ./.github/actions/start-api-server
         with:
           jwt-secret: ${{ steps.secrets.outputs.jwt }}
-          swagger-user: farm
-          swagger-password: farm
+          swagger-password: ${{ steps.secrets.outputs.swagger }}
 
       - name: Fetch OpenAPI spec
         env:
           SWAGGER_USER: farm
-          SWAGGER_PASSWORD: farm
+          SWAGGER_PASSWORD: ${{ steps.secrets.outputs.swagger }}
         run: |
           curl -sf -u "$SWAGGER_USER:$SWAGGER_PASSWORD" \
             http://localhost:3000/api/docs-json -o openapi.json
