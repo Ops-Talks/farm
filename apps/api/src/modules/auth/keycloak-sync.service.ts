@@ -2,11 +2,9 @@ import { Injectable, Logger, Optional } from "@nestjs/common";
 import { firstValueFrom } from "rxjs";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { ConfigService } from "@nestjs/config";
 import { BackgroundCron } from "../../common/background-jobs/background-cron.decorator.ts";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
-import * as crypto from "crypto";
 import {
   IntegrationCredential,
   IntegrationType,
@@ -15,6 +13,7 @@ import { Team } from "../teams/entities/team.entity.ts";
 import { User } from "./entities/user.entity.ts";
 import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
 import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { CredentialCryptoService } from "../../common/crypto/credential-crypto.service.ts";
 
 /**
  * Shape of the decrypted Keycloak credential JSON payload.
@@ -53,13 +52,6 @@ interface TokenResponse {
 }
 
 /**
- * AES-256-GCM decryption parameters — must match IntegrationCredentialService.
- */
-const ALGORITHM = "aes-256-gcm";
-const IV_LENGTH = 12;
-const TAG_LENGTH = 16;
-
-/**
  * Job payload for a keycloak-sync BullMQ job.
  */
 export interface KeycloakSyncJobData {
@@ -86,7 +78,6 @@ export interface KeycloakSyncResult {
 @Injectable()
 export class KeycloakSyncService {
   private readonly logger = new Logger(KeycloakSyncService.name);
-  private readonly encryptionKey: Buffer;
 
   constructor(
     private readonly httpCircuitBreaker: HttpCircuitBreakerService,
@@ -96,16 +87,11 @@ export class KeycloakSyncService {
     private readonly teamRepository: Repository<Team>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
-    private readonly configService: ConfigService,
+    private readonly credentialCryptoService: CredentialCryptoService,
     @Optional()
     @InjectQueue(QUEUE_NAMES.KEYCLOAK_SYNC)
     private readonly keycloakSyncQueue: Queue<KeycloakSyncJobData> | null,
-  ) {
-    const jwtSecret =
-      this.configService.get<string>("auth.jwtSecret") ??
-      "super-secret-key-change-me-in-production";
-    this.encryptionKey = crypto.createHash("sha256").update(jwtSecret).digest();
-  }
+  ) {}
 
   /**
    * Synchronizes Keycloak groups to Farm Teams for a single organization.
@@ -128,7 +114,10 @@ export class KeycloakSyncService {
 
     let payload: KeycloakCredentialPayload;
     try {
-      const plainJson = this.decrypt(credential.encryptedValue);
+      const plainJson = this.credentialCryptoService.decrypt(
+        credential.encryptedValue,
+        credential.encryptionKeyVersion,
+      );
       payload = JSON.parse(plainJson) as KeycloakCredentialPayload;
     } catch (err) {
       this.logger.error(
@@ -367,27 +356,5 @@ export class KeycloakSyncService {
     }
 
     return response.data;
-  }
-
-  /**
-   * Decrypts an AES-256-GCM encrypted credential value using the derived key.
-   *
-   * @param encryptedValue - Base64-encoded payload: iv(12) + tag(16) + ciphertext
-   * @returns The original plain-text string
-   */
-  private decrypt(encryptedValue: string): string {
-    const buffer = Buffer.from(encryptedValue, "base64");
-    const iv = buffer.subarray(0, IV_LENGTH);
-    const tag = buffer.subarray(IV_LENGTH, IV_LENGTH + TAG_LENGTH);
-    const ciphertext = buffer.subarray(IV_LENGTH + TAG_LENGTH);
-
-    const decipher = crypto.createDecipheriv(ALGORITHM, this.encryptionKey, iv);
-    decipher.setAuthTag(tag);
-
-    const decrypted = Buffer.concat([
-      decipher.update(ciphertext),
-      decipher.final(),
-    ]);
-    return decrypted.toString("utf8");
   }
 }

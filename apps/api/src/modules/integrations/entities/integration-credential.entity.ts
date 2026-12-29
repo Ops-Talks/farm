@@ -26,8 +26,9 @@ export enum IntegrationType {
 
 /**
  * Stores encrypted credentials for external CI/CD integrations.
- * The encryptedValue field contains AES-256-GCM ciphertext; the
- * encryption key is derived from the JWT_SECRET environment variable.
+ * The encryptedValue field contains a prefixed AES-256-GCM ciphertext
+ * (v<version>:<base64(iv || tag || ciphertext)>) encrypted with the
+ * dedicated credential encryption key identified by encryptionKeyVersion.
  */
 @Entity("integration_credentials")
 export class IntegrationCredential {
@@ -64,10 +65,20 @@ export class IntegrationCredential {
   name: string;
 
   @ApiProperty({
-    description: "AES-256-GCM encrypted credential value (base64 encoded)",
+    description:
+      "AES-256-GCM encrypted credential value (v<version>:<base64(iv || tag || ciphertext)>)",
   })
   @Column({ type: "text" })
   encryptedValue: string;
+
+  @ApiProperty({
+    example: 1,
+    description:
+      "Credential encryption key version used for encryptedValue; 0 indicates a legacy unprefixed JWT-derived payload",
+    default: 0,
+  })
+  @Column({ type: "int", default: 0 })
+  encryptionKeyVersion: number;
 
   @ApiProperty({
     example: { url: "https://argocd.example.com", username: "admin" },

@@ -1,44 +1,28 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { ConfigService } from "@nestjs/config";
-import * as crypto from "crypto";
 import {
   IntegrationCredential,
   IntegrationType,
 } from "./entities/integration-credential.entity.ts";
 import { CreateIntegrationCredentialDto } from "./dto/create-integration-credential.dto.ts";
 import { UpdateIntegrationCredentialDto } from "./dto/update-integration-credential.dto.ts";
-
-/**
- * Encryption algorithm and parameters used for credential storage.
- */
-const ALGORITHM = "aes-256-gcm";
-const IV_LENGTH = 12;
-const TAG_LENGTH = 16;
-const ENCODING = "base64";
+import { CredentialCryptoService } from "../../common/crypto/credential-crypto.service.ts";
 
 /**
  * Service for managing encrypted integration credentials.
- * Encryption uses AES-256-GCM with a key derived from the JWT_SECRET
- * environment variable via SHA-256.
+ * Encryption is delegated to CredentialCryptoService (AES-256-GCM with
+ * dedicated versioned keys); JWT_SECRET is not used for new encryptions.
  */
 @Injectable()
 export class IntegrationCredentialService {
   private readonly logger = new Logger(IntegrationCredentialService.name);
-  private readonly encryptionKey: Buffer;
 
   constructor(
     @InjectRepository(IntegrationCredential)
     private readonly credentialRepository: Repository<IntegrationCredential>,
-    private readonly configService: ConfigService,
-  ) {
-    const jwtSecret =
-      this.configService.get<string>("auth.jwtSecret") ??
-      "super-secret-key-change-me-in-production";
-    // Derive a 32-byte key from the JWT secret using SHA-256.
-    this.encryptionKey = crypto.createHash("sha256").update(jwtSecret).digest();
-  }
+    private readonly credentialCryptoService: CredentialCryptoService,
+  ) {}
 
   /**
    * Creates and persists a new integration credential scoped to the organization.
@@ -48,12 +32,15 @@ export class IntegrationCredentialService {
     dto: CreateIntegrationCredentialDto,
     orgId: string,
   ): Promise<IntegrationCredential> {
-    const encryptedValue = this.encrypt(dto.plainValue);
+    const { encryptedValue, keyVersion } = this.credentialCryptoService.encrypt(
+      dto.plainValue,
+    );
     const credential = this.credentialRepository.create({
       orgId,
       type: dto.type,
       name: dto.name,
       encryptedValue,
+      encryptionKeyVersion: keyVersion,
       metadata: dto.metadata ?? null,
     });
     this.logger.log(
@@ -117,7 +104,10 @@ export class IntegrationCredentialService {
     if (dto.name !== undefined) credential.name = dto.name;
     if (dto.metadata !== undefined) credential.metadata = dto.metadata;
     if (dto.plainValue !== undefined) {
-      credential.encryptedValue = this.encrypt(dto.plainValue);
+      const { encryptedValue, keyVersion } =
+        this.credentialCryptoService.encrypt(dto.plainValue);
+      credential.encryptedValue = encryptedValue;
+      credential.encryptionKeyVersion = keyVersion;
     }
 
     this.logger.log(`Updating integration credential id=${id}`);
@@ -137,39 +127,21 @@ export class IntegrationCredentialService {
   /**
    * Decrypts a stored encrypted credential value.
    *
-   * @param encryptedValue - Base64-encoded ciphertext (iv + ciphertext + authTag)
+   * @param encryptedValue - Stored prefixed or legacy encrypted payload
+   * @param keyVersion - Optional key version recorded on the credential row
    * @returns The original plain-text value
    */
-  decrypt(encryptedValue: string): string {
-    const buffer = Buffer.from(encryptedValue, ENCODING);
-    const iv = buffer.subarray(0, IV_LENGTH);
-    const tag = buffer.subarray(IV_LENGTH, IV_LENGTH + TAG_LENGTH);
-    const ciphertext = buffer.subarray(IV_LENGTH + TAG_LENGTH);
-
-    const decipher = crypto.createDecipheriv(ALGORITHM, this.encryptionKey, iv);
-    decipher.setAuthTag(tag);
-
-    const decrypted = Buffer.concat([
-      decipher.update(ciphertext),
-      decipher.final(),
-    ]);
-    return decrypted.toString("utf8");
+  decrypt(encryptedValue: string, keyVersion?: number | null): string {
+    return this.credentialCryptoService.decrypt(encryptedValue, keyVersion);
   }
 
   /**
-   * Encrypts a plain-text credential value using AES-256-GCM.
-   * The returned string encodes iv + ciphertext + authTag as base64.
+   * Encrypts a plain-text credential value using the active key version.
+   *
+   * @param plainValue - Plain-text value to encrypt
+   * @returns Prefixed encrypted payload (v<version>:<base64(iv || tag || ciphertext)>)
    */
   encrypt(plainValue: string): string {
-    const iv = crypto.randomBytes(IV_LENGTH);
-    const cipher = crypto.createCipheriv(ALGORITHM, this.encryptionKey, iv);
-
-    const ciphertext = Buffer.concat([
-      cipher.update(plainValue, "utf8"),
-      cipher.final(),
-    ]);
-    const tag = cipher.getAuthTag();
-
-    return Buffer.concat([iv, tag, ciphertext]).toString(ENCODING);
+    return this.credentialCryptoService.encrypt(plainValue).encryptedValue;
   }
 }

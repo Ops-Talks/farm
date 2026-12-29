@@ -7,7 +7,7 @@ import {
   IntegrationCredential,
   IntegrationType,
 } from "../integrations/entities/integration-credential.entity.ts";
-import * as crypto from "crypto";
+import { CredentialCryptoService } from "../../common/crypto/credential-crypto.service.ts";
 
 /**
  * Cached token entry used by the Keycloak secret resolver.
@@ -36,11 +36,6 @@ interface KeycloakCredentialPayload {
   clientSecret: string;
 }
 
-/** AES-256-GCM parameters matching IntegrationCredentialService. */
-const CIPHER_ALGORITHM = "aes-256-gcm";
-const CIPHER_IV_LENGTH = 12;
-const CIPHER_TAG_LENGTH = 16;
-
 /**
  * Resolves keycloak:// stage config URIs to short-lived Keycloak access tokens
  * and decrypts stored integration credentials.
@@ -48,13 +43,14 @@ const CIPHER_TAG_LENGTH = 16;
 export class PipelineKeycloakSecretResolver {
   private readonly logger = new Logger("PipelineProcessor");
   private readonly keycloakTokenCache = new Map<string, CachedToken>();
-  private encryptionKey: Buffer | null = null;
 
   constructor(
     private readonly httpService: HttpService,
     @Optional()
     @InjectRepository(IntegrationCredential)
     private readonly credentialRepository?: Repository<IntegrationCredential>,
+    @Optional()
+    private readonly credentialCryptoService?: CredentialCryptoService,
   ) {}
 
   /**
@@ -100,8 +96,17 @@ export class PipelineKeycloakSecretResolver {
       );
     }
 
+    if (!this.credentialCryptoService) {
+      throw new Error(
+        "CredentialCryptoService not available in PipelineProcessor",
+      );
+    }
+
     const payload = JSON.parse(
-      this.decryptCredential(credential.encryptedValue),
+      this.credentialCryptoService.decrypt(
+        credential.encryptedValue,
+        credential.encryptionKeyVersion,
+      ),
     ) as KeycloakCredentialPayload;
 
     const tokenUrl = `${payload.keycloakUrl}/realms/${realm}/protocol/openid-connect/token`;
@@ -135,44 +140,5 @@ export class PipelineKeycloakSecretResolver {
     });
 
     return data.access_token;
-  }
-
-  /**
-   * Decrypts an AES-256-GCM encrypted credential value.
-   * Replicates the logic from IntegrationCredentialService.
-   *
-   * @param encryptedValue - Base64-encoded payload: iv(12) + tag(16) + ciphertext
-   * @returns The original plain-text string
-   */
-  private decryptCredential(encryptedValue: string): string {
-    if (!this.encryptionKey) {
-      const jwtSecret =
-        process.env.JWT_SECRET ?? "super-secret-key-change-me-in-production";
-      this.encryptionKey = crypto
-        .createHash("sha256")
-        .update(jwtSecret)
-        .digest();
-    }
-
-    const buffer = Buffer.from(encryptedValue, "base64");
-    const iv = buffer.subarray(0, CIPHER_IV_LENGTH);
-    const tag = buffer.subarray(
-      CIPHER_IV_LENGTH,
-      CIPHER_IV_LENGTH + CIPHER_TAG_LENGTH,
-    );
-    const ciphertext = buffer.subarray(CIPHER_IV_LENGTH + CIPHER_TAG_LENGTH);
-
-    const decipher = crypto.createDecipheriv(
-      CIPHER_ALGORITHM,
-      this.encryptionKey,
-      iv,
-    );
-    decipher.setAuthTag(tag);
-
-    const decrypted = Buffer.concat([
-      decipher.update(ciphertext),
-      decipher.final(),
-    ]);
-    return decrypted.toString("utf8");
   }
 }

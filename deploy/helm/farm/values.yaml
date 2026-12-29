@@ -253,6 +253,16 @@ api:
     # Required. Minimum 32 characters; no default is provided, so Helm
     # rendering fails unless a unique value (or api.existingSecret) is set.
     JWT_SECRET: ~
+    # Required. 32-byte credential encryption key encoded as 64-char hex
+    # (openssl rand -hex 32) or base64. Rendering fails unless a valid value
+    # (or api.existingSecret) is set. Independent from JWT_SECRET.
+    CREDENTIAL_ENCRYPTION_KEY: ~
+    # Optional comma-separated version:key map for previous/rotating keys.
+    CREDENTIAL_ENCRYPTION_KEYS: ~
+    # Optional active key version (positive integer, default 1).
+    CREDENTIAL_ENCRYPTION_ACTIVE_VERSION: ~
+    # Optional legacy JWT secret used only to decrypt old unprefixed payloads.
+    CREDENTIAL_LEGACY_JWT_SECRET: ~
     # Optional integrations — set to a non-null value only when the
     # integration is enabled. Null fields are omitted from the Secret.
     SMTP_PASS: ~

@@ -264,6 +264,36 @@
               ],
               "minLength": 32
             },
+            "CREDENTIAL_ENCRYPTION_KEY": {
+              "description": "32-byte credential encryption key encoded as 64-character hex or base64. Required when api.existingSecret is not set and independent from JWT_SECRET.",
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(?:[0-9a-fA-F]{64}|[A-Za-z0-9+/]{43}=?)$"
+            },
+            "CREDENTIAL_ENCRYPTION_KEYS": {
+              "description": "Optional comma-separated version:key map of previous/rotating credential encryption keys.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "CREDENTIAL_ENCRYPTION_ACTIVE_VERSION": {
+              "description": "Optional active credential encryption key version (positive integer, default 1).",
+              "type": [
+                "string",
+                "number",
+                "null"
+              ]
+            },
+            "CREDENTIAL_LEGACY_JWT_SECRET": {
+              "description": "Optional legacy JWT secret used only to decrypt old unprefixed credential payloads.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "SWAGGER_PASSWORD": {
               "description": "HTTP Basic Auth password for /api/docs. Required with at least 16 characters when SWAGGER_ENABLED is true in production.",
               "type": [

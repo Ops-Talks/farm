@@ -7,6 +7,11 @@ import {
   getKubernetesCronExpressions,
   KUBERNETES_CRON_DEFAULTS,
 } from "../common/background-jobs/kubernetes-cron.config.ts";
+import {
+  decodeCredentialEncryptionKey,
+  parseCredentialEncryptionKeyMap,
+  resolveCredentialEncryptionKeys,
+} from "../common/crypto/credential-key-utils.ts";
 
 const _require = createRequire(import.meta.url);
 const { version: pkgVersion } = _require("../../package.json") as {
@@ -20,6 +25,10 @@ const { version: pkgVersion } = _require("../../package.json") as {
 export const DEV_TEST_ONLY_DEFAULTS = {
   jwtSecret: "dev-only-insecure-jwt-secret-not-for-production",
   databasePassword: "postgres",
+  // Fixed 32-byte key for local development and tests only. Never derive
+  // credential encryption keys from JWT_SECRET.
+  credentialEncryptionKey:
+    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
 } as const;
 
 const PRODUCTION_ENVS = ["production", "provision"];
@@ -62,6 +71,14 @@ export const configuration = () => ({
   auth: {
     jwtSecret: process.env.JWT_SECRET ?? "",
     jwtExpiresIn: process.env.JWT_EXPIRATION || "3600s",
+  },
+  credentials: {
+    encryptionKey: process.env.CREDENTIAL_ENCRYPTION_KEY ?? "",
+    encryptionKeys: process.env.CREDENTIAL_ENCRYPTION_KEYS ?? "",
+    activeVersion:
+      parseInt(process.env.CREDENTIAL_ENCRYPTION_ACTIVE_VERSION ?? "1", 10) ||
+      1,
+    legacyJwtSecret: process.env.CREDENTIAL_LEGACY_JWT_SECRET ?? "",
   },
   cors: {
     allowedOrigins: process.env.ALLOWED_ORIGINS ?? "",
@@ -246,6 +263,50 @@ export const validationSchema = Joi.object({
       "any.required": "JWT_SECRET is required in production and provision",
     }),
   JWT_EXPIRATION: Joi.string().default("3600s"),
+  CREDENTIAL_ENCRYPTION_KEY: Joi.string()
+    .empty("")
+    .when("NODE_ENV", {
+      is: Joi.valid(...PRODUCTION_ENVS),
+      then: Joi.string().required(),
+      otherwise: Joi.string().default(
+        DEV_TEST_ONLY_DEFAULTS.credentialEncryptionKey,
+      ),
+    })
+    .custom((value: string, helpers) => {
+      try {
+        decodeCredentialEncryptionKey(value);
+        return value;
+      } catch (err) {
+        return helpers.message({
+          custom: err instanceof Error ? err.message : String(err),
+        });
+      }
+    })
+    .messages({
+      "any.required":
+        "CREDENTIAL_ENCRYPTION_KEY is required in production and provision",
+    }),
+  CREDENTIAL_ENCRYPTION_KEYS: Joi.string()
+    .allow("")
+    .default("")
+    .custom((value: string, helpers) => {
+      if (!value.trim()) {
+        return value;
+      }
+      try {
+        parseCredentialEncryptionKeyMap(value);
+        return value;
+      } catch (err) {
+        return helpers.message({
+          custom: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }),
+  CREDENTIAL_ENCRYPTION_ACTIVE_VERSION: Joi.number()
+    .integer()
+    .min(1)
+    .default(1),
+  CREDENTIAL_LEGACY_JWT_SECRET: Joi.string().allow("").default(""),
   ALLOWED_ORIGINS: Joi.string()
     .allow("")
     .default("")
@@ -380,6 +441,28 @@ export const validationSchema = Joi.object({
 }).custom((value: Record<string, unknown>, helpers) => {
   const nodeEnv =
     typeof value.NODE_ENV === "string" ? value.NODE_ENV : "development";
+
+  try {
+    resolveCredentialEncryptionKeys({
+      encryptionKey:
+        typeof value.CREDENTIAL_ENCRYPTION_KEY === "string"
+          ? value.CREDENTIAL_ENCRYPTION_KEY
+          : "",
+      encryptionKeys:
+        typeof value.CREDENTIAL_ENCRYPTION_KEYS === "string"
+          ? value.CREDENTIAL_ENCRYPTION_KEYS
+          : "",
+      activeVersion:
+        typeof value.CREDENTIAL_ENCRYPTION_ACTIVE_VERSION === "number"
+          ? value.CREDENTIAL_ENCRYPTION_ACTIVE_VERSION
+          : 1,
+    });
+  } catch (err) {
+    return helpers.message({
+      custom: err instanceof Error ? err.message : String(err),
+    });
+  }
+
   if (isProductionEnv(nodeEnv) && value.SWAGGER_ENABLED === true) {
     const swaggerUser =
       typeof value.SWAGGER_USER === "string" ? value.SWAGGER_USER : "";

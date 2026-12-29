@@ -60,7 +60,10 @@ export class CircleCIService {
         `No CircleCI credential configured for organization "${orgId}"`,
       );
     }
-    const plain = this.credentialService.decrypt(credential.encryptedValue);
+    const plain = this.credentialService.decrypt(
+      credential.encryptedValue,
+      credential.encryptionKeyVersion,
+    );
     const payload = JSON.parse(plain) as CircleCICredentialPayload;
     return payload.apiToken;
   }

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 - **api**: fail closed on missing secrets and unsafe defaults; require explicit production secrets, reject wildcard CORS, and disable Swagger by default (#376).
+- **api**: decouple integration credential encryption from `JWT_SECRET` using dedicated versioned keys (`CREDENTIAL_ENCRYPTION_KEY`, `CREDENTIAL_ENCRYPTION_KEYS`, `CREDENTIAL_ENCRYPTION_ACTIVE_VERSION`) and add idempotent key rotation tooling with dry-run support (#378).
 
 ## [0.28.0] - 2026-12-24
 

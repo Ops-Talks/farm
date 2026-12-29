@@ -49,7 +49,10 @@ export class GitHubActionsService {
       throw new NotFoundException("GitHub Actions credential not found");
     }
     return JSON.parse(
-      this.credentialService.decrypt(credential.encryptedValue),
+      this.credentialService.decrypt(
+        credential.encryptedValue,
+        credential.encryptionKeyVersion,
+      ),
     ) as GitHubActionsCredentialPayload;
   }
 

@@ -18,6 +18,25 @@ its contents.
   {{- end -}}
 {{- end -}}
 
+{{- /* ── Credential encryption key validation ────────────────────────────── */}}
+{{- if not .Values.api.existingSecret -}}
+  {{- $credKey := toString (.Values.api.secrets.CREDENTIAL_ENCRYPTION_KEY | default "") -}}
+  {{- if eq $credKey "" -}}
+    {{- fail "api.secrets.CREDENTIAL_ENCRYPTION_KEY is required. Provide a 32-byte key encoded as 64-character hex (openssl rand -hex 32) or base64, or configure api.existingSecret." -}}
+  {{- end -}}
+  {{- $isHex := regexMatch "^[0-9a-fA-F]{64}$" $credKey -}}
+  {{- $isBase64 := regexMatch "^[A-Za-z0-9+/]{43}=?$" $credKey -}}
+  {{- if and (not $isHex) (not $isBase64) -}}
+    {{- fail "api.secrets.CREDENTIAL_ENCRYPTION_KEY must be a 32-byte key encoded as 64-character hex or base64." -}}
+  {{- end -}}
+  {{- if $isBase64 -}}
+    {{- $padded := ternary $credKey (printf "%s=" $credKey) (eq (len $credKey) 44) -}}
+    {{- if ne (len (b64dec $padded)) 32 -}}
+      {{- fail "api.secrets.CREDENTIAL_ENCRYPTION_KEY base64 value must decode to exactly 32 bytes." -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
 {{- /* ── Background jobs coherence: worker OR API jobs ──────────────────── */}}
 {{- $apiEnv := .Values.api.env | default (dict) -}}
 {{- $workerEnabled := .Values.worker.enabled -}}

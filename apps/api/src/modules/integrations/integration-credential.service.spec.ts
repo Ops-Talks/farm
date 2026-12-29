@@ -5,6 +5,7 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
 import { NotFoundException } from "@nestjs/common";
 import { IntegrationCredentialService } from "./integration-credential.service.ts";
+import { CredentialCryptoService } from "../../common/crypto/credential-crypto.service.ts";
 import {
   IntegrationCredential,
   IntegrationType,
@@ -33,6 +34,7 @@ describe("IntegrationCredentialService", () => {
       type: IntegrationType.ARGOCD,
       name: "production-argocd",
       encryptedValue: "encrypted-stub",
+      encryptionKeyVersion: 0,
       metadata: null,
       createdAt: new Date("2024-01-01"),
       updatedAt: new Date("2024-01-01"),
@@ -57,14 +59,14 @@ describe("IntegrationCredentialService", () => {
           useValue: mockRepo,
         },
         {
-          provide: ConfigService,
-          useValue: {
+          provide: CredentialCryptoService,
+          useValue: new CredentialCryptoService({
             get: (key: string) => {
-              if (key === "auth.jwtSecret")
-                return "test-secret-key-for-unit-tests-32b";
+              if (key === "credentials.encryptionKey") return "11".repeat(32);
+              if (key === "credentials.activeVersion") return 1;
               return undefined;
             },
-          },
+          } as unknown as ConfigService),
         },
       ],
     }).compile();
@@ -91,8 +93,15 @@ describe("IntegrationCredentialService", () => {
         '{"token":"my-api-token","url":"https://argocd.example.com"}';
       const encrypted = service.encrypt(plain);
       expect(encrypted).not.toBe(plain);
-      const decrypted = service.decrypt(encrypted);
+      expect(encrypted).toMatch(/^v1:/);
+      const decrypted = service.decrypt(encrypted, 1);
       expect(decrypted).toBe(plain);
+    });
+
+    it("should delegate versioned decryption and reject mismatched versions", () => {
+      const encrypted = service.encrypt("secret");
+      expect(service.decrypt(encrypted, 1)).toBe("secret");
+      expect(() => service.decrypt(encrypted, 2)).toThrow("version mismatch");
     });
 
     it("should produce different ciphertext for the same plaintext each time (random IV)", () => {
@@ -129,10 +138,13 @@ describe("IntegrationCredentialService", () => {
       );
       // Ensure the encrypted value is not the plain value.
       const createCalls = mockRepo.create.mock.calls as Array<
-        [{ encryptedValue: string }]
+        [{ encryptedValue: string; encryptionKeyVersion: number }]
       >;
       const createArg = createCalls[0][0];
       expect(createArg.encryptedValue).not.toBe(dto.plainValue);
+      expect(createArg.encryptedValue).toMatch(/^v1:/);
+      expect(createArg.encryptionKeyVersion).toBe(1);
+      expect(service.decrypt(createArg.encryptedValue, 1)).toBe(dto.plainValue);
       expect(mockRepo.save).toHaveBeenCalled();
       expect(result).toEqual(entity);
     });
@@ -243,6 +255,9 @@ describe("IntegrationCredentialService", () => {
       const savedArg = saveCalls[0][0];
       expect(savedArg.encryptedValue).not.toBe("encrypted-stub");
       expect(savedArg.encryptedValue).not.toBe(dto.plainValue);
+      expect(savedArg.encryptedValue).toMatch(/^v1:/);
+      expect(savedArg.encryptionKeyVersion).toBe(1);
+      expect(service.decrypt(savedArg.encryptedValue, 1)).toBe(dto.plainValue);
     });
   });
 

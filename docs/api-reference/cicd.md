@@ -56,7 +56,7 @@ Authorization: Bearer <token>
 }
 ```
 
-The `value` object is encrypted with AES-256-GCM before storage. The key is derived from `JWT_SECRET`. Decrypted values are never returned in API responses.
+The `value` object is encrypted with AES-256-GCM before storage using the dedicated versioned credential encryption key (`CREDENTIAL_ENCRYPTION_KEY`), not `JWT_SECRET`. Stored payloads are prefixed with their key version and record `encryptionKeyVersion`. Decrypted values are never returned in API responses.
 
 ### Response (201)
 

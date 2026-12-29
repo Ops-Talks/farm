@@ -9,7 +9,7 @@ import {
   IntegrationType,
 } from "../integrations/entities/integration-credential.entity.ts";
 import { AuthService } from "./auth.service.ts";
-import * as crypto from "crypto";
+import { CredentialCryptoService } from "../../common/crypto/credential-crypto.service.ts";
 
 /**
  * Shape of the decrypted Keycloak credential JSON payload.
@@ -22,13 +22,6 @@ export interface KeycloakCredentialPayload {
 }
 
 /**
- * AES-256-GCM decryption parameters — must match IntegrationCredentialService.
- */
-const ALGORITHM = "aes-256-gcm";
-const IV_LENGTH = 12;
-const TAG_LENGTH = 16;
-
-/**
  * Service that constructs a per-org Keycloak OIDC Passport strategy on demand.
  *
  * Because Keycloak configuration (realm, client ID, client secret) is stored
@@ -38,20 +31,14 @@ const TAG_LENGTH = 16;
 @Injectable()
 export class KeycloakOidcService {
   private readonly logger = new Logger(KeycloakOidcService.name);
-  private readonly encryptionKey: Buffer;
 
   constructor(
     @InjectRepository(IntegrationCredential)
     private readonly credentialRepository: Repository<IntegrationCredential>,
     private readonly authService: AuthService,
     private readonly configService: ConfigService,
-  ) {
-    const jwtSecret =
-      this.configService.get<string>("auth.jwtSecret") ??
-      "super-secret-key-change-me-in-production";
-    // Derive the same 32-byte key used by IntegrationCredentialService.
-    this.encryptionKey = crypto.createHash("sha256").update(jwtSecret).digest();
-  }
+    private readonly credentialCryptoService: CredentialCryptoService,
+  ) {}
 
   /**
    * Builds and returns a configured passport-openidconnect Strategy for the
@@ -75,7 +62,10 @@ export class KeycloakOidcService {
 
     let payload: KeycloakCredentialPayload;
     try {
-      const plainJson = this.decrypt(credential.encryptedValue);
+      const plainJson = this.credentialCryptoService.decrypt(
+        credential.encryptedValue,
+        credential.encryptionKeyVersion,
+      );
       payload = JSON.parse(plainJson) as KeycloakCredentialPayload;
     } catch (err) {
       this.logger.error(
@@ -125,29 +115,5 @@ export class KeycloakOidcService {
     );
 
     return strategy;
-  }
-
-  /**
-   * Decrypts an AES-256-GCM encrypted credential value using the derived key.
-   * Replicates the logic from IntegrationCredentialService to avoid a circular
-   * module dependency.
-   *
-   * @param encryptedValue - Base64-encoded payload: iv(12) + tag(16) + ciphertext
-   * @returns The original plain-text string
-   */
-  private decrypt(encryptedValue: string): string {
-    const buffer = Buffer.from(encryptedValue, "base64");
-    const iv = buffer.subarray(0, IV_LENGTH);
-    const tag = buffer.subarray(IV_LENGTH, IV_LENGTH + TAG_LENGTH);
-    const ciphertext = buffer.subarray(IV_LENGTH + TAG_LENGTH);
-
-    const decipher = crypto.createDecipheriv(ALGORITHM, this.encryptionKey, iv);
-    decipher.setAuthTag(tag);
-
-    const decrypted = Buffer.concat([
-      decipher.update(ciphertext),
-      decipher.final(),
-    ]);
-    return decrypted.toString("utf8");
   }
 }

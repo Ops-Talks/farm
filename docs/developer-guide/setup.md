@@ -326,6 +326,10 @@ npm run start:debug
 | `DATABASE_SYNC` | `false` | Enable TypeORM auto-sync |
 | `DATABASE_POOL_SIZE` | `10` | Database connection pool size |
 | `JWT_SECRET` | development/test-only default | Secret key for JWT signing; required with min 32 chars in production/provision |
+| `CREDENTIAL_ENCRYPTION_KEY` | development/test-only default | Dedicated 32-byte key (64-char hex or base64) for integration credential encryption; required in production/provision |
+| `CREDENTIAL_ENCRYPTION_KEYS` | *(empty)* | Optional comma-separated `version:key` map for previous/rotating credential keys |
+| `CREDENTIAL_ENCRYPTION_ACTIVE_VERSION` | `1` | Active credential encryption key version |
+| `CREDENTIAL_LEGACY_JWT_SECRET` | *(empty)* | Optional legacy JWT secret for decrypting old unprefixed credential payloads during migration |
 | `JWT_EXPIRATION` | `3600s` | JWT token expiration time |
 | `ALLOWED_ORIGINS` | *(empty)* | Comma-separated explicit http(s) origins; empty disables CORS, wildcard rejected in production |
 | `SWAGGER_ENABLED` | `false` | Mount Swagger UI at `/api/docs` |

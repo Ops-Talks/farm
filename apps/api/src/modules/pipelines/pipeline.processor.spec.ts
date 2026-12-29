@@ -1,12 +1,8 @@
 import { vi } from "vitest";
 import type { Mock, Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-
-vi.mock("crypto", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("crypto")>();
-  return { ...actual, createHash: vi.fn(actual.createHash) };
-});
 import { getRepositoryToken } from "@nestjs/typeorm";
+import { ConfigService } from "@nestjs/config";
 import { Job } from "bullmq";
 import {
   PipelineProcessor,
@@ -33,21 +29,22 @@ import {
 import { GitHubActionsService } from "../integrations/github-actions.service.ts";
 import { HttpService } from "@nestjs/axios";
 import { of } from "rxjs";
-import * as crypto from "crypto";
+import { CredentialCryptoService } from "../../common/crypto/credential-crypto.service.ts";
+
+const TEST_ENCRYPTION_KEY = "11".repeat(32);
+const cryptoService = new CredentialCryptoService({
+  get: (key: string) => {
+    if (key === "credentials.encryptionKey") return TEST_ENCRYPTION_KEY;
+    if (key === "credentials.activeVersion") return 1;
+    return undefined;
+  },
+} as unknown as ConfigService);
 
 /**
- * Builds an AES-256-GCM encrypted payload matching IntegrationCredentialService.
+ * Builds a prefixed AES-256-GCM encrypted payload matching the crypto service.
  */
-function buildEncryptedCredential(payload: object, secret: string): string {
-  const key = crypto.createHash("sha256").update(secret).digest();
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-  const ciphertext = Buffer.concat([
-    cipher.update(JSON.stringify(payload), "utf8"),
-    cipher.final(),
-  ]);
-  const tag = cipher.getAuthTag();
-  return Buffer.concat([iv, tag, ciphertext]).toString("base64");
+function buildEncryptedCredential(payload: object): string {
+  return cryptoService.encrypt(JSON.stringify(payload)).encryptedValue;
 }
 
 /**
@@ -1069,26 +1066,6 @@ describe("PipelineProcessor", () => {
   // Keycloak secret resolver — resolveKeycloakSecret / resolveKeycloakSecrets
   // ---------------------------------------------------------------------------
   describe("Keycloak secret resolver", () => {
-    let originalFetch: typeof globalThis.fetch;
-    let originalJwtSecret: string | undefined;
-
-    beforeEach(() => {
-      originalFetch = globalThis.fetch;
-      originalJwtSecret = process.env.JWT_SECRET;
-      process.env.JWT_SECRET = JWT_SECRET;
-    });
-
-    afterEach(() => {
-      globalThis.fetch = originalFetch;
-      if (originalJwtSecret !== undefined) {
-        process.env.JWT_SECRET = originalJwtSecret;
-      } else {
-        delete process.env.JWT_SECRET;
-      }
-    });
-
-    const JWT_SECRET = "super-secret-key-change-me-in-production";
-
     const mockHttpService = {
       post: vi
         .fn()
@@ -1102,10 +1079,7 @@ describe("PipelineProcessor", () => {
       clientSecret: "s3cr3t",
     };
 
-    const encryptedCredential = buildEncryptedCredential(
-      mockKeycloakPayload,
-      JWT_SECRET,
-    );
+    const encryptedCredential = buildEncryptedCredential(mockKeycloakPayload);
 
     function buildProcessorWithCredRepo(
       credRepo: Record<string, Mock>,
@@ -1129,6 +1103,10 @@ describe("PipelineProcessor", () => {
         undefined,
         undefined,
         credRepo as never,
+        undefined,
+        undefined,
+        undefined,
+        cryptoService,
       );
     }
 
@@ -1139,6 +1117,7 @@ describe("PipelineProcessor", () => {
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
           encryptedValue: encryptedCredential,
+          encryptionKeyVersion: 1,
         }),
       };
 
@@ -1168,6 +1147,7 @@ describe("PipelineProcessor", () => {
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
           encryptedValue: encryptedCredential,
+          encryptionKeyVersion: 1,
         }),
       };
 
@@ -1230,6 +1210,7 @@ describe("PipelineProcessor", () => {
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
           encryptedValue: encryptedCredential,
+          encryptionKeyVersion: 1,
         }),
       };
 
@@ -1294,62 +1275,6 @@ describe("PipelineProcessor", () => {
         expect.objectContaining({ apiToken: "keycloak://myrealm/farm-client" }),
         expect.any(String),
       );
-    });
-
-    it("derives the encryption key only once across multiple credential decryptions", async () => {
-      const credRepo = {
-        findOne: vi
-          .fn()
-          .mockResolvedValueOnce({
-            id: "cred-1",
-            orgId: "org-1",
-            type: IntegrationType.KEYCLOAK,
-            encryptedValue: encryptedCredential,
-          })
-          .mockResolvedValueOnce({
-            id: "cred-2",
-            orgId: "org-2",
-            type: IntegrationType.KEYCLOAK,
-            encryptedValue: encryptedCredential,
-          }),
-      };
-
-      const proc = buildProcessorWithCredRepo(credRepo);
-
-      const cryptoSpy = vi.mocked(crypto.createHash);
-      cryptoSpy.mockClear();
-
-      mockHttpService.post
-        .mockReturnValueOnce(
-          of({
-            status: 200,
-            statusText: "OK",
-            data: { access_token: "token-org1", expires_in: 300 },
-          }),
-        )
-        .mockReturnValueOnce(
-          of({
-            status: 200,
-            statusText: "OK",
-            data: { access_token: "token-org2", expires_in: 300 },
-          }),
-        );
-
-      const t1 = await proc.resolveKeycloakSecret(
-        "keycloak://myrealm/farm-client",
-        "org-1",
-      );
-      const t2 = await proc.resolveKeycloakSecret(
-        "keycloak://myrealm/farm-client",
-        "org-2",
-      );
-
-      expect(t1).toBe("token-org1");
-      expect(t2).toBe("token-org2");
-      // Key derivation must happen only once — the Buffer is cached on the instance.
-      expect(cryptoSpy).toHaveBeenCalledTimes(1);
-      expect(cryptoSpy).toHaveBeenCalledWith("sha256");
-      cryptoSpy.mockRestore();
     });
   });
 });
@@ -1923,6 +1848,10 @@ describe("PipelineProcessor — additional branches", () => {
         undefined,
         undefined,
         credRepo as never,
+        undefined,
+        undefined,
+        undefined,
+        cryptoService,
       );
 
       await expect(
@@ -1936,38 +1865,6 @@ describe("PipelineProcessor — additional branches", () => {
   // -------------------------------------------------------------------------
 
   describe("resolveKeycloakSecret — token request fails", () => {
-    const JWT_SECRET = "super-secret-key-change-me-in-production";
-
-    let originalFetch: typeof globalThis.fetch;
-    let originalJwtSecret: string | undefined;
-
-    beforeEach(() => {
-      originalFetch = globalThis.fetch;
-      originalJwtSecret = process.env.JWT_SECRET;
-      process.env.JWT_SECRET = JWT_SECRET;
-    });
-
-    afterEach(() => {
-      globalThis.fetch = originalFetch;
-      if (originalJwtSecret !== undefined) {
-        process.env.JWT_SECRET = originalJwtSecret;
-      } else {
-        delete process.env.JWT_SECRET;
-      }
-    });
-
-    function buildEncryptedCredential(payload: object, secret: string): string {
-      const key = crypto.createHash("sha256").update(secret).digest();
-      const iv = crypto.randomBytes(12);
-      const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-      const ciphertext = Buffer.concat([
-        cipher.update(JSON.stringify(payload), "utf8"),
-        cipher.final(),
-      ]);
-      const tag = cipher.getAuthTag();
-      return Buffer.concat([iv, tag, ciphertext]).toString("base64");
-    }
-
     const mockPayload = {
       keycloakUrl: "https://keycloak.example.com",
       realm: "myrealm",
@@ -1981,7 +1878,7 @@ describe("PipelineProcessor — additional branches", () => {
           id: "cred-1",
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
-          encryptedValue: buildEncryptedCredential(mockPayload, JWT_SECRET),
+          encryptedValue: buildEncryptedCredential(mockPayload),
         }),
       };
 
@@ -2000,6 +1897,9 @@ describe("PipelineProcessor — additional branches", () => {
         undefined,
         credRepo as never,
         undefined,
+        undefined,
+        undefined,
+        cryptoService,
       );
 
       mockHttpService.post.mockReturnValue(
@@ -2017,7 +1917,7 @@ describe("PipelineProcessor — additional branches", () => {
           id: "cred-1",
           orgId: "org-1",
           type: IntegrationType.KEYCLOAK,
-          encryptedValue: buildEncryptedCredential(mockPayload, JWT_SECRET),
+          encryptedValue: buildEncryptedCredential(mockPayload),
         }),
       };
 
@@ -2036,6 +1936,9 @@ describe("PipelineProcessor — additional branches", () => {
         undefined,
         credRepo as never,
         undefined,
+        undefined,
+        undefined,
+        cryptoService,
       );
 
       let capturedBody: string | undefined;
@@ -2058,113 +1961,6 @@ describe("PipelineProcessor — additional branches", () => {
       // client_id should fall back to payload.clientId when URI has no slash.
       const body = new URLSearchParams(capturedBody ?? "");
       expect(body.get("client_id")).toBe("farm-client");
-    });
-
-    it("should use the default jwtSecret when JWT_SECRET env is not set", async () => {
-      // Ensure JWT_SECRET is unset so the ?? fallback is used.
-      delete process.env.JWT_SECRET;
-
-      const encryptedValue = buildEncryptedCredential(
-        mockPayload,
-        "super-secret-key-change-me-in-production",
-      );
-
-      const credRepo = {
-        findOne: vi.fn().mockResolvedValue({
-          id: "cred-1",
-          orgId: "org-1",
-          type: IntegrationType.KEYCLOAK,
-          encryptedValue,
-        }),
-      };
-
-      const proc = new PipelineProcessor(
-        mockHttpService as never,
-        mockRunRepo as never,
-        mockPipelineRepo as never,
-        mockEventsGateway as never,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        credRepo as never,
-        undefined,
-      );
-
-      mockHttpService.post.mockReturnValue(
-        of({
-          status: 200,
-          statusText: "OK",
-          data: { access_token: "default-key-token", expires_in: 60 },
-        }),
-      );
-
-      const token = await proc.resolveKeycloakSecret(
-        "keycloak://myrealm/farm-client",
-        "org-1",
-      );
-
-      expect(token).toBe("default-key-token");
-    });
-
-    it("should skip encryptionKey derivation on second call (cache hit for decryptCredential path)", async () => {
-      const encryptedValue = buildEncryptedCredential(mockPayload, JWT_SECRET);
-      const credRepo = {
-        findOne: vi.fn().mockResolvedValue({
-          id: "cred-1",
-          orgId: "org-1",
-          type: IntegrationType.KEYCLOAK,
-          encryptedValue,
-        }),
-      };
-
-      const proc = new PipelineProcessor(
-        mockHttpService as never,
-        mockRunRepo as never,
-        mockPipelineRepo as never,
-        mockEventsGateway as never,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        credRepo as never,
-        undefined,
-      );
-
-      let httpCallCount = 0;
-      mockHttpService.post.mockImplementation(() => {
-        httpCallCount++;
-        return of({
-          status: 200,
-          statusText: "OK",
-          data: { access_token: `token-${httpCallCount}`, expires_in: 300 },
-        });
-      });
-
-      // First call — decryptCredential derives the key (encryptionKey is null).
-      const t1 = await proc.resolveKeycloakSecret(
-        "keycloak://myrealm/farm-client",
-        "org-1",
-      );
-      // Second call — uses cached token (no fetch), but the path where encryptionKey
-      // is already set would be exercised if cache expired. Simulate cache expiry
-      // by targeting a different realm to force a second credential lookup.
-      // Clear token cache by targeting different org.
-      const t2 = await proc.resolveKeycloakSecret(
-        "keycloak://otherrealm/farm-client",
-        "org-2",
-      );
-
-      expect(t1).toBe("token-1");
-      expect(t2).toBe("token-2");
     });
   });
 

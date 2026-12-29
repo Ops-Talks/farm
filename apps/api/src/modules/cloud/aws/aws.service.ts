@@ -66,7 +66,10 @@ export class AwsService {
       return null;
     }
     try {
-      const plain = this.credentialService.decrypt(credential.encryptedValue);
+      const plain = this.credentialService.decrypt(
+        credential.encryptedValue,
+        credential.encryptionKeyVersion,
+      );
       return JSON.parse(plain) as AwsCredentialPayload;
     } catch (err) {
       this.logger.error(

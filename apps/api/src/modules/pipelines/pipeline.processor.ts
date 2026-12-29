@@ -44,6 +44,7 @@ import { GitHubActionsService } from "../integrations/github-actions.service.ts"
 import { ArgoCDService } from "../integrations/argocd.service.ts";
 import { DeploymentsService } from "../environments/deployments.service.ts";
 import { PipelineKeycloakSecretResolver } from "./pipeline-keycloak-secret-resolver.ts";
+import { CredentialCryptoService } from "../../common/crypto/credential-crypto.service.ts";
 
 /**
  * Job payload for a pipeline execution task.
@@ -91,11 +92,14 @@ export class PipelineProcessor extends WorkerHost {
     @Optional() private readonly githubActionsService?: GitHubActionsService,
     @Optional() private readonly argoCDService?: ArgoCDService,
     @Optional() private readonly deploymentsService?: DeploymentsService,
+    @Optional()
+    private readonly credentialCryptoService?: CredentialCryptoService,
   ) {
     super();
     this.keycloakResolver = new PipelineKeycloakSecretResolver(
       httpService,
       credentialRepository,
+      credentialCryptoService,
     );
   }
 
