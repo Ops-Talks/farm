@@ -7,12 +7,28 @@ import { DataSource } from "typeorm";
 import { SnakeNamingStrategy } from "../src/common/database/snake-naming.strategy.ts";
 import { CredentialCryptoService } from "../src/common/crypto/credential-crypto.service.ts";
 import { CredentialKeyRotation } from "../src/common/crypto/credential-key-rotation.ts";
-import { validationSchema } from "../src/config/configuration.ts";
+import { resolveCredentialEncryptionKeys } from "../src/common/crypto/credential-key-utils.ts";
 import { IntegrationCredential } from "../src/modules/integrations/entities/integration-credential.entity.ts";
 
 export interface RotationCliOptions {
   dryRun: boolean;
   batchSize: number;
+}
+
+export interface RotationCliConfig {
+  credentials: {
+    encryptionKey: string;
+    encryptionKeys: string;
+    activeVersion: number;
+    legacyJwtSecret: string;
+  };
+  database: {
+    host: string;
+    port: number;
+    username: string;
+    password: string;
+    database: string;
+  };
 }
 
 /**
@@ -43,36 +59,67 @@ export function parseRotationCliOptions(argv: string[]): RotationCliOptions {
   return options;
 }
 
+/**
+ * Resolves only the configuration needed for rotation: database connection
+ * settings and credential encryption keys. Does not require unrelated app
+ * secrets such as JWT_SECRET.
+ */
+export function resolveRotationCliConfig(
+  env: NodeJS.ProcessEnv,
+): RotationCliConfig {
+  const encryptionKey = env.CREDENTIAL_ENCRYPTION_KEY ?? "";
+  const encryptionKeys = env.CREDENTIAL_ENCRYPTION_KEYS ?? "";
+  const activeVersion = Number(env.CREDENTIAL_ENCRYPTION_ACTIVE_VERSION ?? "1");
+
+  resolveCredentialEncryptionKeys({
+    encryptionKey,
+    encryptionKeys,
+    activeVersion,
+  });
+
+  const port = Number(env.DATABASE_PORT ?? "5432");
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("DATABASE_PORT must be a valid TCP port");
+  }
+
+  const isProduction =
+    env.NODE_ENV === "production" || env.NODE_ENV === "provision";
+  const password = env.DATABASE_PASSWORD ?? (isProduction ? "" : "postgres");
+  if (!password) {
+    throw new Error("DATABASE_PASSWORD is required");
+  }
+
+  return {
+    credentials: {
+      encryptionKey,
+      encryptionKeys,
+      activeVersion,
+      legacyJwtSecret: env.CREDENTIAL_LEGACY_JWT_SECRET ?? "",
+    },
+    database: {
+      host: env.DATABASE_HOST ?? "localhost",
+      port,
+      username: env.DATABASE_USER ?? "postgres",
+      password,
+      database: env.DATABASE_NAME ?? "farm",
+    },
+  };
+}
+
 async function main(): Promise<void> {
   loadEnv();
   const logger = new Logger("rotate-credential-key");
   const options = parseRotationCliOptions(process.argv.slice(2));
-
-  const { error, value } = validationSchema.validate(process.env, {
-    allowUnknown: true,
-    abortEarly: false,
-  });
-  if (error) {
-    throw new Error(`Invalid configuration: ${error.message}`);
-  }
+  const resolved = resolveRotationCliConfig(process.env);
 
   const configService = new ConfigService({
-    credentials: {
-      encryptionKey: value.CREDENTIAL_ENCRYPTION_KEY ?? "",
-      encryptionKeys: value.CREDENTIAL_ENCRYPTION_KEYS ?? "",
-      activeVersion: value.CREDENTIAL_ENCRYPTION_ACTIVE_VERSION ?? 1,
-      legacyJwtSecret: value.CREDENTIAL_LEGACY_JWT_SECRET ?? "",
-    },
+    credentials: resolved.credentials,
   });
   const cryptoService = new CredentialCryptoService(configService);
 
   const dataSource = new DataSource({
     type: "postgres",
-    host: value.DATABASE_HOST,
-    port: value.DATABASE_PORT,
-    username: value.DATABASE_USER,
-    password: value.DATABASE_PASSWORD,
-    database: value.DATABASE_NAME,
+    ...resolved.database,
     entities: [IntegrationCredential],
     synchronize: false,
     namingStrategy: new SnakeNamingStrategy(),

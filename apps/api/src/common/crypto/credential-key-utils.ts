@@ -8,7 +8,7 @@ export const CREDENTIAL_KEY_BYTES = 32;
 export const DEFAULT_CREDENTIAL_ACTIVE_VERSION = 1;
 
 const HEX_KEY_PATTERN = /^[0-9a-fA-F]{64}$/;
-const BASE64_KEY_PATTERN = /^[A-Za-z0-9+/]{43}=?$/;
+const BASE64_KEY_PATTERN = /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=?$/;
 
 /**
  * Decodes a single credential encryption key.
@@ -118,11 +118,13 @@ export interface ResolvedCredentialEncryptionKeys {
  * Resolves the full key map and active key version from config values.
  *
  * `CREDENTIAL_ENCRYPTION_KEY` supplies the active version key when the map
- * does not already contain an explicit entry for the active version.
+ * does not already contain an explicit entry for the active version. If the
+ * map already defines the active version, both values must resolve to the same
+ * key; conflicting active keys are rejected.
  *
  * @param input - Raw config values
  * @returns Validated key map and active version
- * @throws Error when the active version or its key is missing/invalid
+ * @throws Error when the active version/key is missing, invalid, or conflicting
  */
 export function resolveCredentialEncryptionKeys(input: {
   encryptionKey?: string;
@@ -142,7 +144,14 @@ export function resolveCredentialEncryptionKeys(input: {
 
   if (rawEncryptionKey) {
     const decoded = decodeCredentialEncryptionKey(rawEncryptionKey);
-    if (!keys.has(activeVersion)) {
+    const mappedActiveKey = keys.get(activeVersion);
+    if (mappedActiveKey) {
+      if (!mappedActiveKey.equals(decoded)) {
+        throw new Error(
+          `CREDENTIAL_ENCRYPTION_KEY conflicts with CREDENTIAL_ENCRYPTION_KEYS entry for active version ${activeVersion}`,
+        );
+      }
+    } else {
       keys.set(activeVersion, decoded);
     }
   }

@@ -270,7 +270,7 @@
                 "string",
                 "null"
               ],
-              "pattern": "^(?:[0-9a-fA-F]{64}|[A-Za-z0-9+/]{43}=?)$"
+              "pattern": "^(?:[0-9a-fA-F]{64}|[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=?)$"
             },
             "CREDENTIAL_ENCRYPTION_KEYS": {
               "description": "Optional comma-separated version:key map of previous/rotating credential encryption keys.",

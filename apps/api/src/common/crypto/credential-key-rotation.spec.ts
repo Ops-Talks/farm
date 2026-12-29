@@ -7,6 +7,10 @@ import {
   CredentialKeyRotation,
   CredentialRotationRepository,
 } from "./credential-key-rotation.ts";
+import {
+  parseRotationCliOptions,
+  resolveRotationCliConfig,
+} from "../../../scripts/rotate-credential-key.ts";
 
 const KEY_V1_HEX = "11".repeat(32);
 const KEY_V2_HEX = "22".repeat(32);
@@ -242,5 +246,70 @@ describe("CredentialKeyRotation", () => {
     expect(summary.skipped).toBe(0);
     expect(summary.failed).toBe(1);
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe("rotate-credential-key CLI helpers", () => {
+  it("resolves only database and credential key config without unrelated app secrets", () => {
+    const resolved = resolveRotationCliConfig({
+      NODE_ENV: "production",
+      DATABASE_HOST: "db.internal",
+      DATABASE_PORT: "5433",
+      DATABASE_USER: "farm",
+      DATABASE_PASSWORD: "db-password",
+      DATABASE_NAME: "farm_prod",
+      CREDENTIAL_ENCRYPTION_KEY: KEY_V2_HEX,
+      CREDENTIAL_ENCRYPTION_KEYS: `1:${KEY_V1_HEX}`,
+      CREDENTIAL_ENCRYPTION_ACTIVE_VERSION: "2",
+      CREDENTIAL_LEGACY_JWT_SECRET: LEGACY_JWT_SECRET,
+    });
+
+    expect(resolved.database).toEqual({
+      host: "db.internal",
+      port: 5433,
+      username: "farm",
+      password: "db-password",
+      database: "farm_prod",
+    });
+    expect(resolved.credentials).toEqual({
+      encryptionKey: KEY_V2_HEX,
+      encryptionKeys: `1:${KEY_V1_HEX}`,
+      activeVersion: 2,
+      legacyJwtSecret: LEGACY_JWT_SECRET,
+    });
+  });
+
+  it("rejects missing credential key and missing production database password", () => {
+    expect(() =>
+      resolveRotationCliConfig({
+        DATABASE_PASSWORD: "db-password",
+      }),
+    ).toThrow("active version 1");
+    expect(() =>
+      resolveRotationCliConfig({
+        NODE_ENV: "production",
+        CREDENTIAL_ENCRYPTION_KEY: KEY_V1_HEX,
+      }),
+    ).toThrow("DATABASE_PASSWORD is required");
+  });
+
+  it("parses dry-run and batch-size flags", () => {
+    expect(parseRotationCliOptions([])).toEqual({
+      dryRun: false,
+      batchSize: 100,
+    });
+    expect(
+      parseRotationCliOptions(["--dry-run", "--batch-size", "25"]),
+    ).toEqual({ dryRun: true, batchSize: 25 });
+    expect(parseRotationCliOptions(["--batch-size=50"])).toEqual({
+      dryRun: false,
+      batchSize: 50,
+    });
+    expect(() => parseRotationCliOptions(["--batch-size=0"])).toThrow(
+      "positive integer",
+    );
+    expect(() => parseRotationCliOptions(["--unknown"])).toThrow(
+      "Unknown argument",
+    );
   });
 });

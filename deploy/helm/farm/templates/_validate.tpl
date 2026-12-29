@@ -25,7 +25,7 @@ its contents.
     {{- fail "api.secrets.CREDENTIAL_ENCRYPTION_KEY is required. Provide a 32-byte key encoded as 64-character hex (openssl rand -hex 32) or base64, or configure api.existingSecret." -}}
   {{- end -}}
   {{- $isHex := regexMatch "^[0-9a-fA-F]{64}$" $credKey -}}
-  {{- $isBase64 := regexMatch "^[A-Za-z0-9+/]{43}=?$" $credKey -}}
+  {{- $isBase64 := regexMatch "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=?$" $credKey -}}
   {{- if and (not $isHex) (not $isBase64) -}}
     {{- fail "api.secrets.CREDENTIAL_ENCRYPTION_KEY must be a 32-byte key encoded as 64-character hex or base64." -}}
   {{- end -}}

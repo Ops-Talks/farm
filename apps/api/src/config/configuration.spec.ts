@@ -294,8 +294,10 @@ describe("validationSchema", () => {
     const { error } = validationSchema.validate({
       NODE_ENV: "production",
       DATABASE_PASSWORD: "strong-database-password",
+      CREDENTIAL_ENCRYPTION_KEY: validProductionEnv.CREDENTIAL_ENCRYPTION_KEY,
     });
     expect(error).toBeDefined();
+    expect(error?.message).toContain("JWT_SECRET");
   });
 
   it("rejects production config with short JWT_SECRET", async () => {
@@ -329,13 +331,17 @@ describe("validationSchema", () => {
     const { error: missingJwt } = validationSchema.validate({
       NODE_ENV: "provision",
       DATABASE_PASSWORD: "strong-database-password",
+      CREDENTIAL_ENCRYPTION_KEY: validProductionEnv.CREDENTIAL_ENCRYPTION_KEY,
     });
     expect(missingJwt).toBeDefined();
+    expect(missingJwt?.message).toContain("JWT_SECRET");
     const { error: missingDb } = validationSchema.validate({
       NODE_ENV: "provision",
       JWT_SECRET: validProductionEnv.JWT_SECRET,
+      CREDENTIAL_ENCRYPTION_KEY: validProductionEnv.CREDENTIAL_ENCRYPTION_KEY,
     });
     expect(missingDb).toBeDefined();
+    expect(missingDb?.message).toContain("DATABASE_PASSWORD");
   });
 
   it("rejects production config without DATABASE_PASSWORD", async () => {
@@ -344,8 +350,10 @@ describe("validationSchema", () => {
     const { error } = validationSchema.validate({
       NODE_ENV: "production",
       JWT_SECRET: validProductionEnv.JWT_SECRET,
+      CREDENTIAL_ENCRYPTION_KEY: validProductionEnv.CREDENTIAL_ENCRYPTION_KEY,
     });
     expect(error).toBeDefined();
+    expect(error?.message).toContain("DATABASE_PASSWORD");
   });
 
   it("rejects wildcard ALLOWED_ORIGINS in production", async () => {
@@ -477,12 +485,14 @@ describe("validationSchema", () => {
       DATABASE_PASSWORD: validProductionEnv.DATABASE_PASSWORD,
     });
     expect(productionError).toBeDefined();
+    expect(productionError?.message).toContain("CREDENTIAL_ENCRYPTION_KEY");
     const { error: provisionError } = validationSchema.validate({
       NODE_ENV: "provision",
       JWT_SECRET: validProductionEnv.JWT_SECRET,
       DATABASE_PASSWORD: validProductionEnv.DATABASE_PASSWORD,
     });
     expect(provisionError).toBeDefined();
+    expect(provisionError?.message).toContain("CREDENTIAL_ENCRYPTION_KEY");
   });
 
   it("rejects invalid CREDENTIAL_ENCRYPTION_KEY formats", async () => {
@@ -505,7 +515,7 @@ describe("validationSchema", () => {
   it("accepts base64 CREDENTIAL_ENCRYPTION_KEY and validates key maps", async () => {
     vi.resetModules();
     const { validationSchema } = await import("./configuration.ts");
-    const base64Key = Buffer.from("11".repeat(32), "hex").toString("base64");
+    const base64Key = Buffer.from("22".repeat(32), "hex").toString("base64");
     const { error } = validationSchema.validate({
       ...validProductionEnv,
       CREDENTIAL_ENCRYPTION_KEY: base64Key,
@@ -515,7 +525,31 @@ describe("validationSchema", () => {
     expect(error).toBeUndefined();
   });
 
-  it("rejects invalid CREDENTIAL_ENCRYPTION_KEYS entries and missing active version key", async () => {
+  it("rejects conflicting active keys between CREDENTIAL_ENCRYPTION_KEY and CREDENTIAL_ENCRYPTION_KEYS", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error } = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_ENCRYPTION_KEY: "11".repeat(32),
+      CREDENTIAL_ENCRYPTION_KEYS: `1:${"11".repeat(32)},2:${"22".repeat(32)}`,
+      CREDENTIAL_ENCRYPTION_ACTIVE_VERSION: 2,
+    });
+    expect(error).toBeDefined();
+    expect(error?.message).toContain("conflicts");
+  });
+
+  it("rejects non-canonical base64 CREDENTIAL_ENCRYPTION_KEY", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const nonCanonical = `${"A".repeat(42)}B=`;
+    const { error } = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_ENCRYPTION_KEY: nonCanonical,
+    });
+    expect(error).toBeDefined();
+  });
+
+  it("rejects invalid CREDENTIAL_ENCRYPTION_KEYS entries and allows active version supplied by CREDENTIAL_ENCRYPTION_KEY", async () => {
     vi.resetModules();
     const { validationSchema } = await import("./configuration.ts");
     const invalidMap = validationSchema.validate({

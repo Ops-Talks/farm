@@ -66,6 +66,9 @@ describe("CredentialCryptoService", () => {
       expect(() =>
         decodeCredentialEncryptionKey(`${KEY_V1_BASE64.slice(0, -1)}A`),
       ).toThrow("32-byte key");
+      expect(() =>
+        decodeCredentialEncryptionKey(`${"A".repeat(42)}B=`),
+      ).toThrow("32-byte key");
     });
 
     it("parses comma-separated version:key maps", () => {
@@ -120,6 +123,13 @@ describe("CredentialCryptoService", () => {
           activeVersion: 0,
         }),
       ).toThrow("positive integer");
+      expect(() =>
+        resolveCredentialEncryptionKeys({
+          encryptionKey: KEY_V1_HEX,
+          encryptionKeys: `1:${KEY_V1_HEX},2:${KEY_V2_HEX}`,
+          activeVersion: 2,
+        }),
+      ).toThrow("conflicts");
     });
 
     it("fails closed in constructor when configured key is invalid", () => {
