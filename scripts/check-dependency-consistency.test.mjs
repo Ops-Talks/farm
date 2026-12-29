@@ -13,7 +13,7 @@ const manifests = (overrides, workspaces) => [
   ...workspaces,
 ];
 
-test('accepts an override that satisfies the direct dependency range', () => {
+test('rejects a flat override for a direct workspace dependency even when it satisfies the range', () => {
   const result = findOverrideConflicts(
     manifests({ axios: '1.22.0' }, [
       {
@@ -22,10 +22,14 @@ test('accepts an override that satisfies the direct dependency range', () => {
       },
     ]),
   );
-  assert.deepEqual(result, []);
+  assert.equal(result.length, 1);
+  assert.match(
+    result[0],
+    /apps\/api\/package\.json dependencies\.axios is a direct dependency, but root override "axios" pins "1\.22\.0"/,
+  );
 });
 
-test('rejects overrides that conflict with direct dependency ranges', () => {
+test('rejects overrides targeting multiple direct dependencies', () => {
   const result = findOverrideConflicts(
     manifests({ react: '19.2.6', 'react-dom': '19.2.6' }, [
       {
@@ -39,17 +43,17 @@ test('rejects overrides that conflict with direct dependency ranges', () => {
   assert.equal(result.length, 2);
   assert.match(
     result[0],
-    /apps\/web\/package\.json dependencies\.react requires "\^19\.3\.1", but root override "react" pins "19\.2\.6"/,
+    /apps\/web\/package\.json dependencies\.react is a direct dependency, but root override "react" pins "19\.2\.6"/,
   );
   assert.match(
     result[1],
-    /apps\/web\/package\.json dependencies\.react-dom requires "\^19\.3\.1", but root override "react-dom" pins "19\.2\.6"/,
+    /apps\/web\/package\.json dependencies\.react-dom is a direct dependency, but root override "react-dom" pins "19\.2\.6"/,
   );
 });
 
-test('only evaluates selector overrides when they intersect the direct range', () => {
+test('allows selector overrides that do not intersect the direct dependency range', () => {
   const result = findOverrideConflicts(
-    manifests({ 'semver@^6': '6.3.2', 'semver@>=7': '7.8.6' }, [
+    manifests({ 'semver@^6': '6.3.2' }, [
       {
         path: 'apps/api/package.json',
         manifest: { dependencies: { semver: '^7.8.6' } },
@@ -57,6 +61,22 @@ test('only evaluates selector overrides when they intersect the direct range', (
     ]),
   );
   assert.deepEqual(result, []);
+});
+
+test('rejects a matching selector override even when its version satisfies the direct range', () => {
+  const result = findOverrideConflicts(
+    manifests({ 'semver@>=7': '7.8.6' }, [
+      {
+        path: 'apps/api/package.json',
+        manifest: { dependencies: { semver: '^7.8.6' } },
+      },
+    ]),
+  );
+  assert.equal(result.length, 1);
+  assert.match(
+    result[0],
+    /apps\/api\/package\.json dependencies\.semver is a direct dependency, but root override "semver@>=7" pins "7\.8\.6"/,
+  );
 });
 
 test('rejects a matching selector override that violates the direct range', () => {
@@ -77,7 +97,12 @@ test('ignores nested object overrides and workspace protocol ranges', () => {
     manifests({ '@nestjs/core': { 'path-to-regexp': '8.4.0' } }, [
       {
         path: 'apps/api/package.json',
-        manifest: { dependencies: { '@farm/types': 'workspace:*' } },
+        manifest: {
+          dependencies: {
+            '@farm/types': 'workspace:*',
+            '@nestjs/core': '^12.0.0',
+          },
+        },
       },
     ]),
   );
@@ -96,11 +121,11 @@ test('parses scoped selector overrides', () => {
   assert.equal(result.length, 1);
   assert.match(
     result[0],
-    /apps\/web\/package\.json dependencies\.@scope\/pkg requires "\^1\.2\.0", but root override "@scope\/pkg@\^1" pins "1\.0\.5"/,
+    /apps\/web\/package\.json dependencies\.@scope\/pkg is a direct dependency, but root override "@scope\/pkg@\^1" pins "1\.0\.5"/,
   );
 });
 
-test('rejects a prerelease override for a stable direct range', () => {
+test('rejects a prerelease override for a direct dependency', () => {
   const result = findOverrideConflicts(
     manifests({ react: '19.4.0-rc.1' }, [
       {
@@ -110,18 +135,6 @@ test('rejects a prerelease override for a stable direct range', () => {
     ]),
   );
   assert.equal(result.length, 1);
-});
-
-test('allows a prerelease override when the direct range includes a prerelease', () => {
-  const result = findOverrideConflicts(
-    manifests({ react: '19.4.0-beta.2' }, [
-      {
-        path: 'apps/web/package.json',
-        manifest: { dependencies: { react: '^19.3.1-beta.1' } },
-      },
-    ]),
-  );
-  assert.deepEqual(result, []);
 });
 
 test('resolveWorkspaceManifests reads root and workspace manifests', () => {

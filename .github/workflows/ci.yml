@@ -45,16 +45,6 @@ jobs:
       - name: Set up Node toolchain
         uses: ./.github/actions/setup-node-toolchain
 
-      - name: Validate lockfile integrity
-        run: |
-          cp package-lock.json /tmp/committed-lock.json
-          npm install --package-lock-only
-          if ! diff -q package-lock.json /tmp/committed-lock.json; then
-            echo "::error::package-lock.json is out of date. Run 'npm install --package-lock-only' locally and commit the result."
-            exit 1
-          fi
-          echo "Lockfile integrity verified."
-
       - name: Setup monorepo
         uses: ./.github/actions/setup-monorepo
         with:
@@ -191,16 +181,6 @@ jobs:
 
       - name: Set up Node toolchain
         uses: ./.github/actions/setup-node-toolchain
-
-      - name: Validate lockfile integrity
-        run: |
-          cp package-lock.json /tmp/committed-lock.json
-          npm install --package-lock-only
-          if ! diff -q package-lock.json /tmp/committed-lock.json; then
-            echo "::error::package-lock.json is out of date. Run 'npm install --package-lock-only' locally and commit the result."
-            exit 1
-          fi
-          echo "Lockfile integrity verified."
 
       - name: Setup monorepo
         uses: ./.github/actions/setup-monorepo

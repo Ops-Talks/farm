@@ -1,0 +1,109 @@
+name: Dependabot lockfile normalization
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'apps/*/package.json'
+      - 'packages/*/package.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependabot-lockfile-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  normalize-lockfile:
+    name: Normalize Dependabot lockfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: >
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      startsWith(github.head_ref, 'dependabot/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout Dependabot branch
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+
+      - name: Set up Node toolchain
+        uses: ./.github/actions/setup-node-toolchain
+
+      - name: Regenerate canonical lockfile
+        run: |
+          npm install --package-lock-only --no-audit --no-fund
+          npm dedupe --package-lock-only --no-audit --no-fund
+
+      - name: Validate lockfile and dependency guard
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run deps:check:test
+          npm run deps:check
+
+      - name: Upload normalized lockfile
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependabot-lockfile
+          path: package-lock.json
+          retention-days: 1
+          if-no-files-found: error
+
+  push-lockfile-fix:
+    name: Push normalized lockfile
+    needs: [normalize-lockfile]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >
+      needs.normalize-lockfile.result == 'success' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      startsWith(github.head_ref, 'dependabot/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Dependabot branch
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+
+      - name: Download normalized lockfile
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dependabot-lockfile
+          path: .
+
+      - name: Commit and push lockfile fix
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          unexpected=$(git status --porcelain --untracked-files=no | grep -v '^ M package-lock.json$' || true)
+          if [ -n "$unexpected" ]; then
+            echo "::error::Normalization modified unexpected tracked files:"
+            echo "$unexpected"
+            exit 1
+          fi
+
+          if git diff --quiet -- package-lock.json; then
+            echo "package-lock.json is already canonical."
+            exit 0
+          fi
+
+          git -c core.hooksPath=/dev/null add package-lock.json
+          git -c core.hooksPath=/dev/null \
+            -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore(deps): normalize package-lock.json"
+          git -c core.hooksPath=/dev/null push \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "HEAD:refs/heads/${GITHUB_HEAD_REF}"
