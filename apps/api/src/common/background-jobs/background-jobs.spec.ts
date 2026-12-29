@@ -147,6 +147,7 @@ describe("distributed cron lock", () => {
       port: 6379,
       password: undefined,
     });
+    expect(buildCronLockRedisOptions({})).toBeNull();
   });
 
   it("runs the task directly when the lock is disabled", async () => {
@@ -245,6 +246,29 @@ describe("distributed cron lock", () => {
         env: { NODE_ENV: "development", REDIS_HOST: "redis" },
       }),
     ).resolves.toBe("result");
+  });
+
+  it("logs renewal failures without failing the running task", async () => {
+    const mockClient: CronLockRedisClient = {
+      set: vi.fn().mockResolvedValue("OK"),
+      eval: vi.fn().mockRejectedValue(new Error("renew failed")),
+    };
+    setCronLockRedisClientForTests(mockClient);
+
+    await expect(
+      runWithDistributedLock(
+        "test.renew-fail",
+        async () => {
+          await new Promise((resolve) => setTimeout(resolve, 25));
+          return "still-done";
+        },
+        {
+          env: { NODE_ENV: "development", REDIS_HOST: "redis" },
+          ttlMs: 30,
+          renewIntervalMs: 10,
+        },
+      ),
+    ).resolves.toBe("still-done");
   });
 });
 
