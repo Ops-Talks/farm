@@ -8,7 +8,6 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
-  Query,
   UseGuards,
   Req,
 } from "@nestjs/common";
@@ -17,24 +16,34 @@ import {
   ApiOperation,
   ApiResponse,
   ApiBearerAuth,
-  ApiQuery,
+  ApiHeader,
 } from "@nestjs/swagger";
 import { IntegrationCredentialService } from "./integration-credential.service.ts";
 import { CreateIntegrationCredentialDto } from "./dto/create-integration-credential.dto.ts";
 import { UpdateIntegrationCredentialDto } from "./dto/update-integration-credential.dto.ts";
 import { IntegrationCredential } from "./entities/integration-credential.entity.ts";
-import { RolesGuard } from "../../common/guards/roles.guard.ts";
-import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import { RequiresPermission } from "../../common/decorators/requires-permission.decorator.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { PermissionGuard } from "../../common/guards/permission.guard.ts";
+import { Permission } from "../../common/rbac/permissions.ts";
 import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 /**
- * Controller for managing integration credentials.
+ * Controller for managing organization-scoped integration credentials.
  * CRUD operations on encrypted CI/CD integration secrets.
  */
 @ApiTags("Integration Credentials")
 @ApiBearerAuth()
-@UseGuards(RolesGuard)
+@ApiHeader({
+  name: "X-Organization-Id",
+  required: true,
+  description:
+    "Organization context — all resources are scoped to this organization.",
+})
+@OrgRequired()
+@UseGuards(OrgRequiredGuard, PermissionGuard)
 @Controller("integrations/credentials")
 @ApiResponse({
   status: HttpStatus.UNAUTHORIZED,
@@ -43,7 +52,8 @@ import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 })
 @ApiResponse({
   status: HttpStatus.FORBIDDEN,
-  description: "Forbidden - Insufficient permissions.",
+  description:
+    "Forbidden - Insufficient permissions or missing organization context.",
   type: ErrorResponseDto,
 })
 export class IntegrationCredentialController {
@@ -52,14 +62,11 @@ export class IntegrationCredentialController {
   ) {}
 
   /**
-   * Creates a new integration credential.
+   * Creates a new integration credential for the resolved organization.
    * The plain-text value is encrypted before persisting.
-   *
-   * @param dto - Credential creation payload
-   * @returns The created credential entity
    */
   @Post()
-  @Roles("admin")
+  @RequiresPermission(Permission.INTEGRATION_CREDENTIAL_MANAGE)
   @ApiOperation({ summary: "Create a new integration credential" })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -68,44 +75,31 @@ export class IntegrationCredentialController {
   })
   async create(
     @Body() dto: CreateIntegrationCredentialDto,
+    @Req() req: RequestWithOrg,
   ): Promise<IntegrationCredential> {
-    return this.credentialService.create(dto);
+    return this.credentialService.create(dto, req.organizationId!);
   }
 
   /**
-   * Returns all integration credentials, optionally filtered by organization.
-   *
-   * @param orgId - Optional organization UUID query parameter
-   * @returns Array of credential entities
+   * Returns all integration credentials for the resolved organization.
    */
   @Get()
+  @RequiresPermission(Permission.INTEGRATION_CREDENTIAL_READ)
   @ApiOperation({ summary: "List all integration credentials" })
-  @ApiQuery({
-    name: "orgId",
-    required: false,
-    description: "Filter credentials by organization UUID",
-  })
   @ApiResponse({
     status: HttpStatus.OK,
-    description: "Returns matching credentials.",
+    description: "Returns credentials scoped to the organization.",
     type: [IntegrationCredential],
   })
-  async findAll(
-    @Query("orgId") orgId?: string,
-    @Req() req?: RequestWithOrg,
-  ): Promise<IntegrationCredential[]> {
-    const effectiveOrgId = orgId ?? req?.organizationId;
-    return this.credentialService.findAll(effectiveOrgId);
+  async findAll(@Req() req: RequestWithOrg): Promise<IntegrationCredential[]> {
+    return this.credentialService.findAll(req.organizationId!);
   }
 
   /**
-   * Returns a single integration credential by id.
-   *
-   * @param id - Credential UUID
-   * @param req - Request object carrying resolved organization context
-   * @returns The found credential entity
+   * Returns a single integration credential by id within the resolved organization.
    */
   @Get(":id")
+  @RequiresPermission(Permission.INTEGRATION_CREDENTIAL_READ)
   @ApiOperation({ summary: "Get a single integration credential" })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -121,52 +115,50 @@ export class IntegrationCredentialController {
     @Param("id") id: string,
     @Req() req: RequestWithOrg,
   ): Promise<IntegrationCredential> {
-    return this.credentialService.findOne(id, req.organizationId);
+    return this.credentialService.findOne(id, req.organizationId!);
   }
 
   /**
-   * Updates an existing integration credential.
-   *
-   * @param id - Credential UUID
-   * @param dto - Fields to update
-   * @param req - Request object carrying resolved organization context
-   * @returns The updated credential entity
+   * Updates an existing integration credential within the resolved organization.
    */
   @Patch(":id")
-  @Roles("admin")
+  @RequiresPermission(Permission.INTEGRATION_CREDENTIAL_MANAGE)
   @ApiOperation({ summary: "Update an integration credential" })
   @ApiResponse({
     status: HttpStatus.OK,
     description: "Credential updated successfully.",
     type: IntegrationCredential,
   })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: "Credential not found.",
+    type: ErrorResponseDto,
+  })
   async update(
     @Param("id") id: string,
     @Body() dto: UpdateIntegrationCredentialDto,
     @Req() req: RequestWithOrg,
   ): Promise<IntegrationCredential> {
-    return this.credentialService.update(id, req.organizationId, dto);
+    return this.credentialService.update(id, req.organizationId!, dto);
   }
 
   /**
-   * Deletes an integration credential.
-   *
-   * @param id - Credential UUID
-   * @param req - Request object carrying resolved organization context
+   * Deletes an integration credential within the resolved organization.
    */
   @Delete(":id")
-  @Roles("admin")
+  @RequiresPermission(Permission.INTEGRATION_CREDENTIAL_MANAGE)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: "Delete an integration credential" })
   @ApiResponse({ status: 204, description: "Integration credential deleted" })
   @ApiResponse({
-    status: HttpStatus.NO_CONTENT,
-    description: "Credential deleted successfully.",
+    status: HttpStatus.NOT_FOUND,
+    description: "Credential not found.",
+    type: ErrorResponseDto,
   })
   async remove(
     @Param("id") id: string,
     @Req() req: RequestWithOrg,
   ): Promise<void> {
-    return this.credentialService.remove(id, req.organizationId);
+    return this.credentialService.remove(id, req.organizationId!);
   }
 }

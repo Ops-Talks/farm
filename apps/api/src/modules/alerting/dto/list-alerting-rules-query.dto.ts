@@ -34,14 +34,6 @@ export class ListAlertingRulesQueryDto extends PaginationQueryDto {
   severity?: AlertingSeverity;
 
   @ApiPropertyOptional({
-    description: "Filter rules by organization UUID",
-    example: "550e8400-e29b-41d4-a716-446655440100",
-  })
-  @IsOptional()
-  @IsUUID()
-  organizationId?: string;
-
-  @ApiPropertyOptional({
     description: "Filter by enabled status",
     example: true,
   })

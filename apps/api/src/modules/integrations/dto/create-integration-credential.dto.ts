@@ -4,7 +4,6 @@ import {
   IsOptional,
   IsEnum,
   IsObject,
-  IsUUID,
   Length,
 } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
@@ -15,14 +14,6 @@ import { IntegrationType } from "../entities/integration-credential.entity.ts";
  * The plainValue is encrypted server-side; it is never persisted as plain text.
  */
 export class CreateIntegrationCredentialDto {
-  @ApiPropertyOptional({
-    example: "550e8400-e29b-41d4-a716-446655440100",
-    description: "UUID of the organization this credential belongs to",
-  })
-  @IsUUID()
-  @IsOptional()
-  orgId?: string;
-
   @ApiProperty({
     enum: IntegrationType,
     example: IntegrationType.ARGOCD,

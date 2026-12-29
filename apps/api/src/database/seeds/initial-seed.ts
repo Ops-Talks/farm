@@ -713,7 +713,7 @@ export async function seedSlos(
 
 /**
  * Seeds demo alerting rules scoped to existing components.
- * Uniqueness is checked by the rule name.
+ * Uniqueness is checked by rule name within the organization.
  */
 export async function seedAlertingRules(
   dataSource: DataSource,
@@ -753,7 +753,9 @@ export async function seedAlertingRules(
   ];
 
   for (const ruleData of rules) {
-    const exists = await repo.findOne({ where: { name: ruleData.name } });
+    const exists = await repo.findOne({
+      where: { name: ruleData.name, organizationId: org.id },
+    });
     if (exists) {
       console.log(
         `  AlertingRule "${ruleData.name}" already exists, skipping.`,

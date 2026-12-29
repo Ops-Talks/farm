@@ -9718,7 +9718,17 @@
     "/alerting-rules": {
       "post": {
         "operationId": "AlertingController_create",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -9761,7 +9771,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - User does not have sufficient permissions.",
+            "description": "Forbidden - User does not have sufficient permissions or organization context is missing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9804,6 +9814,15 @@
       "get": {
         "operationId": "AlertingController_findAll",
         "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "skip",
             "required": false,
@@ -9865,16 +9884,6 @@
             }
           },
           {
-            "name": "organizationId",
-            "required": false,
-            "in": "query",
-            "description": "Filter rules by organization UUID",
-            "schema": {
-              "example": "550e8400-e29b-41d4-a716-446655440100",
-              "type": "string"
-            }
-          },
-          {
             "name": "enabled",
             "required": false,
             "in": "query",
@@ -9917,7 +9926,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - User does not have sufficient permissions.",
+            "description": "Forbidden - User does not have sufficient permissions or organization context is missing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9952,6 +9961,15 @@
       "get": {
         "operationId": "AlertingController_findOne",
         "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "id",
             "required": true,
@@ -9994,7 +10012,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - User does not have sufficient permissions.",
+            "description": "Forbidden - User does not have sufficient permissions or organization context is missing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10037,6 +10055,15 @@
       "patch": {
         "operationId": "AlertingController_update",
         "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "id",
             "required": true,
@@ -10089,7 +10116,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - User does not have sufficient permissions.",
+            "description": "Forbidden - User does not have sufficient permissions or organization context is missing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10143,6 +10170,15 @@
         "operationId": "AlertingController_remove",
         "parameters": [
           {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "id",
             "required": true,
             "in": "path",
@@ -10177,7 +10213,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - User does not have sufficient permissions.",
+            "description": "Forbidden - User does not have sufficient permissions or organization context is missing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10221,7 +10257,17 @@
     "/integrations/credentials": {
       "post": {
         "operationId": "IntegrationCredentialController_create",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -10254,7 +10300,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - Insufficient permissions.",
+            "description": "Forbidden - Insufficient permissions or missing organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10278,10 +10324,10 @@
         "operationId": "IntegrationCredentialController_findAll",
         "parameters": [
           {
-            "name": "orgId",
-            "required": false,
-            "in": "query",
-            "description": "Filter credentials by organization UUID",
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -10289,7 +10335,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Returns matching credentials.",
+            "description": "Returns credentials scoped to the organization.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10312,7 +10358,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - Insufficient permissions.",
+            "description": "Forbidden - Insufficient permissions or missing organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10337,6 +10383,15 @@
       "get": {
         "operationId": "IntegrationCredentialController_findOne",
         "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "id",
             "required": true,
@@ -10368,7 +10423,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - Insufficient permissions.",
+            "description": "Forbidden - Insufficient permissions or missing organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10401,6 +10456,15 @@
       "patch": {
         "operationId": "IntegrationCredentialController_update",
         "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
           {
             "name": "id",
             "required": true,
@@ -10442,7 +10506,17 @@
             }
           },
           "403": {
-            "description": "Forbidden - Insufficient permissions.",
+            "description": "Forbidden - Insufficient permissions or missing organization context.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Credential not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10466,6 +10540,15 @@
         "operationId": "IntegrationCredentialController_remove",
         "parameters": [
           {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "id",
             "required": true,
             "in": "path",
@@ -10476,7 +10559,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Credential deleted successfully.\n\nIntegration credential deleted"
+            "description": "Integration credential deleted"
           },
           "401": {
             "description": "Unauthorized - Authentication token is missing or invalid.",
@@ -10489,7 +10572,17 @@
             }
           },
           "403": {
-            "description": "Forbidden - Insufficient permissions.",
+            "description": "Forbidden - Insufficient permissions or missing organization context.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Credential not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10515,10 +10608,10 @@
         "operationId": "ArgoCDController_listApplications",
         "parameters": [
           {
-            "name": "orgId",
-            "required": false,
-            "in": "query",
-            "description": "Organization UUID (defaults to request org context)",
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -10539,7 +10632,7 @@
             }
           },
           "403": {
-            "description": "Forbidden — insufficient role.",
+            "description": "Forbidden — insufficient permissions or organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10565,17 +10658,18 @@
         "operationId": "ArgoCDController_getApplication",
         "parameters": [
           {
-            "name": "name",
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
             "required": true,
-            "in": "path",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "orgId",
+            "name": "name",
             "required": true,
-            "in": "query",
+            "in": "path",
             "schema": {
               "type": "string"
             }
@@ -10596,7 +10690,7 @@
             }
           },
           "403": {
-            "description": "Forbidden — insufficient role.",
+            "description": "Forbidden — insufficient permissions or organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10632,17 +10726,18 @@
         "operationId": "ArgoCDController_syncApplication",
         "parameters": [
           {
-            "name": "name",
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
             "required": true,
-            "in": "path",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "orgId",
+            "name": "name",
             "required": true,
-            "in": "query",
+            "in": "path",
             "schema": {
               "type": "string"
             }
@@ -10663,7 +10758,7 @@
             }
           },
           "403": {
-            "description": "Forbidden — insufficient role.",
+            "description": "Forbidden — insufficient permissions or organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10689,22 +10784,20 @@
         "operationId": "CircleCIController_listPipelines",
         "parameters": [
           {
-            "name": "vcsUrl",
-            "required": false,
-            "in": "query",
-            "description": "Filter pipelines by VCS repository URL",
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "orgId",
+            "name": "vcsUrl",
             "required": false,
             "in": "query",
-            "description": "Organization UUID (defaults to request org context)",
-            "schema": {
-              "type": "string"
-            }
+            "description": "Filter pipelines by VCS repository URL",
+            "schema": {}
           }
         ],
         "responses": {
@@ -10722,7 +10815,7 @@
             }
           },
           "403": {
-            "description": "Forbidden — insufficient role.",
+            "description": "Forbidden — insufficient permissions or organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10748,6 +10841,15 @@
         "operationId": "CircleCIController_triggerPipeline",
         "parameters": [
           {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "slug",
             "required": true,
             "in": "path",
@@ -10760,17 +10862,7 @@
             "required": false,
             "in": "query",
             "description": "Branch to trigger the pipeline on",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
+            "schema": {}
           }
         ],
         "responses": {
@@ -10788,7 +10880,7 @@
             }
           },
           "403": {
-            "description": "Forbidden — insufficient role.",
+            "description": "Forbidden — insufficient permissions or organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10814,10 +10906,10 @@
         "operationId": "JenkinsController_listJobs",
         "parameters": [
           {
-            "name": "orgId",
-            "required": false,
-            "in": "query",
-            "description": "Organization UUID (defaults to request org context)",
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -10838,7 +10930,7 @@
             }
           },
           "403": {
-            "description": "Forbidden — insufficient role.",
+            "description": "Forbidden — insufficient permissions or organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10864,6 +10956,15 @@
         "operationId": "JenkinsController_getBuildHistory",
         "parameters": [
           {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "name",
             "required": true,
             "in": "path",
@@ -10876,18 +10977,7 @@
             "required": false,
             "in": "query",
             "description": "Maximum number of builds to return",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "orgId",
-            "required": false,
-            "in": "query",
-            "description": "Organization UUID (defaults to request org context)",
-            "schema": {
-              "type": "string"
-            }
+            "schema": {}
           }
         ],
         "responses": {
@@ -10905,7 +10995,7 @@
             }
           },
           "403": {
-            "description": "Forbidden — insufficient role.",
+            "description": "Forbidden — insufficient permissions or organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10931,17 +11021,18 @@
         "operationId": "JenkinsController_triggerBuild",
         "parameters": [
           {
-            "name": "name",
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
             "required": true,
-            "in": "path",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "orgId",
+            "name": "name",
             "required": true,
-            "in": "query",
+            "in": "path",
             "schema": {
               "type": "string"
             }
@@ -10965,7 +11056,7 @@
             }
           },
           "403": {
-            "description": "Forbidden — insufficient role.",
+            "description": "Forbidden — insufficient permissions or organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10991,22 +11082,20 @@
         "operationId": "TravisCIController_listBuilds",
         "parameters": [
           {
-            "name": "repoSlug",
-            "required": false,
-            "in": "query",
-            "description": "Filter builds by repository slug (e.g. owner/repo)",
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "orgId",
+            "name": "repoSlug",
             "required": false,
             "in": "query",
-            "description": "Organization UUID (defaults to request org context)",
-            "schema": {
-              "type": "string"
-            }
+            "description": "Filter builds by repository slug (e.g. owner/repo)",
+            "schema": {}
           }
         ],
         "responses": {
@@ -11024,7 +11113,7 @@
             }
           },
           "403": {
-            "description": "Forbidden — insufficient role.",
+            "description": "Forbidden — insufficient permissions or organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11050,17 +11139,18 @@
         "operationId": "TravisCIController_restartBuild",
         "parameters": [
           {
-            "name": "id",
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
             "required": true,
-            "in": "path",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "orgId",
+            "name": "id",
             "required": true,
-            "in": "query",
+            "in": "path",
             "schema": {
               "type": "string"
             }
@@ -11081,7 +11171,7 @@
             }
           },
           "403": {
-            "description": "Forbidden — insufficient role.",
+            "description": "Forbidden — insufficient permissions or organization context.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11250,13 +11340,40 @@
     "/integrations/github-actions/runs": {
       "get": {
         "operationId": "GitHubActionsController_listRuns",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
           },
           "401": {
-            "description": "Unauthorized — missing or invalid JWT."
+            "description": "Unauthorized — missing or invalid JWT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — insufficient permissions or organization context.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -11273,13 +11390,40 @@
     "/integrations/azure-devops/pipelines": {
       "get": {
         "operationId": "AzureDevOpsController_listPipelines",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
           },
           "401": {
-            "description": "Unauthorized — missing or invalid JWT."
+            "description": "Unauthorized — missing or invalid JWT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — insufficient permissions or organization context.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -13133,6 +13277,15 @@
         "operationId": "CloudResourceController_discoverResources",
         "parameters": [
           {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "provider",
             "required": false,
             "in": "query",
@@ -13145,15 +13298,6 @@
               ],
               "type": "string"
             }
-          },
-          {
-            "name": "orgId",
-            "required": true,
-            "in": "query",
-            "description": "Organization UUID",
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -13162,6 +13306,9 @@
           },
           "401": {
             "description": "Unauthorized — missing or invalid JWT."
+          },
+          "403": {
+            "description": "Forbidden — missing organization context or insufficient permissions."
           }
         },
         "security": [
@@ -13181,6 +13328,15 @@
         "operationId": "CloudResourceController_getCost",
         "parameters": [
           {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "provider",
             "required": false,
             "in": "query",
@@ -13195,20 +13351,13 @@
             }
           },
           {
-            "name": "orgId",
-            "required": true,
-            "in": "query",
-            "description": "Organization UUID",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "days",
             "required": false,
             "in": "query",
-            "description": "Number of days to include in the cost report (default 30)",
+            "description": "Number of days to include in the cost report (1-365, default 30)",
             "schema": {
+              "minimum": 1,
+              "maximum": 365,
               "default": 30,
               "example": 30,
               "type": "number"
@@ -13221,6 +13370,9 @@
           },
           "401": {
             "description": "Unauthorized — missing or invalid JWT."
+          },
+          "403": {
+            "description": "Forbidden — missing organization context or insufficient permissions."
           }
         },
         "security": [
@@ -13238,7 +13390,17 @@
       "post": {
         "description": "Resolves AWS Secrets Manager, GCP Secret Manager, or Azure Key Vault references.",
         "operationId": "CloudResourceController_resolveSecret",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -13270,6 +13432,9 @@
           },
           "401": {
             "description": "Unauthorized — missing or invalid JWT."
+          },
+          "403": {
+            "description": "Forbidden — missing organization context or insufficient permissions."
           }
         },
         "security": [
@@ -13283,16 +13448,16 @@
         ]
       }
     },
-    "/cloud/providers/{orgId}": {
+    "/cloud/providers": {
       "get": {
         "description": "Returns the list of cloud providers that have credentials configured for the organization.",
         "operationId": "CloudResourceController_listConnectedProviders",
         "parameters": [
           {
-            "name": "orgId",
+            "name": "X-Organization-Id",
+            "in": "header",
+            "description": "Organization context — all resources are scoped to this organization.",
             "required": true,
-            "in": "path",
-            "description": "Organization UUID",
             "schema": {
               "type": "string"
             }
@@ -13319,6 +13484,9 @@
           },
           "401": {
             "description": "Unauthorized — missing or invalid JWT."
+          },
+          "403": {
+            "description": "Forbidden — missing organization context or insufficient permissions."
           }
         },
         "security": [
@@ -27694,11 +27862,6 @@
             "example": true,
             "description": "Whether the rule is active",
             "default": true
-          },
-          "organizationId": {
-            "type": "string",
-            "example": "550e8400-e29b-41d4-a716-446655440100",
-            "description": "Organization UUID this rule belongs to"
           }
         },
         "required": [
@@ -27719,7 +27882,7 @@
           "name": {
             "type": "string",
             "example": "high-error-rate",
-            "description": "Unique name for the alerting rule"
+            "description": "Unique name for the alerting rule within its organization"
           },
           "description": {
             "type": "string",
@@ -27785,8 +27948,7 @@
           "organizationId": {
             "type": "string",
             "example": "550e8400-e29b-41d4-a716-446655440100",
-            "description": "Organization UUID this rule belongs to",
-            "nullable": true
+            "description": "Organization UUID this rule belongs to"
           },
           "createdAt": {
             "format": "date-time",
@@ -27808,6 +27970,7 @@
           "duration",
           "severity",
           "enabled",
+          "organizationId",
           "createdAt",
           "updatedAt"
         ]
@@ -27874,22 +28037,12 @@
             "example": true,
             "description": "Whether the rule is active",
             "default": true
-          },
-          "organizationId": {
-            "type": "string",
-            "example": "550e8400-e29b-41d4-a716-446655440100",
-            "description": "Organization UUID this rule belongs to"
           }
         }
       },
       "CreateIntegrationCredentialDto": {
         "type": "object",
         "properties": {
-          "orgId": {
-            "type": "string",
-            "example": "550e8400-e29b-41d4-a716-446655440100",
-            "description": "UUID of the organization this credential belongs to"
-          },
           "type": {
             "type": "string",
             "enum": [
@@ -28522,15 +28675,10 @@
             "type": "string",
             "description": "Cloud secret reference (AWS ARN, GCP path, or Azure ref)",
             "example": "arn:aws:secretsmanager:us-east-1:123456789012:secret:my-secret"
-          },
-          "orgId": {
-            "type": "string",
-            "description": "Organization UUID"
           }
         },
         "required": [
-          "ref",
-          "orgId"
+          "ref"
         ]
       },
       "ResourceViolation": {

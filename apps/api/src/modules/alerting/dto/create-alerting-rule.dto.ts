@@ -107,13 +107,4 @@ export class CreateAlertingRuleDto {
   @IsBoolean()
   @IsOptional()
   enabled?: boolean;
-
-  @ApiProperty({
-    example: "550e8400-e29b-41d4-a716-446655440100",
-    description: "Organization UUID this rule belongs to",
-    required: false,
-  })
-  @IsUUID()
-  @IsOptional()
-  organizationId?: string;
 }

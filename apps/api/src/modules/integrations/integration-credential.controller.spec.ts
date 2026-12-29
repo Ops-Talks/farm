@@ -1,9 +1,11 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 import { IntegrationCredentialController } from "./integration-credential.controller.ts";
 import { IntegrationCredentialService } from "./integration-credential.service.ts";
 import { IntegrationType } from "./entities/integration-credential.entity.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 describe("IntegrationCredentialController", () => {
   let controller: IntegrationCredentialController;
@@ -21,11 +23,12 @@ describe("IntegrationCredentialController", () => {
     type: IntegrationType.JENKINS,
     name: "my-jenkins",
     encryptedValue: "encrypted",
+    metadata: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
 
-  const mockRequest = { organizationId: "org-uuid-1" };
+  const mockRequest: RequestWithOrg = { organizationId: "org-uuid-1" };
 
   beforeEach(async () => {
     credentialService = {
@@ -41,7 +44,10 @@ describe("IntegrationCredentialController", () => {
       providers: [
         { provide: IntegrationCredentialService, useValue: credentialService },
       ],
-    }).compile();
+    })
+      .overrideGuard(OrgRequiredGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<IntegrationCredentialController>(
       IntegrationCredentialController,
@@ -55,40 +61,28 @@ describe("IntegrationCredentialController", () => {
   });
 
   describe("create", () => {
-    it("should create a credential and return it", async () => {
+    it("should create a credential scoped to the request organization", async () => {
       const dto = {
-        orgId: "org-uuid-1",
         type: IntegrationType.JENKINS,
         name: "my-jenkins",
         plainValue: "secret",
       };
-      const result = await controller.create(dto);
+      const result = await controller.create(dto, mockRequest);
       expect(result).toEqual(mockCredential);
-      expect(credentialService.create).toHaveBeenCalledWith(dto);
+      expect(credentialService.create).toHaveBeenCalledWith(dto, "org-uuid-1");
     });
   });
 
   describe("findAll", () => {
-    it("should return credentials using request org when no orgId query param", async () => {
-      const result = await controller.findAll(undefined, mockRequest);
+    it("should return credentials scoped to the request organization", async () => {
+      const result = await controller.findAll(mockRequest);
       expect(result).toEqual([mockCredential]);
       expect(credentialService.findAll).toHaveBeenCalledWith("org-uuid-1");
-    });
-
-    it("should use explicit orgId query param", async () => {
-      const result = await controller.findAll("org-explicit", mockRequest);
-      expect(result).toEqual([mockCredential]);
-      expect(credentialService.findAll).toHaveBeenCalledWith("org-explicit");
-    });
-
-    it("should pass undefined when neither orgId nor request are provided", async () => {
-      await controller.findAll(undefined, undefined);
-      expect(credentialService.findAll).toHaveBeenCalledWith(undefined);
     });
   });
 
   describe("findOne", () => {
-    it("should return a single credential by id", async () => {
+    it("should return a single credential by id scoped to the request org", async () => {
       const result = await controller.findOne("cred-uuid-1", mockRequest);
       expect(result).toEqual(mockCredential);
       expect(credentialService.findOne).toHaveBeenCalledWith(
@@ -99,7 +93,7 @@ describe("IntegrationCredentialController", () => {
   });
 
   describe("update", () => {
-    it("should update a credential and return the updated entity", async () => {
+    it("should update a credential scoped to the request organization", async () => {
       const dto = { name: "updated-jenkins" };
       const result = await controller.update("cred-uuid-1", dto, mockRequest);
       expect(result).toEqual(mockCredential);
@@ -112,7 +106,7 @@ describe("IntegrationCredentialController", () => {
   });
 
   describe("remove", () => {
-    it("should delete a credential", async () => {
+    it("should delete a credential scoped to the request organization", async () => {
       await controller.remove("cred-uuid-1", mockRequest);
       expect(credentialService.remove).toHaveBeenCalledWith(
         "cred-uuid-1",

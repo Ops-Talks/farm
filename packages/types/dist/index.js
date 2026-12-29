@@ -111,44 +111,58 @@ export var Permission;
     Permission["TEAM_MANAGE"] = "team:manage";
     Permission["ORG_MANAGE"] = "org:manage";
     Permission["IAC_WRITE"] = "iac:write";
+    Permission["CLOUD_READ"] = "cloud:read";
+    Permission["CLOUD_MANAGE"] = "cloud:manage";
+    Permission["ALERTING_READ"] = "alerting:read";
+    Permission["ALERTING_WRITE"] = "alerting:write";
+    Permission["INTEGRATION_READ"] = "integration:read";
+    Permission["INTEGRATION_WRITE"] = "integration:write";
+    Permission["INTEGRATION_CREDENTIAL_READ"] = "integration-credential:read";
+    Permission["INTEGRATION_CREDENTIAL_MANAGE"] = "integration-credential:manage";
+    Permission["KUBERNETES_READ"] = "kubernetes:read";
+    Permission["KUBERNETES_MANAGE"] = "kubernetes:manage";
+    Permission["ANALYTICS_READ"] = "analytics:read";
 })(Permission || (Permission = {}));
+const READ_PERMISSIONS = [
+    Permission.CLOUD_READ,
+    Permission.ALERTING_READ,
+    Permission.INTEGRATION_READ,
+    Permission.INTEGRATION_CREDENTIAL_READ,
+    Permission.KUBERNETES_READ,
+    Permission.ANALYTICS_READ,
+];
+const MEMBER_PERMISSIONS = [
+    ...READ_PERMISSIONS,
+    Permission.CATALOG_WRITE,
+    Permission.PIPELINE_TRIGGER,
+    Permission.ENVIRONMENT_WRITE,
+    Permission.IAC_WRITE,
+];
+const ADMIN_PERMISSIONS = [
+    ...MEMBER_PERMISSIONS,
+    Permission.CATALOG_DELETE,
+    Permission.PIPELINE_DELETE,
+    Permission.TEAM_MANAGE,
+    Permission.CLOUD_MANAGE,
+    Permission.ALERTING_WRITE,
+    Permission.INTEGRATION_WRITE,
+    Permission.INTEGRATION_CREDENTIAL_MANAGE,
+    Permission.KUBERNETES_MANAGE,
+];
 /**
  * Statically maps each OrgRole to the set of permissions it grants.
  * Higher roles accumulate all permissions of lower roles.
  *
- * - viewer:  no write permissions — read-only
+ * - viewer:  read-only permissions across organization-scoped modules
  * - member:  can create/update catalog entries, trigger pipelines,
  *            update environments, and modify IaC resources
- * - admin:   member permissions plus ability to delete catalog entries,
- *            delete pipelines, and manage teams
- * - owner:   admin permissions plus org-level management
+ * - admin:   member permissions plus delete/team/cloud/alerting/integration management
+ * - owner:   every defined permission, including org-level management
  */
 export const RolePermissions = {
-    [OrgRole.VIEWER]: [],
-    [OrgRole.MEMBER]: [
-        Permission.CATALOG_WRITE,
-        Permission.PIPELINE_TRIGGER,
-        Permission.ENVIRONMENT_WRITE,
-        Permission.IAC_WRITE,
-    ],
-    [OrgRole.ADMIN]: [
-        Permission.CATALOG_WRITE,
-        Permission.PIPELINE_TRIGGER,
-        Permission.ENVIRONMENT_WRITE,
-        Permission.IAC_WRITE,
-        Permission.CATALOG_DELETE,
-        Permission.PIPELINE_DELETE,
-        Permission.TEAM_MANAGE,
-    ],
-    [OrgRole.OWNER]: [
-        Permission.CATALOG_WRITE,
-        Permission.PIPELINE_TRIGGER,
-        Permission.ENVIRONMENT_WRITE,
-        Permission.IAC_WRITE,
-        Permission.CATALOG_DELETE,
-        Permission.PIPELINE_DELETE,
-        Permission.TEAM_MANAGE,
-        Permission.ORG_MANAGE,
-    ],
+    [OrgRole.VIEWER]: [...READ_PERMISSIONS],
+    [OrgRole.MEMBER]: MEMBER_PERMISSIONS,
+    [OrgRole.ADMIN]: ADMIN_PERMISSIONS,
+    [OrgRole.OWNER]: Object.values(Permission),
 };
 //# sourceMappingURL=index.js.map

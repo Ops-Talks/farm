@@ -11,12 +11,48 @@ describe("RolePermissions", () => {
   });
 
   describe("VIEWER", () => {
-    it("has no permissions", () => {
-      expect(RolePermissions[OrgRole.VIEWER]).toHaveLength(0);
+    it("has all read permissions", () => {
+      expect(RolePermissions[OrgRole.VIEWER]).toEqual(
+        expect.arrayContaining([
+          Permission.CLOUD_READ,
+          Permission.ALERTING_READ,
+          Permission.INTEGRATION_READ,
+          Permission.INTEGRATION_CREDENTIAL_READ,
+          Permission.KUBERNETES_READ,
+          Permission.ANALYTICS_READ,
+        ]),
+      );
+    });
+
+    it("does not have write or manage permissions", () => {
+      expect(RolePermissions[OrgRole.VIEWER]).not.toContain(
+        Permission.CATALOG_WRITE,
+      );
+      expect(RolePermissions[OrgRole.VIEWER]).not.toContain(
+        Permission.CLOUD_MANAGE,
+      );
+      expect(RolePermissions[OrgRole.VIEWER]).not.toContain(
+        Permission.ALERTING_WRITE,
+      );
+      expect(RolePermissions[OrgRole.VIEWER]).not.toContain(
+        Permission.INTEGRATION_WRITE,
+      );
+      expect(RolePermissions[OrgRole.VIEWER]).not.toContain(
+        Permission.INTEGRATION_CREDENTIAL_MANAGE,
+      );
+      expect(RolePermissions[OrgRole.VIEWER]).not.toContain(
+        Permission.KUBERNETES_MANAGE,
+      );
     });
   });
 
   describe("MEMBER", () => {
+    it("has all VIEWER permissions", () => {
+      RolePermissions[OrgRole.VIEWER].forEach((perm) => {
+        expect(RolePermissions[OrgRole.MEMBER]).toContain(perm);
+      });
+    });
+
     it("can write catalog entries", () => {
       expect(RolePermissions[OrgRole.MEMBER]).toContain(
         Permission.CATALOG_WRITE,
@@ -52,6 +88,24 @@ describe("RolePermissions", () => {
         Permission.ORG_MANAGE,
       );
     });
+
+    it("cannot manage cloud, alerting, integrations, or kubernetes", () => {
+      expect(RolePermissions[OrgRole.MEMBER]).not.toContain(
+        Permission.CLOUD_MANAGE,
+      );
+      expect(RolePermissions[OrgRole.MEMBER]).not.toContain(
+        Permission.ALERTING_WRITE,
+      );
+      expect(RolePermissions[OrgRole.MEMBER]).not.toContain(
+        Permission.INTEGRATION_WRITE,
+      );
+      expect(RolePermissions[OrgRole.MEMBER]).not.toContain(
+        Permission.INTEGRATION_CREDENTIAL_MANAGE,
+      );
+      expect(RolePermissions[OrgRole.MEMBER]).not.toContain(
+        Permission.KUBERNETES_MANAGE,
+      );
+    });
   });
 
   describe("ADMIN", () => {
@@ -76,6 +130,22 @@ describe("RolePermissions", () => {
 
     it("can manage teams", () => {
       expect(RolePermissions[OrgRole.ADMIN]).toContain(Permission.TEAM_MANAGE);
+    });
+
+    it("can manage cloud, alerting, integrations, and kubernetes", () => {
+      expect(RolePermissions[OrgRole.ADMIN]).toContain(Permission.CLOUD_MANAGE);
+      expect(RolePermissions[OrgRole.ADMIN]).toContain(
+        Permission.ALERTING_WRITE,
+      );
+      expect(RolePermissions[OrgRole.ADMIN]).toContain(
+        Permission.INTEGRATION_WRITE,
+      );
+      expect(RolePermissions[OrgRole.ADMIN]).toContain(
+        Permission.INTEGRATION_CREDENTIAL_MANAGE,
+      );
+      expect(RolePermissions[OrgRole.ADMIN]).toContain(
+        Permission.KUBERNETES_MANAGE,
+      );
     });
 
     it("cannot manage the organization", () => {

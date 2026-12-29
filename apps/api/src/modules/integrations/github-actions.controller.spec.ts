@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 import { GitHubActionsController } from "./github-actions.controller.ts";
 import { GitHubActionsService } from "./github-actions.service.ts";
 import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
@@ -31,7 +32,10 @@ describe("GitHubActionsController", () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [GitHubActionsController],
       providers: [{ provide: GitHubActionsService, useValue: service }],
-    }).compile();
+    })
+      .overrideGuard(OrgRequiredGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<GitHubActionsController>(GitHubActionsController);
   });
@@ -45,18 +49,11 @@ describe("GitHubActionsController", () => {
   });
 
   describe("listRuns()", () => {
-    it("returns workflow runs from the service", async () => {
+    it("returns workflow runs for the resolved organization", async () => {
       const req = { organizationId: "org-1" } as RequestWithOrg;
       const result = await controller.listRuns(req);
       expect(service.listWorkflowRuns).toHaveBeenCalledWith("org-1");
       expect(result).toEqual(mockRuns);
-    });
-
-    it("uses empty string when organizationId is not present", async () => {
-      const req = {} as RequestWithOrg;
-      service.listWorkflowRuns.mockResolvedValue([]);
-      await controller.listRuns(req);
-      expect(service.listWorkflowRuns).toHaveBeenCalledWith("");
     });
 
     it("forwards service errors to the caller", async () => {

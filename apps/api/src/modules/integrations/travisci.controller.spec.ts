@@ -1,8 +1,10 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 import { TravisCIController } from "./travisci.controller.ts";
 import { TravisCIService } from "./travisci.service.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 describe("TravisCIController", () => {
   let controller: TravisCIController;
@@ -16,7 +18,7 @@ describe("TravisCIController", () => {
     commit: "abc123",
     repository: { slug: "owner/repo" },
   };
-  const mockRequest = { organizationId: "org-uuid-1" };
+  const mockRequest: RequestWithOrg = { organizationId: "org-uuid-1" };
 
   beforeEach(async () => {
     travisCIService = {
@@ -27,7 +29,10 @@ describe("TravisCIController", () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [TravisCIController],
       providers: [{ provide: TravisCIService, useValue: travisCIService }],
-    }).compile();
+    })
+      .overrideGuard(OrgRequiredGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<TravisCIController>(TravisCIController);
   });
@@ -39,12 +44,8 @@ describe("TravisCIController", () => {
   });
 
   describe("listBuilds", () => {
-    it("should list builds using orgId from request when no query param is given", async () => {
-      const result = await controller.listBuilds(
-        undefined,
-        undefined,
-        mockRequest,
-      );
+    it("should list builds using the resolved request org", async () => {
+      const result = await controller.listBuilds(undefined, mockRequest);
       expect(result).toEqual([mockBuild]);
       expect(travisCIService.listBuilds).toHaveBeenCalledWith(
         "org-uuid-1",
@@ -52,42 +53,23 @@ describe("TravisCIController", () => {
       );
     });
 
-    it("should use explicit orgId over request org", async () => {
-      await controller.listBuilds("owner/repo", "explicit-org", mockRequest);
+    it("should pass repoSlug filter to the service", async () => {
+      await controller.listBuilds("owner/repo", mockRequest);
       expect(travisCIService.listBuilds).toHaveBeenCalledWith(
-        "explicit-org",
+        "org-uuid-1",
         "owner/repo",
       );
-    });
-
-    it("should fall back to empty string when neither orgId nor request exist", async () => {
-      await controller.listBuilds(undefined, undefined, undefined);
-      expect(travisCIService.listBuilds).toHaveBeenCalledWith("", undefined);
     });
   });
 
   describe("restartBuild", () => {
-    it("should restart a build using request org", async () => {
-      const result = await controller.restartBuild(
-        "123",
-        undefined,
-        mockRequest,
-      );
+    it("should restart a build using the resolved request org", async () => {
+      const result = await controller.restartBuild("123", mockRequest);
       expect(result).toEqual({ ok: true });
       expect(travisCIService.restartBuild).toHaveBeenCalledWith(
         "org-uuid-1",
         "123",
       );
-    });
-
-    it("should use explicit orgId over request org", async () => {
-      await controller.restartBuild("123", "org-2", mockRequest);
-      expect(travisCIService.restartBuild).toHaveBeenCalledWith("org-2", "123");
-    });
-
-    it("should fall back to empty string when neither orgId nor request exist", async () => {
-      await controller.restartBuild("123", undefined, undefined);
-      expect(travisCIService.restartBuild).toHaveBeenCalledWith("", "123");
     });
   });
 });

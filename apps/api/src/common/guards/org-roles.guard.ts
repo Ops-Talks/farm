@@ -38,12 +38,13 @@ const ORG_ROLE_HIERARCHY: Record<OrgRole, number> = {
 
 /**
  * Guard that enforces organization-level role requirements.
- * Reads the organizationId from route params or request body,
- * looks up the user's membership, and verifies the role satisfies
- * the minimum required role defined via @OrgRoles().
+ * Prefers the organizationId already resolved by OrgRequiredGuard, then
+ * falls back to legacy route params or body fields. Looks up the user's
+ * membership and verifies the role satisfies the minimum required role
+ * defined via @OrgRoles().
  *
- * Also sets req.orgRole after the membership lookup so PermissionGuard
- * can perform fine-grained permission checks without a second DB round-trip.
+ * Also sets req.organizationId and req.orgRole after the membership lookup
+ * for downstream guards and handlers.
  */
 @Injectable()
 export class OrgRolesGuard implements CanActivate {
@@ -76,12 +77,12 @@ export class OrgRolesGuard implements CanActivate {
       return false;
     }
 
-    // Resolve the organizationId from route params or request body
+    // Prefer the canonical organization context, then legacy param/body fields.
     const organizationId =
+      request.organizationId ??
       request.params?.["id"] ??
       request.params?.["organizationId"] ??
-      (request.body?.["organizationId"] as string | undefined) ??
-      (request.body?.["orgId"] as string | undefined);
+      (request.body?.["organizationId"] as string | undefined);
 
     if (!organizationId) {
       throw new ForbiddenException(
@@ -97,7 +98,8 @@ export class OrgRolesGuard implements CanActivate {
       throw new ForbiddenException("You are not a member of this organization");
     }
 
-    // Expose resolved role for downstream guards (e.g. PermissionGuard)
+    // Expose resolved context for downstream guards (e.g. PermissionGuard)
+    request.organizationId = organizationId;
     request.orgRole = membership.role;
 
     // Check that the user's role satisfies at least one of the required roles

@@ -23,11 +23,15 @@ describe("RBAC enforcement (e2e)", () => {
   let organizationId: string;
   let ownerId: string;
 
-  // A second user registered as a viewer
+  // Additional users with lower organization roles
   let viewerToken: string;
   let viewerUserId: string;
+  let memberToken: string;
+  let adminToken: string;
 
   beforeAll(async () => {
+    process.env.THROTTLE_LIMIT = "1000";
+
     app = await createE2EApp();
 
     // Register the owner
@@ -78,6 +82,45 @@ describe("RBAC enforcement (e2e)", () => {
       role: OrgRole.VIEWER,
     });
     await userOrgRepo.save(membership);
+
+    async function createRoleUser(
+      username: string,
+      role: OrgRole,
+    ): Promise<string> {
+      await userRepo.save(
+        userRepo.create({
+          username,
+          email: `${username}@e2e.test`,
+          password: "TestPassword1",
+          displayName: `${role} User`,
+          roles: ["user"],
+        }),
+      );
+
+      const login = await request(app.getHttpServer())
+        .post("/api/v1/auth/login")
+        .send({ username, password: "TestPassword1" })
+        .expect(200);
+      const token = (login.body as { token: string }).token;
+
+      const me = await request(app.getHttpServer())
+        .get("/api/v1/auth/profile")
+        .set("Authorization", `Bearer ${token}`)
+        .expect(200);
+
+      await userOrgRepo.save(
+        userOrgRepo.create({
+          userId: (me.body as { id: string }).id,
+          organizationId,
+          role,
+        }),
+      );
+
+      return token;
+    }
+
+    memberToken = await createRoleUser("rbac-member", OrgRole.MEMBER);
+    adminToken = await createRoleUser("rbac-admin", OrgRole.ADMIN);
   });
 
   afterAll(async () => {
@@ -250,6 +293,357 @@ describe("RBAC enforcement (e2e)", () => {
           type: "platform",
         })
         .expect(201);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Cloud — CLOUD_READ and CLOUD_MANAGE
+  // ---------------------------------------------------------------------------
+
+  describe("Cloud permission gates", () => {
+    const secretRef =
+      "arn:aws:secretsmanager:us-east-1:123456789012:secret:rbac-test";
+
+    it("viewer can read cloud providers, resources, and cost (CLOUD_READ)", async () => {
+      await request(app.getHttpServer())
+        .get("/api/v1/cloud/providers")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(200);
+
+      await request(app.getHttpServer())
+        .get("/api/v1/cloud/resources")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(200);
+
+      await request(app.getHttpServer())
+        .get("/api/v1/cloud/cost?days=30")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(200);
+    });
+
+    it("member can read cloud cost (CLOUD_READ)", async () => {
+      await request(app.getHttpServer())
+        .get("/api/v1/cloud/cost?days=30")
+        .set("Authorization", `Bearer ${memberToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(200);
+    });
+
+    it("viewer cannot resolve cloud secrets (CLOUD_MANAGE)", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/cloud/secrets/resolve")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({ ref: secretRef })
+        .expect(403);
+    });
+
+    it("member cannot resolve cloud secrets (CLOUD_MANAGE)", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/cloud/secrets/resolve")
+        .set("Authorization", `Bearer ${memberToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({ ref: secretRef })
+        .expect(403);
+    });
+
+    it("admin passes the permission gate and reaches validation on secret resolve", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/cloud/secrets/resolve")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({})
+        .expect(400);
+    });
+
+    it("owner passes the permission gate and reaches validation on secret resolve", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/cloud/secrets/resolve")
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({})
+        .expect(400);
+    });
+
+    it("returns 403 when X-Organization-Id is missing", async () => {
+      await request(app.getHttpServer())
+        .get("/api/v1/cloud/providers")
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .expect(403);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Alerting — ALERTING_READ and ALERTING_WRITE
+  // ---------------------------------------------------------------------------
+
+  describe("Alerting permission gates", () => {
+    let ruleId: string;
+    const validRule = {
+      name: "rbac-alert-rule",
+      query: "up == 0",
+      duration: "5m",
+      severity: "warning",
+    };
+
+    it("viewer and member can list alerting rules (ALERTING_READ)", async () => {
+      await request(app.getHttpServer())
+        .get("/api/v1/alerting-rules")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(200);
+
+      await request(app.getHttpServer())
+        .get("/api/v1/alerting-rules")
+        .set("Authorization", `Bearer ${memberToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(200);
+    });
+
+    it("viewer cannot create alerting rules (ALERTING_WRITE)", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/alerting-rules")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({ ...validRule, name: "viewer-alert-rule" })
+        .expect(403);
+    });
+
+    it("member cannot create alerting rules (ALERTING_WRITE)", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/alerting-rules")
+        .set("Authorization", `Bearer ${memberToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({ ...validRule, name: "member-alert-rule" })
+        .expect(403);
+    });
+
+    it("admin can create, update, and delete alerting rules", async () => {
+      const createRes = await request(app.getHttpServer())
+        .post("/api/v1/alerting-rules")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send(validRule)
+        .expect(201);
+      ruleId = (createRes.body as { id: string }).id;
+
+      await request(app.getHttpServer())
+        .patch(`/api/v1/alerting-rules/${ruleId}`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({ duration: "10m" })
+        .expect(200);
+
+      await request(app.getHttpServer())
+        .delete(`/api/v1/alerting-rules/${ruleId}`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(204);
+    });
+
+    it("owner can create and delete alerting rules", async () => {
+      const createRes = await request(app.getHttpServer())
+        .post("/api/v1/alerting-rules")
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({ ...validRule, name: "owner-alert-rule" })
+        .expect(201);
+      const ownerRuleId = (createRes.body as { id: string }).id;
+
+      await request(app.getHttpServer())
+        .delete(`/api/v1/alerting-rules/${ownerRuleId}`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(204);
+    });
+
+    it("returns 403 when X-Organization-Id is missing", async () => {
+      await request(app.getHttpServer())
+        .get("/api/v1/alerting-rules")
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .expect(403);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Integration credentials — READ and MANAGE
+  // ---------------------------------------------------------------------------
+
+  describe("Integration credential permission gates", () => {
+    const credential = {
+      type: "jenkins",
+      name: "rbac-jenkins",
+      plainValue: '{"url":"http://127.0.0.1:1","user":"u","apiToken":"t"}',
+    };
+
+    it("viewer and member can list credentials (INTEGRATION_CREDENTIAL_READ)", async () => {
+      await request(app.getHttpServer())
+        .get("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(200);
+
+      await request(app.getHttpServer())
+        .get("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${memberToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(200);
+    });
+
+    it("viewer cannot create credentials (INTEGRATION_CREDENTIAL_MANAGE)", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({ ...credential, name: "viewer-jenkins" })
+        .expect(403);
+    });
+
+    it("member cannot create credentials (INTEGRATION_CREDENTIAL_MANAGE)", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${memberToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({ ...credential, name: "member-jenkins" })
+        .expect(403);
+    });
+
+    it("admin can create, update, and delete credentials", async () => {
+      const createRes = await request(app.getHttpServer())
+        .post("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send(credential)
+        .expect(201);
+      const credentialId = (createRes.body as { id: string }).id;
+
+      await request(app.getHttpServer())
+        .patch(`/api/v1/integrations/credentials/${credentialId}`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({ name: "rbac-jenkins-updated" })
+        .expect(200);
+
+      await request(app.getHttpServer())
+        .delete(`/api/v1/integrations/credentials/${credentialId}`)
+        .set("Authorization", `Bearer ${adminToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(204);
+    });
+
+    it("owner can create and delete credentials", async () => {
+      const createRes = await request(app.getHttpServer())
+        .post("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .send({ ...credential, name: "owner-jenkins" })
+        .expect(201);
+      const credentialId = (createRes.body as { id: string }).id;
+
+      await request(app.getHttpServer())
+        .delete(`/api/v1/integrations/credentials/${credentialId}`)
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(204);
+    });
+
+    it("returns 403 when X-Organization-Id is missing", async () => {
+      await request(app.getHttpServer())
+        .get("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .expect(403);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Integration controllers — INTEGRATION_READ and INTEGRATION_WRITE
+  // ---------------------------------------------------------------------------
+
+  describe("Integration controller permission gates", () => {
+    it("viewer can read integration endpoints (INTEGRATION_READ)", async () => {
+      await request(app.getHttpServer())
+        .get("/api/v1/argocd/applications")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(200);
+    });
+
+    it("viewer cannot trigger integrations (INTEGRATION_WRITE)", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/argocd/applications/my-app/sync")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(403);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/jenkins/jobs/my-job/build")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(403);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/circleci/pipelines/gh%2Forg%2Frepo/trigger")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(403);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/travisci/builds/1/restart")
+        .set("Authorization", `Bearer ${viewerToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(403);
+    });
+
+    it("member cannot trigger integrations (INTEGRATION_WRITE)", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/argocd/applications/my-app/sync")
+        .set("Authorization", `Bearer ${memberToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(403);
+    });
+
+    it("admin passes the permission gate on integration triggers", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/argocd/applications/my-app/sync")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(404);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/jenkins/jobs/my-job/build")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(404);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/circleci/pipelines/gh%2Forg%2Frepo/trigger")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(404);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/travisci/builds/1/restart")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .set("X-Organization-Id", organizationId)
+        .expect(404);
+    });
+
+    it("member can read integration endpoints without credential (permission allowed)", async () => {
+      const res = await request(app.getHttpServer())
+        .get("/api/v1/jenkins/jobs")
+        .set("Authorization", `Bearer ${memberToken}`)
+        .set("X-Organization-Id", organizationId);
+      expect(res.status).toBe(404);
+    });
+
+    it("returns 403 when X-Organization-Id is missing", async () => {
+      await request(app.getHttpServer())
+        .get("/api/v1/argocd/applications")
+        .set("Authorization", `Bearer ${ownerToken}`)
+        .expect(403);
     });
   });
 });

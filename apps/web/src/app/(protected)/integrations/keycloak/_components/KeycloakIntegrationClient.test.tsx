@@ -92,6 +92,7 @@ describe('KeycloakIntegrationClient', () => {
     await waitFor(() => {
       expect(screen.getByText('No Keycloak SSO configured')).toBeInTheDocument();
     });
+    expect(mockListCredentials).toHaveBeenCalledWith();
   });
 
   // 2. Admin sees "Configure Keycloak" form
@@ -196,7 +197,6 @@ describe('KeycloakIntegrationClient', () => {
     await waitFor(() => {
       expect(mockCreateCredential).toHaveBeenCalledWith(
         expect.objectContaining({
-          orgId: 'org-123',
           name: 'Prod KC',
           keycloakUrl: 'https://auth.example.com',
           realm: 'master',
@@ -204,6 +204,7 @@ describe('KeycloakIntegrationClient', () => {
           clientSecret: 'supersecret',
         }),
       );
+      expect(mockCreateCredential.mock.calls[0][0]).not.toHaveProperty('orgId');
     });
   });
 

@@ -109,7 +109,6 @@ describe("IntegrationCredentialService", () => {
   describe("create", () => {
     it("should encrypt the plainValue and save the credential", async () => {
       const dto: CreateIntegrationCredentialDto = {
-        orgId: ORG_ID,
         type: IntegrationType.ARGOCD,
         name: "production-argocd",
         plainValue: '{"token":"abc123"}',
@@ -119,7 +118,7 @@ describe("IntegrationCredentialService", () => {
       mockRepo.create.mockReturnValue(entity);
       mockRepo.save.mockResolvedValue(entity);
 
-      const result = await service.create(dto);
+      const result = await service.create(dto, ORG_ID);
 
       expect(mockRepo.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -155,16 +154,14 @@ describe("IntegrationCredentialService", () => {
       expect(result).toEqual(creds);
     });
 
-    it("should return all credentials when orgId is undefined", async () => {
-      const creds = [buildCredential()];
-      mockRepo.find.mockResolvedValue(creds);
+    it("should query only credentials for another organization", async () => {
+      mockRepo.find.mockResolvedValue([]);
 
-      const result = await service.findAll(undefined);
+      await service.findAll("org-other");
 
       expect(mockRepo.find).toHaveBeenCalledWith(
-        expect.objectContaining({ where: {} }),
+        expect.objectContaining({ where: { orgId: "org-other" } }),
       );
-      expect(result).toEqual(creds);
     });
   });
 
@@ -172,18 +169,21 @@ describe("IntegrationCredentialService", () => {
   // findOne
   // ---------------------------------------------------------------------------
   describe("findOne", () => {
-    it("should return a credential when found", async () => {
+    it("should return a credential when found in the organization", async () => {
       const cred = buildCredential();
       mockRepo.findOne.mockResolvedValue(cred);
 
       const result = await service.findOne("cred-uuid-1", ORG_ID);
       expect(result).toEqual(cred);
+      expect(mockRepo.findOne).toHaveBeenCalledWith({
+        where: { id: "cred-uuid-1", orgId: ORG_ID },
+      });
     });
 
-    it("should throw NotFoundException when credential is not found", async () => {
+    it("should throw NotFoundException when credential is not found in the org", async () => {
       mockRepo.findOne.mockResolvedValue(null);
 
-      await expect(service.findOne("unknown-id")).rejects.toThrow(
+      await expect(service.findOne("unknown-id", ORG_ID)).rejects.toThrow(
         NotFoundException,
       );
     });
@@ -263,7 +263,7 @@ describe("IntegrationCredentialService", () => {
     it("should throw NotFoundException when credential does not exist", async () => {
       mockRepo.findOne.mockResolvedValue(null);
 
-      await expect(service.remove("unknown-id")).rejects.toThrow(
+      await expect(service.remove("unknown-id", ORG_ID)).rejects.toThrow(
         NotFoundException,
       );
     });

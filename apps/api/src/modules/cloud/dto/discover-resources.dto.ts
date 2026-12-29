@@ -1,5 +1,5 @@
-import { IsIn, IsOptional, IsString } from "class-validator";
-import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { IsIn, IsOptional } from "class-validator";
+import { ApiPropertyOptional } from "@nestjs/swagger";
 
 /**
  * DTO for requesting cloud resource discovery.
@@ -12,8 +12,4 @@ export class DiscoverResourcesDto {
   @IsOptional()
   @IsIn(["aws", "gcp", "azure"])
   provider?: "aws" | "gcp" | "azure";
-
-  @ApiProperty({ description: "Organization UUID" })
-  @IsString()
-  orgId: string;
 }

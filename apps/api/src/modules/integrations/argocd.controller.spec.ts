@@ -1,8 +1,10 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 import { ArgoCDController } from "./argocd.controller.ts";
 import { ArgoCDService } from "./argocd.service.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 describe("ArgoCDController", () => {
   let controller: ArgoCDController;
@@ -19,7 +21,7 @@ describe("ArgoCDController", () => {
     health: "Healthy",
     syncStatus: "Synced",
   };
-  const mockRequest = { organizationId: "org-uuid-1" };
+  const mockRequest: RequestWithOrg = { organizationId: "org-uuid-1" };
 
   beforeEach(async () => {
     argoCDService = {
@@ -31,7 +33,10 @@ describe("ArgoCDController", () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ArgoCDController],
       providers: [{ provide: ArgoCDService, useValue: argoCDService }],
-    }).compile();
+    })
+      .overrideGuard(OrgRequiredGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<ArgoCDController>(ArgoCDController);
   });
@@ -43,78 +48,32 @@ describe("ArgoCDController", () => {
   });
 
   describe("listApplications", () => {
-    it("should list applications using orgId from request", async () => {
-      const result = await controller.listApplications(undefined, mockRequest);
+    it("should list applications using the resolved request organization", async () => {
+      const result = await controller.listApplications(mockRequest);
       expect(result).toEqual([mockApp]);
       expect(argoCDService.listApplications).toHaveBeenCalledWith("org-uuid-1");
-    });
-
-    it("should use explicit orgId over request org", async () => {
-      await controller.listApplications("explicit-org", mockRequest);
-      expect(argoCDService.listApplications).toHaveBeenCalledWith(
-        "explicit-org",
-      );
-    });
-
-    it("should fall back to empty string when neither orgId nor request exist", async () => {
-      await controller.listApplications(undefined, undefined);
-      expect(argoCDService.listApplications).toHaveBeenCalledWith("");
     });
   });
 
   describe("getApplication", () => {
-    it("should return an application by name using request org", async () => {
-      const result = await controller.getApplication(
-        "my-app",
-        undefined,
-        mockRequest,
-      );
+    it("should return an application by name using the resolved request org", async () => {
+      const result = await controller.getApplication("my-app", mockRequest);
       expect(result).toEqual(mockApp);
       expect(argoCDService.getApplication).toHaveBeenCalledWith(
         "org-uuid-1",
         "my-app",
       );
     });
-
-    it("should use explicit orgId when provided", async () => {
-      await controller.getApplication("my-app", "org-2", mockRequest);
-      expect(argoCDService.getApplication).toHaveBeenCalledWith(
-        "org-2",
-        "my-app",
-      );
-    });
-
-    it("should fall back to empty string when neither orgId nor request exist", async () => {
-      await controller.getApplication("my-app", undefined, undefined);
-      expect(argoCDService.getApplication).toHaveBeenCalledWith("", "my-app");
-    });
   });
 
   describe("syncApplication", () => {
-    it("should sync application using request org", async () => {
-      const result = await controller.syncApplication(
-        "my-app",
-        undefined,
-        mockRequest,
-      );
+    it("should sync application using the resolved request org", async () => {
+      const result = await controller.syncApplication("my-app", mockRequest);
       expect(result).toEqual({ operation: {} });
       expect(argoCDService.syncApplication).toHaveBeenCalledWith(
         "org-uuid-1",
         "my-app",
       );
-    });
-
-    it("should use explicit orgId over request org", async () => {
-      await controller.syncApplication("my-app", "explicit-org", mockRequest);
-      expect(argoCDService.syncApplication).toHaveBeenCalledWith(
-        "explicit-org",
-        "my-app",
-      );
-    });
-
-    it("should fall back to empty string when neither orgId nor request exist", async () => {
-      await controller.syncApplication("my-app", undefined, undefined);
-      expect(argoCDService.syncApplication).toHaveBeenCalledWith("", "my-app");
     });
   });
 });

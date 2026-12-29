@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import type { Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 import { AzureDevOpsController } from "./azure-devops.controller.ts";
 import { AzureDevOpsService } from "./azure-devops.service.ts";
 import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
@@ -30,7 +31,10 @@ describe("AzureDevOpsController", () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AzureDevOpsController],
       providers: [{ provide: AzureDevOpsService, useValue: service }],
-    }).compile();
+    })
+      .overrideGuard(OrgRequiredGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<AzureDevOpsController>(AzureDevOpsController);
   });
@@ -44,18 +48,11 @@ describe("AzureDevOpsController", () => {
   });
 
   describe("listPipelines()", () => {
-    it("returns pipeline runs from the service", async () => {
+    it("returns pipeline runs for the resolved organization", async () => {
       const req = { organizationId: "org-1" } as RequestWithOrg;
       const result = await controller.listPipelines(req);
       expect(service.listPipelines).toHaveBeenCalledWith("org-1");
       expect(result).toEqual(mockPipelines);
-    });
-
-    it("uses empty string when organizationId is not present", async () => {
-      const req = {} as RequestWithOrg;
-      service.listPipelines.mockResolvedValue([]);
-      await controller.listPipelines(req);
-      expect(service.listPipelines).toHaveBeenCalledWith("");
     });
 
     it("forwards service errors to the caller", async () => {

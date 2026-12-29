@@ -110,46 +110,63 @@ export enum Permission {
   TEAM_MANAGE = "team:manage",
   ORG_MANAGE = "org:manage",
   IAC_WRITE = "iac:write",
+  CLOUD_READ = "cloud:read",
+  CLOUD_MANAGE = "cloud:manage",
+  ALERTING_READ = "alerting:read",
+  ALERTING_WRITE = "alerting:write",
+  INTEGRATION_READ = "integration:read",
+  INTEGRATION_WRITE = "integration:write",
+  INTEGRATION_CREDENTIAL_READ = "integration-credential:read",
+  INTEGRATION_CREDENTIAL_MANAGE = "integration-credential:manage",
+  KUBERNETES_READ = "kubernetes:read",
+  KUBERNETES_MANAGE = "kubernetes:manage",
+  ANALYTICS_READ = "analytics:read",
 }
+
+const READ_PERMISSIONS: Permission[] = [
+  Permission.CLOUD_READ,
+  Permission.ALERTING_READ,
+  Permission.INTEGRATION_READ,
+  Permission.INTEGRATION_CREDENTIAL_READ,
+  Permission.KUBERNETES_READ,
+  Permission.ANALYTICS_READ,
+];
+
+const MEMBER_PERMISSIONS: Permission[] = [
+  ...READ_PERMISSIONS,
+  Permission.CATALOG_WRITE,
+  Permission.PIPELINE_TRIGGER,
+  Permission.ENVIRONMENT_WRITE,
+  Permission.IAC_WRITE,
+];
+
+const ADMIN_PERMISSIONS: Permission[] = [
+  ...MEMBER_PERMISSIONS,
+  Permission.CATALOG_DELETE,
+  Permission.PIPELINE_DELETE,
+  Permission.TEAM_MANAGE,
+  Permission.CLOUD_MANAGE,
+  Permission.ALERTING_WRITE,
+  Permission.INTEGRATION_WRITE,
+  Permission.INTEGRATION_CREDENTIAL_MANAGE,
+  Permission.KUBERNETES_MANAGE,
+];
 
 /**
  * Statically maps each OrgRole to the set of permissions it grants.
  * Higher roles accumulate all permissions of lower roles.
  *
- * - viewer:  no write permissions — read-only
+ * - viewer:  read-only permissions across organization-scoped modules
  * - member:  can create/update catalog entries, trigger pipelines,
  *            update environments, and modify IaC resources
- * - admin:   member permissions plus ability to delete catalog entries,
- *            delete pipelines, and manage teams
- * - owner:   admin permissions plus org-level management
+ * - admin:   member permissions plus delete/team/cloud/alerting/integration management
+ * - owner:   every defined permission, including org-level management
  */
 export const RolePermissions: Record<OrgRole, Permission[]> = {
-  [OrgRole.VIEWER]: [],
-  [OrgRole.MEMBER]: [
-    Permission.CATALOG_WRITE,
-    Permission.PIPELINE_TRIGGER,
-    Permission.ENVIRONMENT_WRITE,
-    Permission.IAC_WRITE,
-  ],
-  [OrgRole.ADMIN]: [
-    Permission.CATALOG_WRITE,
-    Permission.PIPELINE_TRIGGER,
-    Permission.ENVIRONMENT_WRITE,
-    Permission.IAC_WRITE,
-    Permission.CATALOG_DELETE,
-    Permission.PIPELINE_DELETE,
-    Permission.TEAM_MANAGE,
-  ],
-  [OrgRole.OWNER]: [
-    Permission.CATALOG_WRITE,
-    Permission.PIPELINE_TRIGGER,
-    Permission.ENVIRONMENT_WRITE,
-    Permission.IAC_WRITE,
-    Permission.CATALOG_DELETE,
-    Permission.PIPELINE_DELETE,
-    Permission.TEAM_MANAGE,
-    Permission.ORG_MANAGE,
-  ],
+  [OrgRole.VIEWER]: [...READ_PERMISSIONS],
+  [OrgRole.MEMBER]: MEMBER_PERMISSIONS,
+  [OrgRole.ADMIN]: ADMIN_PERMISSIONS,
+  [OrgRole.OWNER]: Object.values(Permission),
 };
 
 // ---------------------------------------------------------------------------

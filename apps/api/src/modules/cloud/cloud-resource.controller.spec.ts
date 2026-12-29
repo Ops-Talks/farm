@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 import { CloudResourceController } from "./cloud-resource.controller.ts";
 import { CloudResourceService } from "./cloud-resource.service.ts";
 import { CloudCostService } from "./cloud-cost.service.ts";
@@ -8,8 +9,10 @@ import { CloudResource } from "./interfaces/cloud-resource.interface.ts";
 import { DiscoverResourcesDto } from "./dto/discover-resources.dto.ts";
 import { CloudCostDto } from "./dto/cloud-cost.dto.ts";
 import { ResolveSecretDto } from "./dto/resolve-secret.dto.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 const ORG_ID = "org-uuid-ctrl";
+const mockRequest: RequestWithOrg = { organizationId: ORG_ID };
 
 const mockResource: CloudResource = {
   provider: "aws",
@@ -24,9 +27,7 @@ const mockResource: CloudResource = {
 const mockCloudResourceService = {
   discoverAll: vi.fn(),
   discoverByProvider: vi.fn(),
-  getAggregatedCost: vi.fn(),
   listConnectedProviders: vi.fn(),
-  resolveSecret: vi.fn(),
 };
 
 const mockCloudCostService = {
@@ -48,7 +49,10 @@ describe("CloudResourceController", () => {
         { provide: CloudCostService, useValue: mockCloudCostService },
         { provide: CloudSecretsService, useValue: mockCloudSecretsService },
       ],
-    }).compile();
+    })
+      .overrideGuard(OrgRequiredGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<CloudResourceController>(CloudResourceController);
   });
@@ -61,15 +65,12 @@ describe("CloudResourceController", () => {
     expect(controller).toBeDefined();
   });
 
-  // ---------------------------------------------------------------------------
-  // discoverResources
-  // ---------------------------------------------------------------------------
   describe("discoverResources", () => {
-    it("should return all resources when no provider is specified", async () => {
+    it("should return all resources for the request organization when no provider is specified", async () => {
       mockCloudResourceService.discoverAll.mockResolvedValue([mockResource]);
-      const query: DiscoverResourcesDto = { orgId: ORG_ID };
+      const query: DiscoverResourcesDto = {};
 
-      const result = await controller.discoverResources(query);
+      const result = await controller.discoverResources(query, mockRequest);
 
       expect(result).toEqual([mockResource]);
       expect(mockCloudResourceService.discoverAll).toHaveBeenCalledWith(ORG_ID);
@@ -79,9 +80,9 @@ describe("CloudResourceController", () => {
       mockCloudResourceService.discoverByProvider.mockResolvedValue([
         mockResource,
       ]);
-      const query: DiscoverResourcesDto = { orgId: ORG_ID, provider: "aws" };
+      const query: DiscoverResourcesDto = { provider: "aws" };
 
-      const result = await controller.discoverResources(query);
+      const result = await controller.discoverResources(query, mockRequest);
 
       expect(result).toEqual([mockResource]);
       expect(mockCloudResourceService.discoverByProvider).toHaveBeenCalledWith(
@@ -93,20 +94,20 @@ describe("CloudResourceController", () => {
     it("should return empty array when service is not available", async () => {
       const module: TestingModule = await Test.createTestingModule({
         controllers: [CloudResourceController],
-      }).compile();
+      })
+        .overrideGuard(OrgRequiredGuard)
+        .useValue({ canActivate: () => true })
+        .compile();
       const ctrl = module.get<CloudResourceController>(CloudResourceController);
 
-      const result = await ctrl.discoverResources({ orgId: ORG_ID });
+      const result = await ctrl.discoverResources({}, mockRequest);
 
       expect(result).toEqual([]);
     });
   });
 
-  // ---------------------------------------------------------------------------
-  // getCost
-  // ---------------------------------------------------------------------------
   describe("getCost", () => {
-    it("should return aggregated cost data", async () => {
+    it("should return aggregated cost data for the request organization", async () => {
       const costData = [
         {
           provider: "aws",
@@ -114,9 +115,9 @@ describe("CloudResourceController", () => {
         },
       ];
       mockCloudCostService.getAggregatedCost.mockResolvedValue(costData);
-      const query: CloudCostDto = { orgId: ORG_ID, days: 30 };
+      const query: CloudCostDto = { days: 30 };
 
-      const result = await controller.getCost(query);
+      const result = await controller.getCost(query, mockRequest);
 
       expect(result).toEqual(costData);
       expect(mockCloudCostService.getAggregatedCost).toHaveBeenCalledWith(
@@ -127,9 +128,9 @@ describe("CloudResourceController", () => {
 
     it("should default to 30 days when days is not specified", async () => {
       mockCloudCostService.getAggregatedCost.mockResolvedValue([]);
-      const query: CloudCostDto = { orgId: ORG_ID };
+      const query: CloudCostDto = {};
 
-      await controller.getCost(query);
+      await controller.getCost(query, mockRequest);
 
       expect(mockCloudCostService.getAggregatedCost).toHaveBeenCalledWith(
         ORG_ID,
@@ -140,27 +141,26 @@ describe("CloudResourceController", () => {
     it("should return empty array when cost service is not available", async () => {
       const module: TestingModule = await Test.createTestingModule({
         controllers: [CloudResourceController],
-      }).compile();
+      })
+        .overrideGuard(OrgRequiredGuard)
+        .useValue({ canActivate: () => true })
+        .compile();
       const ctrl = module.get<CloudResourceController>(CloudResourceController);
 
-      const result = await ctrl.getCost({ orgId: ORG_ID });
+      const result = await ctrl.getCost({}, mockRequest);
 
       expect(result).toEqual([]);
     });
   });
 
-  // ---------------------------------------------------------------------------
-  // resolveSecret
-  // ---------------------------------------------------------------------------
   describe("resolveSecret", () => {
-    it("should resolve and return the secret value", async () => {
+    it("should resolve and return the secret value for the request organization", async () => {
       mockCloudSecretsService.resolve.mockResolvedValue("resolved-secret");
       const dto: ResolveSecretDto = {
         ref: "arn:aws:secretsmanager:us-east-1:123456789012:secret:my-secret",
-        orgId: ORG_ID,
       };
 
-      const result = await controller.resolveSecret(dto);
+      const result = await controller.resolveSecret(dto, mockRequest);
 
       expect(result).toEqual({ value: "resolved-secret" });
       expect(mockCloudSecretsService.resolve).toHaveBeenCalledWith(
@@ -172,29 +172,31 @@ describe("CloudResourceController", () => {
     it("should throw when secrets service is not available", async () => {
       const module: TestingModule = await Test.createTestingModule({
         controllers: [CloudResourceController],
-      }).compile();
+      })
+        .overrideGuard(OrgRequiredGuard)
+        .useValue({ canActivate: () => true })
+        .compile();
       const ctrl = module.get<CloudResourceController>(CloudResourceController);
 
       await expect(
-        ctrl.resolveSecret({
-          ref: "arn:aws:secretsmanager:us-east-1:123:secret:s",
-          orgId: ORG_ID,
-        }),
+        ctrl.resolveSecret(
+          {
+            ref: "arn:aws:secretsmanager:us-east-1:123:secret:s",
+          },
+          mockRequest,
+        ),
       ).rejects.toThrow("not available");
     });
   });
 
-  // ---------------------------------------------------------------------------
-  // listConnectedProviders
-  // ---------------------------------------------------------------------------
   describe("listConnectedProviders", () => {
-    it("should return list of connected providers", async () => {
+    it("should return list of connected providers for the request organization", async () => {
       mockCloudResourceService.listConnectedProviders.mockResolvedValue([
         "aws",
         "gcp",
       ]);
 
-      const result = await controller.listConnectedProviders(ORG_ID);
+      const result = await controller.listConnectedProviders(mockRequest);
 
       expect(result).toEqual({ providers: ["aws", "gcp"] });
       expect(
@@ -205,10 +207,13 @@ describe("CloudResourceController", () => {
     it("should return empty providers when service is not available", async () => {
       const module: TestingModule = await Test.createTestingModule({
         controllers: [CloudResourceController],
-      }).compile();
+      })
+        .overrideGuard(OrgRequiredGuard)
+        .useValue({ canActivate: () => true })
+        .compile();
       const ctrl = module.get<CloudResourceController>(CloudResourceController);
 
-      const result = await ctrl.listConnectedProviders(ORG_ID);
+      const result = await ctrl.listConnectedProviders(mockRequest);
 
       expect(result).toEqual({ providers: [] });
     });
