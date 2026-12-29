@@ -90,7 +90,7 @@ export class OpenCostService {
         memoryCost: Number(validatedEntry.memoryCost ?? 0),
         pvCost: Number(validatedEntry.pvCost ?? 0),
         networkCost: Number(validatedEntry.networkCost ?? 0),
-        totalCost: Number(validatedEntry.totalCost ?? 0),
+        totalCost: Number(validatedEntry.totalCost),
         currency: validatedEntry.currency ?? "USD",
       };
     } catch (error) {

@@ -216,6 +216,19 @@ describe("FeaturesService", () => {
       }
     });
 
+    it("treats an undefined opencost.url as unavailable without issuing a request", async () => {
+      mockConfigService.get.mockReturnValue(undefined);
+      mockKubernetesService.isEnabled.mockReturnValue(false);
+      mockRegistryService.adapterType = null;
+      mockIstioService.isIstioEnabled.mockResolvedValue(false);
+      mockLinkerdService.isLinkerdEnabled.mockResolvedValue(false);
+
+      const result = await service.getAvailability();
+
+      expect(result.cost.available).toBe(false);
+      expect(mockHttpService.head).not.toHaveBeenCalled();
+    });
+
     it("treats an empty opencost.url as unavailable without issuing a request", async () => {
       mockConfigService.get.mockImplementation(() => "");
       mockKubernetesService.isEnabled.mockReturnValue(false);

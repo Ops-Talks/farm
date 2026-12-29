@@ -241,6 +241,14 @@ describe("CostController", () => {
       expect(result).toEqual([]);
     });
 
+    it("defaults limit to 10 when omitted", async () => {
+      mockActualCostRepo.createQueryBuilder.mockReturnValue(buildAcQb([]));
+
+      const result = await controller.getPlatformCostSummary();
+
+      expect(result).toEqual([]);
+    });
+
     it("returns results with budgetUsd from component table", async () => {
       mockActualCostRepo.createQueryBuilder.mockReturnValue(
         buildAcQb([
@@ -324,6 +332,17 @@ describe("CostController", () => {
       const result = await controller.getAvailability();
       expect(result.available).toBe(false);
       expect(result.reason).toContain("503");
+    });
+
+    it("treats an undefined opencost.url config as unavailable", async () => {
+      mockConfigGet.mockReturnValue(undefined);
+
+      const result = await controller.getAvailability();
+
+      expect(result).toEqual({
+        available: false,
+        reason: "OpenCost URL not configured",
+      });
     });
 
     it("uses real configuration factory empty opencost.url without requesting", async () => {
