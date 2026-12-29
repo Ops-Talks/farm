@@ -259,6 +259,86 @@ describe("HttpCircuitBreakerService", () => {
       expect(breaker?.options?.timeout).toBeGreaterThan(30);
     });
 
+    it("falls back to defaults when configured HTTP numbers are invalid", async () => {
+      configGet.mockImplementation((key: string, fallback?: unknown) => {
+        if (key === "http.timeout") return 0;
+        if (key === "http.maxRedirects") return Number.NaN;
+        return fallback;
+      });
+      const module: TestingModule = await Test.createTestingModule({
+        providers: [
+          HttpCircuitBreakerService,
+          {
+            provide: HttpService,
+            useValue: {
+              get: vi.fn().mockReturnValue(of(mockAxiosResponse(null))),
+            },
+          },
+          { provide: ConfigService, useValue: { get: configGet } },
+          {
+            provide: CircuitBreakerService,
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
+          },
+        ],
+      }).compile();
+      const fallbackService = module.get(HttpCircuitBreakerService);
+      const fallbackHttp = module.get(HttpService);
+
+      await firstValueFrom(
+        fallbackService.get("fallback", "https://example.com"),
+      );
+
+      expect(fallbackHttp.get).toHaveBeenCalledWith(
+        "https://example.com",
+        expect.objectContaining({ timeout: 10000, maxRedirects: 5 }),
+      );
+    });
+
+    it("forwards caller abort signals and removes abort listeners", async () => {
+      let capturedSignal: AbortSignal | undefined;
+      httpService.get.mockImplementation((_url, config) => {
+        capturedSignal = config?.signal as AbortSignal | undefined;
+        return of(mockAxiosResponse(null));
+      });
+
+      const aborted = new AbortController();
+      aborted.abort("caller-aborted");
+      await firstValueFrom(
+        service.get("aborted-signal", "https://example.com", {
+          signal: aborted.signal,
+        }),
+      );
+      expect(capturedSignal?.aborted).toBe(true);
+
+      const live = new AbortController();
+      const removeListenerSpy = vi.spyOn(live.signal, "removeEventListener");
+      await firstValueFrom(
+        service.get("live-signal", "https://example.com", {
+          signal: live.signal,
+        }),
+      );
+      expect(removeListenerSpy).toHaveBeenCalled();
+    });
+
+    it("propagates non-timeout axios errors and non-Error rejections", async () => {
+      httpService.get.mockReturnValue(
+        throwError(
+          () =>
+            new AxiosError("connection refused", "ECONNREFUSED", {
+              url: "https://example.com",
+            } as never),
+        ),
+      );
+      await expect(
+        firstValueFrom(service.get("non-timeout", "https://example.com")),
+      ).rejects.toThrow("connection refused");
+
+      httpService.get.mockReturnValue(throwError(() => "string failure"));
+      await expect(
+        firstValueFrom(service.get("string-failure", "https://example.com")),
+      ).rejects.toBe("string failure");
+    });
+
     it("throws ServiceUnavailableException when circuit is open", async () => {
       httpService.get.mockReturnValue(of(mockAxiosResponse(null)));
       await firstValueFrom(

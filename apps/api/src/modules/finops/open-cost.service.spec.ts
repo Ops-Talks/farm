@@ -92,6 +92,29 @@ describe("OpenCostService", () => {
       });
     });
 
+    it("uses fallback zero costs and USD when allocation fields are absent", async () => {
+      mockHttpService.get.mockReturnValue(
+        of({
+          data: { data: { "my-app": { totalCost: 1 } } },
+          status: 200,
+          statusText: "OK",
+          headers: {},
+          config: {},
+        }),
+      );
+
+      const result = await service.getAllocation("my-app", "30d");
+
+      expect(result).toEqual({
+        cpuCost: 0,
+        memoryCost: 0,
+        pvCost: 0,
+        networkCost: 0,
+        totalCost: 1,
+        currency: "USD",
+      });
+    });
+
     it("returns null when the HTTP response is not OK", async () => {
       mockHttpService.get.mockReturnValue(
         of({
@@ -183,6 +206,21 @@ describe("OpenCostService", () => {
 
       const result = await service.getAllocation("my-app", "30d");
       expect(result).toBeNull();
+    });
+
+    it("treats an undefined opencost.url config as unset", async () => {
+      mockConfigGet.mockReturnValue(undefined);
+      const module = await Test.createTestingModule({
+        providers: [
+          OpenCostService,
+          { provide: HttpCircuitBreakerService, useValue: mockHttpService },
+          { provide: ConfigService, useValue: { get: mockConfigGet } },
+        ],
+      }).compile();
+      const unconfigured = module.get(OpenCostService);
+
+      expect(await unconfigured.getAllocation("my-app", "30d")).toBeNull();
+      expect(mockHttpService.get).not.toHaveBeenCalled();
     });
 
     it("returns null without issuing a request when opencost.url is unset", async () => {
