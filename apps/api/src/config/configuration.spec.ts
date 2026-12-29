@@ -590,6 +590,17 @@ describe("validationSchema", () => {
     }
   });
 
+  it("accepts empty CREDENTIAL_ENCRYPTION_KEYS values", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error, value } = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_ENCRYPTION_KEYS: "   ",
+    });
+    expect(error).toBeUndefined();
+    expect(value.CREDENTIAL_ENCRYPTION_KEYS).toBe("   ");
+  });
+
   it("accepts CREDENTIAL_LEGACY_JWT_SECRET as an optional value", async () => {
     vi.resetModules();
     const { validationSchema } = await import("./configuration.ts");

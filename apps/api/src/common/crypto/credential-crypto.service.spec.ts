@@ -95,6 +95,13 @@ describe("CredentialCryptoService", () => {
       expect(() => parseCredentialEncryptionKeyMap("1:short")).toThrow(
         "32-byte key",
       );
+      expect(parseCredentialEncryptionKeyMap(` , 1:${KEY_V1_HEX}, `).size).toBe(
+        1,
+      );
+      expect(() =>
+        parseCredentialEncryptionKeyMap(`999999999999999999999:${KEY_V1_HEX}`),
+      ).toThrow("out of range");
+      expect(parseCredentialEncryptionKeyMap("   ").size).toBe(0);
     });
 
     it("resolves active key from CREDENTIAL_ENCRYPTION_KEY or map", () => {
@@ -210,6 +217,18 @@ describe("CredentialCryptoService", () => {
         "version mismatch",
       );
       expect(() => service.decrypt("v0:AAAA")).toThrow("Malformed");
+      expect(service.getPayloadVersion("v0:AAAA")).toBeNull();
+    });
+
+    it("handles non-string payloads and string active version config", () => {
+      const service = makeService({
+        "credentials.encryptionKey": KEY_V2_HEX,
+        "credentials.activeVersion": "2",
+      });
+      expect(service.activeKeyVersion).toBe(2);
+      expect(service.getPayloadVersion(123 as unknown as string)).toBeNull();
+      expect(service.isActiveVersion(undefined)).toBe(false);
+      expect(() => service.decrypt(123 as unknown as string)).toThrow("empty");
     });
 
     it("rejects tampered, malformed, and too-short payloads", () => {
@@ -230,6 +249,9 @@ describe("CredentialCryptoService", () => {
         service.decrypt(`v1:${Buffer.alloc(4).toString("base64")}`),
       ).toThrow("too short");
       expect(() => service.decrypt("vabc:AAAA")).toThrow("Malformed");
+      expect(() => service.decrypt(`v1:${"A".repeat(38)}B=`)).toThrow(
+        "Malformed",
+      );
     });
 
     it("does not derive decryption keys from JWT_SECRET changes", () => {
@@ -320,6 +342,9 @@ describe("CredentialCryptoService", () => {
       expect(service.needsRotation(old.encryptedValue, 1)).toBe(true);
       expect(service.needsRotation(active.encryptedValue, 2)).toBe(false);
       expect(service.needsRotation(active.encryptedValue, 1)).toBe(true);
+      expect(service.needsRotation(active.encryptedValue, undefined)).toBe(
+        true,
+      );
       expect(service.needsRotation("legacy", 0)).toBe(true);
     });
   });

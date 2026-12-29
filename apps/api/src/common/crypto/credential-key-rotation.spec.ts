@@ -122,6 +122,19 @@ describe("CredentialKeyRotation", () => {
     expect(rows[2].encryptedValue).toBe(active.encryptedValue);
   });
 
+  it("handles an empty credential table", async () => {
+    const cryptoService = makeCrypto();
+    const { repo, update } = makeRepo([]);
+    const rotation = new CredentialKeyRotation(repo, cryptoService);
+
+    const summary = await rotation.rotate();
+
+    expect(summary.scanned).toBe(0);
+    expect(summary.rotated).toBe(0);
+    expect(summary.failed).toBe(0);
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it("supports dry-run without writing changes", async () => {
     const cryptoService = makeCrypto();
     const legacy = buildLegacyPayload('{"token":"legacy"}', LEGACY_JWT_SECRET);
