@@ -48,8 +48,8 @@ describe("Integration credentials encryption (e2e)", () => {
     const createRes = await request(app.getHttpServer())
       .post("/api/v1/integrations/credentials")
       .set("Authorization", `Bearer ${token}`)
+      .set("X-Organization-Id", organizationId)
       .send({
-        orgId: organizationId,
         type: IntegrationType.ARGOCD,
         name: "e2e-argocd",
         plainValue,
@@ -83,8 +83,8 @@ describe("Integration credentials encryption (e2e)", () => {
     const createRes = await request(app.getHttpServer())
       .post("/api/v1/integrations/credentials")
       .set("Authorization", `Bearer ${token}`)
+      .set("X-Organization-Id", organizationId)
       .send({
-        orgId: organizationId,
         type: IntegrationType.GITHUB_ACTIONS,
         name: "e2e-github-actions",
         plainValue,
