@@ -28123,7 +28123,13 @@
           },
           "encryptedValue": {
             "type": "string",
-            "description": "AES-256-GCM encrypted credential value (base64 encoded)"
+            "description": "AES-256-GCM encrypted credential value (v<version>:<base64(iv || tag || ciphertext)>)"
+          },
+          "encryptionKeyVersion": {
+            "type": "number",
+            "example": 1,
+            "description": "Credential encryption key version used for encryptedValue; 0 indicates a legacy unprefixed JWT-derived payload",
+            "default": 0
           },
           "metadata": {
             "type": "object",
@@ -28152,6 +28158,7 @@
           "type",
           "name",
           "encryptedValue",
+          "encryptionKeyVersion",
           "createdAt",
           "updatedAt"
         ]

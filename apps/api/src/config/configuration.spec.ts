@@ -41,6 +41,10 @@ describe("configuration", () => {
       "DATABASE_POOL_SIZE",
       "JWT_SECRET",
       "JWT_EXPIRATION",
+      "CREDENTIAL_ENCRYPTION_KEY",
+      "CREDENTIAL_ENCRYPTION_KEYS",
+      "CREDENTIAL_ENCRYPTION_ACTIVE_VERSION",
+      "CREDENTIAL_LEGACY_JWT_SECRET",
       "ALLOWED_ORIGINS",
       "THROTTLE_TTL",
       "THROTTLE_LIMIT",
@@ -80,6 +84,10 @@ describe("configuration", () => {
     expect(config.database.poolSize).toBe(10);
     expect(config.auth.jwtSecret).toBe("");
     expect(config.auth.jwtExpiresIn).toBe("3600s");
+    expect(config.credentials.encryptionKey).toBe("");
+    expect(config.credentials.encryptionKeys).toBe("");
+    expect(config.credentials.activeVersion).toBe(1);
+    expect(config.credentials.legacyJwtSecret).toBe("");
     expect(config.cors.allowedOrigins).toBe("");
     expect(config.swagger.enabled).toBe(false);
     expect(config.swagger.user).toBe("");
@@ -117,6 +125,10 @@ describe("configuration", () => {
     process.env.DATABASE_POOL_SIZE = "5";
     process.env.JWT_SECRET = "my-super-secret-key-that-is-at-least-32-chars";
     process.env.JWT_EXPIRATION = "7200s";
+    process.env.CREDENTIAL_ENCRYPTION_KEY = "11".repeat(32);
+    process.env.CREDENTIAL_ENCRYPTION_KEYS = `1:${"11".repeat(32)}`;
+    process.env.CREDENTIAL_ENCRYPTION_ACTIVE_VERSION = "2";
+    process.env.CREDENTIAL_LEGACY_JWT_SECRET = "legacy-secret-value";
     process.env.ALLOWED_ORIGINS = "https://example.com";
     process.env.THROTTLE_TTL = "30000";
     process.env.THROTTLE_LIMIT = "50";
@@ -156,6 +168,10 @@ describe("configuration", () => {
       "my-super-secret-key-that-is-at-least-32-chars",
     );
     expect(config.auth.jwtExpiresIn).toBe("7200s");
+    expect(config.credentials.encryptionKey).toBe("11".repeat(32));
+    expect(config.credentials.encryptionKeys).toBe(`1:${"11".repeat(32)}`);
+    expect(config.credentials.activeVersion).toBe(2);
+    expect(config.credentials.legacyJwtSecret).toBe("legacy-secret-value");
     expect(config.cors.allowedOrigins).toBe("https://example.com");
     expect(config.swagger.enabled).toBe(true);
     expect(config.swagger.user).toBe("docs-user");
@@ -207,6 +223,7 @@ describe("validationSchema", () => {
     NODE_ENV: "production",
     JWT_SECRET: "production-secret-key-0123456789abcdef",
     DATABASE_PASSWORD: "strong-database-password",
+    CREDENTIAL_ENCRYPTION_KEY: "11".repeat(32),
   };
 
   it("is defined and is a Joi object schema", async () => {
@@ -227,6 +244,10 @@ describe("validationSchema", () => {
       DEV_TEST_ONLY_DEFAULTS.databasePassword,
     );
     expect(value.JWT_SECRET).toBe(DEV_TEST_ONLY_DEFAULTS.jwtSecret);
+    expect(value.CREDENTIAL_ENCRYPTION_KEY).toBe(
+      DEV_TEST_ONLY_DEFAULTS.credentialEncryptionKey,
+    );
+    expect(value.CREDENTIAL_ENCRYPTION_ACTIVE_VERSION).toBe(1);
     expect(value.ALLOWED_ORIGINS).toBe("");
     expect(value.SWAGGER_ENABLED).toBe(false);
     expect(value.SWAGGER_USER).toBe("");
@@ -273,8 +294,10 @@ describe("validationSchema", () => {
     const { error } = validationSchema.validate({
       NODE_ENV: "production",
       DATABASE_PASSWORD: "strong-database-password",
+      CREDENTIAL_ENCRYPTION_KEY: validProductionEnv.CREDENTIAL_ENCRYPTION_KEY,
     });
     expect(error).toBeDefined();
+    expect(error?.message).toContain("JWT_SECRET");
   });
 
   it("rejects production config with short JWT_SECRET", async () => {
@@ -308,13 +331,17 @@ describe("validationSchema", () => {
     const { error: missingJwt } = validationSchema.validate({
       NODE_ENV: "provision",
       DATABASE_PASSWORD: "strong-database-password",
+      CREDENTIAL_ENCRYPTION_KEY: validProductionEnv.CREDENTIAL_ENCRYPTION_KEY,
     });
     expect(missingJwt).toBeDefined();
+    expect(missingJwt?.message).toContain("JWT_SECRET");
     const { error: missingDb } = validationSchema.validate({
       NODE_ENV: "provision",
       JWT_SECRET: validProductionEnv.JWT_SECRET,
+      CREDENTIAL_ENCRYPTION_KEY: validProductionEnv.CREDENTIAL_ENCRYPTION_KEY,
     });
     expect(missingDb).toBeDefined();
+    expect(missingDb?.message).toContain("DATABASE_PASSWORD");
   });
 
   it("rejects production config without DATABASE_PASSWORD", async () => {
@@ -323,8 +350,10 @@ describe("validationSchema", () => {
     const { error } = validationSchema.validate({
       NODE_ENV: "production",
       JWT_SECRET: validProductionEnv.JWT_SECRET,
+      CREDENTIAL_ENCRYPTION_KEY: validProductionEnv.CREDENTIAL_ENCRYPTION_KEY,
     });
     expect(error).toBeDefined();
+    expect(error?.message).toContain("DATABASE_PASSWORD");
   });
 
   it("rejects wildcard ALLOWED_ORIGINS in production", async () => {
@@ -445,5 +474,141 @@ describe("validationSchema", () => {
       SMTP_HOST: "smtp.example.com",
     });
     expect(error).toBeUndefined();
+  });
+
+  it("requires CREDENTIAL_ENCRYPTION_KEY in production and provision", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error: productionError } = validationSchema.validate({
+      NODE_ENV: "production",
+      JWT_SECRET: validProductionEnv.JWT_SECRET,
+      DATABASE_PASSWORD: validProductionEnv.DATABASE_PASSWORD,
+    });
+    expect(productionError).toBeDefined();
+    expect(productionError?.message).toContain("CREDENTIAL_ENCRYPTION_KEY");
+    const { error: provisionError } = validationSchema.validate({
+      NODE_ENV: "provision",
+      JWT_SECRET: validProductionEnv.JWT_SECRET,
+      DATABASE_PASSWORD: validProductionEnv.DATABASE_PASSWORD,
+    });
+    expect(provisionError).toBeDefined();
+    expect(provisionError?.message).toContain("CREDENTIAL_ENCRYPTION_KEY");
+  });
+
+  it("rejects invalid CREDENTIAL_ENCRYPTION_KEY formats", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    for (const invalid of [
+      "short",
+      "g".repeat(64),
+      Buffer.alloc(16).toString("base64"),
+      "11".repeat(31),
+    ]) {
+      const { error } = validationSchema.validate({
+        ...validProductionEnv,
+        CREDENTIAL_ENCRYPTION_KEY: invalid,
+      });
+      expect(error).toBeDefined();
+    }
+  });
+
+  it("accepts base64 CREDENTIAL_ENCRYPTION_KEY and validates key maps", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const base64Key = Buffer.from("22".repeat(32), "hex").toString("base64");
+    const { error } = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_ENCRYPTION_KEY: base64Key,
+      CREDENTIAL_ENCRYPTION_KEYS: `1:${"11".repeat(32)},2:${"22".repeat(32)}`,
+      CREDENTIAL_ENCRYPTION_ACTIVE_VERSION: 2,
+    });
+    expect(error).toBeUndefined();
+  });
+
+  it("rejects conflicting active keys between CREDENTIAL_ENCRYPTION_KEY and CREDENTIAL_ENCRYPTION_KEYS", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error } = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_ENCRYPTION_KEY: "11".repeat(32),
+      CREDENTIAL_ENCRYPTION_KEYS: `1:${"11".repeat(32)},2:${"22".repeat(32)}`,
+      CREDENTIAL_ENCRYPTION_ACTIVE_VERSION: 2,
+    });
+    expect(error).toBeDefined();
+    expect(error?.message).toContain("conflicts");
+  });
+
+  it("rejects non-canonical base64 CREDENTIAL_ENCRYPTION_KEY", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const nonCanonical = `${"A".repeat(42)}B=`;
+    const { error } = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_ENCRYPTION_KEY: nonCanonical,
+    });
+    expect(error).toBeDefined();
+  });
+
+  it("rejects invalid CREDENTIAL_ENCRYPTION_KEYS entries and allows active version supplied by CREDENTIAL_ENCRYPTION_KEY", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const invalidMap = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_ENCRYPTION_KEYS: "not-a-map",
+    });
+    expect(invalidMap.error).toBeDefined();
+
+    const duplicate = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_ENCRYPTION_KEYS: `1:${"11".repeat(32)},1:${"22".repeat(32)}`,
+    });
+    expect(duplicate.error).toBeDefined();
+
+    const shortKey = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_ENCRYPTION_KEYS: "1:short",
+    });
+    expect(shortKey.error).toBeDefined();
+
+    const activeFromSingleKey = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_ENCRYPTION_KEYS: `1:${"11".repeat(32)}`,
+      CREDENTIAL_ENCRYPTION_ACTIVE_VERSION: 2,
+    });
+    expect(activeFromSingleKey.error).toBeUndefined();
+  });
+
+  it("rejects non-positive CREDENTIAL_ENCRYPTION_ACTIVE_VERSION", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    for (const invalid of [0, -1, 1.5]) {
+      const { error } = validationSchema.validate({
+        ...validProductionEnv,
+        CREDENTIAL_ENCRYPTION_ACTIVE_VERSION: invalid,
+      });
+      expect(error).toBeDefined();
+    }
+  });
+
+  it("accepts empty CREDENTIAL_ENCRYPTION_KEYS values", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error, value } = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_ENCRYPTION_KEYS: "   ",
+    });
+    expect(error).toBeUndefined();
+    expect(value.CREDENTIAL_ENCRYPTION_KEYS).toBe("   ");
+  });
+
+  it("accepts CREDENTIAL_LEGACY_JWT_SECRET as an optional value", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error, value } = validationSchema.validate({
+      ...validProductionEnv,
+      CREDENTIAL_LEGACY_JWT_SECRET: "legacy-jwt-secret",
+    });
+    expect(error).toBeUndefined();
+    expect(value.CREDENTIAL_LEGACY_JWT_SECRET).toBe("legacy-jwt-secret");
   });
 });

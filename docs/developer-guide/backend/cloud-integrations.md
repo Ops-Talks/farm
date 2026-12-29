@@ -91,7 +91,7 @@ Cloud provider credentials are stored in the `integration_credentials` table usi
 | `gcp-service-account` | GCP | `{ serviceAccountJson, projectId }` |
 | `azure-service-principal` | Azure | `{ tenantId, clientId, clientSecret, subscriptionId }` |
 
-Credentials are encrypted at rest using AES-256-GCM via `IntegrationCredentialService.encrypt/decrypt`. The encryption key is derived from `JWT_SECRET`.
+Credentials are encrypted at rest using AES-256-GCM via `IntegrationCredentialService`, which delegates to `CredentialCryptoService` with dedicated versioned keys (`CREDENTIAL_ENCRYPTION_KEY` / `CREDENTIAL_ENCRYPTION_KEYS`, `CREDENTIAL_ENCRYPTION_ACTIVE_VERSION`). New payloads use the `v<version>:` prefix and record `encryptionKeyVersion`; they are not derived from `JWT_SECRET`.
 
 Provider services call `IntegrationCredentialService.findByType(orgId, type)` at request time to resolve credentials. All methods return empty arrays or throw descriptive errors when credentials are absent — they never fail silently.
 

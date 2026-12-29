@@ -22,6 +22,7 @@
     "test:e2e": "NODE_OPTIONS=--max-old-space-size=4096 vitest run --config ./test/vitest.e2e.config.ts --no-file-parallelism",
     "swagger:validate": "NODE_ENV=test node --import ./scripts/register-ts.mjs scripts/validate-swagger.ts",
     "columns:validate": "tsx --tsconfig tsconfig.scripts.json scripts/validate-column-names.ts",
+    "credentials:rotate-key": "node --import ./scripts/register-ts.mjs scripts/rotate-credential-key.ts",
     "release": "release-it",
     "changelog:sync": "node ./scripts/sync-changelog.mjs",
     "typeorm": "npm run build && npx typeorm -d dist/config/typeorm-cli.config.js",

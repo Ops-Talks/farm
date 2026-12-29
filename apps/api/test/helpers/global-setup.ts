@@ -110,6 +110,8 @@ export async function setup(): Promise<void> {
     process.env.DATABASE_SYNC = "true";
     process.env.NODE_ENV = "test";
     process.env.JWT_SECRET = "e2e-test-secret-that-is-at-least-32-characters";
+    process.env.CREDENTIAL_ENCRYPTION_KEY = "11".repeat(32);
+    process.env.CREDENTIAL_ENCRYPTION_ACTIVE_VERSION = "1";
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     container = null;

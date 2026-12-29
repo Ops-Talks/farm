@@ -50,6 +50,11 @@ services:
       DATABASE_SYNC: "false"
       # Required secret, minimum 32 characters. Generate with: openssl rand -hex 32
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required. Set it in .env to at least 32 characters (openssl rand -hex 32)}
+      # Required dedicated credential encryption key (32 bytes, hex or base64). Generate with: openssl rand -hex 32
+      CREDENTIAL_ENCRYPTION_KEY: ${CREDENTIAL_ENCRYPTION_KEY:?CREDENTIAL_ENCRYPTION_KEY is required. Set it in .env to a 32-byte key encoded as 64-char hex or base64 (openssl rand -hex 32)}
+      CREDENTIAL_ENCRYPTION_KEYS: ${CREDENTIAL_ENCRYPTION_KEYS:-}
+      CREDENTIAL_ENCRYPTION_ACTIVE_VERSION: ${CREDENTIAL_ENCRYPTION_ACTIVE_VERSION:-1}
+      CREDENTIAL_LEGACY_JWT_SECRET: ${CREDENTIAL_LEGACY_JWT_SECRET:-}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       CACHE_TTL: ${CACHE_TTL:-30}

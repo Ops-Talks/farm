@@ -7,6 +7,7 @@ This guide covers everything required to run Farm in a production environment. A
 ## Pre-deployment Checklist
 
 - [ ] Generate a strong `JWT_SECRET` (minimum 32 characters)
+- [ ] Generate a dedicated `CREDENTIAL_ENCRYPTION_KEY` (32-byte key, 64-char hex or base64)
 - [ ] Point `DATABASE_*` variables to a managed PostgreSQL instance
 - [ ] Set `DATABASE_SYNC=false` and run migrations manually
 - [ ] Set `NODE_ENV=production`
@@ -53,8 +54,9 @@ graph TB
 
 | Variable | Example | Description |
 |----------|---------|-------------|
-| `NODE_ENV` | `production` | Enables strict validation (`JWT_SECRET` and `DATABASE_PASSWORD` become required) |
+| `NODE_ENV` | `production` | Enables strict validation (`JWT_SECRET`, `CREDENTIAL_ENCRYPTION_KEY`, and `DATABASE_PASSWORD` become required) |
 | `JWT_SECRET` | *(see below)* | JWT signing secret -- minimum 32 characters |
+| `CREDENTIAL_ENCRYPTION_KEY` | *(see below)* | Dedicated 32-byte key for integration credential encryption -- 64-char hex or base64; independent from `JWT_SECRET` |
 | `DATABASE_HOST` | `db.internal` | PostgreSQL host |
 | `DATABASE_PORT` | `5432` | PostgreSQL port |
 | `DATABASE_USER` | `farm` | PostgreSQL user |
@@ -62,11 +64,20 @@ graph TB
 | `DATABASE_NAME` | `farm` | PostgreSQL database name |
 | `DATABASE_SYNC` | `false` | **Never set to `true` in production** -- use migrations |
 
-Generate a secure JWT secret:
+Generate secure JWT and credential encryption secrets:
 
 ```bash
-openssl rand -hex 32
+openssl rand -hex 32   # JWT_SECRET
+openssl rand -hex 32   # CREDENTIAL_ENCRYPTION_KEY
 ```
+
+Optional credential key rotation/migration variables:
+
+| Variable | Example | Description |
+|----------|---------|-------------|
+| `CREDENTIAL_ENCRYPTION_KEYS` | `1:<old-hex>,2:<new-hex>` | Comma-separated `version:key` map for previous/rotating keys; each key must be 32 bytes |
+| `CREDENTIAL_ENCRYPTION_ACTIVE_VERSION` | `2` | Positive integer active key version (default `1`) |
+| `CREDENTIAL_LEGACY_JWT_SECRET` | *(old JWT secret)* | Optional; used only to decrypt old unprefixed JWT-derived payloads during migration. No hardcoded fallback |
 
 #### Recommended
 
@@ -183,6 +194,47 @@ Migration files live in `apps/api/src/migrations/`. Always commit migrations alo
 
 ---
 
+## Credential Encryption & Key Rotation
+
+Integration credentials are encrypted with AES-256-GCM using dedicated keys,
+never with `JWT_SECRET` for new writes. Each stored payload is prefixed with its
+key version (`v<version>:<base64(iv || tag || ciphertext)>`) and the
+`integration_credentials.encryption_key_version` column records that version.
+Rotating `JWT_SECRET` does not affect stored credentials.
+
+### Migrating from legacy JWT-derived payloads
+
+Existing rows created before the dedicated-key change have no version prefix
+and `encryption_key_version = 0`.
+
+1. Deploy with the new `CREDENTIAL_ENCRYPTION_KEY` (version 1) and temporarily
+   set `CREDENTIAL_LEGACY_JWT_SECRET` to the old `JWT_SECRET` value used to
+   encrypt legacy rows.
+2. Run the rotation tool in dry-run mode to confirm all rows are decryptable:
+   `npm run credentials:rotate-key -w apps/api -- --dry-run`
+3. Run the rotation for real: `npm run credentials:rotate-key -w apps/api`
+4. Verify the summary reports `failed=0`, then remove `CREDENTIAL_LEGACY_JWT_SECRET`.
+
+### Rotating to a new key version
+
+1. Generate a new key (`openssl rand -hex 32`).
+2. Add the previous key and the new key to `CREDENTIAL_ENCRYPTION_KEYS`, e.g.
+   `CREDENTIAL_ENCRYPTION_KEYS=1:<old-key>,2:<new-key>`, update
+   `CREDENTIAL_ENCRYPTION_KEY` to the new key, and set
+   `CREDENTIAL_ENCRYPTION_ACTIVE_VERSION=2`. Keep the old key available until
+   rotation completes.
+3. Deploy the updated configuration and run the rotation dry-run:
+   `npm run credentials:rotate-key -w apps/api -- --dry-run`
+4. Run the rotation: `npm run credentials:rotate-key -w apps/api`
+5. After a successful rotation (`failed=0`), remove the old key from
+   `CREDENTIAL_ENCRYPTION_KEYS` and remove `CREDENTIAL_LEGACY_JWT_SECRET` if it
+   is still set.
+
+The rotation tool processes rows in batches, is idempotent (already-active rows
+are verified and skipped), supports `--dry-run`, and never logs plaintext.
+
+---
+
 ## Docker Compose
 
 The repository includes a production-ready Docker Compose setup:
@@ -202,6 +254,7 @@ For production, override the default credentials by creating a `.env` file at th
 ```env
 NODE_ENV=production
 JWT_SECRET=<openssl rand -hex 32 output>
+CREDENTIAL_ENCRYPTION_KEY=<openssl rand -hex 32 output>
 DATABASE_PASSWORD=strong_db_password
 DATABASE_POOL_SIZE=20
 ALLOWED_ORIGINS=https://yourdomain.com
@@ -225,6 +278,7 @@ Farm ships Helm charts under `charts/farm/`. See the [Helm Integration](helm-int
 helm upgrade --install farm ./charts/farm \
   --set api.env.NODE_ENV=production \
   --set api.secrets.JWT_SECRET="$(openssl rand -hex 32)" \
+  --set api.secrets.CREDENTIAL_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
   --set externalDatabase.host=postgres.namespace.svc.cluster.local \
   --set externalDatabase.password=strongpassword \
   --set api.env.ALLOWED_ORIGINS=https://yourdomain.com \

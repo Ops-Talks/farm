@@ -65,7 +65,10 @@ export class GcpService {
     }
 
     try {
-      const plain = this.credentialService.decrypt(credential.encryptedValue);
+      const plain = this.credentialService.decrypt(
+        credential.encryptedValue,
+        credential.encryptionKeyVersion,
+      );
       const payload = JSON.parse(plain) as GcpCredentialPayload;
       const serviceAccountKey = JSON.parse(
         payload.serviceAccountJson,

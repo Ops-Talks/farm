@@ -54,7 +54,10 @@ export class AzureService {
     }
 
     try {
-      const plain = this.credentialService.decrypt(credential.encryptedValue);
+      const plain = this.credentialService.decrypt(
+        credential.encryptedValue,
+        credential.encryptionKeyVersion,
+      );
       const payload = JSON.parse(plain) as AzureCredentialPayload;
 
       const clientCredential = new ClientSecretCredential(

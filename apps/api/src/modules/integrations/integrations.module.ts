@@ -20,6 +20,7 @@ import { AzureDevOpsService } from "./azure-devops.service.ts";
 import { AzureDevOpsController } from "./azure-devops.controller.ts";
 import { PipelinesModule } from "../pipelines/pipelines.module.ts";
 import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
+import { CredentialCryptoModule } from "../../common/crypto/credential-crypto.module.ts";
 
 /**
  * Module that registers webhook notification services, domain event listeners,
@@ -29,6 +30,7 @@ import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts
 @Module({
   imports: [
     TypeOrmModule.forFeature([IntegrationCredential]),
+    CredentialCryptoModule,
     forwardRef(() => PipelinesModule),
   ],
   controllers: [

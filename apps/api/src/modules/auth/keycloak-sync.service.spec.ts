@@ -4,6 +4,7 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
 import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { CredentialCryptoService } from "../../common/crypto/credential-crypto.service.ts";
 import { getQueueToken } from "@nestjs/bullmq";
 import {
   KeycloakSyncService,
@@ -16,25 +17,21 @@ import {
 import { Team } from "../teams/entities/team.entity.ts";
 import { User } from "./entities/user.entity.ts";
 import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
-import * as crypto from "crypto";
 import { of } from "rxjs";
 
-/**
- * Builds an AES-256-GCM encrypted payload matching IntegrationCredentialService.
- */
-function buildEncryptedCredential(payload: object, secret: string): string {
-  const key = crypto.createHash("sha256").update(secret).digest();
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-  const ciphertext = Buffer.concat([
-    cipher.update(JSON.stringify(payload), "utf8"),
-    cipher.final(),
-  ]);
-  const tag = cipher.getAuthTag();
-  return Buffer.concat([iv, tag, ciphertext]).toString("base64");
-}
+const TEST_ENCRYPTION_KEY = "11".repeat(32);
 
-const JWT_SECRET = "super-secret-key-change-me-in-production";
+const cryptoService = new CredentialCryptoService({
+  get: (key: string) => {
+    if (key === "credentials.encryptionKey") return TEST_ENCRYPTION_KEY;
+    if (key === "credentials.activeVersion") return 1;
+    return undefined;
+  },
+} as unknown as ConfigService);
+
+function buildEncryptedCredential(payload: object): string {
+  return cryptoService.encrypt(JSON.stringify(payload)).encryptedValue;
+}
 
 const mockCredentialPayload = {
   keycloakUrl: "https://keycloak.example.com",
@@ -72,10 +69,7 @@ describe("KeycloakSyncService", () => {
   let mockUserRepo: Record<string, Mock>;
   let mockQueue: Record<string, Mock>;
 
-  const encryptedValue = buildEncryptedCredential(
-    mockCredentialPayload,
-    JWT_SECRET,
-  );
+  const encryptedValue = buildEncryptedCredential(mockCredentialPayload);
 
   beforeEach(async () => {
     mockCredentialRepo = {
@@ -116,15 +110,7 @@ describe("KeycloakSyncService", () => {
         },
         { provide: getRepositoryToken(Team), useValue: mockTeamRepo },
         { provide: getRepositoryToken(User), useValue: mockUserRepo },
-        {
-          provide: ConfigService,
-          useValue: {
-            get: (key: string) => {
-              if (key === "auth.jwtSecret") return JWT_SECRET;
-              return undefined;
-            },
-          },
-        },
+        { provide: CredentialCryptoService, useValue: cryptoService },
         {
           provide: getQueueToken(QUEUE_NAMES.KEYCLOAK_SYNC),
           useValue: mockQueue,
@@ -166,6 +152,7 @@ describe("KeycloakSyncService", () => {
       orgId: "org-1",
       type: IntegrationType.KEYCLOAK,
       encryptedValue,
+      encryptionKeyVersion: 1,
     });
 
     // Simulate network failure on token fetch.
@@ -184,6 +171,7 @@ describe("KeycloakSyncService", () => {
       orgId: "org-1",
       type: IntegrationType.KEYCLOAK,
       encryptedValue,
+      encryptionKeyVersion: 1,
     });
 
     vi.spyOn(service, "fetchAdminToken").mockResolvedValue(
@@ -236,6 +224,7 @@ describe("KeycloakSyncService", () => {
       orgId: "org-2",
       type: IntegrationType.KEYCLOAK,
       encryptedValue,
+      encryptionKeyVersion: 1,
     });
 
     vi.spyOn(service, "fetchAdminToken").mockResolvedValue(
@@ -302,10 +291,7 @@ describe("KeycloakSyncService — additional branches", () => {
   let mockQueue: { add: Mock };
   let mockHttpService: Record<string, Mock>;
 
-  const encryptedValue2 = buildEncryptedCredential(
-    mockCredentialPayload,
-    JWT_SECRET,
-  );
+  const encryptedValue2 = buildEncryptedCredential(mockCredentialPayload);
 
   beforeEach(async () => {
     mockTeamRepo = { findOne: vi.fn(), create: vi.fn(), save: vi.fn() };
@@ -336,10 +322,7 @@ describe("KeycloakSyncService — additional branches", () => {
           provide: getQueueToken(QUEUE_NAMES.KEYCLOAK_SYNC),
           useValue: mockQueue,
         },
-        {
-          provide: ConfigService,
-          useValue: { get: vi.fn().mockReturnValue(JWT_SECRET) },
-        },
+        { provide: CredentialCryptoService, useValue: cryptoService },
       ],
     }).compile();
 
@@ -418,6 +401,7 @@ describe("KeycloakSyncService — additional branches", () => {
         id: "cred-1",
         orgId: "org-1",
         encryptedValue: encryptedValue2,
+        encryptionKeyVersion: 1,
       });
 
       vi.spyOn(service, "fetchAdminToken").mockResolvedValue("admin-token");
@@ -445,6 +429,7 @@ describe("KeycloakSyncService — additional branches", () => {
         id: "cred-1",
         orgId: "org-1",
         encryptedValue: encryptedValue2,
+        encryptionKeyVersion: 1,
       });
 
       vi.spyOn(service, "fetchAdminToken").mockResolvedValue("admin-token");
@@ -476,6 +461,7 @@ describe("KeycloakSyncService — additional branches", () => {
         id: "cred-1",
         orgId: "org-1",
         encryptedValue: encryptedValue2,
+        encryptionKeyVersion: 1,
       });
 
       vi.spyOn(service, "fetchAdminToken").mockResolvedValue("admin-token");

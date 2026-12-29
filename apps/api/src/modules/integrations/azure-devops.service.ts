@@ -47,7 +47,10 @@ export class AzureDevOpsService {
       throw new NotFoundException("Azure DevOps credential not found");
     }
     return JSON.parse(
-      this.credentialService.decrypt(credential.encryptedValue),
+      this.credentialService.decrypt(
+        credential.encryptedValue,
+        credential.encryptionKeyVersion,
+      ),
     ) as AzureDevOpsCredentialPayload;
   }
 

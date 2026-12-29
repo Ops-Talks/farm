@@ -4,29 +4,26 @@ import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
 import { KeycloakOidcService } from "../keycloak-oidc.service.ts";
+import { CredentialCryptoService } from "../../../common/crypto/credential-crypto.service.ts";
 import { AuthService } from "../auth.service.ts";
 import {
   IntegrationCredential,
   IntegrationType,
 } from "../../integrations/entities/integration-credential.entity.ts";
-import * as crypto from "crypto";
 
-/**
- * Builds an AES-256-GCM encrypted payload matching IntegrationCredentialService.
- */
-function buildEncryptedCredential(payload: object, secret: string): string {
-  const key = crypto.createHash("sha256").update(secret).digest();
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-  const ciphertext = Buffer.concat([
-    cipher.update(JSON.stringify(payload), "utf8"),
-    cipher.final(),
-  ]);
-  const tag = cipher.getAuthTag();
-  return Buffer.concat([iv, tag, ciphertext]).toString("base64");
+const TEST_ENCRYPTION_KEY = "11".repeat(32);
+
+const cryptoService = new CredentialCryptoService({
+  get: (key: string) => {
+    if (key === "credentials.encryptionKey") return TEST_ENCRYPTION_KEY;
+    if (key === "credentials.activeVersion") return 1;
+    return undefined;
+  },
+} as unknown as ConfigService);
+
+function buildEncryptedCredential(payload: object): string {
+  return cryptoService.encrypt(JSON.stringify(payload)).encryptedValue;
 }
-
-const JWT_SECRET = "super-secret-key-change-me-in-production";
 
 const mockCredentialPayload = {
   keycloakUrl: "https://keycloak.example.com",
@@ -56,7 +53,6 @@ describe("KeycloakOidcService", () => {
 
     mockConfigService = {
       get: vi.fn((key: string) => {
-        if (key === "auth.jwtSecret") return JWT_SECRET;
         if (key === "app.url") return "http://localhost:3000";
         if (key === "port") return 3000;
         return undefined;
@@ -72,6 +68,7 @@ describe("KeycloakOidcService", () => {
         },
         { provide: AuthService, useValue: mockAuthService },
         { provide: ConfigService, useValue: mockConfigService },
+        { provide: CredentialCryptoService, useValue: cryptoService },
       ],
     }).compile();
 
@@ -100,16 +97,14 @@ describe("KeycloakOidcService", () => {
   });
 
   it("returns a Strategy instance when a valid credential exists", async () => {
-    const encryptedValue = buildEncryptedCredential(
-      mockCredentialPayload,
-      JWT_SECRET,
-    );
+    const encryptedValue = buildEncryptedCredential(mockCredentialPayload);
 
     const credential: Partial<IntegrationCredential> = {
       id: "cred-1",
       orgId: "org-uuid-1",
       type: IntegrationType.KEYCLOAK,
       encryptedValue,
+      encryptionKeyVersion: 1,
     };
 
     mockCredentialRepo.findOne.mockResolvedValue(credential);
@@ -126,6 +121,7 @@ describe("KeycloakOidcService", () => {
       orgId: "org-uuid-2",
       type: IntegrationType.KEYCLOAK,
       encryptedValue: "not-valid-base64-ciphertext",
+      encryptionKeyVersion: 1,
     };
 
     mockCredentialRepo.findOne.mockResolvedValue(credential);
@@ -137,23 +133,14 @@ describe("KeycloakOidcService", () => {
 
   it("returns null when the decrypted value is not valid JSON", async () => {
     // Encrypt a plain string that is not a JSON object.
-    const key = crypto.createHash("sha256").update(JWT_SECRET).digest();
-    const iv = crypto.randomBytes(12);
-    const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-    const ciphertext = Buffer.concat([
-      cipher.update("not-json", "utf8"),
-      cipher.final(),
-    ]);
-    const tag = cipher.getAuthTag();
-    const badEncrypted = Buffer.concat([iv, tag, ciphertext]).toString(
-      "base64",
-    );
+    const badEncrypted = cryptoService.encrypt("not-json").encryptedValue;
 
     const credential: Partial<IntegrationCredential> = {
       id: "cred-3",
       orgId: "org-uuid-3",
       type: IntegrationType.KEYCLOAK,
       encryptedValue: badEncrypted,
+      encryptionKeyVersion: 1,
     };
 
     mockCredentialRepo.findOne.mockResolvedValue(credential);
@@ -165,16 +152,14 @@ describe("KeycloakOidcService", () => {
   });
 
   it("validate callback invokes findOrCreateOAuthUser with keycloak provider", async () => {
-    const encryptedValue = buildEncryptedCredential(
-      mockCredentialPayload,
-      JWT_SECRET,
-    );
+    const encryptedValue = buildEncryptedCredential(mockCredentialPayload);
 
     const credential: Partial<IntegrationCredential> = {
       id: "cred-4",
       orgId: "org-uuid-4",
       type: IntegrationType.KEYCLOAK,
       encryptedValue,
+      encryptionKeyVersion: 1,
     };
 
     mockCredentialRepo.findOne.mockResolvedValue(credential);
@@ -221,16 +206,14 @@ describe("KeycloakOidcService", () => {
   });
 
   it("validate callback calls done with error when findOrCreateOAuthUser rejects", async () => {
-    const encryptedValue = buildEncryptedCredential(
-      mockCredentialPayload,
-      JWT_SECRET,
-    );
+    const encryptedValue = buildEncryptedCredential(mockCredentialPayload);
 
     const credential: Partial<IntegrationCredential> = {
       id: "cred-5",
       orgId: "org-uuid-5",
       type: IntegrationType.KEYCLOAK,
       encryptedValue,
+      encryptionKeyVersion: 1,
     };
 
     mockCredentialRepo.findOne.mockResolvedValue(credential);

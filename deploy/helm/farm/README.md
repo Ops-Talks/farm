@@ -211,20 +211,26 @@ Required keys in the external secret:
 | Key | Description |
 |-----|-------------|
 | `JWT_SECRET` | HS256 signing key, min 32 chars |
+| `CREDENTIAL_ENCRYPTION_KEY` | 32-byte credential encryption key (64-char hex or base64) |
 | `DATABASE_PASSWORD` | PostgreSQL password |
 | `REDIS_PASSWORD` | Redis password (if auth enabled) |
 
 Optional keys:
 
-`SMTP_PASS`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_SECRET`,
-`KEYCLOAK_CLIENT_SECRET`, `LDAP_BIND_PASSWORD`, `IAC_INGEST_TOKEN`
+`CREDENTIAL_ENCRYPTION_KEYS`, `CREDENTIAL_ENCRYPTION_ACTIVE_VERSION`,
+`CREDENTIAL_LEGACY_JWT_SECRET`, `SMTP_PASS`, `GITHUB_CLIENT_SECRET`,
+`GOOGLE_CLIENT_SECRET`, `KEYCLOAK_CLIENT_SECRET`, `LDAP_BIND_PASSWORD`,
+`IAC_INGEST_TOKEN`
 
 `SWAGGER_PASSWORD` is required (minimum 16 characters) when
 `api.env.SWAGGER_ENABLED` is `"true"` in production; the chart also requires
 `api.env.SWAGGER_USER` to be set in that case. Swagger is disabled by default.
 `api.secrets.JWT_SECRET` has no default and must be at least 32 characters (or
-provided via `api.existingSecret`); Helm rendering fails otherwise. Wildcard
-`"*"` is rejected in `api.env.ALLOWED_ORIGINS`.
+provided via `api.existingSecret`); Helm rendering fails otherwise.
+`api.secrets.CREDENTIAL_ENCRYPTION_KEY` also has no default and must be a
+32-byte key encoded as 64-character hex or base64 (or provided via
+`api.existingSecret`); Helm rendering fails when it is missing or invalid.
+Wildcard `"*"` is rejected in `api.env.ALLOWED_ORIGINS`.
 
 ## Background Worker
 
@@ -391,6 +397,10 @@ the `@grafana/faro-web-sdk` integration in the Next.js frontend.
 | `api.env.KUBERNETES_FLUX_POLL_CRON` | Flux reconciliation polling cron expression | `"*/5 * * * *"` |
 | `api.secrets.*` | Sensitive env vars (only used if no existingSecret) | `""` |
 | `api.secrets.JWT_SECRET` | JWT signing secret; required, minimum 32 characters | *(none)* |
+| `api.secrets.CREDENTIAL_ENCRYPTION_KEY` | 32-byte credential encryption key (64-char hex or base64); required when `api.existingSecret` is unset | *(none)* |
+| `api.secrets.CREDENTIAL_ENCRYPTION_KEYS` | Optional comma-separated `version:key` map for previous/rotating keys | *(none)* |
+| `api.secrets.CREDENTIAL_ENCRYPTION_ACTIVE_VERSION` | Optional active key version (positive integer) | `"1"` |
+| `api.secrets.CREDENTIAL_LEGACY_JWT_SECRET` | Optional legacy JWT secret for decrypting old unprefixed payloads during migration | *(none)* |
 | `api.secrets.SWAGGER_PASSWORD` | Swagger Basic Auth password; required (>=16 chars) when Swagger enabled in production | *(none)* |
 | `api.resources` | CPU/memory requests and limits | see values.yaml |
 | `api.startupProbe` | Startup probe (httpGet /api/health, failureThreshold 20, periodSeconds 5) | see values.yaml |

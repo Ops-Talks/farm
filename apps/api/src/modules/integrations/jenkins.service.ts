@@ -71,7 +71,10 @@ export class JenkinsService {
         `No Jenkins credential configured for organization "${orgId}"`,
       );
     }
-    const plain = this.credentialService.decrypt(credential.encryptedValue);
+    const plain = this.credentialService.decrypt(
+      credential.encryptedValue,
+      credential.encryptionKeyVersion,
+    );
     return JSON.parse(plain) as JenkinsCredentialPayload;
   }
 

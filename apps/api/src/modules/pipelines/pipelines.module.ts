@@ -19,6 +19,7 @@ import { IntegrationsModule } from "../integrations/integrations.module.ts";
 import { EnvironmentsModule } from "../environments/environments.module.ts";
 import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 import { backgroundJobProviders } from "../../common/background-jobs/background-jobs.config.ts";
+import { CredentialCryptoModule } from "../../common/crypto/credential-crypto.module.ts";
 
 const isTest = process.env.NODE_ENV === "test";
 
@@ -41,6 +42,7 @@ const isTest = process.env.NODE_ENV === "test";
       ? []
       : [BullModule.registerQueue({ name: QUEUE_NAMES.PIPELINE_EXECUTION })]),
     CloudModule,
+    CredentialCryptoModule,
     forwardRef(() => IntegrationsModule),
     EnvironmentsModule,
   ],

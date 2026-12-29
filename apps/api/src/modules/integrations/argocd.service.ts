@@ -59,7 +59,10 @@ export class ArgoCDService {
         `No ArgoCD credential configured for organization "${orgId}"`,
       );
     }
-    const plain = this.credentialService.decrypt(credential.encryptedValue);
+    const plain = this.credentialService.decrypt(
+      credential.encryptedValue,
+      credential.encryptionKeyVersion,
+    );
     return JSON.parse(plain) as ArgoCDCredentialPayload;
   }
 

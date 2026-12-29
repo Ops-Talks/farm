@@ -20,8 +20,8 @@ vi.mock("passport-openidconnect", () => {
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
-import * as crypto from "crypto";
 import { KeycloakOidcService } from "./keycloak-oidc.service.ts";
+import { CredentialCryptoService } from "../../common/crypto/credential-crypto.service.ts";
 import {
   IntegrationCredential,
   IntegrationType,
@@ -29,26 +29,18 @@ import {
 import { AuthService } from "./auth.service.ts";
 
 // ---------------------------------------------------------------------------
-// Helper: build an AES-256-GCM encrypted credential matching the service.
-// ---------------------------------------------------------------------------
-
-function buildEncryptedValue(payload: object, jwtSecret: string): string {
-  const key = crypto.createHash("sha256").update(jwtSecret).digest();
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-  const ciphertext = Buffer.concat([
-    cipher.update(JSON.stringify(payload), "utf8"),
-    cipher.final(),
-  ]);
-  const tag = cipher.getAuthTag();
-  return Buffer.concat([iv, tag, ciphertext]).toString("base64");
-}
-
-// ---------------------------------------------------------------------------
 // Test fixtures
 // ---------------------------------------------------------------------------
 
-const JWT_SECRET = "super-secret-key-change-me-in-production";
+const TEST_ENCRYPTION_KEY = "11".repeat(32);
+
+const cryptoService = new CredentialCryptoService({
+  get: (key: string) => {
+    if (key === "credentials.encryptionKey") return TEST_ENCRYPTION_KEY;
+    if (key === "credentials.activeVersion") return 1;
+    return undefined;
+  },
+} as unknown as ConfigService);
 
 const mockKeycloakPayload = {
   keycloakUrl: "https://keycloak.example.com",
@@ -57,10 +49,9 @@ const mockKeycloakPayload = {
   clientSecret: "s3cr3t",
 };
 
-const validEncryptedValue = buildEncryptedValue(
-  mockKeycloakPayload,
-  JWT_SECRET,
-);
+const validEncryptedValue = cryptoService.encrypt(
+  JSON.stringify(mockKeycloakPayload),
+).encryptedValue;
 
 // ---------------------------------------------------------------------------
 // Test suite
@@ -79,7 +70,6 @@ describe("KeycloakOidcService", () => {
     mockAuthService = { findOrCreateOAuthUser: vi.fn() };
     mockConfigService = {
       get: vi.fn().mockImplementation((key: string) => {
-        if (key === "auth.jwtSecret") return JWT_SECRET;
         if (key === "app.url") return "http://localhost:3000";
         return undefined;
       }),
@@ -94,6 +84,7 @@ describe("KeycloakOidcService", () => {
         },
         { provide: AuthService, useValue: mockAuthService },
         { provide: ConfigService, useValue: mockConfigService },
+        { provide: CredentialCryptoService, useValue: cryptoService },
       ],
     }).compile();
 
@@ -106,38 +97,6 @@ describe("KeycloakOidcService", () => {
 
   it("should be defined", () => {
     expect(service).toBeDefined();
-  });
-
-  // ---------------------------------------------------------------------------
-  // Constructor — jwtSecret fallback
-  // ---------------------------------------------------------------------------
-
-  describe("constructor — jwtSecret resolution", () => {
-    it("uses the default key when configService returns null for auth.jwtSecret", async () => {
-      mockConfigService.get.mockImplementation((key: string) => {
-        if (key === "auth.jwtSecret") return null;
-        if (key === "app.url") return "http://localhost:3000";
-        return undefined;
-      });
-
-      // Rebuild service with the updated configService.
-      const module: TestingModule = await Test.createTestingModule({
-        providers: [
-          KeycloakOidcService,
-          {
-            provide: getRepositoryToken(IntegrationCredential),
-            useValue: mockCredentialRepo,
-          },
-          { provide: AuthService, useValue: mockAuthService },
-          { provide: ConfigService, useValue: mockConfigService },
-        ],
-      }).compile();
-
-      const svc = module.get<KeycloakOidcService>(KeycloakOidcService);
-
-      // Service should still be created; encryption key derived from default secret.
-      expect(svc).toBeDefined();
-    });
   });
 
   // ---------------------------------------------------------------------------
@@ -169,6 +128,7 @@ describe("KeycloakOidcService", () => {
         orgId: "org-1",
         type: IntegrationType.KEYCLOAK,
         encryptedValue: "not-valid-base64-gcm-data",
+        encryptionKeyVersion: 1,
       });
 
       const strategy = await service.getStrategyForOrg("org-1");
@@ -188,6 +148,7 @@ describe("KeycloakOidcService", () => {
         orgId: "org-1",
         type: IntegrationType.KEYCLOAK,
         encryptedValue: validEncryptedValue,
+        encryptionKeyVersion: 1,
       });
 
       const strategy = await service.getStrategyForOrg("org-1");
@@ -202,6 +163,7 @@ describe("KeycloakOidcService", () => {
         orgId: "org-1",
         type: IntegrationType.KEYCLOAK,
         encryptedValue: validEncryptedValue,
+        encryptionKeyVersion: 1,
       });
 
       // Verify the Strategy mock was called (which internally uses app.url).
@@ -220,7 +182,6 @@ describe("KeycloakOidcService", () => {
 
     it("builds callbackURL from port when app.url is not configured", async () => {
       mockConfigService.get.mockImplementation((key: string) => {
-        if (key === "auth.jwtSecret") return JWT_SECRET;
         if (key === "app.url") return ""; // falsy → fall back to port
         if (key === "port") return 4000;
         return undefined;
@@ -235,6 +196,7 @@ describe("KeycloakOidcService", () => {
           },
           { provide: AuthService, useValue: mockAuthService },
           { provide: ConfigService, useValue: mockConfigService },
+          { provide: CredentialCryptoService, useValue: cryptoService },
         ],
       }).compile();
 
@@ -245,6 +207,7 @@ describe("KeycloakOidcService", () => {
         orgId: "org-2",
         type: IntegrationType.KEYCLOAK,
         encryptedValue: validEncryptedValue,
+        encryptionKeyVersion: 1,
       });
 
       await svc.getStrategyForOrg("org-2");
@@ -260,8 +223,7 @@ describe("KeycloakOidcService", () => {
     });
 
     it("defaults to port 3000 when neither app.url nor port are configured", async () => {
-      mockConfigService.get.mockImplementation((key: string) => {
-        if (key === "auth.jwtSecret") return JWT_SECRET;
+      mockConfigService.get.mockImplementation(() => {
         return undefined; // app.url and port both undefined
       });
 
@@ -274,6 +236,7 @@ describe("KeycloakOidcService", () => {
           },
           { provide: AuthService, useValue: mockAuthService },
           { provide: ConfigService, useValue: mockConfigService },
+          { provide: CredentialCryptoService, useValue: cryptoService },
         ],
       }).compile();
 
@@ -284,6 +247,7 @@ describe("KeycloakOidcService", () => {
         orgId: "org-3",
         type: IntegrationType.KEYCLOAK,
         encryptedValue: validEncryptedValue,
+        encryptionKeyVersion: 1,
       });
 
       await svc.getStrategyForOrg("org-3");
@@ -310,6 +274,7 @@ describe("KeycloakOidcService", () => {
         orgId: "org-1",
         type: IntegrationType.KEYCLOAK,
         encryptedValue: validEncryptedValue,
+        encryptionKeyVersion: 1,
       });
 
       const mockUser = { id: "user-1", email: "alice@example.com" };
@@ -349,6 +314,7 @@ describe("KeycloakOidcService", () => {
         orgId: "org-1",
         type: IntegrationType.KEYCLOAK,
         encryptedValue: validEncryptedValue,
+        encryptionKeyVersion: 1,
       });
 
       mockAuthService.findOrCreateOAuthUser.mockResolvedValue({
@@ -391,6 +357,7 @@ describe("KeycloakOidcService", () => {
         orgId: "org-1",
         type: IntegrationType.KEYCLOAK,
         encryptedValue: validEncryptedValue,
+        encryptionKeyVersion: 1,
       });
 
       const thrownError = new Error("DB connection lost");
@@ -417,6 +384,7 @@ describe("KeycloakOidcService", () => {
         orgId: "org-1",
         type: IntegrationType.KEYCLOAK,
         encryptedValue: validEncryptedValue,
+        encryptionKeyVersion: 1,
       });
 
       mockAuthService.findOrCreateOAuthUser.mockRejectedValue(
