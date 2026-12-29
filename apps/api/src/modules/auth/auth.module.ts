@@ -29,6 +29,7 @@ import { Team } from "../teams/entities/team.entity.ts";
 import { AuditLogModule } from "../audit-log/audit-log.module.ts";
 import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
 import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
+import { backgroundJobProviders } from "../../common/background-jobs/background-jobs.config.ts";
 
 const isTest = process.env.NODE_ENV === "test";
 
@@ -83,7 +84,7 @@ const isTest = process.env.NODE_ENV === "test";
     KeycloakCallbackGuard,
     KeycloakOidcService,
     KeycloakSyncService,
-    ...(isTest ? [] : [KeycloakSyncProcessor]),
+    ...backgroundJobProviders([KeycloakSyncProcessor]),
   ],
   exports: [AuthService, UserManagementService, JwtModule],
 })

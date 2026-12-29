@@ -1,0 +1,137 @@
+{{- if .Values.worker.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "farm.fullname" . }}-worker
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "farm.worker.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.worker.autoscaling.enabled }}
+  replicas: {{ .Values.worker.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "farm.worker.selectorLabels" . | nindent 6 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        {{- include "farm.worker.labels" . | nindent 8 }}
+        {{- with .Values.worker.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      annotations:
+        # Restart worker pods when the shared ConfigMap or Secret changes.
+        checksum/config: {{ include (print $.Template.BasePath "/api/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/api/secret.yaml") . | sha256sum }}
+        {{- if .Values.pyroscope.enabled }}
+        profiles.grafana.com/cpu.scrape: "true"
+        profiles.grafana.com/memory.scrape: "true"
+        profiles.grafana.com/service_name: {{ include "farm.fullname" . }}-worker
+        {{- end }}
+        {{- with .Values.worker.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- include "farm.worker.imagePullSecrets" . | nindent 6 }}
+      serviceAccountName: {{ include "farm.worker.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.api.kubernetes.inCluster }}
+      securityContext:
+        {{- toYaml .Values.worker.podSecurityContext | nindent 8 }}
+      {{- if or .Values.api.waitForDb.enabled .Values.postgresql.enabled }}
+      initContainers:
+        - name: wait-for-db
+          image: {{ .Values.api.waitForDb.image }}
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - |
+              RETRIES={{ .Values.api.waitForDb.retries | default 60 }}
+              INTERVAL={{ .Values.api.waitForDb.intervalSeconds | default 2 }}
+              if ! command -v nc >/dev/null 2>&1; then
+                echo "ERROR: nc (netcat) not found in wait-for-db image. Aborting." >&2
+                exit 1
+              fi
+              for i in $(seq 1 "$RETRIES"); do
+                if nc -z "${DATABASE_HOST}" "${DATABASE_PORT:-5432}"; then
+                  echo "Database reachable at ${DATABASE_HOST}:${DATABASE_PORT:-5432} (attempt ${i}/${RETRIES})"
+                  exit 0
+                fi
+                echo "Attempt ${i}/${RETRIES}: waiting for ${DATABASE_HOST}:${DATABASE_PORT:-5432} (retry in ${INTERVAL}s)..."
+                sleep "$INTERVAL"
+              done
+              echo "ERROR: database at ${DATABASE_HOST}:${DATABASE_PORT:-5432} unreachable after ${RETRIES} attempts. Aborting." >&2
+              exit 1
+          envFrom:
+            - configMapRef:
+                name: {{ include "farm.fullname" . }}-api
+          securityContext:
+            {{- toYaml .Values.worker.containerSecurityContext | nindent 12 }}
+          resources:
+            {{- toYaml .Values.api.waitForDb.resources | nindent 12 }}
+      {{- end }}
+      containers:
+        - name: worker
+          image: {{ include "farm.worker.image" . }}
+          imagePullPolicy: {{ .Values.worker.image.pullPolicy | default .Values.api.image.pullPolicy }}
+          command: ["node", "dist/worker.js"]
+          securityContext:
+            {{- toYaml .Values.worker.containerSecurityContext | nindent 12 }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "farm.fullname" . }}-api
+            - secretRef:
+                name: {{ .Values.api.existingSecret | default (printf "%s-api" (include "farm.fullname" .)) }}
+          {{- $externalSecretEnv := include "farm.api.externalSecretEnv" . | trim }}
+          env:
+            # Worker always processes background jobs, overriding the API
+            # ConfigMap value ("false") shared with this deployment.
+            - name: RUN_BACKGROUND_JOBS
+              value: "true"
+            {{- if $externalSecretEnv }}
+            {{- $externalSecretEnv | nindent 12 }}
+            {{- end }}
+            {{- with .Values.worker.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}
+          {{- with .Values.worker.extraVolumeMounts }}
+          volumeMounts:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.worker.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.worker.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.worker.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.worker.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.worker.topologySpreadConstraints | nindent 8 }}
+      {{- else if gt (int .Values.worker.replicaCount) 1 }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              {{- include "farm.worker.selectorLabels" . | nindent 14 }}
+      {{- end }}
+      {{- with .Values.worker.extraVolumes }}
+      volumes:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

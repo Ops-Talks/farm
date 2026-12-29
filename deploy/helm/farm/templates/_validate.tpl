@@ -18,8 +18,21 @@ its contents.
   {{- end -}}
 {{- end -}}
 
-{{- /* ── CORS and Swagger validation ─────────────────────────────────────── */}}
+{{- /* ── Background jobs coherence: worker OR API jobs ──────────────────── */}}
 {{- $apiEnv := .Values.api.env | default (dict) -}}
+{{- $workerEnabled := .Values.worker.enabled -}}
+{{- $apiRunBackgroundJobs := lower (toString ((get $apiEnv "RUN_BACKGROUND_JOBS") | default "")) -}}
+{{- if $workerEnabled -}}
+  {{- if eq $apiRunBackgroundJobs "true" -}}
+    {{- fail "worker.enabled=true and api.env.RUN_BACKGROUND_JOBS=true are mutually exclusive. Keep RUN_BACKGROUND_JOBS=false so only the worker processes background jobs, or set worker.enabled=false to run jobs inside the API." -}}
+  {{- end -}}
+{{- else -}}
+  {{- if ne $apiRunBackgroundJobs "true" -}}
+    {{- fail "worker.enabled=false requires api.env.RUN_BACKGROUND_JOBS=true so the API process runs BullMQ processors and cron schedules." -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* ── CORS and Swagger validation ─────────────────────────────────────── */}}
 {{- $nodeEnv := toString ($apiEnv.NODE_ENV | default "production") -}}
 {{- $isProduction := or (eq $nodeEnv "production") (eq $nodeEnv "provision") -}}
 {{- $allowedOrigins := toString ($apiEnv.ALLOWED_ORIGINS | default "") -}}

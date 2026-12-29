@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
+import { BackgroundCron } from "../../../common/background-jobs/background-cron.decorator.ts";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { CatalogService } from "../catalog.service.ts";
@@ -22,7 +22,7 @@ export class ContainerImageSyncScheduler {
     private readonly syncQueue: Queue<ContainerImageSyncJobData>,
   ) {}
 
-  @Cron("0 */15 * * * *")
+  @BackgroundCron("catalog.container-image-sync", "0 */15 * * * *")
   async scheduleContainerImageSync(): Promise<void> {
     const components = await this.catalogService.findAllWithContainerImage();
     if (components.length === 0) return;

@@ -18,6 +18,7 @@ import { Environment } from "../environments/entities/environment.entity.ts";
 import { IntegrationsModule } from "../integrations/integrations.module.ts";
 import { EnvironmentsModule } from "../environments/environments.module.ts";
 import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
+import { backgroundJobProviders } from "../../common/background-jobs/background-jobs.config.ts";
 
 const isTest = process.env.NODE_ENV === "test";
 
@@ -49,7 +50,7 @@ const isTest = process.env.NODE_ENV === "test";
     HelmDeployExecutor,
     BuildStageExecutor,
     InfracostStageExecutor,
-    ...(isTest ? [] : [PipelineProcessor]),
+    ...backgroundJobProviders([PipelineProcessor]),
   ],
   exports: [PipelinesService],
 })

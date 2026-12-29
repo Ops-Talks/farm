@@ -11,7 +11,8 @@ import { LessThan, Repository } from "typeorm";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { ConfigService } from "@nestjs/config";
-import { Cron, CronExpression } from "@nestjs/schedule";
+import { CronExpression } from "@nestjs/schedule";
+import { BackgroundCron } from "../../common/background-jobs/background-cron.decorator.ts";
 import { randomBytes } from "crypto";
 import { OrgRole } from "@farm/types";
 import { InvitationToken } from "./entities/invitation-token.entity.ts";
@@ -281,7 +282,10 @@ export class InvitationService {
    * Periodic cleanup of expired pending invitations.
    * Runs every 6 hours.
    */
-  @Cron(CronExpression.EVERY_6_HOURS)
+  @BackgroundCron(
+    "organization.invitation-cleanup",
+    CronExpression.EVERY_6_HOURS,
+  )
   async cleanupExpired(): Promise<number> {
     const result = await this.invitationRepository.delete({
       status: "pending",

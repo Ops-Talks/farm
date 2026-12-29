@@ -226,6 +226,44 @@ Optional keys:
 provided via `api.existingSecret`); Helm rendering fails otherwise. Wildcard
 `"*"` is rejected in `api.env.ALLOWED_ORIGINS`.
 
+## Background Worker
+
+By default the chart deploys a dedicated worker Deployment (`worker.enabled:
+true`) that runs all BullMQ processors and cron schedules, while the API runs
+with `RUN_BACKGROUND_JOBS="false"`. Both deployments share the same API
+ConfigMap and Secret (`api.existingSecret` or the chart-managed `<release>-api`
+Secret), so database, Redis, observability and integration settings apply to
+both.
+
+To run background jobs inside the API process instead (for example in a
+single-replica development install):
+
+```yaml
+worker:
+  enabled: false
+api:
+  env:
+    RUN_BACKGROUND_JOBS: "true"
+```
+
+The chart validates that exactly one of these modes is active: when
+`worker.enabled=true`, `api.env.RUN_BACKGROUND_JOBS` must not be `"true"`; when
+`worker.enabled=false`, `api.env.RUN_BACKGROUND_JOBS` must be `"true"`.
+
+Multiple worker or API replicas coordinate cron executions with a Redis
+distributed lock (`SET NX PX` key per cron job), so a scheduled job runs on
+only one replica per tick. When Redis is not configured (local development or
+tests) the lock is a no-op.
+
+Kubernetes periodic job intervals are configurable through `api.env` (shared
+with the worker):
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `KUBERNETES_ANNOTATION_SYNC_CRON` | `*/5 * * * *` | Annotation-based catalog sync |
+| `KUBERNETES_ROLLOUT_POLL_CRON` | `*/60 * * * * *` | Argo Rollouts status polling |
+| `KUBERNETES_FLUX_POLL_CRON` | `*/5 * * * *` | Flux reconciliation failure polling |
+
 ## Observability Integration
 
 Farm exposes Prometheus metrics at `/api/metrics`. The chart ships optional
@@ -345,6 +383,10 @@ the `@grafana/faro-web-sdk` integration in the Next.js frontend.
 | `api.env.ALLOWED_ORIGINS` | Comma-separated explicit http(s) origins; empty disables CORS, wildcard rejected in production | `""` |
 | `api.env.SWAGGER_ENABLED` | Mount Swagger UI at `/api/docs` | `"false"` |
 | `api.env.SWAGGER_USER` | HTTP Basic Auth user for `/api/docs` (required when Swagger enabled in production) | `""` |
+| `api.env.RUN_BACKGROUND_JOBS` | Run BullMQ processors and cron jobs in the API process; must be `"false"` when the worker is enabled | `"false"` |
+| `api.env.KUBERNETES_ANNOTATION_SYNC_CRON` | Kubernetes annotation sync cron expression | `"*/5 * * * *"` |
+| `api.env.KUBERNETES_ROLLOUT_POLL_CRON` | Argo Rollouts polling cron expression | `"*/60 * * * * *"` |
+| `api.env.KUBERNETES_FLUX_POLL_CRON` | Flux reconciliation polling cron expression | `"*/5 * * * *"` |
 | `api.secrets.*` | Sensitive env vars (only used if no existingSecret) | `""` |
 | `api.secrets.JWT_SECRET` | JWT signing secret; required, minimum 32 characters | *(none)* |
 | `api.secrets.SWAGGER_PASSWORD` | Swagger Basic Auth password; required (>=16 chars) when Swagger enabled in production | *(none)* |
@@ -355,6 +397,26 @@ the `@grafana/faro-web-sdk` integration in the Next.js frontend.
 | `api.podDisruptionBudget.enabled` | Enable PDB (only meaningful with replicaCount >= 2) | `true` |
 | `api.topologySpreadConstraints` | Pod topology spread constraints (e.g. zone distribution) | `[]` |
 | `api.networkPolicy.enabled` | Enable NetworkPolicy for the API pod | `false` |
+
+### Worker
+
+| Parameter | Description | Default |
+|-----------|-------------|---------|
+| `worker.enabled` | Deploy the dedicated background-jobs worker | `true` |
+| `worker.replicaCount` | Desired worker pod replicas | `1` |
+| `worker.image.repository` | Worker image repository (empty inherits `api.image.repository`) | `""` |
+| `worker.image.tag` | Worker image tag (empty inherits `api.image.tag` / Chart.AppVersion) | `""` |
+| `worker.image.pullPolicy` | Worker image pull policy | `IfNotPresent` |
+| `worker.resources` | Worker CPU/memory requests and limits | see values.yaml |
+| `worker.serviceAccount.create` | Create a dedicated worker ServiceAccount | `true` |
+| `worker.autoscaling.enabled` | Enable HPA for the worker | `false` |
+| `worker.podDisruptionBudget.enabled` | Enable PDB (only meaningful with replicaCount >= 2) | `true` |
+| `worker.extraEnv` | Extra environment variables for the worker container | `[]` |
+| `worker.nodeSelector` | Node selector for the worker pod | `{}` |
+| `worker.affinity` | Affinity rules for the worker pod | `{}` |
+| `worker.tolerations` | Tolerations for the worker pod | `[]` |
+| `worker.topologySpreadConstraints` | Topology spread constraints for the worker pod | `[]` |
+| `worker.networkPolicy.enabled` | Enable egress-only NetworkPolicy for the worker pod | `false` |
 
 ### Web
 

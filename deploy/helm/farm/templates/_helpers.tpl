@@ -290,3 +290,67 @@ DB/Redis password lives in a separate user-managed Secret).
       key: {{ .Values.externalRedis.existingSecretKey }}
 {{- end }}
 {{- end }}
+
+{{/*
+Worker-specific selector labels.
+*/}}
+{{- define "farm.worker.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "farm.name" . }}-worker
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: worker
+{{- end }}
+
+{{/*
+Common labels for the Worker workload.
+*/}}
+{{- define "farm.worker.labels" -}}
+helm.sh/chart: {{ include "farm.chart" . }}
+{{ include "farm.worker.selectorLabels" . }}
+{{- if .Chart.AppVersion }}
+app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
+{{- end }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- end }}
+
+{{/*
+Render the full Worker image reference: [registry/]repository:tag
+Inherits api image settings when worker.image fields are empty.
+*/}}
+{{- define "farm.worker.image" -}}
+{{- $registry := .Values.worker.image.registry | default .Values.api.image.registry | default .Values.global.imageRegistry -}}
+{{- $repository := .Values.worker.image.repository | default .Values.api.image.repository -}}
+{{- $tag := .Values.worker.image.tag | default .Values.api.image.tag | default .Chart.AppVersion -}}
+{{- if $registry -}}
+{{- printf "%s/%s:%s" $registry $repository $tag -}}
+{{- else -}}
+{{- printf "%s:%s" $repository $tag -}}
+{{- end -}}
+{{- end }}
+
+{{/*
+Worker ServiceAccount name.
+*/}}
+{{- define "farm.worker.serviceAccountName" -}}
+{{- if .Values.worker.serviceAccount.create }}
+{{- default (printf "%s-worker" (include "farm.fullname" .)) .Values.worker.serviceAccount.name }}
+{{- else }}
+{{- default "default" .Values.worker.serviceAccount.name }}
+{{- end }}
+{{- end }}
+
+{{/*
+Merged image pull secrets for the Worker pod.
+*/}}
+{{- define "farm.worker.imagePullSecrets" -}}
+{{- $secrets := concat .Values.global.imagePullSecrets .Values.worker.imagePullSecrets -}}
+{{- if $secrets }}
+imagePullSecrets:
+{{- range $secrets }}
+  {{- if kindIs "string" . }}
+  - name: {{ . }}
+  {{- else }}
+  - name: {{ .name }}
+  {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

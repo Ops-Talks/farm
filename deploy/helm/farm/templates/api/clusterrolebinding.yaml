@@ -1,4 +1,6 @@
-{{- if and .Values.api.serviceAccount.create .Values.api.kubernetes.inCluster }}
+{{- $apiSA := .Values.api.serviceAccount.create }}
+{{- $workerSA := and .Values.worker.enabled .Values.worker.serviceAccount.create }}
+{{- if and (or $apiSA $workerSA) .Values.api.kubernetes.inCluster }}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
@@ -10,7 +12,14 @@ roleRef:
   kind: ClusterRole
   name: {{ include "farm.fullname" . }}-api-reader
 subjects:
+  {{- if $apiSA }}
   - kind: ServiceAccount
     name: {{ include "farm.api.serviceAccountName" . }}
     namespace: {{ .Release.Namespace }}
+  {{- end }}
+  {{- if $workerSA }}
+  - kind: ServiceAccount
+    name: {{ include "farm.worker.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+  {{- end }}
 {{- end }}

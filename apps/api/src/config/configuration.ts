@@ -125,9 +125,21 @@ export const configuration = () => ({
     slackWebhookUrl: process.env.SLACK_WEBHOOK_URL || "",
     teamsWebhookUrl: process.env.TEAMS_WEBHOOK_URL || "",
   },
+  backgroundJobs: {
+    enabled: !["false", "0"].includes(
+      (process.env.RUN_BACKGROUND_JOBS ?? "").toLowerCase(),
+    ),
+  },
   kubernetes: {
     kubeconfigPath: process.env.KUBECONFIG_PATH || "",
     inCluster: process.env.KUBERNETES_IN_CLUSTER === "true",
+    cron: {
+      annotationSync:
+        process.env.KUBERNETES_ANNOTATION_SYNC_CRON || "*/5 * * * *",
+      rolloutPoll: process.env.KUBERNETES_ROLLOUT_POLL_CRON || "*/60 * * * * *",
+      fluxReconciliationPoll:
+        process.env.KUBERNETES_FLUX_POLL_CRON || "*/5 * * * *",
+    },
   },
   plugins: {
     dir: process.env.PLUGINS_DIR || "./plugins",
@@ -309,9 +321,14 @@ export const validationSchema = Joi.object({
   // Webhook integrations (optional)
   SLACK_WEBHOOK_URL: Joi.string().allow("").default(""),
   TEAMS_WEBHOOK_URL: Joi.string().allow("").default(""),
+  // Background jobs (BullMQ processors and cron schedulers)
+  RUN_BACKGROUND_JOBS: Joi.boolean().default(true),
   // Kubernetes (optional)
   KUBECONFIG_PATH: Joi.string().allow("").default(""),
   KUBERNETES_IN_CLUSTER: Joi.boolean().default(false),
+  KUBERNETES_ANNOTATION_SYNC_CRON: Joi.string().min(1).default("*/5 * * * *"),
+  KUBERNETES_ROLLOUT_POLL_CRON: Joi.string().min(1).default("*/60 * * * * *"),
+  KUBERNETES_FLUX_POLL_CRON: Joi.string().min(1).default("*/5 * * * *"),
   // Plugin directory
   PLUGINS_DIR: Joi.string().default("./plugins"),
   // Swagger UI (disabled by default; requires explicit credentials when enabled)

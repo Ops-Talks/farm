@@ -1,5 +1,5 @@
 import { Injectable, Logger, Inject } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
+import { BackgroundCron } from "../../common/background-jobs/background-cron.decorator.ts";
 import { GatewayService } from "./gateway.service.ts";
 import { IGatewayAdapter } from "./interfaces/gateway-adapter.interface.ts";
 import { GATEWAY_ADAPTERS } from "./gateway.constants.ts";
@@ -25,7 +25,7 @@ export class GatewayScheduler {
    * Synchronizes gateway routes every 15 minutes.
    * Skipped when no adapters are configured.
    */
-  @Cron("0 */15 * * * *")
+  @BackgroundCron("gateway.routes-sync", "0 */15 * * * *")
   async handleRoutesSync(): Promise<void> {
     if (this.adapters.length === 0) {
       return;
@@ -38,7 +38,7 @@ export class GatewayScheduler {
    * Runs API health checks every 5 minutes.
    * Skipped when no adapters are configured.
    */
-  @Cron("0 */5 * * * *")
+  @BackgroundCron("gateway.health-check", "0 */5 * * * *")
   async handleHealthCheck(): Promise<void> {
     if (this.adapters.length === 0) {
       return;

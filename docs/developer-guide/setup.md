@@ -362,6 +362,10 @@ npm run start:debug
 | `OPA_URL` | `http://localhost:8181` | OPA server base URL for policy evaluation (Policy Engine module) |
 | `OPENCOST_URL` | `http://localhost:9090` | OpenCost base URL for cost data retrieval (FinOps module) |
 | `COST_SYNC_CRON` | `0 3 * * *` | Cron expression for the background cost sync schedule (FinOps module) |
+| `RUN_BACKGROUND_JOBS` | `true` | Run BullMQ processors and cron jobs in the current process; set `false` on API pods when a dedicated worker runs |
+| `KUBERNETES_ANNOTATION_SYNC_CRON` | `*/5 * * * *` | Kubernetes annotation-based catalog sync schedule |
+| `KUBERNETES_ROLLOUT_POLL_CRON` | `*/60 * * * * *` | Argo Rollouts status polling schedule |
+| `KUBERNETES_FLUX_POLL_CRON` | `*/5 * * * *` | Flux reconciliation failure polling schedule |
 | `REGISTRY_TYPE` | *(empty)* | Registry adapter selector: `dockerhub`, `ecr`, `gcr`, or `harbor` |
 | `REGISTRY_URL` | *(empty)* | Registry base URL, AWS account ID (ECR), or GCP region (GCR) |
 | `REGISTRY_CREDENTIALS` | *(empty)* | JSON credentials string for the selected registry adapter |

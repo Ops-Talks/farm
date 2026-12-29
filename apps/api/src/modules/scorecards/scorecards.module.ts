@@ -20,6 +20,7 @@ import { IacStack } from "../iac/entities/iac-stack.entity.ts";
 import { FluxBinding } from "../kubernetes/entities/flux-binding.entity.ts";
 import { ActualCost } from "../finops/entities/actual-cost.entity.ts";
 import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
+import { backgroundJobProviders } from "../../common/background-jobs/background-jobs.config.ts";
 
 /**
  * Feature module for component scorecards.
@@ -52,7 +53,7 @@ import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts
   providers: [
     ScorecardsService,
     ScorecardEvaluatorService,
-    ScorecardSchedulerService,
+    ...backgroundJobProviders([ScorecardSchedulerService]),
   ],
   exports: [ScorecardsService, ScorecardEvaluatorService],
 })

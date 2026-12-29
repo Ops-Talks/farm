@@ -13,6 +13,7 @@ import { IGatewayAdapter } from "./interfaces/gateway-adapter.interface.ts";
 import { GATEWAY_ADAPTERS } from "./gateway.constants.ts";
 import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
+import { backgroundJobProviders } from "../../common/background-jobs/background-jobs.config.ts";
 
 export { GATEWAY_ADAPTERS } from "./gateway.constants.ts";
 
@@ -48,7 +49,7 @@ export function gatewayAdaptersFactory(
   controllers: [GatewayController],
   providers: [
     GatewayService,
-    GatewayScheduler,
+    ...backgroundJobProviders([GatewayScheduler]),
     {
       provide: GATEWAY_ADAPTERS,
       inject: [ConfigService, HttpService, CircuitBreakerService],

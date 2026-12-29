@@ -3,7 +3,7 @@ import { firstValueFrom } from "rxjs";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ConfigService } from "@nestjs/config";
-import { Cron } from "@nestjs/schedule";
+import { BackgroundCron } from "../../common/background-jobs/background-cron.decorator.ts";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import * as crypto from "crypto";
@@ -276,7 +276,7 @@ export class KeycloakSyncService {
    * Enqueues a keycloak-sync job for every organization that has a Keycloak
    * credential configured. Called by the hourly cron trigger.
    */
-  @Cron("0 * * * *")
+  @BackgroundCron("auth.keycloak-sync", "0 * * * *")
   async scheduleAllOrgs(): Promise<void> {
     const credentials = await this.credentialRepository.find({
       where: { type: IntegrationType.KEYCLOAK },

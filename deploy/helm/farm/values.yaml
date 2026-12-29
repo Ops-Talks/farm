@@ -206,6 +206,10 @@ api:
   # All values end up in a ConfigMap and are injected via envFrom.
   env:
     NODE_ENV: production
+    # When the dedicated worker deployment is enabled, the API must not
+    # process BullMQ jobs or cron schedules. Set to "true" only when running
+    # background jobs inside the API (worker.enabled=false).
+    RUN_BACKGROUND_JOBS: "false"
     DATABASE_SYNC: "false"
     CACHE_TTL: "30"
     # Comma-separated http(s) origins allowed for CORS. Leave empty to disable
@@ -225,6 +229,11 @@ api:
     THROTTLE_LIMIT: "10"
     DATABASE_POOL_SIZE: "10"
     LOG_LEVEL: "info"
+    # Kubernetes periodic job intervals (cron syntax). Safer defaults reduce
+    # cluster API load; override per environment as needed.
+    KUBERNETES_ANNOTATION_SYNC_CRON: "*/5 * * * *"
+    KUBERNETES_ROLLOUT_POLL_CRON: "*/60 * * * * *"
+    KUBERNETES_FLUX_POLL_CRON: "*/5 * * * *"
 
   # -- Observability configuration.
   # Farm proxies queries to Grafana/Prometheus/Tempo/Loki through the API.
@@ -331,6 +340,112 @@ api:
     # -- Additional egress rules appended verbatim. Use to open custom ports (gRPC, SMTP, etc.).
     # Example: [{ ports: [{ protocol: TCP, port: 587 }] }]
     additionalEgressRules: []
+
+
+# ─── WORKER ──────────────────────────────────────────────────────────────────
+# Dedicated background-jobs process (BullMQ processors + cron schedules).
+# Disable worker.enabled and set api.env.RUN_BACKGROUND_JOBS="true" to run
+# background work inside the API process (single-replica / dev fallback).
+
+worker:
+  # -- Enable the dedicated worker Deployment. When true, the API receives
+  # RUN_BACKGROUND_JOBS="false" from the shared ConfigMap and the worker
+  # overrides it to "true".
+  enabled: true
+  # -- Number of worker replicas. Cron jobs are protected by a distributed
+  # Redis lock so multiple replicas do not duplicate executions.
+  replicaCount: 1
+
+  image:
+    # -- Container registry. Falls back to api.image.registry, then global.imageRegistry.
+    registry: ""
+    # -- Image repository. Empty inherits api.image.repository.
+    repository: ""
+    # -- Image tag. Empty inherits api.image.tag, then Chart.AppVersion.
+    tag: ""
+    pullPolicy: IfNotPresent
+
+  # -- Image pull secrets specific to the worker pod (merged with global secrets).
+  imagePullSecrets: []
+
+  serviceAccount:
+    # -- Create a dedicated ServiceAccount for the worker pod.
+    create: true
+    annotations: {}
+    name: ""
+
+  # -- Annotations added to the worker Deployment pod template.
+  podAnnotations: {}
+  # -- Labels added to the worker Deployment pod template.
+  podLabels: {}
+
+  podSecurityContext:
+    fsGroup: 1001
+
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    runAsNonRoot: true
+    runAsUser: 1001
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  # -- Extra environment variables injected directly into the worker container.
+  extraEnv: []
+
+  # -- Extra volumes for the worker pod.
+  extraVolumes:
+    - name: tmp
+      emptyDir: {}
+
+  # -- Extra volume mounts for the worker container.
+  extraVolumeMounts:
+    - name: tmp
+      mountPath: /tmp
+
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 70
+    behavior:
+      scaleDown:
+        stabilizationWindowSeconds: 300
+        policies:
+          - type: Replicas
+            value: 1
+            periodSeconds: 60
+      scaleUp:
+        stabilizationWindowSeconds: 60
+        policies:
+          - type: Replicas
+            value: 2
+            periodSeconds: 60
+
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+
+  networkPolicy:
+    enabled: false
+    externalDatabaseEgress: []
+    externalRedisEgress: []
+    additionalEgressRules: []
+
 
 # ─── WEB ───────────────────────────────────────────────────────────██[...]
 

@@ -1,0 +1,17 @@
+{{- if .Values.worker.enabled }}
+{{- $workerMinReplicas := ternary (int .Values.worker.autoscaling.minReplicas) (int .Values.worker.replicaCount) .Values.worker.autoscaling.enabled }}
+{{- if and .Values.worker.podDisruptionBudget.enabled (gt $workerMinReplicas 1) }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "farm.fullname" . }}-worker
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "farm.worker.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.worker.podDisruptionBudget.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "farm.worker.selectorLabels" . | nindent 6 }}
+{{- end }}
+{{- end }}
