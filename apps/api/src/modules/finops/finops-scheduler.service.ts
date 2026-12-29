@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { Cron } from "@nestjs/schedule";
+import { BackgroundCron } from "../../common/background-jobs/background-cron.decorator.ts";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
@@ -19,7 +19,7 @@ export class FinOpsScheduler {
   /**
    * Enqueues a cost-sync job on the configured schedule.
    */
-  @Cron(process.env.COST_SYNC_CRON ?? "0 3 * * *")
+  @BackgroundCron("finops.cost-sync", process.env.COST_SYNC_CRON ?? "0 3 * * *")
   async scheduleCostSync(): Promise<void> {
     await this.costSyncQueue.add("sync", {});
   }

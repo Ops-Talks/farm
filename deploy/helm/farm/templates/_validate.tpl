@@ -18,8 +18,31 @@ its contents.
   {{- end -}}
 {{- end -}}
 
-{{- /* ── CORS and Swagger validation ─────────────────────────────────────── */}}
+{{- /* ── Background jobs coherence: worker OR API jobs ──────────────────── */}}
 {{- $apiEnv := .Values.api.env | default (dict) -}}
+{{- $workerEnabled := .Values.worker.enabled -}}
+{{- $apiRunBackgroundJobs := lower (trim (toString ((get $apiEnv "RUN_BACKGROUND_JOBS") | default ""))) -}}
+{{- if $workerEnabled -}}
+  {{- if ne $apiRunBackgroundJobs "false" -}}
+    {{- fail "worker.enabled=true requires api.env.RUN_BACKGROUND_JOBS=\"false\" so only the worker processes background jobs. Set worker.enabled=false and RUN_BACKGROUND_JOBS=\"true\" to run jobs inside the API." -}}
+  {{- end -}}
+{{- else -}}
+  {{- if ne $apiRunBackgroundJobs "true" -}}
+    {{- fail "worker.enabled=false requires api.env.RUN_BACKGROUND_JOBS=\"true\" so the API process runs BullMQ processors and cron schedules." -}}
+  {{- end -}}
+{{- end -}}
+{{- range $item := (.Values.api.extraEnv | default list) -}}
+  {{- if and (kindIs "map" $item) (eq (toString (get $item "name" | default "")) "RUN_BACKGROUND_JOBS") -}}
+    {{- fail "api.extraEnv must not set reserved variable RUN_BACKGROUND_JOBS; use api.env.RUN_BACKGROUND_JOBS so Helm can validate worker/API coherence." -}}
+  {{- end -}}
+{{- end -}}
+{{- range $item := (.Values.worker.extraEnv | default list) -}}
+  {{- if and (kindIs "map" $item) (eq (toString (get $item "name" | default "")) "RUN_BACKGROUND_JOBS") -}}
+    {{- fail "worker.extraEnv must not set reserved variable RUN_BACKGROUND_JOBS; the worker always runs with RUN_BACKGROUND_JOBS=true." -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* ── CORS and Swagger validation ─────────────────────────────────────── */}}
 {{- $nodeEnv := toString ($apiEnv.NODE_ENV | default "production") -}}
 {{- $isProduction := or (eq $nodeEnv "production") (eq $nodeEnv "provision") -}}
 {{- $allowedOrigins := toString ($apiEnv.ALLOWED_ORIGINS | default "") -}}

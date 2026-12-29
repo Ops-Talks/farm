@@ -17,6 +17,7 @@ import { RegistryModule } from "../registry/registry.module.ts";
 import { FinOpsModule } from "../finops/finops.module.ts";
 import { PipelinesModule } from "../pipelines/pipelines.module.ts";
 import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
+import { backgroundJobProviders } from "../../common/background-jobs/background-jobs.config.ts";
 
 const isTest = process.env.NODE_ENV === "test";
 
@@ -40,13 +41,11 @@ const isTest = process.env.NODE_ENV === "test";
   controllers: [CatalogController],
   providers: [
     CatalogService,
-    ...(isTest
-      ? []
-      : [
-          CatalogDiscoveryProcessor,
-          ContainerImageSyncProcessor,
-          ContainerImageSyncScheduler,
-        ]),
+    ...backgroundJobProviders([
+      CatalogDiscoveryProcessor,
+      ContainerImageSyncProcessor,
+      ContainerImageSyncScheduler,
+    ]),
   ],
   exports: [CatalogService],
 })

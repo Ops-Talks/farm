@@ -21,6 +21,7 @@ import {
 import { VulnerabilitySyncScheduler } from "./processors/vulnerability-sync.scheduler.ts";
 import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
 import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
+import { backgroundJobProviders } from "../../common/background-jobs/background-jobs.config.ts";
 
 export { REGISTRY_ADAPTER } from "./registry.constants.ts";
 
@@ -76,7 +77,10 @@ export function registryAdapterFactory(
       inject: [ConfigService, HttpService, CircuitBreakerService],
       useFactory: registryAdapterFactory,
     },
-    ...(isTest ? [] : [VulnerabilitySyncProcessor, VulnerabilitySyncScheduler]),
+    ...backgroundJobProviders([
+      VulnerabilitySyncProcessor,
+      VulnerabilitySyncScheduler,
+    ]),
   ],
   exports: [RegistryService, VulnerabilityService],
 })

@@ -1,0 +1,78 @@
+{{- if and .Values.worker.enabled .Values.worker.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "farm.fullname" . }}-worker
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "farm.worker.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "farm.worker.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Egress
+  egress:
+    # DNS resolution
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Outbound HTTPS / HTTP for integrations and Kubernetes API
+    - ports:
+        - protocol: TCP
+          port: 443
+    - ports:
+        - protocol: TCP
+          port: 80
+    {{- if .Values.postgresql.enabled }}
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: postgresql
+              app.kubernetes.io/instance: {{ .Release.Name }}
+      ports:
+        - protocol: TCP
+          port: {{ include "farm.databasePort" . | int }}
+    {{- else if .Values.externalDatabase.egressIpBlock }}
+    - to:
+        - ipBlock:
+            cidr: {{ .Values.externalDatabase.egressIpBlock }}
+      ports:
+        - protocol: TCP
+          port: {{ include "farm.databasePort" . | int }}
+    {{- else if .Values.worker.networkPolicy.externalDatabaseEgress }}
+    - to:
+        {{- toYaml .Values.worker.networkPolicy.externalDatabaseEgress | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: {{ include "farm.databasePort" . | int }}
+    {{- end }}
+    {{- if .Values.redis.enabled }}
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: redis
+              app.kubernetes.io/instance: {{ .Release.Name }}
+      ports:
+        - protocol: TCP
+          port: {{ include "farm.redisPort" . | int }}
+    {{- else if .Values.externalRedis.egressIpBlock }}
+    - to:
+        - ipBlock:
+            cidr: {{ .Values.externalRedis.egressIpBlock }}
+      ports:
+        - protocol: TCP
+          port: {{ include "farm.redisPort" . | int }}
+    {{- else if .Values.worker.networkPolicy.externalRedisEgress }}
+    - to:
+        {{- toYaml .Values.worker.networkPolicy.externalRedisEgress | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: {{ include "farm.redisPort" . | int }}
+    {{- end }}
+    {{- with .Values.worker.networkPolicy.additionalEgressRules }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}

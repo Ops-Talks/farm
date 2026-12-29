@@ -13,6 +13,7 @@ import { OpenCostService } from "./open-cost.service.ts";
 import { CostController } from "./cost.controller.ts";
 import { ActualCostSyncProcessor } from "./actual-cost-sync.processor.ts";
 import { FinOpsScheduler } from "./finops-scheduler.service.ts";
+import { backgroundJobProviders } from "../../common/background-jobs/background-jobs.config.ts";
 
 const isTest = process.env.NODE_ENV === "test";
 
@@ -41,7 +42,7 @@ const isTest = process.env.NODE_ENV === "test";
   providers: [
     FinOpsService,
     OpenCostService,
-    ...(isTest ? [] : [ActualCostSyncProcessor, FinOpsScheduler]),
+    ...backgroundJobProviders([ActualCostSyncProcessor, FinOpsScheduler]),
   ],
   controllers: [CostController],
   exports: [FinOpsService, OpenCostService],

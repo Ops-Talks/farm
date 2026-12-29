@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { Cron, CronExpression } from "@nestjs/schedule";
+import { CronExpression } from "@nestjs/schedule";
+import { BackgroundCron } from "../../common/background-jobs/background-cron.decorator.ts";
 import { InjectRepository } from "@nestjs/typeorm";
 import { MoreThan, Repository } from "typeorm";
 import { Component } from "../catalog/entities/component.entity.ts";
@@ -33,7 +34,7 @@ export class ScorecardSchedulerService {
    * a failure on one component does not prevent the remaining components from
    * being processed. A summary is logged at the end of each run.
    */
-  @Cron(CronExpression.EVERY_HOUR)
+  @BackgroundCron("scorecards.recompute-all", CronExpression.EVERY_HOUR)
   async recomputeAll(): Promise<void> {
     this.logger.log("Starting hourly scorecard recomputation");
 

@@ -9,6 +9,7 @@ import { NotificationListenerService } from "./notification-listener.service.ts"
 import { QueuesService } from "./queues.service.ts";
 import { QueuesController } from "./queues.controller.ts";
 import { QUEUE_NAMES } from "./queue-names.ts";
+import { backgroundJobProviders } from "../background-jobs/background-jobs.config.ts";
 
 export { QUEUE_NAMES } from "./queue-names.ts";
 
@@ -63,7 +64,7 @@ export class QueuesModule {
       ],
       controllers: [QueuesController],
       providers: [
-        NotificationProcessor,
+        ...backgroundJobProviders([NotificationProcessor]),
         NotificationListenerService,
         QueuesService,
       ],

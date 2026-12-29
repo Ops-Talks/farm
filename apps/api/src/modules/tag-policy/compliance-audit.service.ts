@@ -1,7 +1,7 @@
 import { Injectable, Logger, Optional } from "@nestjs/common";
 import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
-import { Cron } from "@nestjs/schedule";
+import { BackgroundCron } from "../../common/background-jobs/background-cron.decorator.ts";
 import { QUEUE_NAMES } from "../../common/queues/queue-names.ts";
 import { TagPolicyService } from "./tag-policy.service.ts";
 
@@ -71,7 +71,7 @@ export class ComplianceAuditService {
    * Executes every six hours and enqueues an audit job for every organization
    * that has at least one tag policy defined.
    */
-  @Cron("0 */6 * * *")
+  @BackgroundCron("tag-policy.compliance-audit", "0 */6 * * *")
   async runScheduledAudits(): Promise<void> {
     this.logger.log("Running scheduled compliance audits");
     const orgIds = await this.tagPolicyService.findAllOrgIds();

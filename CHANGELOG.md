@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **api**: dedicated background worker process (`dist/worker.js`, `npm run start:worker`), distributed Redis cron locking, configurable Kubernetes job intervals, and Helm worker Deployment/ServiceAccount/HPA/PDB/NetworkPolicy (#379).
+
+### Changed
+- **api**: decompose Kubernetes, Elastic Stack, scorecard evaluation, and pipeline run/credential hotspots into focused services while preserving HTTP and OpenAPI contracts (#379).
+
 ### Security
 - **api**: fail closed on missing secrets and unsafe defaults; require explicit production secrets, reject wildcard CORS, and disable Swagger by default (#376).
 

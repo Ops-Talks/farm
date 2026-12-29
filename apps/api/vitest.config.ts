@@ -33,6 +33,7 @@ export default defineConfig({
         "**/*.spec.ts",
         "app.module.ts",
         "main.ts",
+        "worker.ts",
         "migrations/**",
         "**/*.module.ts",
         "**/*.entity.ts",
