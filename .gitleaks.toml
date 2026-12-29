@@ -36,6 +36,7 @@ paths = [
   '''apps/api/src/modules/auth/strategies/github\.strategy\.spec\.ts''',
   '''apps/api/src/modules/integrations/integration-credential\.service\.spec\.ts''',
   '''apps/api/src/modules/cloud/gcp/gcp\.service\.spec\.ts''',
+  '''apps/api/src/common/crypto/credential-crypto\.service\.spec\.ts''',
 ]
 
 regexes = [
@@ -61,4 +62,8 @@ regexes = [
   # job (.github/workflows/ci.yml). This credential has no access to real data
   # and the Swagger UI is disabled outside of the CI test environment.
   '''farm-ci-snapshot''',
+  # Development/CI-only credential encryption key used in Helm dev/kind values.
+  # Fixed test value; production requires a unique key and Helm validation rejects
+  # this placeholder outside dev/CI configurations.
+  '''0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef''',
 ]
