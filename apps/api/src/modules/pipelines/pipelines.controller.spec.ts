@@ -1,6 +1,5 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { BadRequestException } from "@nestjs/common";
 import { PipelinesController } from "./pipelines.controller.ts";
 import { PipelinesService } from "./pipelines.service.ts";
 import { PipelineRunStatus } from "./entities/pipeline-run.entity.ts";
@@ -290,25 +289,12 @@ describe("PipelinesController", () => {
       };
       vi.spyOn(service, "compareRuns").mockResolvedValue(mockComparison);
 
-      const result = await controller.compareRuns(
-        "pipeline-uuid-1",
-        "run-a",
-        "run-b",
-      );
+      const result = await controller.compareRuns("pipeline-uuid-1", {
+        a: "run-a",
+        b: "run-b",
+      });
 
       expect(result).toEqual(mockComparison);
-    });
-
-    it("should throw BadRequestException when runIdA is missing", async () => {
-      await expect(
-        controller.compareRuns("pipeline-uuid-1", "", "run-b"),
-      ).rejects.toThrow(BadRequestException);
-    });
-
-    it("should throw BadRequestException when runIdB is missing", async () => {
-      await expect(
-        controller.compareRuns("pipeline-uuid-1", "run-a", ""),
-      ).rejects.toThrow(BadRequestException);
     });
   });
 

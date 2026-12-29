@@ -1,6 +1,6 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Logger, Optional } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { Job } from "bullmq";
@@ -71,7 +71,7 @@ export class PipelineProcessor extends WorkerHost {
   private readonly keycloakResolver: PipelineKeycloakSecretResolver;
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     @InjectRepository(PipelineRun)
     private readonly runRepository: Repository<PipelineRun>,
     @InjectRepository(Pipeline)
@@ -97,7 +97,7 @@ export class PipelineProcessor extends WorkerHost {
   ) {
     super();
     this.keycloakResolver = new PipelineKeycloakSecretResolver(
-      httpService,
+      httpCircuitBreaker,
       credentialRepository,
       credentialCryptoService,
     );

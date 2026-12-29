@@ -12,6 +12,7 @@ import {
   UseGuards,
   Req,
   ForbiddenException,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -141,7 +142,9 @@ export class EnvironmentRequestController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async findOne(@Param("id") id: string): Promise<EnvironmentRequest> {
+  async findOne(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<EnvironmentRequest> {
     return await this.environmentRequestService.findOne(id);
   }
 
@@ -170,7 +173,7 @@ export class EnvironmentRequestController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
     @Body() dto: UpdateEnvironmentRequestDto,
   ): Promise<EnvironmentRequest> {
@@ -209,7 +212,7 @@ export class EnvironmentRequestController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async remove(@Param("id") id: string): Promise<void> {
+  async remove(@Param("id", new ParseUUIDPipe()) id: string): Promise<void> {
     await this.environmentRequestService.remove(id);
   }
 
@@ -239,7 +242,7 @@ export class EnvironmentRequestController {
     type: ErrorResponseDto,
   })
   async approve(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
     @Body() dto: ReviewEnvironmentRequestDto,
   ): Promise<EnvironmentRequest> {
@@ -276,7 +279,7 @@ export class EnvironmentRequestController {
     type: ErrorResponseDto,
   })
   async reject(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
     @Body() dto: ReviewEnvironmentRequestDto,
   ): Promise<EnvironmentRequest> {
@@ -310,7 +313,9 @@ export class EnvironmentRequestController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async expire(@Param("id") id: string): Promise<EnvironmentRequest> {
+  async expire(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<EnvironmentRequest> {
     return await this.environmentRequestService.expire(id);
   }
 }

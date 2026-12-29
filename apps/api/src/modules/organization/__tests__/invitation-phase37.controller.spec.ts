@@ -98,7 +98,7 @@ describe("InvitationController (Phase 37)", () => {
       const tokens = [makeToken()];
       svc.listInvitations.mockResolvedValue(tokens);
 
-      const out = await controller.list("org-1");
+      const out = await controller.list({ organizationId: "org-1" });
 
       expect(svc.listInvitations).toHaveBeenCalledWith("org-1", undefined);
       expect(out).toHaveLength(1);
@@ -107,20 +107,20 @@ describe("InvitationController (Phase 37)", () => {
     it("falls back to orgId alias when organizationId is empty", async () => {
       svc.listInvitations.mockResolvedValue([]);
 
-      await controller.list("", "org-2", "pending");
+      await controller.list({ orgId: "org-2", status: "pending" });
 
       expect(svc.listInvitations).toHaveBeenCalledWith("org-2", "pending");
     });
 
     it("returns empty array when neither orgId param is provided", async () => {
-      const out = await controller.list("", undefined);
+      const out = await controller.list({});
       expect(svc.listInvitations).not.toHaveBeenCalled();
       expect(out).toEqual([]);
     });
 
     it("passes status filter to service", async () => {
       svc.listInvitations.mockResolvedValue([]);
-      await controller.list("org-1", undefined, "accepted");
+      await controller.list({ organizationId: "org-1", status: "accepted" });
       expect(svc.listInvitations).toHaveBeenCalledWith("org-1", "accepted");
     });
   });

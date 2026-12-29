@@ -3,6 +3,7 @@ import {
   Get,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
   Query,
   Req,
   NotFoundException,
@@ -17,7 +18,6 @@ import {
   ApiQuery,
   ApiHeader,
 } from "@nestjs/swagger";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -30,6 +30,8 @@ import { Component } from "../catalog/entities/component.entity.ts";
 import { ActualCost } from "./entities/actual-cost.entity.ts";
 import { OpenCostService } from "./open-cost.service.ts";
 import { Team } from "../teams/entities/team.entity.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { CostSummaryQueryDto } from "./dto/cost-summary-query.dto.ts";
 
 /**
  * REST endpoints for FinOps cost data: OpenCost actuals, history, and summaries.
@@ -68,7 +70,7 @@ import { Team } from "../teams/entities/team.entity.ts";
 @Controller("cost")
 export class CostController {
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly openCostService: OpenCostService,
     private readonly configService: ConfigService,
     @InjectRepository(Component)
@@ -91,7 +93,10 @@ export class CostController {
   @ApiParam({ name: "id", description: "Component UUID" })
   @ApiResponse({ status: 200, description: "Cost allocation data" })
   @ApiResponse({ status: 404, description: "Component not found" })
-  async getActualCost(@Param("id") id: string, @Req() req: RequestWithOrg) {
+  async getActualCost(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Req() req: RequestWithOrg,
+  ) {
     const where: Record<string, unknown> = { id };
     if (req.organizationId) where["organizationId"] = req.organizationId;
     const component = await this.componentRepo.findOne({ where });
@@ -115,7 +120,10 @@ export class CostController {
   })
   @ApiParam({ name: "id", description: "Component UUID" })
   @ApiResponse({ status: 200, description: "Array of ActualCost records" })
-  async getCostHistory(@Param("id") id: string, @Req() req: RequestWithOrg) {
+  async getCostHistory(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Req() req: RequestWithOrg,
+  ) {
     const where: Record<string, unknown> = { id };
     if (req.organizationId) where["organizationId"] = req.organizationId;
     const component = await this.componentRepo.findOne({ where });
@@ -152,7 +160,7 @@ export class CostController {
   @ApiParam({ name: "id", description: "Team UUID" })
   @ApiResponse({ status: 200, description: "Team cost summary" })
   @ApiResponse({ status: 404, description: "Team not found" })
-  async getTeamCostSummary(@Param("id") id: string) {
+  async getTeamCostSummary(@Param("id", new ParseUUIDPipe()) id: string) {
     const team = await this.teamRepo.findOne({ where: { id } });
     if (!team) throw new NotFoundException(`Team ${id} not found`);
 
@@ -228,8 +236,8 @@ export class CostController {
     description: "Maximum number of results (default 10, max 100)",
   })
   @ApiResponse({ status: 200, description: "Array of top-cost components" })
-  async getPlatformCostSummary(@Query("limit") limit = 10) {
-    const n = Math.min(Number(limit) || 10, 100);
+  async getPlatformCostSummary(@Query() query: CostSummaryQueryDto = {}) {
+    const n = Math.min(query.limit ?? 10, 100);
 
     const results = await this.actualCostRepo
       .createQueryBuilder("ac")
@@ -281,13 +289,13 @@ export class CostController {
   @ApiOperation({ summary: "Check if OpenCost is reachable" })
   @ApiResponse({ status: 200, description: "Availability status" })
   async getAvailability(): Promise<{ available: boolean; reason?: string }> {
-    const url = this.configService.get<string>(
-      "OPENCOST_URL",
-      "http://localhost:9090",
-    );
+    const url = this.configService.get<string>("opencost.url") ?? "";
+    if (!url) {
+      return { available: false, reason: "OpenCost URL not configured" };
+    }
     try {
       const res = await firstValueFrom(
-        this.httpService.head(`${url}/healthz`, {
+        this.httpCircuitBreaker.head("open-cost", `${url}/healthz`, {
           timeout: 3000,
           validateStatus: () => true,
         }),

@@ -11,6 +11,7 @@ import {
   HttpStatus,
   UseInterceptors,
   ClassSerializerInterceptor,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -35,6 +36,7 @@ import {
   IacProvider,
 } from "./entities/iac-module.entity.ts";
 import { IacModuleVersion } from "./entities/iac-module-version.entity.ts";
+import { ListIacModulesQueryDto } from "./dto/iac-query.dto.ts";
 
 /**
  * REST controller for the IaC Module Catalog (FARM-E68).
@@ -77,12 +79,12 @@ export class IacModuleController {
     description: "Successfully retrieved module list.",
     type: [IacModule],
   })
-  findAll(
-    @Query("search") search?: string,
-    @Query("provider") provider?: IacProvider,
-    @Query("engine") engine?: IacEngine,
-  ): Promise<IacModule[]> {
-    return this.iacModuleService.findAll({ search, provider, engine });
+  findAll(@Query() query: ListIacModulesQueryDto = {}): Promise<IacModule[]> {
+    return this.iacModuleService.findAll({
+      search: query.search,
+      provider: query.provider,
+      engine: query.engine,
+    });
   }
 
   /**
@@ -119,7 +121,7 @@ export class IacModuleController {
     description: "Module not found.",
     type: ErrorResponseDto,
   })
-  findOne(@Param("id") id: string): Promise<IacModule> {
+  findOne(@Param("id", new ParseUUIDPipe()) id: string): Promise<IacModule> {
     return this.iacModuleService.findOne(id);
   }
 
@@ -133,7 +135,9 @@ export class IacModuleController {
     description: "Successfully retrieved version list.",
     type: [IacModuleVersion],
   })
-  findVersions(@Param("id") id: string): Promise<IacModuleVersion[]> {
+  findVersions(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<IacModuleVersion[]> {
     return this.iacModuleService.findVersions(id);
   }
 
@@ -153,7 +157,7 @@ export class IacModuleController {
     type: ErrorResponseDto,
   })
   update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateIacModuleDto,
   ): Promise<IacModule> {
     return this.iacModuleService.update(id, dto);
@@ -173,7 +177,7 @@ export class IacModuleController {
     description: "Module not found.",
     type: ErrorResponseDto,
   })
-  async remove(@Param("id") id: string): Promise<void> {
+  async remove(@Param("id", new ParseUUIDPipe()) id: string): Promise<void> {
     return this.iacModuleService.remove(id);
   }
 
@@ -206,7 +210,7 @@ export class IacModuleController {
     type: ErrorResponseDto,
   })
   async sync(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
   ): Promise<{ newVersions: number; latestVersion: string | null }> {
     const module = await this.iacModuleService.findOne(id);
     return this.iacModuleSyncService.sync(module);
@@ -224,7 +228,7 @@ export class IacModuleController {
     type: IacModule,
   })
   linkComponent(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: LinkComponentDto,
   ): Promise<IacModule> {
     return this.iacModuleService.linkComponent(id, dto.componentId);
@@ -241,7 +245,9 @@ export class IacModuleController {
     description: "Component association removed.",
     type: IacModule,
   })
-  unlinkComponent(@Param("id") id: string): Promise<IacModule> {
+  unlinkComponent(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<IacModule> {
     return this.iacModuleService.unlinkComponent(id);
   }
 
@@ -257,7 +263,7 @@ export class IacModuleController {
     type: [IacModule],
   })
   getByComponent(
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
   ): Promise<IacModule[]> {
     return this.iacModuleService.getModulesByComponent(componentId);
   }

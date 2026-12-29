@@ -11,6 +11,7 @@ import {
   Query,
   UseGuards,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -145,7 +146,9 @@ export class ServiceTemplateController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async findOne(@Param("id") id: string): Promise<ServiceTemplate> {
+  async findOne(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<ServiceTemplate> {
     return await this.serviceTemplateService.findOne(id);
   }
 
@@ -177,7 +180,7 @@ export class ServiceTemplateController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() updateDto: UpdateServiceTemplateDto,
   ): Promise<ServiceTemplate> {
     return await this.serviceTemplateService.update(id, updateDto);
@@ -204,7 +207,7 @@ export class ServiceTemplateController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async remove(@Param("id") id: string): Promise<void> {
+  async remove(@Param("id", new ParseUUIDPipe()) id: string): Promise<void> {
     await this.serviceTemplateService.remove(id);
   }
 
@@ -234,7 +237,7 @@ export class ServiceTemplateController {
     type: ErrorResponseDto,
   })
   async scaffold(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: Request & { user: { userId: string }; organizationId?: string },
     @Body() dto: CreateScaffoldRequestDto,
   ): Promise<ScaffoldRequest> {
@@ -274,7 +277,7 @@ export class ServiceTemplateController {
     type: ErrorResponseDto,
   })
   async scaffoldDryRun(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: Request & { user: { userId: string }; organizationId?: string },
     @Body() dto: CreateScaffoldRequestDto,
   ): Promise<ScaffoldRequest> {
@@ -314,7 +317,7 @@ export class ServiceTemplateController {
     type: ErrorResponseDto,
   })
   async dryRun(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: DryRunRequestDto,
   ): Promise<DryRunResultDto> {
     return await this.scaffoldService.dryRun(id, dto.variables);
@@ -352,7 +355,7 @@ export class ServiceTemplateController {
     type: ErrorResponseDto,
   })
   async preview(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Query() query: PreviewQueryDto,
   ): Promise<DryRunResultDto> {
     let decodedVars: Record<string, string> | undefined;

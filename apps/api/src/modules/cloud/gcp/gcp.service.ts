@@ -5,11 +5,18 @@ import {
   ForbiddenException,
 } from "@nestjs/common";
 import { GoogleAuth } from "google-auth-library";
-import axios from "axios";
+import { firstValueFrom } from "rxjs";
 import { IntegrationCredentialService } from "../../integrations/integration-credential.service.ts";
 import { IntegrationType } from "../../integrations/entities/integration-credential.entity.ts";
 import { CloudResource } from "../interfaces/cloud-resource.interface.ts";
 import { CloudCostEntry } from "../dto/cloud-cost.dto.ts";
+import { HttpCircuitBreakerService } from "../../../common/http/http-circuit-breaker.service.ts";
+import { validateResponse } from "../../../common/http/validate-response.ts";
+import {
+  GcpAssetsResponseDto,
+  GcpSecretResponseDto,
+  GcpServicesResponseDto,
+} from "../../../common/http/external-response.dto.ts";
 
 const ALLOWED_GCP_DOMAINS = [
   "cloudasset.googleapis.com",
@@ -44,6 +51,7 @@ export class GcpService {
   private readonly logger = new Logger(GcpService.name);
 
   constructor(
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly credentialService: IntegrationCredentialService,
   ) {}
 
@@ -111,31 +119,27 @@ export class GcpService {
       const accessToken = await auth.getAccessToken();
       const url = `https://cloudasset.googleapis.com/v1/projects/${projectId}/assets`;
 
-      const response = await axios.get<{
-        assets?: Array<{
-          name: string;
-          assetType: string;
-          resource?: {
-            data?: {
-              name?: string;
-              location?: string;
-              labels?: Record<string, string>;
-            };
-          };
-        }>;
-      }>(url, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-        params: {
-          contentType: "RESOURCE",
-          assetTypes: [
-            "run.googleapis.com/Service",
-            "cloudfunctions.googleapis.com/CloudFunction",
-            "container.googleapis.com/Cluster",
-          ].join(","),
-        },
-      });
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<GcpAssetsResponseDto>("gcp", url, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          params: {
+            contentType: "RESOURCE",
+            assetTypes: [
+              "run.googleapis.com/Service",
+              "cloudfunctions.googleapis.com/CloudFunction",
+              "container.googleapis.com/Cluster",
+            ].join(","),
+          },
+        }),
+      );
 
-      const assets = response.data.assets ?? [];
+      const validated = validateResponse(
+        GcpAssetsResponseDto,
+        response.data,
+        "GcpService.discoverResources",
+        this.logger,
+      );
+      const assets = validated.assets ?? [];
       const resources: CloudResource[] = [];
 
       for (const asset of assets) {
@@ -199,12 +203,19 @@ export class GcpService {
       // We call the Cloud Billing Catalog API as a best-effort approximation
       // and return placeholder data when billing export is not configured.
       const url = `https://cloudbilling.googleapis.com/v1/services`;
-      const response = await axios.get<{
-        services?: Array<{ displayName: string }>;
-      }>(url, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-        params: { pageSize: 1 },
-      });
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<GcpServicesResponseDto>("gcp", url, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          params: { pageSize: 1 },
+        }),
+      );
+
+      validateResponse(
+        GcpServicesResponseDto,
+        response.data,
+        "GcpService.getMonthlyCost",
+        this.logger,
+      );
 
       // Real billing data requires BigQuery export; return a synthetic entry
       // to signal that billing is accessible without real cost data.
@@ -269,16 +280,18 @@ export class GcpService {
         },
       };
 
-      const response = await axios.patch<{
-        name?: string;
-        latestCreatedRevision?: string;
-      }>(url, patchBody, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        params: { updateMask: "template.containers" },
-      });
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.patch<{
+          name?: string;
+          latestCreatedRevision?: string;
+        }>("gcp", url, patchBody, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+          params: { updateMask: "template.containers" },
+        }),
+      );
 
       const output = `Cloud Run service "${config.service}" updated with image "${config.image}". Operation: ${response.data.name ?? "unknown"}`;
       this.logger.log(output);
@@ -361,13 +374,19 @@ export class GcpService {
       `https://secretmanager.googleapis.com/v1/projects/${projectId}/secrets/${secretName}/versions/${version}:access`,
     ).toString();
 
-    const response = await axios.get<{
-      payload?: { data?: string };
-    }>(url, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
+    const response = await firstValueFrom(
+      this.httpCircuitBreaker.get<GcpSecretResponseDto>("gcp", url, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }),
+    );
 
-    const encoded = response.data.payload?.data ?? "";
+    const validated = validateResponse(
+      GcpSecretResponseDto,
+      response.data,
+      "GcpService.resolveSecret",
+      this.logger,
+    );
+    const encoded = validated.payload?.data ?? "";
     // Secret Manager returns base64-encoded data.
     return Buffer.from(encoded, "base64").toString("utf8");
   }

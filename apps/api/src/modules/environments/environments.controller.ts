@@ -11,6 +11,7 @@ import {
   Query,
   UseGuards,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -148,7 +149,7 @@ export class EnvironmentsController {
     type: ErrorResponseDto,
   })
   async findOne(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<Environment> {
     return await this.environmentsService.findOne(id, req.organizationId);
@@ -182,7 +183,7 @@ export class EnvironmentsController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() updateEnvironmentDto: UpdateEnvironmentDto,
     @Req() req: RequestWithOrg,
   ): Promise<Environment> {
@@ -213,7 +214,7 @@ export class EnvironmentsController {
     type: ErrorResponseDto,
   })
   async remove(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<void> {
     await this.environmentsService.remove(id, req.organizationId);

@@ -19,6 +19,8 @@ vi.mock("axios", () => ({
   }),
 }));
 import { Test, TestingModule } from "@nestjs/testing";
+import { from } from "rxjs";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import {
   BadGatewayException,
@@ -77,6 +79,14 @@ describe("DocumentationService", () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         DocumentationService,
+        {
+          provide: HttpCircuitBreakerService,
+          useValue: {
+            get: vi.fn((_integration: string, url: string, config?: unknown) =>
+              from(axios.get(url, config)),
+            ),
+          },
+        },
         {
           provide: getRepositoryToken(Documentation),
           useValue: mockRepository,

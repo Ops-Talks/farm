@@ -10,6 +10,7 @@ import {
   HttpStatus,
   HttpCode,
   UseInterceptors,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -284,7 +285,9 @@ export class PluginManagerController {
     description: "Instance is not in disabled status.",
     type: ErrorResponseDto,
   })
-  enablePlugin(@Param("id") id: string): Promise<PluginInstance> {
+  enablePlugin(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<PluginInstance> {
     return this.pluginInstanceService.enable(id);
   }
 
@@ -311,7 +314,9 @@ export class PluginManagerController {
     description: "Instance is not in active status.",
     type: ErrorResponseDto,
   })
-  disablePlugin(@Param("id") id: string): Promise<PluginInstance> {
+  disablePlugin(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<PluginInstance> {
     return this.pluginInstanceService.disable(id);
   }
 
@@ -333,7 +338,9 @@ export class PluginManagerController {
     description: "Plugin instance not found.",
     type: ErrorResponseDto,
   })
-  async uninstallPlugin(@Param("id") id: string): Promise<void> {
+  async uninstallPlugin(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<void> {
     return this.pluginInstanceService.uninstall(id);
   }
 
@@ -356,7 +363,9 @@ export class PluginManagerController {
     description: "Plugin instance not found.",
     type: ErrorResponseDto,
   })
-  getPluginHealth(@Param("id") id: string): Promise<{ status: string }> {
+  getPluginHealth(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<{ status: string }> {
     return this.pluginInstanceService.getHealth(id);
   }
 }

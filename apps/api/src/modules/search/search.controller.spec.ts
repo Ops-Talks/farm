@@ -55,7 +55,7 @@ describe("SearchController", () => {
   describe("quickSearch()", () => {
     it("calls searchService.quickSearch with correct params and returns results", async () => {
       const req = { organizationId: "org-1" } as RequestWithOrg;
-      const result = await controller.quickSearch("user", "5", req);
+      const result = await controller.quickSearch({ q: "user", limit: 5 }, req);
       expect(searchService.quickSearch).toHaveBeenCalledWith(
         "user",
         5,
@@ -66,7 +66,7 @@ describe("SearchController", () => {
 
     it("uses default limit of 10 when limit param is not provided", async () => {
       const req = { organizationId: "org-1" } as RequestWithOrg;
-      await controller.quickSearch("user", undefined, req);
+      await controller.quickSearch({ q: "user" }, req);
       expect(searchService.quickSearch).toHaveBeenCalledWith(
         "user",
         10,
@@ -76,34 +76,20 @@ describe("SearchController", () => {
 
     it("passes empty string when q is undefined", async () => {
       const req = {} as RequestWithOrg;
-      await controller.quickSearch(
-        undefined as unknown as string,
-        undefined,
-        req,
-      );
+      await controller.quickSearch({ q: undefined as unknown as string }, req);
       expect(searchService.quickSearch).toHaveBeenCalledWith("", 10, undefined);
     });
 
     it("returns empty array for short queries", async () => {
       searchService.quickSearch.mockResolvedValue([]);
       const req = {} as RequestWithOrg;
-      const result = await controller.quickSearch("a", undefined, req);
+      const result = await controller.quickSearch({ q: "a" }, req);
       expect(result).toEqual([]);
-    });
-
-    it("defaults limit to 10 when limit is NaN", async () => {
-      const req = {} as RequestWithOrg;
-      await controller.quickSearch("test", "abc", req);
-      expect(searchService.quickSearch).toHaveBeenCalledWith(
-        "test",
-        10,
-        undefined,
-      );
     });
 
     it("clamps limit to 100 when too large", async () => {
       const req = {} as RequestWithOrg;
-      await controller.quickSearch("test", "500", req);
+      await controller.quickSearch({ q: "test", limit: 500 }, req);
       expect(searchService.quickSearch).toHaveBeenCalledWith(
         "test",
         100,
@@ -113,7 +99,7 @@ describe("SearchController", () => {
 
     it("clamps limit to 1 when zero or negative", async () => {
       const req = {} as RequestWithOrg;
-      await controller.quickSearch("test", "0", req);
+      await controller.quickSearch({ q: "test", limit: 0 }, req);
       expect(searchService.quickSearch).toHaveBeenCalledWith(
         "test",
         1,

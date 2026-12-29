@@ -1,7 +1,8 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { createHttpCircuitBreakerMock } from "../../../test/helpers/http-circuit-breaker-mock.ts";
 import { ConfigService } from "@nestjs/config";
 import { OpenCostService } from "./open-cost.service.ts";
 import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
@@ -16,6 +17,7 @@ describe("OpenCostService", () => {
     delete: Mock;
     patch: Mock;
   };
+  let mockConfigGet: Mock;
 
   beforeEach(async () => {
     mockHttpService = {
@@ -25,19 +27,21 @@ describe("OpenCostService", () => {
       delete: vi.fn(),
       patch: vi.fn(),
     };
+    mockConfigGet = vi.fn((key: string, defaultVal?: string) => {
+      if (key === "opencost.url") return "http://opencost.test:9090";
+      return defaultVal ?? "";
+    });
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OpenCostService,
-        { provide: HttpService, useValue: mockHttpService },
+        {
+          provide: HttpCircuitBreakerService,
+          useValue: createHttpCircuitBreakerMock(mockHttpService),
+        },
         {
           provide: ConfigService,
-          useValue: {
-            get: vi.fn((key: string, defaultVal?: string) => {
-              if (key === "OPENCOST_URL") return "http://opencost.test:9090";
-              return defaultVal ?? "";
-            }),
-          },
+          useValue: { get: mockConfigGet },
         },
         {
           provide: CircuitBreakerService,
@@ -148,6 +152,39 @@ describe("OpenCostService", () => {
 
       const result = await service.getAllocation("my-app", "30d");
       expect(result).toBeNull();
+    });
+
+    it("returns null for an invalid allocation response payload", async () => {
+      mockHttpService.get.mockReturnValue(
+        of({
+          data: { data: "not-an-object" },
+          status: 200,
+          statusText: "OK",
+          headers: {},
+          config: {},
+        }),
+      );
+
+      const result = await service.getAllocation("my-app", "30d");
+      expect(result).toBeNull();
+    });
+
+    it("returns null without issuing a request when opencost.url is unset", async () => {
+      mockConfigGet.mockImplementation((_key: string, defaultVal?: string) =>
+        defaultVal === undefined ? "" : "",
+      );
+      const module = await Test.createTestingModule({
+        providers: [
+          OpenCostService,
+          { provide: HttpCircuitBreakerService, useValue: mockHttpService },
+          { provide: ConfigService, useValue: { get: mockConfigGet } },
+        ],
+      }).compile();
+      const unconfigured = module.get(OpenCostService);
+
+      const result = await unconfigured.getAllocation("my-app", "30d");
+      expect(result).toBeNull();
+      expect(mockHttpService.get).not.toHaveBeenCalled();
     });
 
     it("URL-encodes labelSelector and window params", async () => {

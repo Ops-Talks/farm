@@ -2,10 +2,12 @@ import { vi } from "vitest";
 import type { Mock, Mocked } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { HttpService } from "@nestjs/axios";
+import { ConfigService } from "@nestjs/config";
 import { ServiceUnavailableException } from "@nestjs/common";
 import { HttpCircuitBreakerService } from "./http-circuit-breaker.service.ts";
 import { CircuitBreakerService } from "../circuit-breaker/circuit-breaker.service.ts";
-import { of, throwError, firstValueFrom } from "rxjs";
+import { Observable, of, throwError, firstValueFrom } from "rxjs";
+import { isAxiosError } from "axios";
 
 const CIRCUIT_STATE_TOKEN = "PROM_METRIC_INTEGRATION_CIRCUIT_STATE";
 
@@ -24,9 +26,15 @@ describe("HttpCircuitBreakerService", () => {
   let httpService: Mocked<HttpService>;
   let circuitBreaker: CircuitBreakerService;
   let mockGauge: { set: Mock };
+  let configGet: Mock;
 
   beforeEach(async () => {
     mockGauge = { set: vi.fn() };
+    configGet = vi.fn((key: string, fallback?: unknown) => {
+      if (key === "http.timeout") return 10000;
+      if (key === "http.maxRedirects") return 5;
+      return fallback;
+    });
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -39,7 +47,12 @@ describe("HttpCircuitBreakerService", () => {
             put: vi.fn(),
             patch: vi.fn(),
             delete: vi.fn(),
+            head: vi.fn(),
           },
+        },
+        {
+          provide: ConfigService,
+          useValue: { get: configGet },
         },
         CircuitBreakerService,
         {
@@ -54,6 +67,11 @@ describe("HttpCircuitBreakerService", () => {
     circuitBreaker = module.get(CircuitBreakerService);
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
   describe("get", () => {
     it("returns the response from a successful call", async () => {
       const response = mockAxiosResponse({ items: [] });
@@ -66,24 +84,96 @@ describe("HttpCircuitBreakerService", () => {
       expect(result).toEqual(response);
       expect(httpService.get).toHaveBeenCalledWith(
         "https://example.com/api",
-        undefined,
+        expect.objectContaining({
+          maxRedirects: 5,
+          timeout: 10000,
+          signal: expect.any(AbortSignal),
+        }),
       );
     });
 
-    it("passes request config to HttpService", async () => {
+    it("merges caller config without dropping headers, timeout, or validateStatus", async () => {
       httpService.get.mockReturnValue(of(mockAxiosResponse(null)));
 
       await firstValueFrom(
         service.get("test", "https://example.com", {
           headers: { Authorization: "Bearer x" },
           timeout: 5000,
+          validateStatus: () => true,
+          maxRedirects: 2,
         }),
       );
 
-      expect(httpService.get).toHaveBeenCalledWith("https://example.com", {
-        headers: { Authorization: "Bearer x" },
-        timeout: 5000,
+      expect(httpService.get).toHaveBeenCalledWith(
+        "https://example.com",
+        expect.objectContaining({
+          headers: { Authorization: "Bearer x" },
+          timeout: 5000,
+          maxRedirects: 2,
+          validateStatus: expect.any(Function),
+          signal: expect.any(AbortSignal),
+        }),
+      );
+    });
+
+    it("uses configured http.timeout and http.maxRedirects defaults", async () => {
+      configGet.mockImplementation((key: string, fallback?: unknown) => {
+        if (key === "http.timeout") return 2500;
+        if (key === "http.maxRedirects") return 3;
+        return fallback;
       });
+      const module: TestingModule = await Test.createTestingModule({
+        providers: [
+          HttpCircuitBreakerService,
+          {
+            provide: HttpService,
+            useValue: {
+              get: vi.fn().mockReturnValue(of(mockAxiosResponse(null))),
+            },
+          },
+          { provide: ConfigService, useValue: { get: configGet } },
+          {
+            provide: CircuitBreakerService,
+            useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
+          },
+        ],
+      }).compile();
+      const configuredService = module.get(HttpCircuitBreakerService);
+      const configuredHttp = module.get(HttpService);
+
+      await firstValueFrom(
+        configuredService.get("configured", "https://example.com"),
+      );
+
+      expect(configuredHttp.get).toHaveBeenCalledWith(
+        "https://example.com",
+        expect.objectContaining({ timeout: 2500, maxRedirects: 3 }),
+      );
+    });
+
+    it("aborts the underlying request and rejects when the timeout elapses", async () => {
+      let capturedSignal: AbortSignal | undefined;
+      httpService.get.mockImplementation((_url, config) => {
+        capturedSignal = config?.signal as AbortSignal | undefined;
+        return new Observable(() => {
+          // Intentionally never emits; the wrapper timeout must reject.
+        });
+      });
+
+      const promise = firstValueFrom(
+        service.get("timeout-test", "https://example.com", { timeout: 25 }),
+      );
+
+      let caught: unknown;
+      try {
+        await promise;
+      } catch (err) {
+        caught = err;
+      }
+      expect(isAxiosError(caught)).toBe(true);
+      expect((caught as { code?: string }).code).toBe("ECONNABORTED");
+      expect((caught as Error).message).toContain("timeout of 25ms exceeded");
+      expect(capturedSignal?.aborted).toBe(true);
     });
 
     it("throws ServiceUnavailableException when circuit is open", async () => {
@@ -111,6 +201,25 @@ describe("HttpCircuitBreakerService", () => {
     });
   });
 
+  describe("head", () => {
+    it("sends a HEAD request through the circuit breaker", async () => {
+      const response = mockAxiosResponse(null);
+      httpService.head.mockReturnValue(of(response));
+
+      const result = await firstValueFrom(
+        service.head("health", "https://example.com/healthz", {
+          validateStatus: () => true,
+        }),
+      );
+
+      expect(result).toEqual(response);
+      expect(httpService.head).toHaveBeenCalledWith(
+        "https://example.com/healthz",
+        expect.objectContaining({ validateStatus: expect.any(Function) }),
+      );
+    });
+  });
+
   describe("post", () => {
     it("sends data and returns response", async () => {
       const response = mockAxiosResponse({ id: 1 });
@@ -124,7 +233,7 @@ describe("HttpCircuitBreakerService", () => {
       expect(httpService.post).toHaveBeenCalledWith(
         "https://example.com",
         { name: "foo" },
-        undefined,
+        expect.any(Object),
       );
     });
   });
@@ -142,7 +251,7 @@ describe("HttpCircuitBreakerService", () => {
       expect(httpService.put).toHaveBeenCalledWith(
         "https://example.com/1",
         { name: "bar" },
-        undefined,
+        expect.any(Object),
       );
     });
   });
@@ -160,7 +269,7 @@ describe("HttpCircuitBreakerService", () => {
       expect(httpService.patch).toHaveBeenCalledWith(
         "https://example.com/1",
         { name: "baz" },
-        undefined,
+        expect.any(Object),
       );
     });
   });
@@ -177,14 +286,27 @@ describe("HttpCircuitBreakerService", () => {
       expect(result).toEqual(response);
       expect(httpService.delete).toHaveBeenCalledWith(
         "https://example.com/1",
-        undefined,
+        expect.any(Object),
       );
     });
   });
 
-  describe("raw", () => {
-    it("exposes the underlying HttpService", () => {
-      expect(service.raw).toBe(httpService);
+  describe("raw removal", () => {
+    it("does not expose the underlying HttpService", () => {
+      expect("raw" in service).toBe(false);
+    });
+  });
+
+  describe("request", () => {
+    it("supports a generic method dispatch", async () => {
+      const response = mockAxiosResponse({ ok: true });
+      httpService.get.mockReturnValue(of(response));
+
+      const result = await firstValueFrom(
+        service.request("generic", "get", "https://example.com"),
+      );
+
+      expect(result).toEqual(response);
     });
   });
 });

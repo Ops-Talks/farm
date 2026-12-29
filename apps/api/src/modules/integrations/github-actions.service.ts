@@ -4,9 +4,13 @@ import {
   Logger,
   NotFoundException,
 } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { validateResponse } from "../../common/http/validate-response.ts";
+import {
+  GitHubActionsRunDto,
+  GitHubActionsRunsResponseDto,
+} from "../../common/http/external-response.dto.ts";
 import { IntegrationCredentialService } from "./integration-credential.service.ts";
 import { IntegrationType } from "./entities/integration-credential.entity.ts";
 import { translateHttpError } from "./http-error.ts";
@@ -33,9 +37,8 @@ export class GitHubActionsService {
   private readonly logger = new Logger(GitHubActionsService.name);
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly credentialService: IntegrationCredentialService,
-    private readonly cb: CircuitBreakerService,
   ) {}
 
   private async resolveCredential(
@@ -61,38 +64,48 @@ export class GitHubActionsService {
     const url = repo
       ? `https://api.github.com/repos/${owner}/${repo}/actions/runs`
       : `https://api.github.com/orgs/${owner}/actions/runs`;
-    let data: { workflow_runs?: unknown[] };
+    let data: GitHubActionsRunsResponseDto;
     try {
-      const res = await this.cb.fire("github-actions", () =>
-        firstValueFrom(
-          this.httpService.get<{ workflow_runs?: unknown[] }>(url, {
+      const res = await firstValueFrom(
+        this.httpCircuitBreaker.get<GitHubActionsRunsResponseDto>(
+          "github-actions",
+          url,
+          {
             headers: {
               Authorization: `Bearer ${token}`,
               "User-Agent": "Farm-Portal/1.0",
             },
             validateStatus: () => true,
-          }),
+          },
         ),
       );
       if (res.status >= 400) {
         this.logger.warn(`GitHub Actions API returned ${res.status}`);
         return [];
       }
-      data = res.data;
+      data = validateResponse(
+        GitHubActionsRunsResponseDto,
+        res.data,
+        "GitHubActionsService.listWorkflowRuns",
+        this.logger,
+      );
     } catch (err) {
       this.translateHttpError(err, "GitHubActionsService.listWorkflowRuns");
     }
-    const runs = data.workflow_runs ?? [];
-    return (runs as Record<string, unknown>[]).map((r) => ({
-      id: r.id as number,
-      name: r.name as string,
-      status: r.status as string,
-      conclusion: (r.conclusion as string | null) ?? null,
-      headBranch: r.head_branch as string,
-      createdAt: r.created_at as string,
-      updatedAt: r.updated_at as string,
-      htmlUrl: r.html_url as string,
-    }));
+    return (data.workflow_runs ?? []).map((r) => this.mapRun(r));
+  }
+
+  private mapRun(run: GitHubActionsRunDto): GitHubActionsWorkflowRun {
+    return {
+      id: run.id,
+      name: run.name,
+      status: run.status,
+      conclusion: run.conclusion ?? null,
+      headBranch: run.head_branch,
+      createdAt: run.created_at,
+      updatedAt: run.updated_at,
+      htmlUrl: run.html_url,
+    };
   }
 
   private translateHttpError(err: unknown, operation: string): never {
@@ -118,13 +131,12 @@ export class GitHubActionsService {
       Accept: "application/vnd.github+json",
     };
 
-    const dispatchRes = await this.cb.fire("github-actions", () =>
-      firstValueFrom(
-        this.httpService.post(
-          dispatchUrl,
-          { ref },
-          { headers, validateStatus: () => true },
-        ),
+    const dispatchRes = await firstValueFrom(
+      this.httpCircuitBreaker.post(
+        "github-actions",
+        dispatchUrl,
+        { ref },
+        { headers, validateStatus: () => true },
       ),
     );
 
@@ -143,32 +155,28 @@ export class GitHubActionsService {
 
     for (let attempt = 0; attempt < 5; attempt++) {
       await new Promise<void>((r) => setTimeout(r, 2000));
-      const runsRes = await this.cb.fire("github-actions", () =>
-        firstValueFrom(
-          this.httpService.get<{ workflow_runs?: Record<string, unknown>[] }>(
-            runsUrl,
-            {
-              headers,
-              validateStatus: () => true,
-            },
-          ),
+      const runsRes = await firstValueFrom(
+        this.httpCircuitBreaker.get<GitHubActionsRunsResponseDto>(
+          "github-actions",
+          runsUrl,
+          {
+            headers,
+            validateStatus: () => true,
+          },
         ),
       );
       if (runsRes.status >= 400) continue;
-      const run = (runsRes.data.workflow_runs ?? []).find(
-        (r) => new Date(r["created_at"] as string) >= before,
+      const validated = validateResponse(
+        GitHubActionsRunsResponseDto,
+        runsRes.data,
+        "GitHubActionsService.triggerWorkflow",
+        this.logger,
+      );
+      const run = (validated.workflow_runs ?? []).find(
+        (r) => new Date(r.created_at) >= before,
       );
       if (run) {
-        return {
-          id: run["id"] as number,
-          name: run["name"] as string,
-          status: run["status"] as string,
-          conclusion: (run["conclusion"] as string | null) ?? null,
-          headBranch: run["head_branch"] as string,
-          createdAt: run["created_at"] as string,
-          updatedAt: run["updated_at"] as string,
-          htmlUrl: run["html_url"] as string,
-        };
+        return this.mapRun(run);
       }
     }
 

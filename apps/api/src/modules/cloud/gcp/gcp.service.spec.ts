@@ -26,6 +26,8 @@ vi.mock("axios", () => ({
 }));
 
 import { Test, TestingModule } from "@nestjs/testing";
+import { from } from "rxjs";
+import { HttpCircuitBreakerService } from "../../../common/http/http-circuit-breaker.service.ts";
 import { BadRequestException } from "@nestjs/common";
 import { GcpService } from "./gcp.service.ts";
 import { IntegrationCredentialService } from "../../integrations/integration-credential.service.ts";
@@ -67,6 +69,22 @@ describe("GcpService", () => {
         {
           provide: IntegrationCredentialService,
           useValue: mockCredentialService,
+        },
+        {
+          provide: HttpCircuitBreakerService,
+          useValue: {
+            get: vi.fn((_integration: string, url: string, config?: unknown) =>
+              from(mockAxiosGet(url, config)),
+            ),
+            patch: vi.fn(
+              (
+                _integration: string,
+                url: string,
+                data: unknown,
+                config?: unknown,
+              ) => from(mockAxiosPatch(url, data, config)),
+            ),
+          },
         },
       ],
     }).compile();
@@ -395,6 +413,22 @@ describe("GcpService — additional branches", () => {
         {
           provide: IntegrationCredentialService,
           useValue: mockCredentialService,
+        },
+        {
+          provide: HttpCircuitBreakerService,
+          useValue: {
+            get: vi.fn((_integration: string, url: string, config?: unknown) =>
+              from(mockAxiosGet(url, config)),
+            ),
+            patch: vi.fn(
+              (
+                _integration: string,
+                url: string,
+                data: unknown,
+                config?: unknown,
+              ) => from(mockAxiosPatch(url, data, config)),
+            ),
+          },
         },
       ],
     }).compile();

@@ -10,6 +10,7 @@ import type { RequestWithOrg } from "../../common/interfaces/request-with-org.in
 import { SearchService, QuickSearchResult } from "./search.service.ts";
 import { AdvancedSearchQueryDto } from "./dto/advanced-search-query.dto.ts";
 import type { AdvancedSearchResult } from "./interfaces/advanced-search-result.interface.ts";
+import { QuickSearchQueryDto } from "./dto/quick-search-query.dto.ts";
 
 /**
  * Controller exposing quick search and advanced faceted search
@@ -45,17 +46,12 @@ export class SearchController {
     description: "Array of matching results grouped by entity type",
   })
   async quickSearch(
-    @Query("q") q: string,
-    @Query("limit") limit?: string,
+    @Query() query: QuickSearchQueryDto,
     @Req() req?: RequestWithOrg,
   ): Promise<QuickSearchResult[]> {
-    const parsed = limit ? parseInt(limit, 10) : 10;
-    const safeLimit = Number.isNaN(parsed)
-      ? 10
-      : Math.min(Math.max(parsed, 1), 100);
     return this.searchService.quickSearch(
-      q ?? "",
-      safeLimit,
+      query.q ?? "",
+      Math.min(Math.max(query.limit ?? 10, 1), 100),
       req?.organizationId,
     );
   }

@@ -8,7 +8,7 @@ import { SloService } from "./slo.service.ts";
 import { Slo, SloMetricType, SloWindow } from "./entities/slo.entity.ts";
 import { SloBudgetStatus } from "./dto/slo-budget-response.dto.ts";
 import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { of } from "rxjs";
 
 describe("SloCalculatorService", () => {
@@ -48,7 +48,7 @@ describe("SloCalculatorService", () => {
           useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
         {
-          provide: HttpService,
+          provide: HttpCircuitBreakerService,
           useValue: {
             get: vi.fn(),
             post: vi.fn(),
@@ -104,7 +104,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -116,7 +116,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       // target = 99.0, totalBudget = 1.0
       // currentPercent = 99.99 -> consumed = 0.01 -> remaining = (1.0-0.01)/1.0*100 = 99 -> HEALTHY
@@ -172,7 +172,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -184,7 +184,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       // target = 99.0, totalBudget = 1.0
       // If currentPercent = 99.6 -> consumed = 0.4 -> remaining = (1.0-0.4)/1.0*100 = 60 -> HEALTHY
@@ -232,7 +232,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -244,7 +244,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       // target = 99.0, totalBudget = 1.0
       // currentPercent = 99.05 -> consumed = 0.95 -> remaining = (1.0-0.95)/1.0*100 = 5 -> CRITICAL
@@ -289,7 +289,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -301,7 +301,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       // target = 99.9, totalBudget = 0.1
       // currentPercent = 99.0 -> consumed = 1.0 -> exceeds totalBudget
@@ -348,7 +348,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -360,7 +360,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       const slo = buildSlo();
       sloService.findOne.mockResolvedValue(slo);
@@ -392,7 +392,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -404,7 +404,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       const slo = buildSlo();
       sloService.findOne.mockResolvedValue(slo);
@@ -432,7 +432,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -444,7 +444,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       // Latency SLO: low latency = high compliance percentage
       // extractPercentage for LATENCY: Math.min(100, Math.max(0, (1 - avg / 0.5) * 100))
@@ -480,7 +480,7 @@ describe("SloCalculatorService", () => {
       expect(result.currentPercent).toBe(80);
       expect(typeof result.budgetRemaining).toBe("number");
       // Verify fetch was called with the latency PromQL and 1h step (SEVEN_DAYS)
-      const fetchUrl = String((httpService.get.mock.calls as string[][])[0][0]);
+      const fetchUrl = String((httpService.get.mock.calls as string[][])[0][1]);
       expect(fetchUrl).toContain("histogram_quantile");
       expect(fetchUrl).toContain("step=1h");
     });
@@ -498,7 +498,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -510,7 +510,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       // Error rate SLO: low error rate = high success percentage
       // extractPercentage for ERROR_RATE: (1 - avg) * 100
@@ -546,7 +546,7 @@ describe("SloCalculatorService", () => {
       expect(result.currentPercent).toBe(95);
       expect(typeof result.budgetRemaining).toBe("number");
       // Verify fetch was called with the error rate PromQL and 1d step (NINETY_DAYS)
-      const fetchUrl = String((httpService.get.mock.calls as string[][])[0][0]);
+      const fetchUrl = String((httpService.get.mock.calls as string[][])[0][1]);
       expect(fetchUrl).toContain("http_requests_total");
       expect(fetchUrl).toContain("step=1d");
     });
@@ -564,7 +564,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -576,7 +576,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       const slo = buildSlo();
       sloService.findOne.mockResolvedValue(slo);
@@ -610,7 +610,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -622,7 +622,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       const slo = buildSlo();
       sloService.findOne.mockResolvedValue(slo);
@@ -654,7 +654,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -666,7 +666,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       const slo = buildSlo();
       sloService.findOne.mockResolvedValue(slo);
@@ -698,7 +698,7 @@ describe("SloCalculatorService", () => {
             useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
           },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               get: vi.fn(),
               post: vi.fn(),
@@ -710,7 +710,7 @@ describe("SloCalculatorService", () => {
         ],
       }).compile();
       const calc = module.get<SloCalculatorService>(SloCalculatorService);
-      const httpService = module.get(HttpService);
+      const httpService = module.get(HttpCircuitBreakerService);
 
       const slo = buildSlo();
       sloService.findOne.mockResolvedValue(slo);

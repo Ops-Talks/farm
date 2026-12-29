@@ -11,6 +11,7 @@ import {
   Query,
   UseGuards,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -144,7 +145,7 @@ export class AlertingController {
     type: ErrorResponseDto,
   })
   async findOne(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<AlertingRule> {
     return await this.alertingService.findOne(id, req.organizationId!);
@@ -175,7 +176,7 @@ export class AlertingController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() updateAlertingRuleDto: UpdateAlertingRuleDto,
     @Req() req: RequestWithOrg,
   ): Promise<AlertingRule> {
@@ -205,7 +206,7 @@ export class AlertingController {
     type: ErrorResponseDto,
   })
   async remove(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<void> {
     await this.alertingService.remove(id, req.organizationId!);

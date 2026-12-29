@@ -10,6 +10,7 @@ import {
   UseGuards,
   NotFoundException,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -109,7 +110,9 @@ export class PostMortemController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async findOne(@Param("id") id: string): Promise<PostMortem> {
+  async findOne(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<PostMortem> {
     return await this.postMortemService.findOne(id);
   }
 
@@ -134,7 +137,7 @@ export class PostMortemController {
     type: ErrorResponseDto,
   })
   async findByIncident(
-    @Param("incidentId") incidentId: string,
+    @Param("incidentId", new ParseUUIDPipe()) incidentId: string,
   ): Promise<PostMortem> {
     const postMortem = await this.postMortemService.findByIncident(incidentId);
     if (!postMortem) {
@@ -168,7 +171,7 @@ export class PostMortemController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: UpdatePostMortemDto,
   ): Promise<PostMortem> {
     return await this.postMortemService.update(id, dto);
@@ -199,7 +202,7 @@ export class PostMortemController {
   })
   async approve(
     @Req() req: Request & { user: { userId: string } },
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
   ): Promise<PostMortem> {
     return await this.postMortemService.approve(id, req.user.userId);
   }

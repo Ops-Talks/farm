@@ -12,6 +12,7 @@ import {
   UseGuards,
   Request,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -161,7 +162,9 @@ export class OrganizationController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async findOne(@Param("id") id: string): Promise<Organization> {
+  async findOne(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<Organization> {
     return this.organizationService.findOne(id);
   }
 
@@ -197,7 +200,7 @@ export class OrganizationController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() updateOrganizationDto: UpdateOrganizationDto,
     @Request() req: AuthenticatedRequest,
   ): Promise<Organization> {
@@ -231,7 +234,7 @@ export class OrganizationController {
     type: ErrorResponseDto,
   })
   async remove(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Request() req: AuthenticatedRequest,
   ): Promise<void> {
     await this.organizationService.remove(id, req.user.userId);
@@ -266,7 +269,7 @@ export class OrganizationController {
     type: ErrorResponseDto,
   })
   async findMyMembership(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: AuthOrgRequest,
   ): Promise<MemberResponseDto> {
     return this.organizationService.findCurrentMembership(id, req.user.userId);
@@ -300,7 +303,7 @@ export class OrganizationController {
     type: PaginatedResponseDto,
   })
   async findMembers(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Query() pagination: PaginationQueryDto,
   ): Promise<PaginatedResponseDto<MemberResponseDto>> {
     const [data, total] = await this.organizationService.findMembers(
@@ -346,7 +349,7 @@ export class OrganizationController {
     type: ErrorResponseDto,
   })
   async addMember(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() addMemberDto: AddMemberDto,
     @Request() req: AuthenticatedRequest,
   ): Promise<MemberResponseDto> {
@@ -392,8 +395,8 @@ export class OrganizationController {
     type: ErrorResponseDto,
   })
   async updateMemberRole(
-    @Param("id") id: string,
-    @Param("userId") userId: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param("userId", new ParseUUIDPipe()) userId: string,
     @Body() updateMemberRoleDto: UpdateMemberRoleDto,
     @Request() req: AuthenticatedRequest,
   ): Promise<MemberResponseDto> {
@@ -436,8 +439,8 @@ export class OrganizationController {
     type: ErrorResponseDto,
   })
   async removeMember(
-    @Param("id") id: string,
-    @Param("userId") userId: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param("userId", new ParseUUIDPipe()) userId: string,
     @Request() req: AuthenticatedRequest,
   ): Promise<void> {
     await this.organizationService.removeMember(id, req.user.userId, userId);
@@ -472,7 +475,7 @@ export class OrganizationController {
     type: ErrorResponseDto,
   })
   async createInvitation(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() inviteMemberDto: InviteMemberDto,
     @Request() req: AuthenticatedRequest,
   ): Promise<InvitationResponseDto> {
@@ -500,7 +503,7 @@ export class OrganizationController {
     type: [InvitationResponseDto],
   })
   async listInvitations(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
   ): Promise<InvitationResponseDto[]> {
     return this.organizationService.listInvitations(id);
   }
@@ -531,8 +534,8 @@ export class OrganizationController {
     type: ErrorResponseDto,
   })
   async cancelInvitation(
-    @Param("id") id: string,
-    @Param("invitationId") invitationId: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param("invitationId", new ParseUUIDPipe()) invitationId: string,
   ): Promise<void> {
     await this.organizationService.cancelInvitation(id, invitationId);
   }

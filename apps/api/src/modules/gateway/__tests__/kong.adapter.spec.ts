@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
+import { createHttpCircuitBreakerMock } from "../../../../test/helpers/http-circuit-breaker-mock.ts";
 import { of, throwError } from "rxjs";
 import { KongAdapter } from "../adapters/kong.adapter.ts";
 import { GatewayType } from "../enums/gateway-type.enum.ts";
@@ -78,7 +79,10 @@ describe("KongAdapter", () => {
       "gateway.kong.url": "http://kong:8001",
       "gateway.kong.apiKey": "",
     });
-    const adapter = new KongAdapter(mockHttpService(), config);
+    const adapter = new KongAdapter(
+      createHttpCircuitBreakerMock(mockHttpService()),
+      config,
+    );
     expect(adapter.type).toBe(GatewayType.KONG);
   });
 
@@ -89,7 +93,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock).mockReturnValueOnce(
         of({
@@ -131,7 +138,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock)
         .mockReturnValueOnce(
@@ -188,7 +198,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock).mockReturnValueOnce(
         of({
@@ -211,7 +224,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "secret-token",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock).mockReturnValueOnce(
         of({
@@ -241,7 +257,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock).mockReturnValueOnce(
         of({
@@ -266,7 +285,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock)
         .mockReturnValueOnce(
@@ -300,7 +322,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock)
         .mockReturnValueOnce(
@@ -333,7 +358,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock)
         .mockReturnValueOnce(
@@ -366,7 +394,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock).mockReturnValueOnce(
         of({
@@ -389,7 +420,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock)
         .mockReturnValueOnce(
@@ -422,7 +456,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock)
         .mockReturnValueOnce(
@@ -448,7 +485,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock).mockReturnValueOnce(
         of({
@@ -473,7 +513,10 @@ describe("KongAdapter", () => {
         "gateway.kong.apiKey": "",
       });
       const httpService = mockHttpService();
-      const adapter = new KongAdapter(httpService, config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(httpService),
+        config,
+      );
 
       (httpService.get as Mock).mockReturnValueOnce(
         of({
@@ -509,7 +552,10 @@ describe("KongAdapter", () => {
       const config = {
         get: vi.fn().mockReturnValue(undefined),
       } as unknown as ConfigService;
-      const adapter = new KongAdapter(mockHttpService(), config);
+      const adapter = new KongAdapter(
+        createHttpCircuitBreakerMock(mockHttpService()),
+        config,
+      );
       expect(adapter.type).toBe(GatewayType.KONG);
     });
   });

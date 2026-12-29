@@ -24,4 +24,12 @@ export class ListComponentsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID()
   organizationId?: string;
+
+  @ApiPropertyOptional({
+    description: "Filter components by team UUID",
+    example: "550e8400-e29b-41d4-a716-446655440200",
+  })
+  @IsOptional()
+  @IsUUID()
+  teamId?: string;
 }

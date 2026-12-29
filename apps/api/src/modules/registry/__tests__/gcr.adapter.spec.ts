@@ -9,6 +9,7 @@ vi.mock("google-auth-library", () => ({
 }));
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
+import { createHttpCircuitBreakerMock } from "../../../../test/helpers/http-circuit-breaker-mock.ts";
 import { of } from "rxjs";
 import { GoogleAuth } from "google-auth-library";
 import { GcrAdapter } from "../adapters/gcr.adapter.ts";
@@ -86,7 +87,10 @@ describe("GcrAdapter", () => {
       }),
     } as unknown as ConfigService;
 
-    adapter = new GcrAdapter(httpService, configService);
+    adapter = new GcrAdapter(
+      createHttpCircuitBreakerMock(httpService),
+      configService,
+    );
   });
 
   afterEach(() => {
@@ -108,7 +112,10 @@ describe("GcrAdapter", () => {
         }),
       } as unknown as ConfigService;
 
-      expect(() => new GcrAdapter(mockHttpService(), cs)).not.toThrow();
+      expect(
+        () =>
+          new GcrAdapter(createHttpCircuitBreakerMock(mockHttpService()), cs),
+      ).not.toThrow();
     });
 
     it("should use empty projectId when credentials JSON has no project_id field", () => {
@@ -122,7 +129,10 @@ describe("GcrAdapter", () => {
         }),
       } as unknown as ConfigService;
 
-      expect(() => new GcrAdapter(mockHttpService(), cs)).not.toThrow();
+      expect(
+        () =>
+          new GcrAdapter(createHttpCircuitBreakerMock(mockHttpService()), cs),
+      ).not.toThrow();
     });
 
     it("should log error and continue when credentials JSON is invalid", () => {
@@ -135,7 +145,10 @@ describe("GcrAdapter", () => {
         }),
       } as unknown as ConfigService;
 
-      expect(() => new GcrAdapter(mockHttpService(), cs)).not.toThrow();
+      expect(
+        () =>
+          new GcrAdapter(createHttpCircuitBreakerMock(mockHttpService()), cs),
+      ).not.toThrow();
     });
   });
 

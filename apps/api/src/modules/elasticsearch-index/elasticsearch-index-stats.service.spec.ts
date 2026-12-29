@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 
 import { Test, TestingModule } from "@nestjs/testing";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { of, throwError } from "rxjs";
 import { ConfigService } from "@nestjs/config";
 import { ElasticsearchIndexStatsService } from "./elasticsearch-index-stats.service.ts";
@@ -20,7 +20,7 @@ describe("ElasticsearchIndexStatsService", () => {
       providers: [
         ElasticsearchIndexStatsService,
         {
-          provide: HttpService,
+          provide: HttpCircuitBreakerService,
           useValue: {
             get: vi.fn(),
             post: vi.fn(),
@@ -43,7 +43,7 @@ describe("ElasticsearchIndexStatsService", () => {
     }).compile();
 
     service = module.get(ElasticsearchIndexStatsService);
-    mockHttpService = module.get(HttpService);
+    mockHttpService = module.get(HttpCircuitBreakerService);
   });
 
   afterEach(() => {
@@ -91,7 +91,7 @@ describe("ElasticsearchIndexStatsService", () => {
     });
 
     expect(mockHttpService.get).toHaveBeenCalledTimes(1);
-    const url = mockHttpService.get.mock.calls[0][0] as string;
+    const url = mockHttpService.get.mock.calls[0][1] as string;
     expect(url).toBe(
       "http://es.test/_cat/indices/logs-*?format=json&h=index,health,status,docs.count,store.size",
     );
@@ -220,7 +220,7 @@ describe("ElasticsearchIndexStatsService", () => {
     await service.getIndexStats(["logs-*"]);
 
     expect(mockHttpService.get).toHaveBeenCalledTimes(1);
-    const url = mockHttpService.get.mock.calls[0][0] as string;
+    const url = mockHttpService.get.mock.calls[0][1] as string;
     expect(url.startsWith("http://configured-es:9200/_cat/indices/")).toBe(
       true,
     );
@@ -249,7 +249,7 @@ describe("ElasticsearchIndexStatsService", () => {
 
     await service.getIndexStats(["logs-*"], "http://es.test");
 
-    const options = mockHttpService.get.mock.calls[0][1] as Record<
+    const options = mockHttpService.get.mock.calls[0][2] as Record<
       string,
       unknown
     >;
@@ -269,7 +269,7 @@ describe("ElasticsearchIndexStatsService", () => {
 
     await service.getIndexStats(["logs-*"], "http://other-host.test");
 
-    const options = mockHttpService.get.mock.calls[0][1] as Record<
+    const options = mockHttpService.get.mock.calls[0][2] as Record<
       string,
       unknown
     >;
@@ -342,7 +342,7 @@ describe("ElasticsearchIndexStatsService", () => {
 
     await service.getIndexStats(["logs-*"], "http://override.test");
 
-    const options = mockHttpService.get.mock.calls[0][1] as Record<
+    const options = mockHttpService.get.mock.calls[0][2] as Record<
       string,
       unknown
     >;
@@ -360,7 +360,7 @@ describe("ElasticsearchIndexStatsService", () => {
 
     await service.getIndexStats(["logs-*"], "http://override.test");
 
-    const options = mockHttpService.get.mock.calls[0][1] as Record<
+    const options = mockHttpService.get.mock.calls[0][2] as Record<
       string,
       unknown
     >;

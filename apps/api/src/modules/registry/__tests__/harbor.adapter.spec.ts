@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
+import { createHttpCircuitBreakerMock } from "../../../../test/helpers/http-circuit-breaker-mock.ts";
 import { of } from "rxjs";
 import { HarborAdapter } from "../adapters/harbor.adapter.ts";
 import { RegistryType } from "../enums/registry-type.enum.ts";
@@ -77,7 +78,10 @@ describe("HarborAdapter", () => {
       }),
     } as unknown as ConfigService;
 
-    adapter = new HarborAdapter(httpService, configService);
+    adapter = new HarborAdapter(
+      createHttpCircuitBreakerMock(httpService),
+      configService,
+    );
   });
 
   afterEach(() => {
@@ -587,7 +591,10 @@ describe("HarborAdapter", () => {
       } as unknown as import("@nestjs/config").ConfigService;
 
       // Should not throw; adapter initializes with empty credentials
-      const badAdapter = new HarborAdapter(mockHttpService(), badConfigService);
+      const badAdapter = new HarborAdapter(
+        createHttpCircuitBreakerMock(mockHttpService()),
+        badConfigService,
+      );
       expect(badAdapter.type).toBe(RegistryType.HARBOR);
     });
   });

@@ -65,7 +65,7 @@ describe("GatewayController", () => {
     it("should return all routes without filter", async () => {
       mockGatewayService.findAllRoutes.mockResolvedValue([mockRoute]);
 
-      const result = await controller.findAllRoutes(undefined, {});
+      const result = await controller.findAllRoutes({}, {});
 
       expect(mockGatewayService.findAllRoutes).toHaveBeenCalledWith(
         undefined,
@@ -77,7 +77,10 @@ describe("GatewayController", () => {
     it("should pass componentId filter to service", async () => {
       mockGatewayService.findAllRoutes.mockResolvedValue([]);
 
-      const result = await controller.findAllRoutes("comp-uuid-1", {});
+      const result = await controller.findAllRoutes(
+        { componentId: "comp-uuid-1" },
+        {},
+      );
 
       expect(mockGatewayService.findAllRoutes).toHaveBeenCalledWith(
         "comp-uuid-1",
@@ -90,7 +93,7 @@ describe("GatewayController", () => {
       mockGatewayService.findAllRoutes.mockResolvedValue([mockRoute]);
       const req = { organizationId: "org-uuid-1" };
 
-      const result = await controller.findAllRoutes(undefined, req);
+      const result = await controller.findAllRoutes({}, req);
 
       expect(mockGatewayService.findAllRoutes).toHaveBeenCalledWith(
         undefined,
@@ -150,7 +153,7 @@ describe("GatewayController", () => {
         mockHealthCheck,
       ]);
 
-      const result = await controller.findAllHealthChecks(undefined);
+      const result = await controller.findAllHealthChecks({});
 
       expect(mockGatewayService.findAllHealthChecks).toHaveBeenCalledWith(
         undefined,
@@ -161,7 +164,9 @@ describe("GatewayController", () => {
     it("should pass apiSpecId filter to service", async () => {
       mockGatewayService.findAllHealthChecks.mockResolvedValue([]);
 
-      const result = await controller.findAllHealthChecks("spec-uuid-1");
+      const result = await controller.findAllHealthChecks({
+        apiSpecId: "spec-uuid-1",
+      });
 
       expect(mockGatewayService.findAllHealthChecks).toHaveBeenCalledWith(
         "spec-uuid-1",

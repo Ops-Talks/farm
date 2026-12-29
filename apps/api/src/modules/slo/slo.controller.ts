@@ -11,6 +11,7 @@ import {
   Query,
   UseGuards,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -150,7 +151,7 @@ export class SloController {
     type: ErrorResponseDto,
   })
   async findOne(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<Slo> {
     return await this.sloService.findOne(id, req.organizationId);
@@ -184,7 +185,7 @@ export class SloController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() updateSloDto: UpdateSloDto,
     @Req() req: RequestWithOrg,
   ): Promise<Slo> {
@@ -211,7 +212,7 @@ export class SloController {
     type: ErrorResponseDto,
   })
   async remove(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<void> {
     await this.sloService.remove(id, req.organizationId);
@@ -237,7 +238,9 @@ export class SloController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async getBudget(@Param("id") id: string): Promise<SloBudgetResponseDto> {
+  async getBudget(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<SloBudgetResponseDto> {
     return await this.sloCalculatorService.calculateBudget(id);
   }
 }

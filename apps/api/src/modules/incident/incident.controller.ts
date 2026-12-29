@@ -11,6 +11,7 @@ import {
   Query,
   UseGuards,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -146,7 +147,7 @@ export class IncidentController {
     type: ErrorResponseDto,
   })
   async findOne(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<Incident> {
     return await this.incidentService.findOne(id, req.organizationId);
@@ -175,7 +176,7 @@ export class IncidentController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateIncidentDto,
     @Req() req: RequestWithOrg,
   ): Promise<Incident> {
@@ -209,7 +210,7 @@ export class IncidentController {
   })
   async updateStatus(
     @Req() req: Request & { user: { userId: string } },
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateIncidentStatusDto,
   ): Promise<Incident> {
     return await this.incidentService.updateStatus(id, dto, req.user.userId);
@@ -235,7 +236,7 @@ export class IncidentController {
     type: ErrorResponseDto,
   })
   async remove(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<void> {
     await this.incidentService.remove(id, req.organizationId);
@@ -270,7 +271,7 @@ export class IncidentController {
   })
   async createUpdate(
     @Req() req: Request & { user: { userId: string } },
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: CreateIncidentUpdateDto,
   ): Promise<IncidentUpdate> {
     return await this.incidentUpdateService.create(id, dto, req.user.userId);
@@ -291,7 +292,9 @@ export class IncidentController {
     description: "Successfully retrieved the incident timeline.",
     type: [IncidentUpdate],
   })
-  async getTimeline(@Param("id") id: string): Promise<IncidentUpdate[]> {
+  async getTimeline(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<IncidentUpdate[]> {
     return await this.incidentUpdateService.findByIncident(id);
   }
 }

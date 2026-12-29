@@ -6,7 +6,7 @@ import { GcrAdapter } from "../adapters/gcr.adapter.ts";
 import { DockerHubAdapter } from "../adapters/docker-hub.adapter.ts";
 import { HarborAdapter } from "../adapters/harbor.adapter.ts";
 import { RegistryType } from "../enums/registry-type.enum.ts";
-import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../../common/http/http-circuit-breaker.service.ts";
 
 vi.mock("@aws-sdk/client-ecr", () => ({
   ECRClient: vi.fn().mockImplementation(function () {
@@ -59,7 +59,7 @@ function makeConfigService(type: string): ConfigService {
 
 const mockCb = {
   fire: vi.fn((_, fn: () => unknown) => fn()),
-} as unknown as CircuitBreakerService;
+} as unknown as HttpCircuitBreakerService;
 
 describe("registryAdapterFactory", () => {
   afterEach(() => {

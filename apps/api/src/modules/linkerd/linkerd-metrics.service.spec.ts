@@ -1,7 +1,8 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { createHttpCircuitBreakerMock } from "../../../test/helpers/http-circuit-breaker-mock.ts";
 import { of, throwError } from "rxjs";
 import { LinkerdMetricsService } from "./linkerd-metrics.service.ts";
 import type { AxiosResponse } from "axios";
@@ -75,7 +76,10 @@ describe("LinkerdMetricsService", () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         LinkerdMetricsService,
-        { provide: HttpService, useValue: mockHttpService },
+        {
+          provide: HttpCircuitBreakerService,
+          useValue: createHttpCircuitBreakerMock(mockHttpService),
+        },
       ],
     }).compile();
 
@@ -105,6 +109,21 @@ describe("LinkerdMetricsService", () => {
 
     it("returns empty timeseries when Prometheus returns no data", async () => {
       mockHttpService.get.mockReturnValue(of(buildEmptyPrometheusResponse()));
+
+      const result = await service.getServiceRps("svc", "ns", "5m");
+      expect(result.timeseries).toEqual([]);
+    });
+
+    it("degrades to empty timeseries when Prometheus returns an invalid payload", async () => {
+      mockHttpService.get.mockReturnValue(
+        of({
+          data: { status: "success", data: { result: "not-an-array" } },
+          status: 200,
+          statusText: "OK",
+          headers: {},
+          config: {},
+        }),
+      );
 
       const result = await service.getServiceRps("svc", "ns", "5m");
       expect(result.timeseries).toEqual([]);

@@ -7,6 +7,7 @@ import { AnalyticsService } from "../analytics.service.ts";
 import { CatalogAnalyticsDto } from "../dto/catalog-analytics.dto.ts";
 import { DoraAnalyticsDto } from "../dto/dora-analytics.dto.ts";
 import { UsageAnalyticsDto } from "../dto/usage-analytics.dto.ts";
+import { AnalyticsReport } from "../dto/analytics-query.dto.ts";
 
 const mockCatalogData: CatalogAnalyticsDto = {
   ownershipCoverage: {
@@ -96,7 +97,7 @@ describe("AnalyticsController", () => {
 
   describe("getDoraMetrics", () => {
     it("returns DORA metrics with default period of 30 days", async () => {
-      const result = await controller.getDoraMetrics(30);
+      const result = await controller.getDoraMetrics({ days: 30 });
 
       expect(mockService.getDoraMetrics).toHaveBeenCalledWith(
         30,
@@ -107,11 +108,11 @@ describe("AnalyticsController", () => {
     });
 
     it("passes componentId and environmentId filters to the service", async () => {
-      const result = await controller.getDoraMetrics(
-        7,
-        "comp-uuid-1",
-        "env-uuid-1",
-      );
+      const result = await controller.getDoraMetrics({
+        days: 7,
+        componentId: "comp-uuid-1",
+        environmentId: "env-uuid-1",
+      });
 
       expect(mockService.getDoraMetrics).toHaveBeenCalledWith(
         7,
@@ -121,9 +122,8 @@ describe("AnalyticsController", () => {
       expect(result).toEqual(mockDoraData);
     });
 
-    it("coerces string query param to number", async () => {
-      // Query params arrive as strings from HTTP layer; the controller does Number(days)
-      const result = await controller.getDoraMetrics("14" as unknown as number);
+    it("forwards a custom days value to the service", async () => {
+      const result = await controller.getDoraMetrics({ days: 14 });
 
       expect(mockService.getDoraMetrics).toHaveBeenCalledWith(
         14,
@@ -153,14 +153,14 @@ describe("AnalyticsController", () => {
 
   describe("getUsageAnalytics", () => {
     it("returns usage analytics with default period of 30 days", async () => {
-      const result = await controller.getUsageAnalytics(30);
+      const result = await controller.getUsageAnalytics({ days: 30 });
 
       expect(mockService.getUsageAnalytics).toHaveBeenCalledWith(30);
       expect(result).toEqual(mockUsageData);
     });
 
     it("forwards custom days parameter to the service", async () => {
-      await controller.getUsageAnalytics(7);
+      await controller.getUsageAnalytics({ days: 7 });
 
       expect(mockService.getUsageAnalytics).toHaveBeenCalledWith(7);
     });
@@ -214,7 +214,10 @@ describe("AnalyticsController", () => {
     it("sets Content-Type to text/csv for catalog report", async () => {
       const res = buildMockRes();
 
-      await controller.exportReport("catalog", 30, res as unknown as Response);
+      await controller.exportReport(
+        { report: AnalyticsReport.CATALOG, days: 30 },
+        res as unknown as Response,
+      );
 
       expect(res.setHeader).toHaveBeenCalledWith("Content-Type", "text/csv");
     });
@@ -222,7 +225,10 @@ describe("AnalyticsController", () => {
     it("sets Content-Disposition with filename for catalog report", async () => {
       const res = buildMockRes();
 
-      await controller.exportReport("catalog", 30, res as unknown as Response);
+      await controller.exportReport(
+        { report: AnalyticsReport.CATALOG, days: 30 },
+        res as unknown as Response,
+      );
 
       const dispositionCall = res.setHeader.mock.calls.find(
         (c: string[]) => c[0] === "Content-Disposition",
@@ -236,7 +242,10 @@ describe("AnalyticsController", () => {
     it("responds with HTTP 200 for a valid export", async () => {
       const res = buildMockRes();
 
-      await controller.exportReport("catalog", 30, res as unknown as Response);
+      await controller.exportReport(
+        { report: AnalyticsReport.CATALOG, days: 30 },
+        res as unknown as Response,
+      );
 
       expect(res.status).toHaveBeenCalledWith(HttpStatus.OK);
       expect(res.send).toHaveBeenCalled();
@@ -245,7 +254,10 @@ describe("AnalyticsController", () => {
     it("generates CSV content for catalog report with expected sections", async () => {
       const res = buildMockRes();
 
-      await controller.exportReport("catalog", 30, res as unknown as Response);
+      await controller.exportReport(
+        { report: AnalyticsReport.CATALOG, days: 30 },
+        res as unknown as Response,
+      );
 
       const csvBody = res.send.mock.calls[0][0] as string;
       expect(csvBody).toContain("Ownership");
@@ -256,7 +268,10 @@ describe("AnalyticsController", () => {
     it("generates CSV content for dora report", async () => {
       const res = buildMockRes();
 
-      await controller.exportReport("dora", 30, res as unknown as Response);
+      await controller.exportReport(
+        { report: AnalyticsReport.DORA, days: 30 },
+        res as unknown as Response,
+      );
 
       expect(mockService.getDoraMetrics).toHaveBeenCalledWith(30);
       const csvBody = res.send.mock.calls[0][0] as string;
@@ -266,7 +281,10 @@ describe("AnalyticsController", () => {
     it("generates CSV content for usage report", async () => {
       const res = buildMockRes();
 
-      await controller.exportReport("usage", 30, res as unknown as Response);
+      await controller.exportReport(
+        { report: AnalyticsReport.USAGE, days: 30 },
+        res as unknown as Response,
+      );
 
       expect(mockService.getUsageAnalytics).toHaveBeenCalledWith(30);
       const csvBody = res.send.mock.calls[0][0] as string;
@@ -277,7 +295,10 @@ describe("AnalyticsController", () => {
       const res = buildMockRes();
       const today = new Date().toISOString().split("T")[0];
 
-      await controller.exportReport("dora", 30, res as unknown as Response);
+      await controller.exportReport(
+        { report: AnalyticsReport.DORA, days: 30 },
+        res as unknown as Response,
+      );
 
       const dispositionCall = res.setHeader.mock.calls.find(
         (c: string[]) => c[0] === "Content-Disposition",
@@ -302,7 +323,10 @@ describe("AnalyticsController", () => {
       });
 
       const res = buildMockRes();
-      await controller.exportReport("catalog", 30, res as unknown as Response);
+      await controller.exportReport(
+        { report: AnalyticsReport.CATALOG, days: 30 },
+        res as unknown as Response,
+      );
 
       const csvBody = res.send.mock.calls[0][0] as string;
       // coveragePercent is null, so r[h] ?? "" fires for that cell
@@ -322,7 +346,10 @@ describe("AnalyticsController", () => {
       });
 
       const res = buildMockRes();
-      await controller.exportReport("usage", 30, res as unknown as Response);
+      await controller.exportReport(
+        { report: AnalyticsReport.USAGE, days: 30 },
+        res as unknown as Response,
+      );
 
       const csvBody = res.send.mock.calls[0][0] as string;
       expect(csvBody).toBe("");
@@ -333,8 +360,7 @@ describe("AnalyticsController", () => {
       // (`days = 30`) that Istanbul tracks as its own branch.
       const res = buildMockRes();
       await controller.exportReport(
-        "dora",
-        undefined,
+        { report: AnalyticsReport.DORA },
         res as unknown as Response,
       );
 

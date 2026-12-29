@@ -133,12 +133,11 @@ describe("ScorecardsController", () => {
     it("passes organizationId from the request context and other query params to the service", async () => {
       service.findAll.mockResolvedValue([]);
 
-      await controller.findAll(
-        makeReq("org-uuid-1"),
-        ScorecardLevel.GOLD,
-        "service",
-        "team-uuid-1",
-      );
+      await controller.findAll(makeReq("org-uuid-1"), {
+        level: ScorecardLevel.GOLD,
+        kind: "service",
+        teamId: "team-uuid-1",
+      });
 
       expect(service.findAll).toHaveBeenCalledWith({
         organizationId: "org-uuid-1",

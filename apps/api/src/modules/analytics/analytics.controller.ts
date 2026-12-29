@@ -12,6 +12,11 @@ import { CatalogAnalyticsDto } from "./dto/catalog-analytics.dto.ts";
 import { DoraAnalyticsDto } from "./dto/dora-analytics.dto.ts";
 import { UsageAnalyticsDto } from "./dto/usage-analytics.dto.ts";
 import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import {
+  AnalyticsQueryDto,
+  AnalyticsReport,
+  ExportAnalyticsQueryDto,
+} from "./dto/analytics-query.dto.ts";
 
 /**
  * Serializes a flat array of record objects to a CSV string.
@@ -98,15 +103,12 @@ export class AnalyticsController {
     type: DoraAnalyticsDto,
   })
   async getDoraMetrics(
-    @Query("days") days = 30,
-    @Query("componentId") componentId?: string,
-    @Query("environmentId") environmentId?: string,
+    @Query() query: AnalyticsQueryDto = {},
   ): Promise<DoraAnalyticsDto> {
-    const periodDays = Number(days);
     return this.analyticsService.getDoraMetrics(
-      periodDays,
-      componentId,
-      environmentId,
+      query.days ?? 30,
+      query.componentId,
+      query.environmentId,
     );
   }
 
@@ -129,10 +131,9 @@ export class AnalyticsController {
     type: UsageAnalyticsDto,
   })
   async getUsageAnalytics(
-    @Query("days") days = 30,
+    @Query() query: AnalyticsQueryDto = {},
   ): Promise<UsageAnalyticsDto> {
-    const periodDays = Number(days);
-    return this.analyticsService.getUsageAnalytics(periodDays);
+    return this.analyticsService.getUsageAnalytics(query.days ?? 30);
   }
 
   /**
@@ -161,17 +162,17 @@ export class AnalyticsController {
     content: { "text/csv": {} },
   })
   async exportReport(
-    @Query("report") report: "catalog" | "dora" | "usage",
-    @Query("days") days = 30,
+    @Query() query: ExportAnalyticsQueryDto,
     @Res() res: Response,
   ): Promise<void> {
-    const periodDays = Number(days);
+    const report = query.report;
+    const periodDays = query.days ?? 30;
     const date = new Date().toISOString().split("T")[0];
     const filename = `farm-${report}-${date}.csv`;
 
     let csv = "";
 
-    if (report === "catalog") {
+    if (report === AnalyticsReport.CATALOG) {
       const data = await this.analyticsService.getCatalogAnalytics();
 
       const rows: Record<string, string | number>[] = [
@@ -208,7 +209,7 @@ export class AnalyticsController {
       ];
 
       csv = toCsv(rows);
-    } else if (report === "dora") {
+    } else if (report === AnalyticsReport.DORA) {
       const data = await this.analyticsService.getDoraMetrics(periodDays);
 
       const rows: Record<string, string | number>[] = [

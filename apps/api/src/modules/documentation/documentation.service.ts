@@ -8,9 +8,10 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOptionsWhere, Repository } from "typeorm";
-import axios from "axios";
 import { isAxiosError } from "axios";
+import { firstValueFrom } from "rxjs";
 import { marked } from "marked";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { Documentation } from "./entities/documentation.entity.ts";
 import { CreateDocumentationDto } from "./dto/create-documentation.dto.ts";
 import { UpdateDocumentationDto } from "./dto/update-documentation.dto.ts";
@@ -91,6 +92,7 @@ export class DocumentationService {
   private readonly logger = new Logger(DocumentationService.name);
 
   constructor(
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     @InjectRepository(Documentation)
     private readonly documentationRepository: Repository<Documentation>,
   ) {}
@@ -165,9 +167,11 @@ export class DocumentationService {
   async getContent(id: string, orgId?: string): Promise<string> {
     const doc = await this.findOne(id, orgId);
     try {
-      const response = await axios.get<string>(doc.sourceUrl, {
-        timeout: 10000,
-      });
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<string>("documentation", doc.sourceUrl, {
+          timeout: 10000,
+        }),
+      );
       return response.data;
     } catch (err) {
       if (isAxiosError(err)) {

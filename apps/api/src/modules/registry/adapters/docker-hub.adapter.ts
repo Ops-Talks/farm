@@ -1,8 +1,7 @@
 import { Logger } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../../common/http/http-circuit-breaker.service.ts";
 import { RegistryType } from "../enums/registry-type.enum.ts";
 import {
   IRegistryAdapter,
@@ -94,9 +93,8 @@ export class DockerHubAdapter implements IRegistryAdapter {
   private authToken: string | null = null;
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly config: ConfigService,
-    private readonly cb?: CircuitBreakerService,
   ) {
     this.baseUrl =
       config.get<string>("registry.url") || "https://hub.docker.com";
@@ -111,41 +109,34 @@ export class DockerHubAdapter implements IRegistryAdapter {
   }
 
   /**
-   * Issues an HTTP GET through the circuit breaker when one is configured.
+   * Issues an HTTP GET through the circuit breaker.
    */
   private async _get<T>(
     url: string,
     headers?: Record<string, string>,
   ): Promise<{ data: T; status: number }> {
-    const request = () =>
-      firstValueFrom(
-        this.httpService.get<T>(url, { headers, validateStatus: () => true }),
-      );
-    if (this.cb) {
-      return this.cb.fire("docker-hub", request);
-    }
-    return request();
+    return firstValueFrom(
+      this.httpCircuitBreaker.get<T>("docker-hub", url, {
+        headers,
+        validateStatus: () => true,
+      }),
+    );
   }
 
   /**
-   * Issues an HTTP POST through the circuit breaker when one is configured.
+   * Issues an HTTP POST through the circuit breaker.
    */
   private async _post<T>(
     url: string,
     body: unknown,
     headers?: Record<string, string>,
   ): Promise<{ data: T; status: number }> {
-    const request = () =>
-      firstValueFrom(
-        this.httpService.post<T>(url, body, {
-          headers,
-          validateStatus: () => true,
-        }),
-      );
-    if (this.cb) {
-      return this.cb.fire("docker-hub", request);
-    }
-    return request();
+    return firstValueFrom(
+      this.httpCircuitBreaker.post<T>("docker-hub", url, body, {
+        headers,
+        validateStatus: () => true,
+      }),
+    );
   }
 
   /**

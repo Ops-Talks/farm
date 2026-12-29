@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
+import { ConfigService } from "@nestjs/config";
 import { ServiceUnavailableException } from "@nestjs/common";
 import { CircuitBreakerService } from "./circuit-breaker.service.ts";
 
@@ -84,6 +85,37 @@ describe("CircuitBreakerService", () => {
         expect(response.errorCode).toBe("INTEGRATION_UNAVAILABLE");
         expect(response.integration).toBe("named-integration");
       }
+    });
+  });
+
+  describe("timeout alignment", () => {
+    it("uses the configured http.timeout for breaker timeouts", async () => {
+      const module = await Test.createTestingModule({
+        providers: [
+          CircuitBreakerService,
+          { provide: CIRCUIT_STATE_TOKEN, useValue: mockGauge },
+          {
+            provide: ConfigService,
+            useValue: {
+              get: vi.fn((key: string, fallback?: unknown) =>
+                key === "http.timeout" ? 50 : fallback,
+              ),
+            },
+          },
+        ],
+      }).compile();
+      const configured = module.get<CircuitBreakerService>(
+        CircuitBreakerService,
+      );
+
+      const started = Date.now();
+      await expect(
+        configured.fire(
+          "timeout-integration",
+          () => new Promise<never>(() => {}),
+        ),
+      ).rejects.toThrow(/timed out/i);
+      expect(Date.now() - started).toBeLessThan(1000);
     });
   });
 

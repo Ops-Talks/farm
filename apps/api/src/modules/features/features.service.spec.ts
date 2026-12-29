@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { createHttpCircuitBreakerMock } from "../../../test/helpers/http-circuit-breaker-mock.ts";
 import { ConfigService } from "@nestjs/config";
 import { FeaturesService } from "./features.service.ts";
 import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
@@ -27,7 +28,9 @@ describe("FeaturesService", () => {
   const mockIstioService = { isIstioEnabled: vi.fn() };
   const mockLinkerdService = { isLinkerdEnabled: vi.fn() };
   const mockConfigService = {
-    get: vi.fn().mockReturnValue("http://localhost:9090"),
+    get: vi.fn((key: string) =>
+      key === "opencost.url" ? "http://localhost:9090" : undefined,
+    ),
   };
 
   beforeEach(async () => {
@@ -37,8 +40,8 @@ describe("FeaturesService", () => {
       providers: [
         FeaturesService,
         {
-          provide: HttpService,
-          useValue: mockHttpService,
+          provide: HttpCircuitBreakerService,
+          useValue: createHttpCircuitBreakerMock(mockHttpService),
         },
         { provide: KubernetesService, useValue: mockKubernetesService },
         { provide: RegistryService, useValue: mockRegistryService },
@@ -141,8 +144,10 @@ describe("FeaturesService", () => {
       expect(result.helm.available).toBe(result.kubernetes.available);
     });
 
-    it("uses a custom OPENCOST_URL when provided via config", async () => {
-      mockConfigService.get.mockReturnValue("http://custom-opencost:9090");
+    it("uses a custom opencost.url when provided via config", async () => {
+      mockConfigService.get.mockImplementation((key: string) =>
+        key === "opencost.url" ? "http://custom-opencost:9090" : undefined,
+      );
       mockKubernetesService.isEnabled.mockReturnValue(false);
       mockRegistryService.adapterType = null;
       mockIstioService.isIstioEnabled.mockResolvedValue(false);
@@ -158,6 +163,19 @@ describe("FeaturesService", () => {
         expect.any(Object),
       );
       expect(result.cost.available).toBe(true);
+    });
+
+    it("treats an empty opencost.url as unavailable without issuing a request", async () => {
+      mockConfigService.get.mockImplementation(() => "");
+      mockKubernetesService.isEnabled.mockReturnValue(false);
+      mockRegistryService.adapterType = null;
+      mockIstioService.isIstioEnabled.mockResolvedValue(false);
+      mockLinkerdService.isLinkerdEnabled.mockResolvedValue(false);
+
+      const result = await service.getAvailability();
+
+      expect(result.cost.available).toBe(false);
+      expect(mockHttpService.head).not.toHaveBeenCalled();
     });
   });
 
@@ -179,9 +197,12 @@ describe("FeaturesService", () => {
         undefined as unknown as ConstructorParameters<
           typeof FeaturesService
         >[3],
-        mockConfigService as unknown as ConstructorParameters<
+        undefined as unknown as ConstructorParameters<
           typeof FeaturesService
         >[4],
+        mockConfigService as unknown as ConstructorParameters<
+          typeof FeaturesService
+        >[5],
       );
       expect(svc).toBeDefined();
     });

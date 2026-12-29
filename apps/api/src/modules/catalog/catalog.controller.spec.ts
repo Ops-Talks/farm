@@ -77,11 +77,7 @@ describe("CatalogController", () => {
     const items = [{ id: "1", name: "Test", type: "service" }];
     service.findAll.mockResolvedValue([items, 1]);
     const mockReq = { organizationId: undefined };
-    const result = await controller.findAll(
-      { skip: 0, take: 20 },
-      undefined,
-      mockReq,
-    );
+    const result = await controller.findAll({ skip: 0, take: 20 }, mockReq);
     expect(result).toBeInstanceOf(PaginatedResponseDto);
     expect(result.data).toEqual(items);
     expect(result.total).toBe(1);
@@ -136,7 +132,6 @@ describe("CatalogController", () => {
 
     const result = await controller.findAll(
       { skip: undefined, take: undefined },
-      undefined,
       mockReq,
     );
 

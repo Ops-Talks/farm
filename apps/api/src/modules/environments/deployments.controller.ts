@@ -9,6 +9,7 @@ import {
   HttpCode,
   HttpStatus,
   UseGuards,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -30,6 +31,10 @@ import {
 } from "../catalog/entities/component.entity.ts";
 import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 import { ListDeploymentsQueryDto } from "./dto/list-deployments-query.dto.ts";
+import {
+  DeploymentMatrixQueryDto,
+  LatestDeploymentsQueryDto,
+} from "./dto/deployment-query.dto.ts";
 import { PaginatedResponseDto } from "../../common/dto/index.ts";
 import { RolesGuard } from "../../common/guards/roles.guard.ts";
 import { Roles } from "../../common/decorators/roles.decorator.ts";
@@ -161,15 +166,11 @@ export class DeploymentsController {
   @ApiOkResponse({
     description: "Successfully retrieved deployment matrix.",
   })
-  async getMatrix(
-    @Query("kindGroup") kindGroup?: ComponentKindGroup,
-    @Query("owner") owner?: string,
-    @Query("lifecycle") lifecycle?: ComponentLifecycle,
-  ) {
+  async getMatrix(@Query() query: DeploymentMatrixQueryDto = {}) {
     return await this.deploymentsService.getMatrix({
-      kindGroup,
-      owner,
-      lifecycle,
+      kindGroup: query.kindGroup,
+      owner: query.owner,
+      lifecycle: query.lifecycle,
     });
   }
 
@@ -192,9 +193,11 @@ export class DeploymentsController {
     type: [Deployment],
   })
   async findLatest(
-    @Query("componentId") componentId: string,
+    @Query() query: LatestDeploymentsQueryDto,
   ): Promise<Deployment[]> {
-    return await this.deploymentsService.findLatestByComponent(componentId);
+    return await this.deploymentsService.findLatestByComponent(
+      query.componentId,
+    );
   }
 
   /**
@@ -214,7 +217,9 @@ export class DeploymentsController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async findOne(@Param("id") id: string): Promise<Deployment> {
+  async findOne(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<Deployment> {
     return await this.deploymentsService.findOne(id);
   }
 
@@ -241,7 +246,7 @@ export class DeploymentsController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() updateDeploymentDto: UpdateDeploymentDto,
   ): Promise<Deployment> {
     return await this.deploymentsService.update(id, updateDeploymentDto);

@@ -10,6 +10,7 @@ import {
   HttpCode,
   HttpStatus,
   UseGuards,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -98,7 +99,9 @@ export class TagPolicyController {
     description: "Violation not found.",
     type: ErrorResponseDto,
   })
-  async getViolation(@Param("id") id: string): Promise<ResourceViolation> {
+  async getViolation(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<ResourceViolation> {
     return this.tagPolicyService.findViolation(id);
   }
 
@@ -117,7 +120,9 @@ export class TagPolicyController {
     description: "Violation not found.",
     type: ErrorResponseDto,
   })
-  async resolveViolation(@Param("id") id: string): Promise<ResourceViolation> {
+  async resolveViolation(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<ResourceViolation> {
     return this.tagPolicyService.resolveViolation(id);
   }
 
@@ -189,7 +194,9 @@ export class TagPolicyController {
     description: "Policy not found.",
     type: ErrorResponseDto,
   })
-  async findOne(@Param("id") id: string): Promise<TagPolicy> {
+  async findOne(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<TagPolicy> {
     return this.tagPolicyService.findOne(id);
   }
 
@@ -222,7 +229,7 @@ export class TagPolicyController {
     type: ErrorResponseDto,
   })
   async exportKyverno(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
   ): Promise<{ yaml: string; filename: string }> {
     return this.kyvernoExportService.exportTagPolicyAsClusterPolicy(id);
   }
@@ -245,7 +252,7 @@ export class TagPolicyController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateTagPolicyDto,
   ): Promise<TagPolicy> {
     return this.tagPolicyService.update(id, dto);
@@ -267,7 +274,7 @@ export class TagPolicyController {
     description: "Policy not found.",
     type: ErrorResponseDto,
   })
-  async remove(@Param("id") id: string): Promise<void> {
+  async remove(@Param("id", new ParseUUIDPipe()) id: string): Promise<void> {
     return this.tagPolicyService.remove(id);
   }
 }
