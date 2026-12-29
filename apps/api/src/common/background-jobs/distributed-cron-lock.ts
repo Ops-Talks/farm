@@ -1,8 +1,11 @@
 import { Logger } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { Redis } from "ioredis";
+import { Redis, type RedisOptions } from "ioredis";
 
 const logger = new Logger("DistributedCronLock");
+
+/** Default lock expiry. Renewed periodically while the cron task runs. */
+export const DEFAULT_CRON_LOCK_TTL_MS = 5 * 60 * 1000;
 
 export interface CronLockRedisClient {
   set(
@@ -15,8 +18,7 @@ export interface CronLockRedisClient {
   eval(
     script: string,
     numKeys: number,
-    key: string,
-    token: string,
+    ...args: Array<string | number>
   ): Promise<unknown>;
 }
 
@@ -43,9 +45,9 @@ export function resetDistributedCronLockForTests(): void {
 }
 
 /**
- * Distributed locking is active only when Redis is configured and we are not
- * running under NODE_ENV=test. Without Redis (local dev / tests) the lock is a
- * no-op and the task runs directly.
+ * Distributed locking is active only when Redis is configured (standalone
+ * host or Sentinel) and we are not running under NODE_ENV=test. Without Redis
+ * (local dev / tests) the lock is a no-op and the task runs directly.
  */
 export function isDistributedCronLockEnabled(
   env: NodeJS.ProcessEnv = process.env,
@@ -53,7 +55,49 @@ export function isDistributedCronLockEnabled(
   if (env.NODE_ENV === "test") {
     return false;
   }
-  return Boolean(env.REDIS_HOST?.trim());
+  return Boolean(env.REDIS_HOST?.trim() || env.REDIS_SENTINEL_HOSTS?.trim());
+}
+
+/**
+ * Builds ioredis connection options from the same REDIS_* variables used by
+ * CacheModule. Sentinel configuration takes precedence over single-host.
+ */
+export function buildCronLockRedisOptions(
+  env: NodeJS.ProcessEnv = process.env,
+): RedisOptions | null {
+  const password = env.REDIS_PASSWORD?.trim() || undefined;
+  const sentinelHosts = env.REDIS_SENTINEL_HOSTS?.trim();
+  if (sentinelHosts) {
+    const sentinels = sentinelHosts
+      .split(",")
+      .map((entry) => {
+        const [host, port] = entry.trim().split(":");
+        return {
+          host: host ?? "",
+          port: parseInt(port ?? "26379", 10) || 26379,
+        };
+      })
+      .filter((sentinel) => sentinel.host.length > 0);
+
+    if (sentinels.length > 0) {
+      return {
+        sentinels,
+        name: env.REDIS_SENTINEL_NAME?.trim() || "mymaster",
+        password,
+      };
+    }
+  }
+
+  const host = env.REDIS_HOST?.trim();
+  if (!host) {
+    return null;
+  }
+
+  return {
+    host,
+    port: parseInt(env.REDIS_PORT ?? "6379", 10) || 6379,
+    password,
+  };
 }
 
 async function getConnectedClient(): Promise<CronLockRedisClient | null> {
@@ -61,19 +105,15 @@ async function getConnectedClient(): Promise<CronLockRedisClient | null> {
     return clientOverride;
   }
 
-  const host = process.env.REDIS_HOST?.trim();
-  if (!host) {
+  const connection = buildCronLockRedisOptions(process.env);
+  if (!connection) {
     return null;
   }
 
   if (!sharedClient) {
-    const port = parseInt(process.env.REDIS_PORT ?? "6379", 10) || 6379;
-    const password = process.env.REDIS_PASSWORD?.trim() || undefined;
     try {
       sharedClient = new Redis({
-        host,
-        port,
-        password,
+        ...connection,
         lazyConnect: true,
         maxRetriesPerRequest: 1,
         enableOfflineQueue: false,
@@ -95,7 +135,7 @@ async function getConnectedClient(): Promise<CronLockRedisClient | null> {
   }
 
   if (sharedClient.status === "ready") {
-    return sharedClient as unknown as CronLockRedisClient;
+    return sharedClient;
   }
 
   if (sharedClient.status === "wait" || sharedClient.status === "end") {
@@ -121,7 +161,7 @@ async function getConnectedClient(): Promise<CronLockRedisClient | null> {
     }
     const connected = sharedClient as Redis | null;
     return connected && (connected.status as string) === "ready"
-      ? (connected as unknown as CronLockRedisClient)
+      ? connected
       : null;
   }
 
@@ -135,9 +175,18 @@ end
 return 0
 `;
 
+const RENEW_SCRIPT = `
+if redis.call("get", KEYS[1]) == ARGV[1] then
+  return redis.call("pexpire", KEYS[1], ARGV[2])
+end
+return 0
+`;
+
 export interface DistributedLockOptions {
   /** Lock expiry in milliseconds. Defaults to 5 minutes. */
   ttlMs?: number;
+  /** Renewal interval in milliseconds. Defaults to ttlMs / 3 (min 1s). */
+  renewIntervalMs?: number;
   /** Environment override (used by tests). */
   env?: NodeJS.ProcessEnv;
 }
@@ -148,6 +197,8 @@ export interface DistributedLockOptions {
  * - Without Redis configured (or in tests), the task runs directly.
  * - When Redis is configured, only the replica that acquires the NX lock
  *   runs the task. Other replicas skip the tick.
+ * - While the task runs, the lock expiry is renewed (compare-and-pexpire) so
+ *   long-running jobs do not lose ownership and duplicate across replicas.
  * - If Redis is unreachable, the tick is skipped (fail closed) to avoid
  *   duplicate execution across replicas.
  */
@@ -168,7 +219,9 @@ export async function runWithDistributedLock<T>(
 
   const key = `farm:cron:lock:${name}`;
   const token = randomUUID();
-  const ttlMs = options.ttlMs ?? 5 * 60 * 1000;
+  const ttlMs = options.ttlMs ?? DEFAULT_CRON_LOCK_TTL_MS;
+  const renewIntervalMs =
+    options.renewIntervalMs ?? Math.max(1000, Math.floor(ttlMs / 3));
 
   try {
     const acquired = await client.set(key, token, "PX", ttlMs, "NX");
@@ -185,9 +238,21 @@ export async function runWithDistributedLock<T>(
     return undefined;
   }
 
+  const renewalTimer = setInterval(() => {
+    void client.eval(RENEW_SCRIPT, 1, key, token, ttlMs).catch((error) => {
+      logger.warn(
+        `Failed to renew cron lock "${name}": ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    });
+  }, renewIntervalMs);
+  renewalTimer.unref?.();
+
   try {
     return await task();
   } finally {
+    clearInterval(renewalTimer);
     try {
       await client.eval(RELEASE_SCRIPT, 1, key, token);
     } catch (error) {

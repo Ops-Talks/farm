@@ -251,9 +251,11 @@ The chart validates that exactly one of these modes is active: when
 `worker.enabled=false`, `api.env.RUN_BACKGROUND_JOBS` must be `"true"`.
 
 Multiple worker or API replicas coordinate cron executions with a Redis
-distributed lock (`SET NX PX` key per cron job), so a scheduled job runs on
-only one replica per tick. When Redis is not configured (local development or
-tests) the lock is a no-op.
+distributed lock (`SET NX PX` key per cron job, renewed while the job runs), so
+a scheduled job runs on only one replica per tick even for long-running jobs.
+Both single-host Redis and Redis Sentinel (`REDIS_SENTINEL_HOSTS`) are
+supported. When Redis is not configured (local development or tests) the lock
+is a no-op.
 
 Kubernetes periodic job intervals are configurable through `api.env` (shared
 with the worker):
@@ -404,19 +406,37 @@ the `@grafana/faro-web-sdk` integration in the Next.js frontend.
 |-----------|-------------|---------|
 | `worker.enabled` | Deploy the dedicated background-jobs worker | `true` |
 | `worker.replicaCount` | Desired worker pod replicas | `1` |
+| `worker.image.registry` | Worker image registry (empty inherits `api.image.registry` / `global.imageRegistry`) | `""` |
 | `worker.image.repository` | Worker image repository (empty inherits `api.image.repository`) | `""` |
 | `worker.image.tag` | Worker image tag (empty inherits `api.image.tag` / Chart.AppVersion) | `""` |
 | `worker.image.pullPolicy` | Worker image pull policy | `IfNotPresent` |
-| `worker.resources` | Worker CPU/memory requests and limits | see values.yaml |
+| `worker.imagePullSecrets` | Worker-specific image pull secrets (merged with global) | `[]` |
 | `worker.serviceAccount.create` | Create a dedicated worker ServiceAccount | `true` |
-| `worker.autoscaling.enabled` | Enable HPA for the worker | `false` |
-| `worker.podDisruptionBudget.enabled` | Enable PDB (only meaningful with replicaCount >= 2) | `true` |
+| `worker.serviceAccount.annotations` | Worker ServiceAccount annotations | `{}` |
+| `worker.serviceAccount.name` | Override the generated worker ServiceAccount name | `""` |
+| `worker.podAnnotations` | Annotations on the worker pod template | `{}` |
+| `worker.podLabels` | Labels on the worker pod template | `{}` |
+| `worker.podSecurityContext` | Pod-level security context for the worker | `{fsGroup: 1001}` |
+| `worker.containerSecurityContext` | Container-level security context for the worker | see values.yaml |
+| `worker.resources` | Worker CPU/memory requests and limits | see values.yaml |
 | `worker.extraEnv` | Extra environment variables for the worker container | `[]` |
+| `worker.extraVolumes` | Extra volumes for the worker pod | see values.yaml |
+| `worker.extraVolumeMounts` | Extra volume mounts for the worker container | see values.yaml |
+| `worker.autoscaling.enabled` | Enable HPA for the worker | `false` |
+| `worker.autoscaling.minReplicas` | Worker HPA minimum replicas | `1` |
+| `worker.autoscaling.maxReplicas` | Worker HPA maximum replicas | `3` |
+| `worker.autoscaling.targetCPUUtilizationPercentage` | Worker HPA CPU target utilization | `70` |
+| `worker.autoscaling.behavior` | Worker HPA scale behavior (scale-down 300s / scale-up 60s) | see values.yaml |
+| `worker.podDisruptionBudget.enabled` | Enable PDB (only meaningful with replicaCount >= 2) | `true` |
+| `worker.podDisruptionBudget.minAvailable` | Minimum available worker pods | `1` |
 | `worker.nodeSelector` | Node selector for the worker pod | `{}` |
 | `worker.affinity` | Affinity rules for the worker pod | `{}` |
 | `worker.tolerations` | Tolerations for the worker pod | `[]` |
 | `worker.topologySpreadConstraints` | Topology spread constraints for the worker pod | `[]` |
 | `worker.networkPolicy.enabled` | Enable egress-only NetworkPolicy for the worker pod | `false` |
+| `worker.networkPolicy.externalDatabaseEgress` | Worker DB egress peers when using external DB without `egressIpBlock` | `[]` |
+| `worker.networkPolicy.externalRedisEgress` | Worker Redis egress peers when using external Redis without `egressIpBlock` | `[]` |
+| `worker.networkPolicy.additionalEgressRules` | Additional worker NetworkPolicy egress rules | `[]` |
 
 ### Web
 

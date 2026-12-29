@@ -1,3 +1,5 @@
+import "../../config/preload-env.ts";
+
 export interface KubernetesCronExpressions {
   annotationSync: string;
   rolloutPoll: string;

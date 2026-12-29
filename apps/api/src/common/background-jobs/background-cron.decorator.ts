@@ -16,7 +16,7 @@ import { runWithDistributedLock } from "./distributed-cron-lock.ts";
 export function BackgroundCron(
   name: string,
   cronTime: string,
-  options: { ttlMs?: number } = {},
+  options: { ttlMs?: number; renewIntervalMs?: number } = {},
 ): MethodDecorator {
   return (
     target: object,
@@ -34,6 +34,7 @@ export function BackgroundCron(
       }
       return runWithDistributedLock(name, () => original.apply(this, args), {
         ttlMs: options.ttlMs,
+        renewIntervalMs: options.renewIntervalMs,
       });
     };
 

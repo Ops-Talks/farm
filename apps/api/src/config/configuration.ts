@@ -1,6 +1,12 @@
+import "./preload-env.ts";
 import { createRequire } from "module";
 
 import Joi from "joi";
+import { isBackgroundJobsEnabled } from "../common/background-jobs/background-jobs.config.ts";
+import {
+  getKubernetesCronExpressions,
+  KUBERNETES_CRON_DEFAULTS,
+} from "../common/background-jobs/kubernetes-cron.config.ts";
 
 const _require = createRequire(import.meta.url);
 const { version: pkgVersion } = _require("../../package.json") as {
@@ -126,20 +132,12 @@ export const configuration = () => ({
     teamsWebhookUrl: process.env.TEAMS_WEBHOOK_URL || "",
   },
   backgroundJobs: {
-    enabled: !["false", "0"].includes(
-      (process.env.RUN_BACKGROUND_JOBS ?? "").toLowerCase(),
-    ),
+    enabled: isBackgroundJobsEnabled(process.env),
   },
   kubernetes: {
     kubeconfigPath: process.env.KUBECONFIG_PATH || "",
     inCluster: process.env.KUBERNETES_IN_CLUSTER === "true",
-    cron: {
-      annotationSync:
-        process.env.KUBERNETES_ANNOTATION_SYNC_CRON || "*/5 * * * *",
-      rolloutPoll: process.env.KUBERNETES_ROLLOUT_POLL_CRON || "*/60 * * * * *",
-      fluxReconciliationPoll:
-        process.env.KUBERNETES_FLUX_POLL_CRON || "*/5 * * * *",
-    },
+    cron: getKubernetesCronExpressions(process.env),
   },
   plugins: {
     dir: process.env.PLUGINS_DIR || "./plugins",
@@ -326,9 +324,15 @@ export const validationSchema = Joi.object({
   // Kubernetes (optional)
   KUBECONFIG_PATH: Joi.string().allow("").default(""),
   KUBERNETES_IN_CLUSTER: Joi.boolean().default(false),
-  KUBERNETES_ANNOTATION_SYNC_CRON: Joi.string().min(1).default("*/5 * * * *"),
-  KUBERNETES_ROLLOUT_POLL_CRON: Joi.string().min(1).default("*/60 * * * * *"),
-  KUBERNETES_FLUX_POLL_CRON: Joi.string().min(1).default("*/5 * * * *"),
+  KUBERNETES_ANNOTATION_SYNC_CRON: Joi.string()
+    .min(1)
+    .default(KUBERNETES_CRON_DEFAULTS.annotationSync),
+  KUBERNETES_ROLLOUT_POLL_CRON: Joi.string()
+    .min(1)
+    .default(KUBERNETES_CRON_DEFAULTS.rolloutPoll),
+  KUBERNETES_FLUX_POLL_CRON: Joi.string()
+    .min(1)
+    .default(KUBERNETES_CRON_DEFAULTS.fluxReconciliationPoll),
   // Plugin directory
   PLUGINS_DIR: Joi.string().default("./plugins"),
   // Swagger UI (disabled by default; requires explicit credentials when enabled)

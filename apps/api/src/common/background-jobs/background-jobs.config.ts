@@ -1,3 +1,5 @@
+import "../../config/preload-env.ts";
+
 /**
  * Background job runtime switches.
  *

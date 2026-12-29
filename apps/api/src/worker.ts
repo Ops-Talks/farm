@@ -2,7 +2,7 @@ import { bootstrapWorker } from "./worker-bootstrap.ts";
 import { initTracing, shutdownTracing } from "./common/telemetry/tracing.ts";
 
 // Initialize OpenTelemetry before NestJS bootstraps so auto-instrumentations
-// can patch HTTP, database and queue modules at import time.
+// can patch database, outbound HTTP and queue modules at import time.
 initTracing();
 
 process.on("unhandledRejection", (reason: unknown) => {

@@ -21,14 +21,24 @@ its contents.
 {{- /* ── Background jobs coherence: worker OR API jobs ──────────────────── */}}
 {{- $apiEnv := .Values.api.env | default (dict) -}}
 {{- $workerEnabled := .Values.worker.enabled -}}
-{{- $apiRunBackgroundJobs := lower (toString ((get $apiEnv "RUN_BACKGROUND_JOBS") | default "")) -}}
+{{- $apiRunBackgroundJobs := lower (trim (toString ((get $apiEnv "RUN_BACKGROUND_JOBS") | default ""))) -}}
 {{- if $workerEnabled -}}
-  {{- if eq $apiRunBackgroundJobs "true" -}}
-    {{- fail "worker.enabled=true and api.env.RUN_BACKGROUND_JOBS=true are mutually exclusive. Keep RUN_BACKGROUND_JOBS=false so only the worker processes background jobs, or set worker.enabled=false to run jobs inside the API." -}}
+  {{- if ne $apiRunBackgroundJobs "false" -}}
+    {{- fail "worker.enabled=true requires api.env.RUN_BACKGROUND_JOBS=\"false\" so only the worker processes background jobs. Set worker.enabled=false and RUN_BACKGROUND_JOBS=\"true\" to run jobs inside the API." -}}
   {{- end -}}
 {{- else -}}
   {{- if ne $apiRunBackgroundJobs "true" -}}
-    {{- fail "worker.enabled=false requires api.env.RUN_BACKGROUND_JOBS=true so the API process runs BullMQ processors and cron schedules." -}}
+    {{- fail "worker.enabled=false requires api.env.RUN_BACKGROUND_JOBS=\"true\" so the API process runs BullMQ processors and cron schedules." -}}
+  {{- end -}}
+{{- end -}}
+{{- range $item := (.Values.api.extraEnv | default list) -}}
+  {{- if and (kindIs "map" $item) (eq (toString (get $item "name" | default "")) "RUN_BACKGROUND_JOBS") -}}
+    {{- fail "api.extraEnv must not set reserved variable RUN_BACKGROUND_JOBS; use api.env.RUN_BACKGROUND_JOBS so Helm can validate worker/API coherence." -}}
+  {{- end -}}
+{{- end -}}
+{{- range $item := (.Values.worker.extraEnv | default list) -}}
+  {{- if and (kindIs "map" $item) (eq (toString (get $item "name" | default "")) "RUN_BACKGROUND_JOBS") -}}
+    {{- fail "worker.extraEnv must not set reserved variable RUN_BACKGROUND_JOBS; the worker always runs with RUN_BACKGROUND_JOBS=true." -}}
   {{- end -}}
 {{- end -}}
 

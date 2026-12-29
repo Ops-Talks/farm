@@ -9,6 +9,7 @@ import {
   KUBERNETES_CRON_DEFAULTS,
 } from "./kubernetes-cron.config.ts";
 import {
+  buildCronLockRedisOptions,
   isDistributedCronLockEnabled,
   resetDistributedCronLockForTests,
   runWithDistributedLock,
@@ -120,6 +121,34 @@ describe("distributed cron lock", () => {
     ).toBe(true);
   });
 
+  it("enables the lock for Sentinel-only Redis deployments", () => {
+    expect(
+      isDistributedCronLockEnabled({
+        NODE_ENV: "development",
+        REDIS_SENTINEL_HOSTS: "redis-0:26379,redis-1:26379",
+      }),
+    ).toBe(true);
+    expect(
+      buildCronLockRedisOptions({
+        REDIS_SENTINEL_HOSTS: "redis-0:26379,redis-1:26379",
+        REDIS_SENTINEL_NAME: "farm-master",
+        REDIS_PASSWORD: "secret",
+      }),
+    ).toEqual({
+      sentinels: [
+        { host: "redis-0", port: 26379 },
+        { host: "redis-1", port: 26379 },
+      ],
+      name: "farm-master",
+      password: "secret",
+    });
+    expect(buildCronLockRedisOptions({ REDIS_HOST: "redis" })).toEqual({
+      host: "redis",
+      port: 6379,
+      password: undefined,
+    });
+  });
+
   it("runs the task directly when the lock is disabled", async () => {
     const task = vi.fn().mockResolvedValue("done");
     await expect(
@@ -166,6 +195,42 @@ describe("distributed cron lock", () => {
       }),
     ).resolves.toBeUndefined();
     expect(task).not.toHaveBeenCalled();
+  });
+
+  it("renews the lock while a long-running task executes", async () => {
+    const evalMock = vi.fn().mockResolvedValue(1);
+    const mockClient: CronLockRedisClient = {
+      set: vi.fn().mockResolvedValue("OK"),
+      eval: evalMock,
+    };
+    setCronLockRedisClientForTests(mockClient);
+
+    await expect(
+      runWithDistributedLock(
+        "test.long-job",
+        async () => {
+          await new Promise((resolve) => setTimeout(resolve, 35));
+          return "done";
+        },
+        {
+          env: { NODE_ENV: "development", REDIS_HOST: "redis" },
+          ttlMs: 30,
+          renewIntervalMs: 10,
+        },
+      ),
+    ).resolves.toBe("done");
+
+    expect(
+      evalMock.mock.calls.some(
+        ([script]) => typeof script === "string" && script.includes("pexpire"),
+      ),
+    ).toBe(true);
+    expect(
+      evalMock.mock.calls.some(
+        ([script]) =>
+          typeof script === "string" && script.includes('redis.call("del"'),
+      ),
+    ).toBe(true);
   });
 
   it("still returns the task result when lock release fails", async () => {
