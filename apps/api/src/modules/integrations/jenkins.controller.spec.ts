@@ -1,8 +1,10 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 import { JenkinsController } from "./jenkins.controller.ts";
 import { JenkinsService } from "./jenkins.service.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 describe("JenkinsController", () => {
   let controller: JenkinsController;
@@ -24,7 +26,7 @@ describe("JenkinsController", () => {
     duration: 5000,
     url: "http://jenkins/job/my-job/1/",
   };
-  const mockRequest = { organizationId: "org-uuid-1" };
+  const mockRequest: RequestWithOrg = { organizationId: "org-uuid-1" };
 
   beforeEach(async () => {
     jenkinsService = {
@@ -36,7 +38,10 @@ describe("JenkinsController", () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [JenkinsController],
       providers: [{ provide: JenkinsService, useValue: jenkinsService }],
-    }).compile();
+    })
+      .overrideGuard(OrgRequiredGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<JenkinsController>(JenkinsController);
   });
@@ -48,29 +53,17 @@ describe("JenkinsController", () => {
   });
 
   describe("listJobs", () => {
-    it("should return jobs using orgId from request when no query param is given", async () => {
-      const result = await controller.listJobs(undefined, mockRequest);
+    it("should return jobs using the resolved request org", async () => {
+      const result = await controller.listJobs(mockRequest);
       expect(result).toEqual([mockJob]);
       expect(jenkinsService.listJobs).toHaveBeenCalledWith("org-uuid-1");
-    });
-
-    it("should use explicit orgId query param over request org", async () => {
-      const result = await controller.listJobs("explicit-org", mockRequest);
-      expect(result).toEqual([mockJob]);
-      expect(jenkinsService.listJobs).toHaveBeenCalledWith("explicit-org");
-    });
-
-    it("should fall back to empty string when neither orgId nor request org exist", async () => {
-      await controller.listJobs(undefined, undefined);
-      expect(jenkinsService.listJobs).toHaveBeenCalledWith("");
     });
   });
 
   describe("getBuildHistory", () => {
-    it("should return builds using defaults when no limit or orgId provided", async () => {
+    it("should return builds using default limit and resolved request org", async () => {
       const result = await controller.getBuildHistory(
         "my-job",
-        undefined,
         undefined,
         mockRequest,
       );
@@ -83,49 +76,22 @@ describe("JenkinsController", () => {
     });
 
     it("should parse limit when provided as string", async () => {
-      await controller.getBuildHistory("my-job", "5", "org-2", mockRequest);
+      await controller.getBuildHistory("my-job", "5", mockRequest);
       expect(jenkinsService.getBuildHistory).toHaveBeenCalledWith(
-        "org-2",
+        "org-uuid-1",
         "my-job",
         5,
-      );
-    });
-
-    it("should fall back to empty string when neither orgId param nor req org exist", async () => {
-      await controller.getBuildHistory(
-        "my-job",
-        undefined,
-        undefined,
-        undefined,
-      );
-      expect(jenkinsService.getBuildHistory).toHaveBeenCalledWith(
-        "",
-        "my-job",
-        10,
       );
     });
   });
 
   describe("triggerBuild", () => {
-    it("should trigger a build using request org when no orgId is given", async () => {
-      await controller.triggerBuild("my-job", undefined, mockRequest);
+    it("should trigger a build using the resolved request org", async () => {
+      await controller.triggerBuild("my-job", mockRequest);
       expect(jenkinsService.triggerBuild).toHaveBeenCalledWith(
         "org-uuid-1",
         "my-job",
       );
-    });
-
-    it("should use explicit orgId over request org", async () => {
-      await controller.triggerBuild("my-job", "explicit-org", mockRequest);
-      expect(jenkinsService.triggerBuild).toHaveBeenCalledWith(
-        "explicit-org",
-        "my-job",
-      );
-    });
-
-    it("should fall back to empty string when request is absent", async () => {
-      await controller.triggerBuild("my-job", undefined, undefined);
-      expect(jenkinsService.triggerBuild).toHaveBeenCalledWith("", "my-job");
     });
   });
 });

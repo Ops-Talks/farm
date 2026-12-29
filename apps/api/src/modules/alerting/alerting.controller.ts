@@ -10,6 +10,7 @@ import {
   HttpStatus,
   Query,
   UseGuards,
+  Req,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -20,6 +21,7 @@ import {
   ApiOkResponse,
   ApiNoContentResponse,
   ApiBearerAuth,
+  ApiHeader,
 } from "@nestjs/swagger";
 import { AlertingService } from "./alerting.service.ts";
 import { CreateAlertingRuleDto } from "./dto/create-alerting-rule.dto.ts";
@@ -28,15 +30,26 @@ import { ListAlertingRulesQueryDto } from "./dto/list-alerting-rules-query.dto.t
 import { AlertingRule } from "./entities/alerting-rule.entity.ts";
 import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 import { PaginatedResponseDto } from "../../common/dto/index.ts";
-import { RolesGuard } from "../../common/guards/roles.guard.ts";
-import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import { RequiresPermission } from "../../common/decorators/requires-permission.decorator.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { PermissionGuard } from "../../common/guards/permission.guard.ts";
+import { Permission } from "../../common/rbac/permissions.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 
 /**
- * Controller for managing PromQL-based alerting rules.
+ * Controller for managing PromQL-based alerting rules scoped to an organization.
  */
 @ApiTags("Alerting Rules")
 @ApiBearerAuth()
-@UseGuards(RolesGuard)
+@ApiHeader({
+  name: "X-Organization-Id",
+  required: true,
+  description:
+    "Organization context — all resources are scoped to this organization.",
+})
+@OrgRequired()
+@UseGuards(OrgRequiredGuard, PermissionGuard)
 @Controller("alerting-rules")
 @ApiResponse({
   status: HttpStatus.BAD_REQUEST,
@@ -50,7 +63,8 @@ import { Roles } from "../../common/decorators/roles.decorator.ts";
 })
 @ApiResponse({
   status: HttpStatus.FORBIDDEN,
-  description: "Forbidden - User does not have sufficient permissions.",
+  description:
+    "Forbidden - User does not have sufficient permissions or organization context is missing.",
   type: ErrorResponseDto,
 })
 @ApiResponse({
@@ -62,13 +76,11 @@ export class AlertingController {
   constructor(private readonly alertingService: AlertingService) {}
 
   /**
-   * Creates a new alerting rule.
-   * @param createAlertingRuleDto - The data for the new rule
-   * @returns The created alerting rule
+   * Creates a new alerting rule in the resolved organization.
    */
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  @Roles("admin")
+  @RequiresPermission(Permission.ALERTING_WRITE)
   @ApiOperation({ summary: "Create a new alerting rule" })
   @ApiCreatedResponse({
     description: "The alerting rule has been successfully created.",
@@ -81,16 +93,19 @@ export class AlertingController {
   })
   async create(
     @Body() createAlertingRuleDto: CreateAlertingRuleDto,
+    @Req() req: RequestWithOrg,
   ): Promise<AlertingRule> {
-    return await this.alertingService.create(createAlertingRuleDto);
+    return await this.alertingService.create(
+      createAlertingRuleDto,
+      req.organizationId!,
+    );
   }
 
   /**
-   * Retrieves all alerting rules with optional filters.
-   * @param query - Optional filter and pagination parameters
-   * @returns A paginated list of alerting rules
+   * Retrieves alerting rules for the resolved organization with optional filters.
    */
   @Get()
+  @RequiresPermission(Permission.ALERTING_READ)
   @ApiOperation({ summary: "List all alerting rules" })
   @ApiOkResponse({
     description: "Successfully retrieved alerting rules list.",
@@ -98,8 +113,12 @@ export class AlertingController {
   })
   async findAll(
     @Query() query: ListAlertingRulesQueryDto,
+    @Req() req: RequestWithOrg,
   ): Promise<PaginatedResponseDto<AlertingRule>> {
-    const [data, total] = await this.alertingService.findAll(query);
+    const [data, total] = await this.alertingService.findAll(
+      query,
+      req.organizationId!,
+    );
     return new PaginatedResponseDto(
       data,
       total,
@@ -109,11 +128,10 @@ export class AlertingController {
   }
 
   /**
-   * Retrieves a single alerting rule by ID.
-   * @param id - The UUID of the rule
-   * @returns The alerting rule with the specified ID
+   * Retrieves a single alerting rule by ID within the resolved organization.
    */
   @Get(":id")
+  @RequiresPermission(Permission.ALERTING_READ)
   @ApiOperation({ summary: "Get alerting rule by ID" })
   @ApiParam({ name: "id", description: "The UUID of the alerting rule" })
   @ApiOkResponse({
@@ -125,18 +143,18 @@ export class AlertingController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async findOne(@Param("id") id: string): Promise<AlertingRule> {
-    return await this.alertingService.findOne(id);
+  async findOne(
+    @Param("id") id: string,
+    @Req() req: RequestWithOrg,
+  ): Promise<AlertingRule> {
+    return await this.alertingService.findOne(id, req.organizationId!);
   }
 
   /**
-   * Updates an existing alerting rule.
-   * @param id - The UUID of the rule to update
-   * @param updateAlertingRuleDto - Fields to update
-   * @returns The updated alerting rule
+   * Updates an existing alerting rule in the resolved organization.
    */
   @Patch(":id")
-  @Roles("admin")
+  @RequiresPermission(Permission.ALERTING_WRITE)
   @ApiOperation({ summary: "Update an alerting rule" })
   @ApiParam({
     name: "id",
@@ -159,17 +177,21 @@ export class AlertingController {
   async update(
     @Param("id") id: string,
     @Body() updateAlertingRuleDto: UpdateAlertingRuleDto,
+    @Req() req: RequestWithOrg,
   ): Promise<AlertingRule> {
-    return await this.alertingService.update(id, updateAlertingRuleDto);
+    return await this.alertingService.update(
+      id,
+      req.organizationId!,
+      updateAlertingRuleDto,
+    );
   }
 
   /**
-   * Removes an alerting rule.
-   * @param id - The UUID of the rule to remove
+   * Removes an alerting rule in the resolved organization.
    */
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles("admin")
+  @RequiresPermission(Permission.ALERTING_WRITE)
   @ApiOperation({ summary: "Delete an alerting rule" })
   @ApiParam({
     name: "id",
@@ -182,7 +204,10 @@ export class AlertingController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async remove(@Param("id") id: string): Promise<void> {
-    await this.alertingService.remove(id);
+  async remove(
+    @Param("id") id: string,
+    @Req() req: RequestWithOrg,
+  ): Promise<void> {
+    await this.alertingService.remove(id, req.organizationId!);
   }
 }

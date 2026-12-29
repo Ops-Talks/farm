@@ -163,7 +163,7 @@ export function CloudCostWidget() {
 
   const { data: costData = [], isLoading: isPending } = useQuery({
     queryKey: ['cloud-cost', orgId],
-    queryFn: () => cloudApi.getCost(orgId, 30),
+    queryFn: () => cloudApi.getCost(30),
     enabled: isAuthenticated && !!orgId,
   });
 

@@ -96,9 +96,39 @@ describe("PermissionGuard", () => {
     expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);
   });
 
-  it("denies VIEWER from performing any permission", () => {
-    const perms = Object.values(Permission);
-    perms.forEach((perm) => {
+  it("allows VIEWER to perform read permissions", () => {
+    const readPermissions = [
+      Permission.CLOUD_READ,
+      Permission.ALERTING_READ,
+      Permission.INTEGRATION_READ,
+      Permission.INTEGRATION_CREDENTIAL_READ,
+      Permission.KUBERNETES_READ,
+      Permission.ANALYTICS_READ,
+    ];
+    readPermissions.forEach((perm) => {
+      vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(perm);
+      const ctx = buildContext(perm, OrgRole.VIEWER);
+      expect(guard.canActivate(ctx)).toBe(true);
+    });
+  });
+
+  it("denies VIEWER from performing write and manage permissions", () => {
+    const deniedPermissions = [
+      Permission.CATALOG_WRITE,
+      Permission.CATALOG_DELETE,
+      Permission.PIPELINE_TRIGGER,
+      Permission.PIPELINE_DELETE,
+      Permission.ENVIRONMENT_WRITE,
+      Permission.TEAM_MANAGE,
+      Permission.ORG_MANAGE,
+      Permission.IAC_WRITE,
+      Permission.CLOUD_MANAGE,
+      Permission.ALERTING_WRITE,
+      Permission.INTEGRATION_WRITE,
+      Permission.INTEGRATION_CREDENTIAL_MANAGE,
+      Permission.KUBERNETES_MANAGE,
+    ];
+    deniedPermissions.forEach((perm) => {
       vi.spyOn(reflector, "getAllAndOverride").mockReturnValue(perm);
       const ctx = buildContext(perm, OrgRole.VIEWER);
       expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);

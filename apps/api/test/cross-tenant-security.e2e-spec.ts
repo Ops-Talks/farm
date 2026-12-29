@@ -400,4 +400,339 @@ describe("Cross-tenant security (e2e)", () => {
         .expect(404);
     });
   });
+
+  describe("Alerting rules", () => {
+    let ruleId: string;
+
+    beforeAll(async () => {
+      const res = await request(app.getHttpServer())
+        .post("/api/v1/alerting-rules")
+        .set("Authorization", `Bearer ${tokenA}`)
+        .set("X-Organization-Id", orgA)
+        .send({
+          name: "cross-tenant-alert-rule",
+          query: "up == 0",
+          duration: "5m",
+          severity: "warning",
+        })
+        .expect(201);
+      ruleId = (res.body as { id: string }).id;
+    });
+
+    it("org A can read its own alerting rule", async () => {
+      await request(app.getHttpServer())
+        .get(`/api/v1/alerting-rules/${ruleId}`)
+        .set("Authorization", `Bearer ${tokenA}`)
+        .set("X-Organization-Id", orgA)
+        .expect(200);
+    });
+
+    it("org B receives 404 for org A alerting rule", async () => {
+      await request(app.getHttpServer())
+        .get(`/api/v1/alerting-rules/${ruleId}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+    });
+
+    it("org B receives 404 when patching org A alerting rule", async () => {
+      await request(app.getHttpServer())
+        .patch(`/api/v1/alerting-rules/${ruleId}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .send({ duration: "10m" })
+        .expect(404);
+    });
+
+    it("org B receives 404 when deleting org A alerting rule", async () => {
+      await request(app.getHttpServer())
+        .delete(`/api/v1/alerting-rules/${ruleId}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+    });
+
+    it("org B does not list org A alerting rules", async () => {
+      const res = await request(app.getHttpServer())
+        .get("/api/v1/alerting-rules")
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(200);
+      const body = res.body as { data?: Array<{ id: string }> };
+      const ids = (body.data ?? []).map((rule) => rule.id);
+      expect(ids).not.toContain(ruleId);
+    });
+
+    it("rejects organizationId in the alerting list query", async () => {
+      await request(app.getHttpServer())
+        .get(`/api/v1/alerting-rules?organizationId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(400);
+    });
+
+    it("rejects organizationId in the alerting create body", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/alerting-rules")
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .send({
+          name: "forged-org-alert-rule",
+          query: "up == 0",
+          duration: "5m",
+          severity: "warning",
+          organizationId: orgA,
+        })
+        .expect(400);
+    });
+  });
+
+  describe("Integration credentials", () => {
+    let credentialId: string;
+
+    beforeAll(async () => {
+      const res = await request(app.getHttpServer())
+        .post("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${tokenA}`)
+        .set("X-Organization-Id", orgA)
+        .send({
+          type: "jenkins",
+          name: "org-a-jenkins",
+          plainValue:
+            '{"url":"http://127.0.0.1:1","user":"u","apiToken":"secret"}',
+        })
+        .expect(201);
+      credentialId = (res.body as { id: string }).id;
+    });
+
+    it("org A can list and read its own credential", async () => {
+      const list = await request(app.getHttpServer())
+        .get("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${tokenA}`)
+        .set("X-Organization-Id", orgA)
+        .expect(200);
+      expect(
+        (list.body as Array<{ id: string }>).map((cred) => cred.id),
+      ).toContain(credentialId);
+
+      await request(app.getHttpServer())
+        .get(`/api/v1/integrations/credentials/${credentialId}`)
+        .set("Authorization", `Bearer ${tokenA}`)
+        .set("X-Organization-Id", orgA)
+        .expect(200);
+    });
+
+    it("org B cannot list org A credentials even with forged orgId query", async () => {
+      const res = await request(app.getHttpServer())
+        .get(`/api/v1/integrations/credentials?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(200);
+      expect(res.body).toEqual([]);
+    });
+
+    it("org B receives 404 for org A credential", async () => {
+      await request(app.getHttpServer())
+        .get(`/api/v1/integrations/credentials/${credentialId}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+    });
+
+    it("org B receives 404 when patching org A credential", async () => {
+      await request(app.getHttpServer())
+        .patch(`/api/v1/integrations/credentials/${credentialId}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .send({ name: "hijacked-credential" })
+        .expect(404);
+    });
+
+    it("org B receives 404 when deleting org A credential", async () => {
+      await request(app.getHttpServer())
+        .delete(`/api/v1/integrations/credentials/${credentialId}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+    });
+
+    it("rejects orgId in the credential create body", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .send({
+          orgId: orgA,
+          type: "jenkins",
+          name: "forged-org-credential",
+          plainValue: "secret",
+        })
+        .expect(400);
+    });
+  });
+
+  describe("Cloud", () => {
+    beforeAll(async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${tokenA}`)
+        .set("X-Organization-Id", orgA)
+        .send({
+          type: "aws-iam-role",
+          name: "org-a-aws",
+          plainValue:
+            '{"roleArn":"arn:aws:iam::123456789012:role/farm","region":"us-east-1"}',
+        })
+        .expect(201);
+    });
+
+    it("org A sees its connected cloud provider", async () => {
+      const res = await request(app.getHttpServer())
+        .get("/api/v1/cloud/providers")
+        .set("Authorization", `Bearer ${tokenA}`)
+        .set("X-Organization-Id", orgA)
+        .expect(200);
+      expect(res.body).toEqual({ providers: ["aws"] });
+    });
+
+    it("org B cannot see org A connected providers with forged orgId query", async () => {
+      const res = await request(app.getHttpServer())
+        .get(`/api/v1/cloud/providers?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(200);
+      expect(res.body).toEqual({ providers: [] });
+    });
+
+    it("rejects forged orgId on cloud resource discovery", async () => {
+      await request(app.getHttpServer())
+        .get(`/api/v1/cloud/resources?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(400);
+    });
+
+    it("rejects forged orgId on cloud cost", async () => {
+      await request(app.getHttpServer())
+        .get(`/api/v1/cloud/cost?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(400);
+    });
+
+    it("rejects forged orgId in cloud secret resolve body", async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/cloud/secrets/resolve")
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .send({
+          ref: "arn:aws:secretsmanager:us-east-1:123456789012:secret:foo",
+          orgId: orgA,
+        })
+        .expect(400);
+    });
+
+    it("returns 403 when X-Organization-Id is missing", async () => {
+      await request(app.getHttpServer())
+        .get("/api/v1/cloud/providers")
+        .set("Authorization", `Bearer ${tokenA}`)
+        .expect(403);
+    });
+  });
+
+  describe("Integration controllers", () => {
+    beforeAll(async () => {
+      await request(app.getHttpServer())
+        .post("/api/v1/integrations/credentials")
+        .set("Authorization", `Bearer ${tokenA}`)
+        .set("X-Organization-Id", orgA)
+        .send({
+          type: "argocd",
+          name: "org-a-argocd",
+          plainValue: '{"url":"http://127.0.0.1:1","token":"org-a-token"}',
+        })
+        .expect(201);
+    });
+
+    it("org B cannot use org A Jenkins credential via forged orgId query", async () => {
+      await request(app.getHttpServer())
+        .get(`/api/v1/jenkins/jobs?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+    });
+
+    it("org B cannot use org A CircleCI credential via forged orgId query", async () => {
+      await request(app.getHttpServer())
+        .get(`/api/v1/circleci/pipelines?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+    });
+
+    it("org B cannot use org A Travis CI credential via forged orgId query", async () => {
+      await request(app.getHttpServer())
+        .get(`/api/v1/travisci/builds?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+    });
+
+    it("org B does not see org A ArgoCD applications via forged orgId query", async () => {
+      const list = await request(app.getHttpServer())
+        .get(`/api/v1/argocd/applications?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(200);
+      expect(list.body).toEqual([]);
+
+      await request(app.getHttpServer())
+        .get("/api/v1/argocd/applications/some-app")
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+
+      await request(app.getHttpServer())
+        .post("/api/v1/argocd/applications/some-app/sync")
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+    });
+
+    it("org B cannot use org A GitHub Actions or Azure DevOps credentials", async () => {
+      await request(app.getHttpServer())
+        .get(`/api/v1/integrations/github-actions/runs?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+
+      await request(app.getHttpServer())
+        .get(`/api/v1/integrations/azure-devops/pipelines?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+    });
+
+    it("org B cannot trigger builds with org A credentials", async () => {
+      await request(app.getHttpServer())
+        .post(`/api/v1/jenkins/jobs/my-job/build?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+
+      await request(app.getHttpServer())
+        .post(
+          `/api/v1/circleci/pipelines/gh%2Forg%2Frepo/trigger?orgId=${orgA}`,
+        )
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+
+      await request(app.getHttpServer())
+        .post(`/api/v1/travisci/builds/1/restart?orgId=${orgA}`)
+        .set("Authorization", `Bearer ${tokenB}`)
+        .set("X-Organization-Id", orgB)
+        .expect(404);
+    });
+  });
 });

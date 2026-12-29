@@ -41,18 +41,16 @@ export class IntegrationCredentialService {
   }
 
   /**
-   * Creates and persists a new integration credential.
+   * Creates and persists a new integration credential scoped to the organization.
    * The plainValue is encrypted before storage.
-   *
-   * @param dto - Credential creation payload
-   * @returns The saved credential entity (encryptedValue is opaque ciphertext)
    */
   async create(
     dto: CreateIntegrationCredentialDto,
+    orgId: string,
   ): Promise<IntegrationCredential> {
     const encryptedValue = this.encrypt(dto.plainValue);
     const credential = this.credentialRepository.create({
-      orgId: dto.orgId ?? null,
+      orgId,
       type: dto.type,
       name: dto.name,
       encryptedValue,
@@ -66,31 +64,22 @@ export class IntegrationCredentialService {
 
   /**
    * Returns all credentials scoped to the given organization.
-   *
-   * @param orgId - Organization UUID to filter by
-   * @returns Array of matching credentials
    */
-  async findAll(orgId?: string): Promise<IntegrationCredential[]> {
-    const where = orgId ? { orgId } : {};
+  async findAll(orgId: string): Promise<IntegrationCredential[]> {
     return this.credentialRepository.find({
-      where,
+      where: { orgId },
       order: { createdAt: "DESC" },
     });
   }
 
   /**
-   * Returns a single credential by id and optional orgId.
-   *
-   * @param id - Credential UUID
-   * @param orgId - Optional organization UUID for scoping
-   * @returns The found credential entity
+   * Returns a single credential by id within the given organization.
    * @throws NotFoundException if no matching credential is found
    */
-  async findOne(id: string, orgId?: string): Promise<IntegrationCredential> {
-    const where: Record<string, unknown> = { id };
-    if (orgId) where["orgId"] = orgId;
-
-    const credential = await this.credentialRepository.findOne({ where });
+  async findOne(id: string, orgId: string): Promise<IntegrationCredential> {
+    const credential = await this.credentialRepository.findOne({
+      where: { id, orgId },
+    });
     if (!credential) {
       throw new NotFoundException(
         `Integration credential with id "${id}" not found`,
@@ -102,10 +91,6 @@ export class IntegrationCredentialService {
   /**
    * Finds the first credential of a given type for an organization.
    * Used by integration services to resolve their active credential.
-   *
-   * @param orgId - Organization UUID
-   * @param type - Integration type to look for
-   * @returns The credential entity or null if none is configured
    */
   async findByType(
     orgId: string,
@@ -118,18 +103,13 @@ export class IntegrationCredentialService {
   }
 
   /**
-   * Updates an existing credential.
+   * Updates an existing credential scoped to the organization.
    * If plainValue is provided it is re-encrypted before saving.
-   *
-   * @param id - Credential UUID
-   * @param orgId - Optional organization UUID for scoping
-   * @param dto - Fields to update
-   * @returns The updated credential entity
    * @throws NotFoundException if no matching credential is found
    */
   async update(
     id: string,
-    orgId: string | undefined,
+    orgId: string,
     dto: UpdateIntegrationCredentialDto,
   ): Promise<IntegrationCredential> {
     const credential = await this.findOne(id, orgId);
@@ -145,13 +125,10 @@ export class IntegrationCredentialService {
   }
 
   /**
-   * Removes a credential by id.
-   *
-   * @param id - Credential UUID
-   * @param orgId - Optional organization UUID for scoping
+   * Removes a credential by id within the organization.
    * @throws NotFoundException if no matching credential is found
    */
-  async remove(id: string, orgId?: string): Promise<void> {
+  async remove(id: string, orgId: string): Promise<void> {
     const credential = await this.findOne(id, orgId);
     await this.credentialRepository.remove(credential);
     this.logger.log(`Removed integration credential id=${id}`);
@@ -182,9 +159,6 @@ export class IntegrationCredentialService {
   /**
    * Encrypts a plain-text credential value using AES-256-GCM.
    * The returned string encodes iv + ciphertext + authTag as base64.
-   *
-   * @param plainValue - Plain-text value to encrypt
-   * @returns Base64-encoded encrypted payload
    */
   encrypt(plainValue: string): string {
     const iv = crypto.randomBytes(IV_LENGTH);

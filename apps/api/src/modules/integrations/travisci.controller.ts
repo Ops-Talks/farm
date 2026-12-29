@@ -14,19 +14,30 @@ import {
   ApiResponse,
   ApiBearerAuth,
   ApiQuery,
+  ApiHeader,
 } from "@nestjs/swagger";
 import { TravisCIService, TravisCIBuild } from "./travisci.service.ts";
-import { RolesGuard } from "../../common/guards/roles.guard.ts";
-import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import { RequiresPermission } from "../../common/decorators/requires-permission.decorator.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { PermissionGuard } from "../../common/guards/permission.guard.ts";
+import { Permission } from "../../common/rbac/permissions.ts";
 import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 /**
- * Controller exposing Travis CI build management endpoints.
+ * Controller exposing organization-scoped Travis CI build endpoints.
  */
 @ApiTags("Travis CI")
 @ApiBearerAuth()
-@UseGuards(RolesGuard)
+@ApiHeader({
+  name: "X-Organization-Id",
+  required: true,
+  description:
+    "Organization context — all resources are scoped to this organization.",
+})
+@OrgRequired()
+@UseGuards(OrgRequiredGuard, PermissionGuard)
 @Controller("travisci")
 @ApiResponse({
   status: HttpStatus.UNAUTHORIZED,
@@ -35,56 +46,39 @@ import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 })
 @ApiResponse({
   status: HttpStatus.FORBIDDEN,
-  description: "Forbidden — insufficient role.",
+  description: "Forbidden — insufficient permissions or organization context.",
   type: ErrorResponseDto,
 })
 export class TravisCIController {
   constructor(private readonly travisCIService: TravisCIService) {}
 
   /**
-   * Lists Travis CI builds, optionally filtered by repository slug.
-   *
-   * @param repoSlug - Optional repository slug filter
-   * @param orgId - Optional organization UUID query override
-   * @param req - Request carrying resolved org context
-   * @returns Array of Travis CI build objects
+   * Lists Travis CI builds for the resolved organization.
    */
   @Get("builds")
+  @RequiresPermission(Permission.INTEGRATION_READ)
   @ApiOperation({ summary: "List Travis CI builds" })
   @ApiQuery({
     name: "repoSlug",
     required: false,
     description: "Filter builds by repository slug (e.g. owner/repo)",
   })
-  @ApiQuery({
-    name: "orgId",
-    required: false,
-    description: "Organization UUID (defaults to request org context)",
-  })
   @ApiResponse({
     status: HttpStatus.OK,
     description: "Returns Travis CI builds.",
   })
   async listBuilds(
-    @Query("repoSlug") repoSlug?: string,
-    @Query("orgId") orgId?: string,
-    @Req() req?: RequestWithOrg,
+    @Query("repoSlug") repoSlug: string | undefined,
+    @Req() req: RequestWithOrg,
   ): Promise<TravisCIBuild[]> {
-    const effectiveOrgId = orgId ?? req?.organizationId ?? "";
-    return this.travisCIService.listBuilds(effectiveOrgId, repoSlug);
+    return this.travisCIService.listBuilds(req.organizationId!, repoSlug);
   }
 
   /**
    * Restarts a Travis CI build by id.
-   * Requires admin role.
-   *
-   * @param id - Travis CI build id
-   * @param orgId - Optional organization UUID query override
-   * @param req - Request carrying resolved org context
-   * @returns The restart response
    */
   @Post("builds/:id/restart")
-  @Roles("admin")
+  @RequiresPermission(Permission.INTEGRATION_WRITE)
   @ApiOperation({ summary: "Restart a Travis CI build" })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -92,10 +86,8 @@ export class TravisCIController {
   })
   async restartBuild(
     @Param("id") id: string,
-    @Query("orgId") orgId?: string,
-    @Req() req?: RequestWithOrg,
+    @Req() req: RequestWithOrg,
   ): Promise<Record<string, unknown>> {
-    const effectiveOrgId = orgId ?? req?.organizationId ?? "";
-    return this.travisCIService.restartBuild(effectiveOrgId, id);
+    return this.travisCIService.restartBuild(req.organizationId!, id);
   }
 }

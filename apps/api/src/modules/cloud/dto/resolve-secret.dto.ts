@@ -16,8 +16,4 @@ export class ResolveSecretDto {
   })
   @IsString()
   ref: string;
-
-  @ApiProperty({ description: "Organization UUID" })
-  @IsString()
-  orgId: string;
 }

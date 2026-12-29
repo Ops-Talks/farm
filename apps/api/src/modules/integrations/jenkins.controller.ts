@@ -15,19 +15,30 @@ import {
   ApiResponse,
   ApiBearerAuth,
   ApiQuery,
+  ApiHeader,
 } from "@nestjs/swagger";
 import { JenkinsService, JenkinsJob, JenkinsBuild } from "./jenkins.service.ts";
-import { RolesGuard } from "../../common/guards/roles.guard.ts";
-import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import { RequiresPermission } from "../../common/decorators/requires-permission.decorator.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { PermissionGuard } from "../../common/guards/permission.guard.ts";
+import { Permission } from "../../common/rbac/permissions.ts";
 import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 /**
- * Controller exposing Jenkins job and build management endpoints.
+ * Controller exposing organization-scoped Jenkins job and build endpoints.
  */
 @ApiTags("Jenkins")
 @ApiBearerAuth()
-@UseGuards(RolesGuard)
+@ApiHeader({
+  name: "X-Organization-Id",
+  required: true,
+  description:
+    "Organization context — all resources are scoped to this organization.",
+})
+@OrgRequired()
+@UseGuards(OrgRequiredGuard, PermissionGuard)
 @Controller("jenkins")
 @ApiResponse({
   status: HttpStatus.UNAUTHORIZED,
@@ -36,58 +47,36 @@ import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 })
 @ApiResponse({
   status: HttpStatus.FORBIDDEN,
-  description: "Forbidden — insufficient role.",
+  description: "Forbidden — insufficient permissions or organization context.",
   type: ErrorResponseDto,
 })
 export class JenkinsController {
   constructor(private readonly jenkinsService: JenkinsService) {}
 
   /**
-   * Lists all Jenkins jobs with last build information.
-   *
-   * @param orgId - Optional organization UUID query override
-   * @param req - Request carrying resolved org context
-   * @returns Array of Jenkins job objects
+   * Lists all Jenkins jobs for the resolved organization.
    */
   @Get("jobs")
+  @RequiresPermission(Permission.INTEGRATION_READ)
   @ApiOperation({ summary: "List Jenkins jobs" })
-  @ApiQuery({
-    name: "orgId",
-    required: false,
-    description: "Organization UUID (defaults to request org context)",
-  })
   @ApiResponse({
     status: HttpStatus.OK,
     description: "Returns Jenkins jobs.",
   })
-  async listJobs(
-    @Query("orgId") orgId?: string,
-    @Req() req?: RequestWithOrg,
-  ): Promise<JenkinsJob[]> {
-    const effectiveOrgId = orgId ?? req?.organizationId ?? "";
-    return this.jenkinsService.listJobs(effectiveOrgId);
+  async listJobs(@Req() req: RequestWithOrg): Promise<JenkinsJob[]> {
+    return this.jenkinsService.listJobs(req.organizationId!);
   }
 
   /**
    * Returns the build history for a specific Jenkins job.
-   *
-   * @param name - Jenkins job name
-   * @param limit - Maximum number of builds (default 10)
-   * @param orgId - Optional organization UUID query override
-   * @param req - Request carrying resolved org context
-   * @returns Array of Jenkins build objects
    */
   @Get("jobs/:name/builds")
+  @RequiresPermission(Permission.INTEGRATION_READ)
   @ApiOperation({ summary: "Get Jenkins job build history" })
   @ApiQuery({
     name: "limit",
     required: false,
     description: "Maximum number of builds to return",
-  })
-  @ApiQuery({
-    name: "orgId",
-    required: false,
-    description: "Organization UUID (defaults to request org context)",
   })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -95,14 +84,12 @@ export class JenkinsController {
   })
   async getBuildHistory(
     @Param("name") name: string,
-    @Query("limit") limit?: string,
-    @Query("orgId") orgId?: string,
-    @Req() req?: RequestWithOrg,
+    @Query("limit") limit: string | undefined,
+    @Req() req: RequestWithOrg,
   ): Promise<JenkinsBuild[]> {
-    const effectiveOrgId = orgId ?? req?.organizationId ?? "";
     const parsedLimit = limit ? parseInt(limit, 10) : 10;
     return this.jenkinsService.getBuildHistory(
-      effectiveOrgId,
+      req.organizationId!,
       name,
       parsedLimit,
     );
@@ -110,14 +97,9 @@ export class JenkinsController {
 
   /**
    * Triggers a new build for the specified Jenkins job.
-   * Requires admin role.
-   *
-   * @param name - Jenkins job name
-   * @param orgId - Optional organization UUID query override
-   * @param req - Request carrying resolved org context
    */
   @Post("jobs/:name/build")
-  @Roles("admin")
+  @RequiresPermission(Permission.INTEGRATION_WRITE)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: "Trigger a Jenkins build" })
   @ApiResponse({ status: 200, description: "Jenkins job triggered" })
@@ -127,10 +109,8 @@ export class JenkinsController {
   })
   async triggerBuild(
     @Param("name") name: string,
-    @Query("orgId") orgId?: string,
-    @Req() req?: RequestWithOrg,
+    @Req() req: RequestWithOrg,
   ): Promise<void> {
-    const effectiveOrgId = orgId ?? req?.organizationId ?? "";
-    return this.jenkinsService.triggerBuild(effectiveOrgId, name);
+    return this.jenkinsService.triggerBuild(req.organizationId!, name);
   }
 }

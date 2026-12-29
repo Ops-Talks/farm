@@ -1276,7 +1276,6 @@ export const alertingRules = {
   list(params?: {
     componentId?: string;
     severity?: string;
-    organizationId?: string;
   }): Promise<AlertingRule[]> {
     return request<PaginatedResponse<AlertingRule>>(
       `/v1/alerting-rules${toQueryString(params ?? {})}`,
@@ -1848,11 +1847,11 @@ export const cloud = {
    * a `{ provider, connected, name }` row so the UI can render all cards
    * (connected and disconnected) from a single source of truth.
    */
-  async getProviders(
-    orgId: string,
-  ): Promise<{ provider: string; connected: boolean; name: string }[]> {
+  async getProviders(): Promise<
+    { provider: string; connected: boolean; name: string }[]
+  > {
     const { providers } = await request<{ providers: string[] }>(
-      `/v1/cloud/providers/${encodeURIComponent(orgId)}`,
+      "/v1/cloud/providers",
     );
     const connected = new Set(providers);
     return Object.keys(CLOUD_PROVIDER_LABELS).map((provider) => ({
@@ -1862,25 +1861,24 @@ export const cloud = {
     }));
   },
 
-  /** Discover cloud resources for an org, optionally filtered by provider. */
-  discoverResources(orgId: string, provider?: string): Promise<CloudResource[]> {
-    return request<CloudResource[]>(
-      `/v1/cloud/resources?orgId=${encodeURIComponent(orgId)}${provider ? `&provider=${encodeURIComponent(provider)}` : ""}`,
-    );
+  /** Discover cloud resources for the active org, optionally filtered by provider. */
+  discoverResources(provider?: string): Promise<CloudResource[]> {
+    const qs = provider ? `?provider=${encodeURIComponent(provider)}` : "";
+    return request<CloudResource[]>(`/v1/cloud/resources${qs}`);
   },
 
-  /** Fetch cloud cost breakdown for the last N days for an org. */
-  getCost(orgId: string, days = 30): Promise<{ provider: string; entries: CloudCostEntry[] }[]> {
+  /** Fetch cloud cost breakdown for the last N days for the active org. */
+  getCost(days = 30): Promise<{ provider: string; entries: CloudCostEntry[] }[]> {
     return request<{ provider: string; entries: CloudCostEntry[] }[]>(
-      `/v1/cloud/cost?orgId=${encodeURIComponent(orgId)}&days=${days}`,
+      `/v1/cloud/cost?days=${days}`,
     );
   },
 
   /** Resolve a cloud secret reference to its plain-text value. */
-  resolveSecret(ref: string, orgId: string): Promise<{ value: string }> {
+  resolveSecret(ref: string): Promise<{ value: string }> {
     return request<{ value: string }>("/v1/cloud/secrets/resolve", {
       method: "POST",
-      body: JSON.stringify({ ref, orgId }),
+      body: JSON.stringify({ ref }),
     });
   },
 };
@@ -2164,9 +2162,9 @@ export const keycloakCredentials = {
    * List Keycloak OIDC credentials for an organisation.
    * Delegates to the shared integrations/credentials endpoint filtered by type.
    */
-  list(orgId: string): Promise<KeycloakCredential[]> {
+  list(): Promise<KeycloakCredential[]> {
     return request<KeycloakCredential[]>(
-      `/v1/integrations/credentials?orgId=${encodeURIComponent(orgId)}&type=keycloak`,
+      `/v1/integrations/credentials?type=keycloak`,
     );
   },
 
@@ -2176,7 +2174,6 @@ export const keycloakCredentials = {
    * `plainValue` (over TLS) and encrypted at rest by the integrations module.
    */
   create(data: {
-    orgId: string;
     name: string;
     keycloakUrl: string;
     realm: string;
@@ -2186,7 +2183,6 @@ export const keycloakCredentials = {
     return request<KeycloakCredential>('/v1/integrations/credentials', {
       method: 'POST',
       body: JSON.stringify({
-        orgId: data.orgId,
         type: 'keycloak',
         name: data.name,
         plainValue: JSON.stringify({

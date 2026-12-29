@@ -255,6 +255,12 @@ describe("seedAlertingRules", () => {
     await seedAlertingRules(dataSource, components, environments, mockOrg);
 
     expect(repo.findOne).toHaveBeenCalledTimes(3);
+    expect(repo.findOne).toHaveBeenCalledWith({
+      where: {
+        name: "user-service-high-error-rate",
+        organizationId: mockOrg.id,
+      },
+    });
     expect(repo.create).not.toHaveBeenCalled();
     expect(repo.save).not.toHaveBeenCalled();
   });

@@ -72,7 +72,7 @@ function ConfigurationCard({
 
   const createMutation = useMutation({
     mutationFn: (values: KeycloakFormValues) =>
-      keycloakApi.create({ orgId, ...values }),
+      keycloakApi.create(values),
     onSuccess: () => {
       toast.success('Keycloak SSO configured successfully');
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.credentials(orgId) });
@@ -452,7 +452,7 @@ function KeycloakIntegrationClientInner() {
 
   const { data: credentials = [], isLoading } = useQuery({
     queryKey: QUERY_KEYS.credentials(orgId),
-    queryFn: () => keycloakApi.list(orgId),
+    queryFn: () => keycloakApi.list(),
     enabled: !!orgId,
   });
 

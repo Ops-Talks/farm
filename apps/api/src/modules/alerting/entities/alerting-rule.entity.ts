@@ -22,6 +22,9 @@ export enum AlertingSeverity {
  * component or environment.
  */
 @Entity("alerting_rules")
+@Index("IDX_alerting_rules_organization_id_name", ["organizationId", "name"], {
+  unique: true,
+})
 export class AlertingRule {
   @ApiProperty({
     example: "550e8400-e29b-41d4-a716-446655440000",
@@ -32,9 +35,9 @@ export class AlertingRule {
 
   @ApiProperty({
     example: "high-error-rate",
-    description: "Unique name for the alerting rule",
+    description: "Unique name for the alerting rule within its organization",
   })
-  @Column({ unique: true })
+  @Column()
   name: string;
 
   @ApiProperty({
@@ -119,11 +122,9 @@ export class AlertingRule {
   @ApiProperty({
     example: "550e8400-e29b-41d4-a716-446655440100",
     description: "Organization UUID this rule belongs to",
-    required: false,
-    nullable: true,
   })
   @Index()
-  @Column({ nullable: true })
+  @Column()
   organizationId: string;
 
   @ApiProperty({

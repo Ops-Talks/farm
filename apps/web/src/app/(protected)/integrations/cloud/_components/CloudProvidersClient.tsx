@@ -482,7 +482,7 @@ export function CloudProvidersClient() {
   // Fetch current provider connection status
   const { data: providerStatuses = [], isLoading: isLoadingStatuses } = useQuery({
     queryKey: ['cloud-providers', orgId],
-    queryFn: () => cloudApi.getProviders(orgId),
+    queryFn: () => cloudApi.getProviders(),
     enabled: isAuthenticated && !!orgId,
   });
 
@@ -561,10 +561,8 @@ export function CloudProvidersClient() {
   const handleSave = useCallback((data: Record<string, unknown>) => {
     if (!modalProvider) return;
     const payload = buildCredentialPayload(modalProvider, data);
-    // Scope the credential to the active organization so listConnectedProviders
-    // (which filters by orgId) sees it on subsequent reads.
-    connectMutation.mutate(orgId ? { ...payload, orgId } : payload);
-  }, [modalProvider, connectMutation, orgId]);
+    connectMutation.mutate(payload);
+  }, [modalProvider, connectMutation]);
 
   const activeProviderMeta = useMemo(
     () => (modalProvider ? PROVIDERS.find((p) => p.type === modalProvider) : null),

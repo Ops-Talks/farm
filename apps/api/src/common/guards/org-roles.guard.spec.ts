@@ -18,6 +18,7 @@ describe("OrgRolesGuard", () => {
     user?: { userId: string; username: string; roles: string[] };
     params?: Record<string, string>;
     body?: Record<string, unknown>;
+    organizationId?: string;
   }): ExecutionContext {
     return {
       getHandler: vi.fn(),
@@ -27,6 +28,7 @@ describe("OrgRolesGuard", () => {
           user: options.user,
           params: options.params ?? {},
           body: options.body ?? {},
+          organizationId: options.organizationId,
         }),
       }),
     } as unknown as ExecutionContext;
@@ -134,6 +136,38 @@ describe("OrgRolesGuard", () => {
     await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException);
   });
 
+  it("should prefer req.organizationId over route params", async () => {
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.MEMBER]);
+    userOrgRepo.findOne.mockResolvedValue(mockMembership(OrgRole.MEMBER));
+
+    const ctx = createMockContext({
+      user: { userId, username: "u", roles: [] },
+      params: { id: "other-org" },
+      organizationId,
+    });
+    const req = ctx.switchToHttp().getRequest<{ organizationId?: string }>();
+    await expect(guard.canActivate(ctx)).resolves.toBe(true);
+    expect(userOrgRepo.findOne).toHaveBeenCalledWith({
+      where: { userId, organizationId },
+    });
+    expect(req.organizationId).toBe(organizationId);
+  });
+
+  it("should set req.organizationId from params after membership lookup", async () => {
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.MEMBER]);
+    userOrgRepo.findOne.mockResolvedValue(mockMembership(OrgRole.MEMBER));
+
+    const ctx = createMockContext({
+      user: { userId, username: "u", roles: [] },
+      params: { id: organizationId },
+    });
+    await expect(guard.canActivate(ctx)).resolves.toBe(true);
+    expect(
+      ctx.switchToHttp().getRequest<{ organizationId?: string }>()
+        .organizationId,
+    ).toBe(organizationId);
+  });
+
   it("should resolve organizationId from request body when not in params", async () => {
     vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.MEMBER]);
     userOrgRepo.findOne.mockResolvedValue(mockMembership(OrgRole.MEMBER));
@@ -144,6 +178,18 @@ describe("OrgRolesGuard", () => {
       body: { organizationId },
     });
     await expect(guard.canActivate(ctx)).resolves.toBe(true);
+  });
+
+  it("should not trust body.orgId as an organization alias", async () => {
+    vi.spyOn(reflector, "getAllAndOverride").mockReturnValue([OrgRole.MEMBER]);
+
+    const ctx = createMockContext({
+      user: { userId, username: "u", roles: [] },
+      params: {},
+      body: { orgId: organizationId },
+    });
+    await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException);
+    expect(userOrgRepo.findOne).not.toHaveBeenCalled();
   });
 
   it("should use string role values for lookup (e.g. 'admin')", async () => {

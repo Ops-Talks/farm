@@ -1530,9 +1530,10 @@ describe("api-client", () => {
       mockFetch.mockReturnValueOnce(
         jsonResponse({ data: [], total: 0, skip: 0, take: 20 }),
       );
-      await alertingRules.list({ componentId: "comp-1", severity: "critical", organizationId: "org-1" });
+      await alertingRules.list({ componentId: "comp-1", severity: "critical" });
       const url = mockFetch.mock.calls[0][0] as string;
       expect(url).toContain("severity=critical");
+      expect(url).not.toContain("organizationId");
     });
 
     it("should create an alerting rule", async () => {
@@ -1954,52 +1955,56 @@ describe("api-client", () => {
   // ─── Cloud ────────────────────────────────────────────────────────────────
 
   describe("cloud", () => {
-    it("should get cloud providers for an org", async () => {
+    it("should get cloud providers without an orgId path segment", async () => {
       mockFetch.mockReturnValueOnce(
         jsonResponse([{ provider: "aws", connected: true, name: "AWS Production" }]),
       );
-      const result = await cloud.getProviders("org-1");
+      const result = await cloud.getProviders();
       expect(result[0].provider).toBe("aws");
       expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining("/v1/cloud/providers/org-1"),
+        "/api/v1/cloud/providers",
         expect.any(Object),
       );
     });
 
-    it("should discover cloud resources without provider filter", async () => {
+    it("should discover cloud resources without provider filter or orgId", async () => {
       mockFetch.mockReturnValueOnce(jsonResponse([]));
-      await cloud.discoverResources("org-1");
+      await cloud.discoverResources();
       const url = mockFetch.mock.calls[0][0] as string;
-      expect(url).toContain("orgId=org-1");
+      expect(url).toBe("/api/v1/cloud/resources");
+      expect(url).not.toContain("orgId");
       expect(url).not.toContain("provider=");
     });
 
     it("should discover cloud resources with provider filter", async () => {
       mockFetch.mockReturnValueOnce(jsonResponse([]));
-      await cloud.discoverResources("org-1", "aws");
+      await cloud.discoverResources("aws");
       const url = mockFetch.mock.calls[0][0] as string;
       expect(url).toContain("provider=aws");
+      expect(url).not.toContain("orgId");
     });
 
-    it("should get cloud cost breakdown", async () => {
+    it("should get cloud cost breakdown without orgId", async () => {
       mockFetch.mockReturnValueOnce(
         jsonResponse([{ provider: "aws", entries: [{ environment: "prod", cost: 1200, currency: "USD" }] }]),
       );
-      const result = await cloud.getCost("org-1", 30);
+      const result = await cloud.getCost(30);
       expect(result[0].provider).toBe("aws");
       const url = mockFetch.mock.calls[0][0] as string;
-      expect(url).toContain("orgId=org-1");
       expect(url).toContain("days=30");
+      expect(url).not.toContain("orgId");
     });
 
-    it("should resolve a cloud secret", async () => {
+    it("should resolve a cloud secret without orgId in the body", async () => {
       mockFetch.mockReturnValueOnce(jsonResponse({ value: "super-secret" }));
-      const result = await cloud.resolveSecret("aws:secretsmanager:my-secret", "org-1");
+      const result = await cloud.resolveSecret("aws:secretsmanager:my-secret");
       expect(result.value).toBe("super-secret");
       expect(mockFetch).toHaveBeenCalledWith(
         "/api/v1/cloud/secrets/resolve",
         expect.objectContaining({ method: "POST" }),
       );
+      const body = JSON.parse(mockFetch.mock.calls[0][1].body as string) as Record<string, unknown>;
+      expect(body).toEqual({ ref: "aws:secretsmanager:my-secret" });
     });
   });
 
@@ -2422,19 +2427,18 @@ describe("api-client", () => {
   // ─── Keycloak Credentials ─────────────────────────────────────────────────
 
   describe("keycloakCredentials", () => {
-    it("should list Keycloak credentials for an org", async () => {
+    it("should list Keycloak credentials without orgId", async () => {
       mockFetch.mockReturnValueOnce(jsonResponse([{ id: "kc-1", type: "keycloak" }]));
-      const result = await keycloakCredentials.list("org-1");
+      const result = await keycloakCredentials.list();
       expect(result).toHaveLength(1);
       const url = mockFetch.mock.calls[0][0] as string;
-      expect(url).toContain("orgId=org-1");
+      expect(url).not.toContain("orgId");
       expect(url).toContain("type=keycloak");
     });
 
-    it("should create a Keycloak credential", async () => {
+    it("should create a Keycloak credential without orgId in the body", async () => {
       mockFetch.mockReturnValueOnce(jsonResponse({ id: "kc-new", type: "keycloak" }));
       await keycloakCredentials.create({
-        orgId: "org-1",
         name: "Primary SSO",
         keycloakUrl: "https://keycloak.example.com",
         realm: "farm",
@@ -2449,7 +2453,7 @@ describe("api-client", () => {
       const body = JSON.parse(mockFetch.mock.calls[0][1].body as string) as Record<string, unknown>;
       expect(body.type).toBe("keycloak");
       expect(body.name).toBe("Primary SSO");
-      expect(body.orgId).toBe("org-1");
+      expect(body).not.toHaveProperty("orgId");
     });
 
     it("should remove a Keycloak credential", async () => {

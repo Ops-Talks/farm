@@ -3,7 +3,6 @@ import {
   Get,
   Post,
   Param,
-  Query,
   HttpStatus,
   UseGuards,
   Req,
@@ -13,20 +12,30 @@ import {
   ApiOperation,
   ApiResponse,
   ApiBearerAuth,
-  ApiQuery,
+  ApiHeader,
 } from "@nestjs/swagger";
 import { ArgoCDService, ArgoCDApplication } from "./argocd.service.ts";
-import { RolesGuard } from "../../common/guards/roles.guard.ts";
-import { Roles } from "../../common/decorators/roles.decorator.ts";
+import { OrgRequired } from "../../common/decorators/org-required.decorator.ts";
+import { RequiresPermission } from "../../common/decorators/requires-permission.decorator.ts";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { PermissionGuard } from "../../common/guards/permission.guard.ts";
+import { Permission } from "../../common/rbac/permissions.ts";
 import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 
 /**
- * Controller exposing ArgoCD application management endpoints.
+ * Controller exposing organization-scoped ArgoCD application endpoints.
  */
 @ApiTags("ArgoCD")
 @ApiBearerAuth()
-@UseGuards(RolesGuard)
+@ApiHeader({
+  name: "X-Organization-Id",
+  required: true,
+  description:
+    "Organization context — all resources are scoped to this organization.",
+})
+@OrgRequired()
+@UseGuards(OrgRequiredGuard, PermissionGuard)
 @Controller("argocd")
 @ApiResponse({
   status: HttpStatus.UNAUTHORIZED,
@@ -35,7 +44,7 @@ import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 })
 @ApiResponse({
   status: HttpStatus.FORBIDDEN,
-  description: "Forbidden — insufficient role.",
+  description: "Forbidden — insufficient permissions or organization context.",
   type: ErrorResponseDto,
 })
 export class ArgoCDController {
@@ -43,39 +52,25 @@ export class ArgoCDController {
 
   /**
    * Lists all ArgoCD applications for the resolved organization.
-   *
-   * @param orgId - Optional organization UUID query override
-   * @param req - Request carrying resolved org context
-   * @returns Array of ArgoCD application objects
    */
   @Get("applications")
+  @RequiresPermission(Permission.INTEGRATION_READ)
   @ApiOperation({ summary: "List ArgoCD applications" })
-  @ApiQuery({
-    name: "orgId",
-    required: false,
-    description: "Organization UUID (defaults to request org context)",
-  })
   @ApiResponse({
     status: HttpStatus.OK,
     description: "Returns ArgoCD applications.",
   })
   async listApplications(
-    @Query("orgId") orgId?: string,
-    @Req() req?: RequestWithOrg,
+    @Req() req: RequestWithOrg,
   ): Promise<ArgoCDApplication[]> {
-    const effectiveOrgId = orgId ?? req?.organizationId ?? "";
-    return this.argoCDService.listApplications(effectiveOrgId);
+    return this.argoCDService.listApplications(req.organizationId!);
   }
 
   /**
-   * Returns a single ArgoCD application by name.
-   *
-   * @param name - ArgoCD application name
-   * @param orgId - Optional organization UUID query override
-   * @param req - Request carrying resolved org context
-   * @returns The ArgoCD application object
+   * Returns a single ArgoCD application by name for the resolved organization.
    */
   @Get("applications/:name")
+  @RequiresPermission(Permission.INTEGRATION_READ)
   @ApiOperation({ summary: "Get a single ArgoCD application" })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -88,24 +83,16 @@ export class ArgoCDController {
   })
   async getApplication(
     @Param("name") name: string,
-    @Query("orgId") orgId?: string,
-    @Req() req?: RequestWithOrg,
+    @Req() req: RequestWithOrg,
   ): Promise<ArgoCDApplication> {
-    const effectiveOrgId = orgId ?? req?.organizationId ?? "";
-    return this.argoCDService.getApplication(effectiveOrgId, name);
+    return this.argoCDService.getApplication(req.organizationId!, name);
   }
 
   /**
    * Triggers an ArgoCD sync for the specified application.
-   * Requires admin role.
-   *
-   * @param name - ArgoCD application name
-   * @param orgId - Optional organization UUID query override
-   * @param req - Request carrying resolved org context
-   * @returns The sync response from ArgoCD
    */
   @Post("applications/:name/sync")
-  @Roles("admin")
+  @RequiresPermission(Permission.INTEGRATION_WRITE)
   @ApiOperation({ summary: "Trigger an ArgoCD application sync" })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -113,10 +100,8 @@ export class ArgoCDController {
   })
   async syncApplication(
     @Param("name") name: string,
-    @Query("orgId") orgId?: string,
-    @Req() req?: RequestWithOrg,
+    @Req() req: RequestWithOrg,
   ): Promise<Record<string, unknown>> {
-    const effectiveOrgId = orgId ?? req?.organizationId ?? "";
-    return this.argoCDService.syncApplication(effectiveOrgId, name);
+    return this.argoCDService.syncApplication(req.organizationId!, name);
   }
 }

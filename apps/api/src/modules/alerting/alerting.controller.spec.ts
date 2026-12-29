@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
+import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 import { AlertingController } from "./alerting.controller.ts";
 import { AlertingService } from "./alerting.service.ts";
 import {
@@ -9,6 +10,10 @@ import {
 import { CreateAlertingRuleDto } from "./dto/create-alerting-rule.dto.ts";
 import { ListAlertingRulesQueryDto } from "./dto/list-alerting-rules-query.dto.ts";
 import { PaginatedResponseDto } from "../../common/dto/index.ts";
+import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
+
+const ORG_ID = "org-uuid-1";
+const mockRequest: RequestWithOrg = { organizationId: ORG_ID };
 
 describe("AlertingController", () => {
   let controller: AlertingController;
@@ -25,7 +30,7 @@ describe("AlertingController", () => {
     labels: { team: "platform" },
     annotations: { summary: "High error rate" },
     enabled: true,
-    organizationId: "org-uuid-1",
+    organizationId: ORG_ID,
     createdAt: new Date("2024-01-01T00:00:00Z"),
     updatedAt: new Date("2024-01-01T00:00:00Z"),
   };
@@ -42,7 +47,10 @@ describe("AlertingController", () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AlertingController],
       providers: [{ provide: AlertingService, useValue: mockService }],
-    }).compile();
+    })
+      .overrideGuard(OrgRequiredGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<AlertingController>(AlertingController);
     vi.clearAllMocks();
@@ -53,7 +61,7 @@ describe("AlertingController", () => {
   });
 
   describe("create", () => {
-    it("should create and return an alerting rule", async () => {
+    it("should create and return an alerting rule scoped to request org", async () => {
       const dto: CreateAlertingRuleDto = {
         name: "high-error-rate",
         query: "sum(rate(http_requests_total[5m])) > 0.05",
@@ -62,32 +70,36 @@ describe("AlertingController", () => {
       };
       mockService.create.mockResolvedValue(mockRule);
 
-      const result = await controller.create(dto);
+      const result = await controller.create(dto, mockRequest);
 
       expect(result).toEqual(mockRule);
-      expect(mockService.create).toHaveBeenCalledWith(dto);
+      expect(mockService.create).toHaveBeenCalledWith(dto, ORG_ID);
     });
   });
 
   describe("findAll", () => {
-    it("should return a paginated response", async () => {
+    it("should return a paginated response scoped to request org", async () => {
       mockService.findAll.mockResolvedValue([[mockRule], 1]);
 
       const query = new ListAlertingRulesQueryDto();
-      const result = await controller.findAll(query);
+      const result = await controller.findAll(query, mockRequest);
 
       expect(result).toBeInstanceOf(PaginatedResponseDto);
       expect(result.data).toEqual([mockRule]);
       expect(result.total).toBe(1);
+      expect(mockService.findAll).toHaveBeenCalledWith(query, ORG_ID);
     });
 
     it("should use skip=0 and take=20 defaults when query properties are undefined", async () => {
       mockService.findAll.mockResolvedValue([[mockRule], 1]);
 
-      const result = await controller.findAll({
-        skip: undefined,
-        take: undefined,
-      });
+      const result = await controller.findAll(
+        {
+          skip: undefined,
+          take: undefined,
+        },
+        mockRequest,
+      );
 
       expect(result).toBeInstanceOf(PaginatedResponseDto);
       expect(result.skip).toBe(0);
@@ -96,36 +108,38 @@ describe("AlertingController", () => {
   });
 
   describe("findOne", () => {
-    it("should return a single rule", async () => {
+    it("should return a single rule scoped to request org", async () => {
       mockService.findOne.mockResolvedValue(mockRule);
 
-      const result = await controller.findOne("rule-uuid-1");
+      const result = await controller.findOne("rule-uuid-1", mockRequest);
 
       expect(result).toEqual(mockRule);
-      expect(mockService.findOne).toHaveBeenCalledWith("rule-uuid-1");
+      expect(mockService.findOne).toHaveBeenCalledWith("rule-uuid-1", ORG_ID);
     });
   });
 
   describe("update", () => {
-    it("should update and return the rule", async () => {
+    it("should update and return the rule scoped to request org", async () => {
       const updated = { ...mockRule, duration: "10m" };
       mockService.update.mockResolvedValue(updated);
 
-      const result = await controller.update("rule-uuid-1", {
-        duration: "10m",
-      });
+      const result = await controller.update(
+        "rule-uuid-1",
+        { duration: "10m" },
+        mockRequest,
+      );
 
       expect(result.duration).toBe("10m");
-      expect(mockService.update).toHaveBeenCalledWith("rule-uuid-1", {
+      expect(mockService.update).toHaveBeenCalledWith("rule-uuid-1", ORG_ID, {
         duration: "10m",
       });
     });
   });
 
   describe("remove", () => {
-    it("should call service remove", async () => {
-      await controller.remove("rule-uuid-1");
-      expect(mockService.remove).toHaveBeenCalledWith("rule-uuid-1");
+    it("should call service remove scoped to request org", async () => {
+      await controller.remove("rule-uuid-1", mockRequest);
+      expect(mockService.remove).toHaveBeenCalledWith("rule-uuid-1", ORG_ID);
     });
   });
 });

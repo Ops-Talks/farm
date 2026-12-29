@@ -1,4 +1,5 @@
-import { IsIn, IsNumber, IsOptional, IsString, Min } from "class-validator";
+import { IsIn, IsInt, IsOptional, Max, Min } from "class-validator";
+import { Type } from "class-transformer";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 
 /**
@@ -13,17 +14,18 @@ export class CloudCostDto {
   @IsIn(["aws", "gcp", "azure"])
   provider?: "aws" | "gcp" | "azure";
 
-  @ApiProperty({ description: "Organization UUID" })
-  @IsString()
-  orgId: string;
-
   @ApiPropertyOptional({
-    description: "Number of days to include in the cost report (default 30)",
+    description:
+      "Number of days to include in the cost report (1-365, default 30)",
     default: 30,
+    minimum: 1,
+    maximum: 365,
   })
   @IsOptional()
-  @IsNumber()
+  @Type(() => Number)
+  @IsInt()
   @Min(1)
+  @Max(365)
   days?: number;
 }
 
