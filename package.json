@@ -101,6 +101,13 @@
     "glob": "14.0.9"
   },
   "knip": {
+    "entry": [
+      "apps/api/src/main.ts",
+      "apps/api/src/worker.ts"
+    ],
+    "ignore": [
+      "apps/api/src/worker.ts"
+    ],
     "ignoreBinaries": [
       "jq"
     ],
