@@ -4,7 +4,7 @@ import { vi } from "vitest";
  *
  * The `configuration` function is evaluated at call time, so env vars set
  * before calling it are reflected in the returned object. This allows us to
- * exercise both the fallback (right-hand side of `||`) and the env-var
+ * exercise both the fallback (right-hand side of `??`/`||`) and the env-var
  * (left-hand side) branches for every option.
  *
  * Each test resets the module registry with vi.resetModules() and re-imports
@@ -25,8 +25,8 @@ afterEach(() => {
 });
 
 describe("configuration", () => {
-  it("returns default values when no environment variables are set", async () => {
-    // Clear relevant env vars so the fallback (`||`) branches are executed.
+  it("returns safe empty secret defaults when no environment variables are set", async () => {
+    // Clear relevant env vars so the fallback branches are executed.
     const keysToDelete = [
       "NODE_ENV",
       "PORT",
@@ -57,11 +57,12 @@ describe("configuration", () => {
       "SMTP_PASS",
       "SMTP_FROM",
       "GRAFANA_URL",
+      "SWAGGER_ENABLED",
+      "SWAGGER_USER",
+      "SWAGGER_PASSWORD",
     ];
     keysToDelete.forEach((key) => delete process.env[key]);
 
-    // Re-import the module after clearing env so the factory function is called
-    // with clean state.
     vi.resetModules();
     const { configuration } = await import("./configuration.ts");
     const config = configuration();
@@ -73,15 +74,16 @@ describe("configuration", () => {
     expect(config.database.host).toBe("localhost");
     expect(config.database.port).toBe(5432);
     expect(config.database.username).toBe("postgres");
-    expect(config.database.password).toBe("postgres");
+    expect(config.database.password).toBe("");
     expect(config.database.name).toBe("farm");
     expect(config.database.synchronize).toBe(false);
     expect(config.database.poolSize).toBe(10);
-    expect(config.auth.jwtSecret).toBe(
-      "super-secret-key-change-me-in-production",
-    );
+    expect(config.auth.jwtSecret).toBe("");
     expect(config.auth.jwtExpiresIn).toBe("3600s");
-    expect(config.cors.allowedOrigins).toBe("*");
+    expect(config.cors.allowedOrigins).toBe("");
+    expect(config.swagger.enabled).toBe(false);
+    expect(config.swagger.user).toBe("");
+    expect(config.swagger.password).toBe("");
     expect(config.throttle.ttl).toBe(60000);
     expect(config.throttle.limit).toBe(10);
     expect(config.otel.enabled).toBe(false);
@@ -113,7 +115,7 @@ describe("configuration", () => {
     process.env.DATABASE_NAME = "mydb";
     process.env.DATABASE_SYNC = "true";
     process.env.DATABASE_POOL_SIZE = "5";
-    process.env.JWT_SECRET = "my-super-secret";
+    process.env.JWT_SECRET = "my-super-secret-key-that-is-at-least-32-chars";
     process.env.JWT_EXPIRATION = "7200s";
     process.env.ALLOWED_ORIGINS = "https://example.com";
     process.env.THROTTLE_TTL = "30000";
@@ -131,6 +133,9 @@ describe("configuration", () => {
     process.env.SMTP_PASS = "smtp-pass";
     process.env.SMTP_FROM = "no-reply@example.com";
     process.env.GRAFANA_URL = "https://grafana.example.com";
+    process.env.SWAGGER_ENABLED = "true";
+    process.env.SWAGGER_USER = "docs-user";
+    process.env.SWAGGER_PASSWORD = "docs-password";
 
     vi.resetModules();
     const { configuration } = await import("./configuration.ts");
@@ -147,9 +152,14 @@ describe("configuration", () => {
     expect(config.database.name).toBe("mydb");
     expect(config.database.synchronize).toBe(true);
     expect(config.database.poolSize).toBe(5);
-    expect(config.auth.jwtSecret).toBe("my-super-secret");
+    expect(config.auth.jwtSecret).toBe(
+      "my-super-secret-key-that-is-at-least-32-chars",
+    );
     expect(config.auth.jwtExpiresIn).toBe("7200s");
     expect(config.cors.allowedOrigins).toBe("https://example.com");
+    expect(config.swagger.enabled).toBe(true);
+    expect(config.swagger.user).toBe("docs-user");
+    expect(config.swagger.password).toBe("docs-password");
     expect(config.throttle.ttl).toBe(30000);
     expect(config.throttle.limit).toBe(50);
     expect(config.otel.enabled).toBe(true);
@@ -193,18 +203,40 @@ describe("configuration", () => {
 });
 
 describe("validationSchema", () => {
+  const validProductionEnv = {
+    NODE_ENV: "production",
+    JWT_SECRET: "production-secret-key-0123456789abcdef",
+    DATABASE_PASSWORD: "strong-database-password",
+  };
+
   it("is defined and is a Joi object schema", async () => {
     vi.resetModules();
     const { validationSchema } = await import("./configuration.ts");
     expect(validationSchema).toBeDefined();
-    // Joi schemas expose a `validate` function
     expect(typeof validationSchema.validate).toBe("function");
   });
 
-  it("validates successfully with all defaults", async () => {
+  it("validates successfully with development defaults", async () => {
+    vi.resetModules();
+    const { DEV_TEST_ONLY_DEFAULTS, validationSchema } =
+      await import("./configuration.ts");
+    const { error, value } = validationSchema.validate({});
+    expect(error).toBeUndefined();
+    expect(value.NODE_ENV).toBe("development");
+    expect(value.DATABASE_PASSWORD).toBe(
+      DEV_TEST_ONLY_DEFAULTS.databasePassword,
+    );
+    expect(value.JWT_SECRET).toBe(DEV_TEST_ONLY_DEFAULTS.jwtSecret);
+    expect(value.ALLOWED_ORIGINS).toBe("");
+    expect(value.SWAGGER_ENABLED).toBe(false);
+    expect(value.SWAGGER_USER).toBe("");
+    expect(value.SWAGGER_PASSWORD).toBe("");
+  });
+
+  it("allows explicit test environment with dev/test-only defaults", async () => {
     vi.resetModules();
     const { validationSchema } = await import("./configuration.ts");
-    const { error } = validationSchema.validate({});
+    const { error } = validationSchema.validate({ NODE_ENV: "test" });
     expect(error).toBeUndefined();
   });
 
@@ -228,13 +260,180 @@ describe("validationSchema", () => {
     expect(e2).toBeDefined();
   });
 
-  it("accepts production config without SMTP_HOST (SMTP is optional)", async () => {
+  it("accepts a complete production configuration", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error } = validationSchema.validate(validProductionEnv);
+    expect(error).toBeUndefined();
+  });
+
+  it("rejects production config without JWT_SECRET", async () => {
     vi.resetModules();
     const { validationSchema } = await import("./configuration.ts");
     const { error } = validationSchema.validate({
       NODE_ENV: "production",
-      JWT_SECRET: "a-sufficiently-long-secret-key-here",
+      DATABASE_PASSWORD: "strong-database-password",
     });
+    expect(error).toBeDefined();
+  });
+
+  it("rejects production config with short JWT_SECRET", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error } = validationSchema.validate({
+      ...validProductionEnv,
+      JWT_SECRET: "too-short-secret-value",
+    });
+    expect(error).toBeDefined();
+  });
+
+  it("rejects known placeholder JWT_SECRET values", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    for (const placeholder of [
+      "super-secret-key-change-me-in-production",
+      "change-me-this-must-be-at-least-32-characters-long",
+    ]) {
+      const { error } = validationSchema.validate({
+        ...validProductionEnv,
+        JWT_SECRET: placeholder,
+      });
+      expect(error).toBeDefined();
+    }
+  });
+
+  it("requires JWT_SECRET and DATABASE_PASSWORD in provision", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error: missingJwt } = validationSchema.validate({
+      NODE_ENV: "provision",
+      DATABASE_PASSWORD: "strong-database-password",
+    });
+    expect(missingJwt).toBeDefined();
+    const { error: missingDb } = validationSchema.validate({
+      NODE_ENV: "provision",
+      JWT_SECRET: validProductionEnv.JWT_SECRET,
+    });
+    expect(missingDb).toBeDefined();
+  });
+
+  it("rejects production config without DATABASE_PASSWORD", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error } = validationSchema.validate({
+      NODE_ENV: "production",
+      JWT_SECRET: validProductionEnv.JWT_SECRET,
+    });
+    expect(error).toBeDefined();
+  });
+
+  it("rejects wildcard ALLOWED_ORIGINS in production", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error } = validationSchema.validate({
+      ...validProductionEnv,
+      ALLOWED_ORIGINS: "*",
+    });
+    expect(error).toBeDefined();
+    const { error: mixed } = validationSchema.validate({
+      ...validProductionEnv,
+      ALLOWED_ORIGINS: "https://example.com,*",
+    });
+    expect(mixed).toBeDefined();
+  });
+
+  it("rejects invalid ALLOWED_ORIGINS entries", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    for (const invalid of [
+      "ftp://example.com",
+      "example.com",
+      "https://example.com/path",
+      "not a uri",
+    ]) {
+      const { error } = validationSchema.validate({
+        ...validProductionEnv,
+        ALLOWED_ORIGINS: invalid,
+      });
+      expect(error).toBeDefined();
+    }
+  });
+
+  it("accepts comma-separated http(s) ALLOWED_ORIGINS with whitespace", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error, value } = validationSchema.validate({
+      ...validProductionEnv,
+      ALLOWED_ORIGINS:
+        "https://example.com, http://localhost:3000 ,https://app.example.com:8443",
+    });
+    expect(error).toBeUndefined();
+    expect(value.ALLOWED_ORIGINS).toBe(
+      "https://example.com, http://localhost:3000 ,https://app.example.com:8443",
+    );
+  });
+
+  it("rejects Swagger enabled in production without credentials", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error: missingBoth } = validationSchema.validate({
+      ...validProductionEnv,
+      SWAGGER_ENABLED: true,
+    });
+    expect(missingBoth).toBeDefined();
+    const { error: missingUser } = validationSchema.validate({
+      ...validProductionEnv,
+      SWAGGER_ENABLED: true,
+      SWAGGER_PASSWORD: "strong-swagger-password",
+    });
+    expect(missingUser).toBeDefined();
+    const { error: missingPassword } = validationSchema.validate({
+      ...validProductionEnv,
+      SWAGGER_ENABLED: true,
+      SWAGGER_USER: "ops",
+    });
+    expect(missingPassword).toBeDefined();
+  });
+
+  it("rejects short Swagger password in production", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error } = validationSchema.validate({
+      ...validProductionEnv,
+      SWAGGER_ENABLED: true,
+      SWAGGER_USER: "ops",
+      SWAGGER_PASSWORD: "short",
+    });
+    expect(error).toBeDefined();
+  });
+
+  it("accepts Swagger disabled in production without credentials", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error, value } = validationSchema.validate({
+      ...validProductionEnv,
+      SWAGGER_ENABLED: false,
+    });
+    expect(error).toBeUndefined();
+    expect(value.SWAGGER_ENABLED).toBe(false);
+  });
+
+  it("accepts Swagger enabled in production with valid credentials", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error } = validationSchema.validate({
+      ...validProductionEnv,
+      SWAGGER_ENABLED: true,
+      SWAGGER_USER: "ops",
+      SWAGGER_PASSWORD: "strong-swagger-password",
+    });
+    expect(error).toBeUndefined();
+  });
+
+  it("accepts production config without SMTP_HOST (SMTP is optional)", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    const { error } = validationSchema.validate(validProductionEnv);
     expect(error).toBeUndefined();
   });
 
@@ -242,8 +441,7 @@ describe("validationSchema", () => {
     vi.resetModules();
     const { validationSchema } = await import("./configuration.ts");
     const { error } = validationSchema.validate({
-      NODE_ENV: "production",
-      JWT_SECRET: "a-sufficiently-long-secret-key-here",
+      ...validProductionEnv,
       SMTP_HOST: "smtp.example.com",
     });
     expect(error).toBeUndefined();

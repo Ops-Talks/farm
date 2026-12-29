@@ -69,7 +69,7 @@ npm run start:prod
 Once the application is running, verify it by accessing the following endpoints:
 
 - **Health Status**: `http://localhost:3000/api/health`
-- **Interactive Documentation**: `http://localhost:3000/api/docs`
+- **Interactive Documentation**: `http://localhost:3000/api/docs` (disabled by default; set `SWAGGER_ENABLED=true`, `SWAGGER_USER`, and `SWAGGER_PASSWORD`)
 - **Web UI**: `http://localhost:3001`
 
 The Swagger UI provides a comprehensive and interactive view of all available REST API endpoints.

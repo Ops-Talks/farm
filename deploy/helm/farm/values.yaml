@@ -208,8 +208,13 @@ api:
     NODE_ENV: production
     DATABASE_SYNC: "false"
     CACHE_TTL: "30"
+    # Comma-separated http(s) origins allowed for CORS. Leave empty to disable
+    # CORS; wildcard "*" is rejected in production.
     ALLOWED_ORIGINS: ""
-    SWAGGER_USER: "farm"
+    # Swagger UI is disabled by default. Enable only with SWAGGER_USER and a
+    # strong SWAGGER_PASSWORD (>=16 chars in production).
+    SWAGGER_ENABLED: "false"
+    SWAGGER_USER: ""
     PLUGINS_DIR: ./plugins
     REDIS_SENTINEL_HOSTS: ""
     REDIS_SENTINEL_NAME: "mymaster"
@@ -236,8 +241,9 @@ api:
   # DATABASE_PASSWORD is sourced from postgresql.auth.password or
   # externalDatabase.password depending on which backend is active.
   secrets:
-    # Required. Minimum 32 characters in production.
-    JWT_SECRET: "change-me-this-must-be-at-least-32-characters-long"
+    # Required. Minimum 32 characters; no default is provided, so Helm
+    # rendering fails unless a unique value (or api.existingSecret) is set.
+    JWT_SECRET: ~
     # Optional integrations — set to a non-null value only when the
     # integration is enabled. Null fields are omitted from the Secret.
     SMTP_PASS: ~
@@ -246,6 +252,7 @@ api:
     KEYCLOAK_CLIENT_SECRET: ~
     LDAP_BIND_PASSWORD: ~
     IAC_INGEST_TOKEN: ~
+    # Required (>=16 chars) when api.env.SWAGGER_ENABLED is "true" in production.
     SWAGGER_PASSWORD: ~
 
   # -- When set, skip creating the Secret and reference this existing Secret

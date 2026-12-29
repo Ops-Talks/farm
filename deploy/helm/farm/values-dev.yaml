@@ -19,8 +19,12 @@ api:
   env:
     NODE_ENV: development
     ALLOWED_ORIGINS: "http://localhost:3000,http://localhost:3001"
+    SWAGGER_ENABLED: "true"
+    SWAGGER_USER: "farm"
   secrets:
     JWT_SECRET: "dev-jwt-secret-change-me-at-least-32-chars"
+    # Development-only credentials for /api/docs.
+    SWAGGER_PASSWORD: "dev-swagger-password"
   # emptyDir mounts required when readOnlyRootFilesystem: true
   extraVolumes:
     - name: tmp

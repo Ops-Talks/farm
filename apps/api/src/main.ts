@@ -6,16 +6,18 @@ import {
   VersioningType,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { SwaggerModule } from "@nestjs/swagger";
 import { WinstonModule } from "nest-winston";
 import helmet from "helmet";
 import { AppModule } from "./app.module.ts";
 import { AllExceptionsFilter } from "./common/filters/http-exception.filter.ts";
-import { createSwaggerConfig } from "./common/swagger/swagger-config.ts";
 import { ApiVersionInterceptor } from "./common/interceptors/api-version.interceptor.ts";
 import { loggerConfigFactory } from "./common/logger/logger.config.ts";
 import { initTracing, shutdownTracing } from "./common/telemetry/tracing.ts";
 import { WsAuthAdapter } from "./common/adapters/ws-auth.adapter.ts";
+import {
+  configureCors,
+  configureSwagger,
+} from "./common/security/runtime-security.ts";
 
 // Initialize OpenTelemetry before NestJS bootstraps so auto-instrumentations
 // can patch HTTP, Express, and TypeORM modules at import time.
@@ -111,13 +113,7 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new AllExceptionsFilter(configService));
 
-  const allowedOrigins =
-    configService.get<string>("cors.allowedOrigins") || "*";
-  app.enableCors({
-    origin: allowedOrigins === "*" ? true : allowedOrigins.split(","),
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    credentials: true,
-  });
+  configureCors(app, configService.get<string>("cors.allowedOrigins"));
 
   // S519 — Legacy redirect middleware.
   // Intercepts requests to /api/{path} where {path} does NOT start with
@@ -150,44 +146,7 @@ async function bootstrap() {
     defaultVersion: "1",
   });
 
-  const config = createSwaggerConfig();
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
-
-  const swaggerUser = configService.get<string>("swagger.user") || "farm";
-  const swaggerPass = configService.get<string>("swagger.password") || "farm";
-
-  // Protect Swagger UI and JSON spec with HTTP Basic Auth.
-  // In production set SWAGGER_USER and SWAGGER_PASSWORD env vars.
-  app.use(
-    [
-      "/api/docs",
-      "/api/docs-json",
-      "/api/docs/swagger-ui-bundle.js",
-      "/api/docs/swagger-ui-init.js",
-      "/api/docs/swagger-ui.css",
-    ],
-    (
-      req: import("express").Request,
-      res: import("express").Response,
-      next: import("express").NextFunction,
-    ) => {
-      const authorization = req.headers["authorization"];
-      if (authorization) {
-        const [scheme, encoded] = authorization.split(" ");
-        if (scheme?.toLowerCase() === "basic" && encoded) {
-          const decoded = Buffer.from(encoded, "base64").toString("utf8");
-          const [user, pass] = decoded.split(":");
-          if (user === swaggerUser && pass === swaggerPass) {
-            return next();
-          }
-        }
-      }
-      res.setHeader("WWW-Authenticate", 'Basic realm="Farm API Docs"');
-      res.status(401).send("Unauthorized");
-    },
-  );
-
-  SwaggerModule.setup("api/docs", app, documentFactory);
+  configureSwagger(app, configService);
 
   const port = configService.get<number>("port") || 3000;
   await app.listen(port);
