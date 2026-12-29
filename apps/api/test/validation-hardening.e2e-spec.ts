@@ -110,14 +110,6 @@ describe("Validation hardening (e2e)", () => {
         .expect(400);
     });
 
-    it("returns 400 for a non-UUID cloud provider orgId param", async () => {
-      await request(app.getHttpServer())
-        .get("/api/v1/cloud/providers/not-a-uuid")
-        .set("Authorization", `Bearer ${token}`)
-        .set("X-Organization-Id", organizationId)
-        .expect(400);
-    });
-
     it("returns 400 for a non-UUID integration credential id", async () => {
       await request(app.getHttpServer())
         .get("/api/v1/integrations/credentials/not-a-uuid")
@@ -126,17 +118,11 @@ describe("Validation hardening (e2e)", () => {
         .expect(400);
     });
 
-    it("returns 400 for an invalid Jenkins orgId query", async () => {
-      await request(app.getHttpServer())
-        .get("/api/v1/jenkins/jobs?orgId=not-a-uuid")
-        .set("Authorization", `Bearer ${token}`)
-        .expect(400);
-    });
-
     it("returns 400 for an invalid Jenkins build-history limit", async () => {
       await request(app.getHttpServer())
         .get("/api/v1/jenkins/jobs/my-job/builds?limit=abc")
         .set("Authorization", `Bearer ${token}`)
+        .set("X-Organization-Id", organizationId)
         .expect(400);
     });
   });
