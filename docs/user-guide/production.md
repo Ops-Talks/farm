@@ -247,7 +247,7 @@ docker compose up -d
 docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d
 ```
 
-For production, override the default credentials by creating a `.env` file at the repository root or by passing environment variables directly to your container runtime.
+For production, provide required secrets by creating a `.env` file at the repository root or by passing environment variables directly to your container runtime. Docker Compose requires `DATABASE_PASSWORD`, `JWT_SECRET`, and `CREDENTIAL_ENCRYPTION_KEY`; it refuses to start when any required secret is empty.
 
 ### Example `.env` for Docker Compose
 
@@ -272,10 +272,12 @@ NEXT_PUBLIC_WS_URL=https://api.yourdomain.com
 
 ## Kubernetes
 
-Farm ships Helm charts under `charts/farm/`. See the [Helm Integration](helm-integration.md) guide for full deployment instructions.
+Farm ships Helm charts under `deploy/helm/farm/`. See the [Helm Integration](helm-integration.md) guide for full deployment instructions.
+
+The chart deploys a dedicated worker Deployment by default (`worker.enabled=true`) with `RUN_BACKGROUND_JOBS=true`; the API Deployment runs with `api.env.RUN_BACKGROUND_JOBS=false`. To run background jobs inside the API instead, set `worker.enabled=false` and `api.env.RUN_BACKGROUND_JOBS=true` (the chart validates this mutual exclusion).
 
 ```bash
-helm upgrade --install farm ./charts/farm \
+helm upgrade --install farm ./deploy/helm/farm \
   --set api.env.NODE_ENV=production \
   --set api.secrets.JWT_SECRET="$(openssl rand -hex 32)" \
   --set api.secrets.CREDENTIAL_ENCRYPTION_KEY="$(openssl rand -hex 32)" \

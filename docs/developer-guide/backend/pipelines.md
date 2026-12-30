@@ -15,6 +15,8 @@ apps/api/src/modules/pipelines/
     trigger-pipeline.dto.ts
     list-pipelines-query.dto.ts
   pipeline.processor.ts         — BullMQ worker
+  pipeline-run-manager.ts       — Run lifecycle, approval/rejection, cancellation, stats, compare
+  pipeline-keycloak-secret-resolver.ts — keycloak:// token resolution and credential decryption
   pipelines.service.ts
   pipelines.controller.ts
   pipelines.module.ts
@@ -148,7 +150,7 @@ All executors are injected as `@Optional()` dependencies in `PipelineProcessor`.
 ## Testing
 
 - `PipelinesService` is tested with mock TypeORM repositories and a mock BullMQ queue (`{ add: vi.fn() }`)
-- `PipelineProcessor` receives a mock `EventsGateway` and mock repository
-- The queue is excluded in test environments (`NODE_ENV=test`) via the existing `QueuesModule.register()` guard
+- `PipelineProcessor` receives a mock `EventsGateway`, repository mocks, and a mock `HttpCircuitBreakerService` plus `CredentialCryptoService` for Keycloak secret resolution
+- `PipelineProcessor` registration is gated by `backgroundJobProviders()` and `RUN_BACKGROUND_JOBS`; BullMQ queues are skipped in test environments (`NODE_ENV=test`) via `QueuesModule.register()`
 
 

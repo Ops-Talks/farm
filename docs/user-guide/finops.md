@@ -108,7 +108,7 @@ Cost data is automatically refreshed by a scheduled BullMQ processor. The sync s
 2. Persists the results to the database
 3. Trims old history records to keep the last 30 per component
 
-No manual action is needed. The sync runs on the configured cron schedule as long as the Farm API is running and OpenCost is reachable.
+No manual action is needed. The sync runs on the configured cron schedule in the worker/background-jobs process (or in the API process only when `worker.enabled=false` and `RUN_BACKGROUND_JOBS=true`) as long as OpenCost is reachable.
 
 ---
 
