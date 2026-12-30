@@ -12,7 +12,7 @@ Farm provides a centralized portal that helps you:
 
 ## Getting Started
 
-New to Farm? Start with the [Getting Started](getting-started.md) guide to learn how to set up and begin using Farm.
+New to Farm? Start with the [Installation](installation.md) guide to choose a Kubernetes/Helm, Docker Compose, or local development setup, then follow [Getting Started](getting-started.md) to begin using Farm.
 
 ## Core Features
 
@@ -179,7 +179,8 @@ Request deployment environments through a [self-service workflow](environment-re
 
 | Topic | Description |
 |-------|-------------|
-| [Getting Started](getting-started.md) | Set up and begin using Farm |
+| [Installation](installation.md) | Install Farm with Kubernetes/Helm, Docker Compose, or local source |
+| [Getting Started](getting-started.md) | Begin using Farm after installation |
 | [Catalog](catalog.md) | Manage software components |
 | [Documentation](documentation.md) | Create and manage documentation |
 | [Pipelines](pipelines.md) | Define and execute multi-stage pipelines with live log streaming |

@@ -46,7 +46,7 @@ If you are a developer looking to contribute to Farm or deploy it in your enviro
 
 ## Technology Stack
 
-Farm is built with modern technologies. Versions listed are current as of **v0.25.10**:
+Farm is built with modern technologies. The list below reflects the current repository stack; see `Chart.yaml` and the [releases page](https://github.com/Ops-Talks/farm/releases) for current versions:
 
 | Layer | Technology | Purpose |
 |---|---|---|
@@ -64,26 +64,30 @@ Farm is built with modern technologies. Versions listed are current as of **v0.2
 | **Observability** | [Prometheus](https://prometheus.io) | Metrics collection and PromQL proxy |
 | **Observability** | [Jaeger / Grafana Tempo](https://www.jaegertracing.io) | Distributed trace storage and waterfall viewer |
 | **Observability** | [Loki](https://grafana.com/oss/loki) | Log aggregation and LogQL proxy |
+| **Infrastructure** | [Kubernetes / Helm](https://helm.sh) | Production deployment, worker workloads, and chart-based upgrades |
 | **Infrastructure** | [Docker / Docker Compose](https://docs.docker.com) | Container runtime and local development environment |
 | **Infrastructure** | [Redis](https://redis.io) | Queue broker (BullMQ) and optional HTTP cache layer |
 
 ## Quick Start
 
-The fastest way to get Farm running is using Docker and Docker Compose. This starts both the API and a PostgreSQL database.
+Choose an installation path based on your environment. The [Installation guide](user-guide/installation.md) covers prerequisites, required secrets, and verification for each path.
 
-```bash
-# Clone the repository
-git clone https://github.com/Ops-Talks/farm.git
-cd farm
+- **Kubernetes (production and staging):** install the published OCI Helm chart to deploy the API, Web UI, dedicated worker, and database/queue hooks.
+- **Docker Compose (local evaluation and demos):**
 
-# Start the entire environment (API + Database)
-make up-docker
+  ```bash
+  git clone https://github.com/Ops-Talks/farm.git
+  cd farm
+  cp .env.example .env
+  # Set POSTGRES_PASSWORD, DATABASE_PASSWORD, JWT_SECRET, and CREDENTIAL_ENCRYPTION_KEY in .env
+  make up-docker
+  make healthcheck
+  ```
 
-# Check if everything is healthy
-make healthcheck
-```
+  `make up-docker` starts PostgreSQL, Redis, the API, and the Web UI. `make up-all` adds observability services and MkDocs.
+- **Local source (development):** install dependencies and run the API and Web dev servers as described in the [Installation guide](user-guide/installation.md#local-development-from-source).
 
-The API server starts on port 3000 by default. You can access:
+The API server starts on port 3000 and the Web UI on port 3001 by default. You can access:
 
 - **Health Endpoint**: `http://localhost:3000/api/health`
 - **Interactive API Documentation (Swagger)**: `http://localhost:3000/api/docs` (enable with `SWAGGER_ENABLED=true` and explicit credentials)

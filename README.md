@@ -26,25 +26,22 @@ Full documentation: **[https://ops-talks.github.io/farm/](https://ops-talks.gith
 
 ## Quick Start
 
-```bash
-make up-all         # start the Farm Stack
-make down-all       # Delete anything
-make seed           # Populates the Postgres DB with users 
-make healthcheck    # verify the API is up
-```
+Farm supports three installation and operating paths. See the [Installation guide](https://ops-talks.github.io/farm/user-guide/installation/) for prerequisites, secrets, and complete commands.
 
-API: `http://localhost:3000/api` — Swagger UI: `http://localhost:3000/api/docs` (disabled by default; set `SWAGGER_ENABLED=true` with `SWAGGER_USER` and `SWAGGER_PASSWORD`)
-
-## Development
+- **Kubernetes/Helm (production and staging):** install the published OCI chart. The chart deploys the API, Web UI, dedicated worker, migration hooks, and bootstrap/seed Jobs, with external PostgreSQL 16 and Redis 7 configured for production.
+- **Docker Compose (local evaluation and demos):** copy `.env.example` to `.env`, set the required secrets, and run `make up-docker` for PostgreSQL, Redis, API, and Web; run `make up-all` to add observability and MkDocs.
+- **Local source (development and contribution):** install dependencies and run the API and Web dev servers on the host with PostgreSQL and Redis in Docker.
 
 ```bash
 npm install         # install all workspace dependencies
-npm run start:dev   # API in watch mode (apps/api)
-npm run dev         # web in watch mode  (apps/web)
+npm run api:dev     # API in watch mode
+npm run web:dev -- --port 3001  # web in watch mode
 make check          # lint + format + unit tests + e2e
 ```
 
-See the [Developer Guide](https://ops-talks.github.io/farm/developer-guide/setup/) for full setup instructions, environment variables, and migration commands.
+API: `http://localhost:3000/api` - Swagger UI: `http://localhost:3000/api/docs` (disabled by default; set `SWAGGER_ENABLED=true` with `SWAGGER_USER` and `SWAGGER_PASSWORD`)
+
+See the [Installation guide](https://ops-talks.github.io/farm/user-guide/installation/) for deployment instructions and the [Developer Guide](https://ops-talks.github.io/farm/developer-guide/setup/) for full development setup, environment variables, and migration commands.
 
 ## License
 
