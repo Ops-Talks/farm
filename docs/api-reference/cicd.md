@@ -23,12 +23,14 @@ Connect each platform by creating an `IntegrationCredential` record for your org
 
 ### Endpoints
 
+All credential endpoints require `Authorization: Bearer <token>` and `X-Organization-Id: <org-uuid>`.
+
 | Method | Path | Description | Auth |
 |--------|------|-------------|------|
-| `GET` | `/api/v1/integrations/credentials` | List credentials for the current org | JWT |
-| `POST` | `/api/v1/integrations/credentials` | Create a new credential | JWT + Admin |
-| `PATCH` | `/api/v1/integrations/credentials/:id` | Update a credential | JWT + Admin |
-| `DELETE` | `/api/v1/integrations/credentials/:id` | Delete a credential | JWT + Admin |
+| `GET` | `/api/v1/integrations/credentials` | List credentials for the resolved org | JWT + `INTEGRATION_CREDENTIAL_READ` |
+| `POST` | `/api/v1/integrations/credentials` | Create a new credential | JWT + `INTEGRATION_CREDENTIAL_MANAGE` |
+| `PATCH` | `/api/v1/integrations/credentials/:id` | Update a credential | JWT + `INTEGRATION_CREDENTIAL_MANAGE` |
+| `DELETE` | `/api/v1/integrations/credentials/:id` | Delete a credential | JWT + `INTEGRATION_CREDENTIAL_MANAGE` |
 
 ### Credential Types
 
@@ -45,27 +47,27 @@ Connect each platform by creating an `IntegrationCredential` record for your org
 POST /api/v1/integrations/credentials
 Content-Type: application/json
 Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
 
 {
   "type": "argocd",
   "name": "Production ArgoCD",
-  "value": {
-    "url": "https://argocd.example.com",
-    "token": "eyJhbGciOi..."
-  }
+  "plainValue": "{\"url\":\"https://argocd.example.com\",\"token\":\"eyJhbGciOi...\"}"
 }
 ```
 
-The `value` object is encrypted with AES-256-GCM before storage using the dedicated versioned credential encryption key (`CREDENTIAL_ENCRYPTION_KEY`), not `JWT_SECRET`. Stored payloads are prefixed with their key version and record `encryptionKeyVersion`. Decrypted values are never returned in API responses.
+The `plainValue` string is encrypted with AES-256-GCM before storage using the dedicated versioned credential encryption key (`CREDENTIAL_ENCRYPTION_KEY`), not `JWT_SECRET`. Stored payloads are prefixed with their key version and record `encryptionKeyVersion`. Decrypted values are never returned in API responses.
 
 ### Response (201)
 
 ```json
 {
   "id": "550e8400-e29b-41d4-a716-446655440001",
+  "orgId": "550e8400-e29b-41d4-a716-446655440100",
   "type": "argocd",
   "name": "Production ArgoCD",
-  "orgId": null,
+  "encryptedValue": "v1:...",
+  "encryptionKeyVersion": 1,
   "createdAt": "2025-01-01T00:00:00.000Z",
   "updatedAt": "2025-01-01T00:00:00.000Z"
 }
@@ -79,15 +81,16 @@ The `value` object is encrypted with AES-256-GCM before storage using the dedica
 
 | Method | Path | Description | Auth |
 |--------|------|-------------|------|
-| `GET` | `/api/v1/argocd/applications` | List all ArgoCD Applications | JWT |
-| `GET` | `/api/v1/argocd/applications/:name` | Get a specific Application | JWT |
-| `POST` | `/api/v1/argocd/applications/:name/sync` | Trigger Application sync | JWT + Admin |
+| `GET` | `/api/v1/argocd/applications` | List all ArgoCD Applications | JWT + `INTEGRATION_READ` |
+| `GET` | `/api/v1/argocd/applications/:name` | Get a specific Application | JWT + `INTEGRATION_READ` |
+| `POST` | `/api/v1/argocd/applications/:name/sync` | Trigger Application sync | JWT + `INTEGRATION_WRITE` |
 
 ### List Applications
 
 ```http
 GET /api/v1/argocd/applications
 Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
 ```
 
 Returns an empty array when no ArgoCD credential is configured.
@@ -137,6 +140,7 @@ Set the `argocdApp` field on a Catalog component to link it to an ArgoCD Applica
 PATCH /api/v1/catalog/components/:id
 Content-Type: application/json
 Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
 
 { "argocdApp": "my-service" }
 ```
@@ -149,14 +153,15 @@ Authorization: Bearer <token>
 
 | Method | Path | Description | Auth |
 |--------|------|-------------|------|
-| `GET` | `/api/v1/circleci/pipelines` | List CircleCI pipelines | JWT |
-| `POST` | `/api/v1/circleci/pipelines/:slug/trigger` | Trigger a pipeline | JWT + Admin |
+| `GET` | `/api/v1/circleci/pipelines` | List CircleCI pipelines | JWT + `INTEGRATION_READ` |
+| `POST` | `/api/v1/circleci/pipelines/:slug/trigger` | Trigger a pipeline | JWT + `INTEGRATION_WRITE` |
 
 ### List Pipelines
 
 ```http
 GET /api/v1/circleci/pipelines?vcsUrl=https://github.com/org/repo
 Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
 ```
 
 | Parameter | Type | Required | Description |
@@ -168,6 +173,7 @@ Authorization: Bearer <token>
 ```http
 POST /api/v1/circleci/pipelines/gh%2Forg%2Frepo/trigger
 Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
 ```
 
 The `:slug` is URL-encoded in the form `gh/org/repo` (GitHub) or `bb/org/repo` (Bitbucket).
@@ -180,9 +186,9 @@ The `:slug` is URL-encoded in the form `gh/org/repo` (GitHub) or `bb/org/repo` (
 
 | Method | Path | Description | Auth |
 |--------|------|-------------|------|
-| `GET` | `/api/v1/jenkins/jobs` | List all Jenkins jobs | JWT |
-| `GET` | `/api/v1/jenkins/jobs/:name/builds` | List build history for a job | JWT |
-| `POST` | `/api/v1/jenkins/jobs/:name/build` | Trigger a build | JWT + Admin |
+| `GET` | `/api/v1/jenkins/jobs` | List all Jenkins jobs | JWT + `INTEGRATION_READ` |
+| `GET` | `/api/v1/jenkins/jobs/:name/builds` | List build history for a job | JWT + `INTEGRATION_READ` |
+| `POST` | `/api/v1/jenkins/jobs/:name/build` | Trigger a build | JWT + `INTEGRATION_WRITE` |
 
 ### List Jobs
 
@@ -191,6 +197,7 @@ Returns all Jenkins jobs with their last build result.
 ```http
 GET /api/v1/jenkins/jobs
 Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
 ```
 
 ### Response (200)
@@ -229,14 +236,15 @@ Authorization: Bearer <token>
 
 | Method | Path | Description | Auth |
 |--------|------|-------------|------|
-| `GET` | `/api/v1/travisci/builds` | List Travis CI builds | JWT |
-| `POST` | `/api/v1/travisci/builds/:id/restart` | Restart a build | JWT + Admin |
+| `GET` | `/api/v1/travisci/builds` | List Travis CI builds | JWT + `INTEGRATION_READ` |
+| `POST` | `/api/v1/travisci/builds/:id/restart` | Restart a build | JWT + `INTEGRATION_WRITE` |
 
 ### List Builds
 
 ```http
 GET /api/v1/travisci/builds?repoSlug=org%2Frepo
 Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
 ```
 
 | Parameter | Type | Required | Description |

@@ -59,39 +59,47 @@ The sync job:
 
 ## Keycloak Credential Management
 
-Keycloak credentials are managed through the standard Integration Credentials API:
+Keycloak credentials are managed through the standard Integration Credentials API. All routes require `Authorization: Bearer <token>` and `X-Organization-Id: <org-uuid>`.
 
 ### List Keycloak Credentials
 
 ```http
-GET /integrations/credentials?orgId={orgId}&type=keycloak
+GET /integrations/credentials
+Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
 ```
+
+Requires `INTEGRATION_CREDENTIAL_READ`. The endpoint returns all credentials for the resolved organization; there is no `orgId` or `type` query parameter. Filter the response by `type === "keycloak"` if only Keycloak credentials are needed.
 
 ### Create Keycloak Credential
 
 ```http
 POST /integrations/credentials
+Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
+Content-Type: application/json
 ```
 
-**Body:**
+Requires `INTEGRATION_CREDENTIAL_MANAGE` (admin or owner). **Body:**
 ```json
 {
-  "orgId": "uuid",
   "type": "keycloak",
   "name": "Production Keycloak",
-  "encryptedValue": "{\"keycloakUrl\":\"https://keycloak.example.com\",\"realm\":\"farm-prod\",\"clientId\":\"farm-client\",\"clientSecret\":\"secret\"}"
+  "plainValue": "{\"keycloakUrl\":\"https://keycloak.example.com\",\"realm\":\"farm-prod\",\"clientId\":\"farm-client\",\"clientSecret\":\"secret\"}"
 }
 ```
 
-The `encryptedValue` field is a JSON string containing the Keycloak connection details. Farm encrypts it at rest using AES-256-GCM.
+The `plainValue` field is a JSON string containing the Keycloak connection details. Farm encrypts it at rest using AES-256-GCM and stores the key version in `encryptionKeyVersion`.
 
 ### Delete Keycloak Credential
 
 ```http
 DELETE /integrations/credentials/:id
+Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
 ```
 
-Requires admin role.
+Requires `INTEGRATION_CREDENTIAL_MANAGE` (admin or owner).
 
 ## Pipeline Secret URI Scheme
 
