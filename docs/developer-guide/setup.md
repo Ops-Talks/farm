@@ -237,7 +237,7 @@ Run these from the monorepo root, or from within `apps/api/` directly.
 
 | Target | Description |
 |--------|-------------|
-| `make up-docker` | Build and start API and PostgreSQL database |
+| `make up-docker` | Build and start the core stack (PostgreSQL, Redis, API, Web) |
 | `make down-docker` | Stop Docker containers |
 | `make down-docker-clean` | Stop containers and remove database volumes |
 | `make up-observability` | Start API + DB + Redis + Grafana + Prometheus + Tempo |
