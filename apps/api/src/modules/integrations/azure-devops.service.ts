@@ -1,7 +1,6 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { IntegrationCredentialService } from "./integration-credential.service.ts";
 import { IntegrationType } from "./entities/integration-credential.entity.ts";
 import { translateHttpError } from "./http-error.ts";
@@ -31,9 +30,8 @@ export class AzureDevOpsService {
   private readonly logger = new Logger(AzureDevOpsService.name);
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly credentialService: IntegrationCredentialService,
-    private readonly cb: CircuitBreakerService,
   ) {}
 
   private async resolveCredential(
@@ -66,15 +64,17 @@ export class AzureDevOpsService {
     const url = `https://dev.azure.com/${organization}/${project}/_apis/build/builds?api-version=7.1`;
     let data: { value?: Record<string, unknown>[] };
     try {
-      const res = await this.cb.fire("azure-devops", () =>
-        firstValueFrom(
-          this.httpService.get<{ value?: Record<string, unknown>[] }>(url, {
+      const res = await firstValueFrom(
+        this.httpCircuitBreaker.get<{ value?: Record<string, unknown>[] }>(
+          "azure-devops",
+          url,
+          {
             headers: {
               Authorization: `Basic ${basicAuth}`,
               "Content-Type": "application/json",
             },
             validateStatus: () => true,
-          }),
+          },
         ),
       );
       if (res.status >= 400) {

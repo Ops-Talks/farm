@@ -1,10 +1,12 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { validateResponse } from "../../common/http/validate-response.ts";
-import { OpenCostAllocationResponse } from "../../common/http/external-response.dto.ts";
+import {
+  OpenCostAllocationEntryDto,
+  OpenCostAllocationResponse,
+} from "../../common/http/external-response.dto.ts";
 
 /**
  * Aggregated cost allocation returned by OpenCost for a single label selector.
@@ -28,11 +30,10 @@ export class OpenCostService {
   private readonly baseUrl: string;
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly configService: ConfigService,
-    private readonly cb: CircuitBreakerService,
   ) {
-    this.baseUrl = this.configService.get<string>("OPENCOST_URL") ?? "";
+    this.baseUrl = this.configService.get<string>("opencost.url") ?? "";
   }
 
   /**
@@ -47,13 +48,18 @@ export class OpenCostService {
     labelSelector: string,
     window: string,
   ): Promise<OpenCostAllocation | null> {
+    if (!this.baseUrl) {
+      return null;
+    }
     try {
       const url = `${this.baseUrl}/model/allocation?window=${encodeURIComponent(window)}&aggregate=label:app&filterLabels=app:${encodeURIComponent(labelSelector)}`;
-      const response = await this.cb.fire("open-cost", () =>
-        firstValueFrom(
-          this.httpService.get<{ data?: Record<string, unknown> }>(url, {
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<{ data?: Record<string, unknown> }>(
+          "open-cost",
+          url,
+          {
             validateStatus: () => true,
-          }),
+          },
         ),
       );
       if (response.status >= 400) {
@@ -73,13 +79,19 @@ export class OpenCostService {
       const entry = Object.values(allocations)[0] as
         Record<string, unknown> | undefined;
       if (!entry) return null;
+      const validatedEntry = validateResponse(
+        OpenCostAllocationEntryDto,
+        entry,
+        "OpenCostService.getAllocation",
+        this.logger,
+      );
       return {
-        cpuCost: Number(entry.cpuCost ?? 0),
-        memoryCost: Number(entry.memoryCost ?? 0),
-        pvCost: Number(entry.pvCost ?? 0),
-        networkCost: Number(entry.networkCost ?? 0),
-        totalCost: Number(entry.totalCost ?? 0),
-        currency: typeof entry.currency === "string" ? entry.currency : "USD",
+        cpuCost: Number(validatedEntry.cpuCost ?? 0),
+        memoryCost: Number(validatedEntry.memoryCost ?? 0),
+        pvCost: Number(validatedEntry.pvCost ?? 0),
+        networkCost: Number(validatedEntry.networkCost ?? 0),
+        totalCost: Number(validatedEntry.totalCost),
+        currency: validatedEntry.currency ?? "USD",
       };
     } catch (error) {
       this.logger.error(

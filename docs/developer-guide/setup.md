@@ -364,7 +364,7 @@ npm run start:debug
 | `PLUGINS_DIR` | `./plugins` | Directory for external runtime plugins |
 | `KUBECONFIG_PATH` | *(empty)* | Path to a kubeconfig file; leave empty to use in-cluster config (Kubernetes, Helm, and CRD features) |
 | `OPA_URL` | `http://localhost:8181` | OPA server base URL for policy evaluation (Policy Engine module) |
-| `OPENCOST_URL` | `http://localhost:9090` | OpenCost base URL for cost data retrieval (FinOps module) |
+| `OPENCOST_URL` | _(unset)_ | OpenCost base URL for cost data retrieval (FinOps module); feature unavailable when unset |
 | `COST_SYNC_CRON` | `0 3 * * *` | Cron expression for the background cost sync schedule (FinOps module) |
 | `RUN_BACKGROUND_JOBS` | `true` | Run BullMQ processors and cron jobs in the current process; set `false` on API pods when a dedicated worker runs |
 | `KUBERNETES_ANNOTATION_SYNC_CRON` | `*/5 * * * *` | Kubernetes annotation-based catalog sync schedule |

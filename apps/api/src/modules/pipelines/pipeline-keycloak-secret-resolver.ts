@@ -1,7 +1,7 @@
 import { Logger, Optional } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { InjectRepository } from "@nestjs/typeorm";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { Repository } from "typeorm";
 import {
   IntegrationCredential,
@@ -45,7 +45,7 @@ export class PipelineKeycloakSecretResolver {
   private readonly keycloakTokenCache = new Map<string, CachedToken>();
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     @Optional()
     @InjectRepository(IntegrationCredential)
     private readonly credentialRepository?: Repository<IntegrationCredential>,
@@ -118,10 +118,15 @@ export class PipelineKeycloakSecretResolver {
     });
 
     const response = await firstValueFrom(
-      this.httpService.post<TokenResponse>(tokenUrl, body.toString(), {
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        validateStatus: () => true,
-      }),
+      this.httpCircuitBreaker.post<TokenResponse>(
+        "pipeline",
+        tokenUrl,
+        body.toString(),
+        {
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          validateStatus: () => true,
+        },
+      ),
     );
 
     if (response.status >= 400) {

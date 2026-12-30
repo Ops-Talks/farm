@@ -9,7 +9,7 @@ The FinOps API provides endpoints for retrieving infrastructure cost data per co
 ## Prerequisites
 
 - An OpenCost instance must be running and accessible
-- `OPENCOST_URL` environment variable must point to the OpenCost base URL (default: `http://localhost:9090`)
+- `OPENCOST_URL` environment variable must point to the OpenCost base URL (required; no default)
 - All endpoints require JWT authentication
 
 ## Endpoints
@@ -193,7 +193,7 @@ When OpenCost is unreachable:
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `OPENCOST_URL` | Yes | Base URL of the OpenCost instance (default: `http://localhost:9090`) |
+| `OPENCOST_URL` | Yes | Base URL of the OpenCost instance (required; no default) |
 | `COST_SYNC_CRON` | No | Cron expression for the background cost sync schedule (default: `0 3 * * *` — daily at 03:00 UTC) |
 
 ---

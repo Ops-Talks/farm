@@ -11,6 +11,7 @@ import {
   Query,
   UseGuards,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -33,6 +34,10 @@ import {
 } from "./interfaces/documentation.interfaces.ts";
 import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
 import { ListDocumentationQueryDto } from "./dto/list-documentation-query.dto.ts";
+import {
+  DocumentationSearchQueryDto,
+  DocumentationTreeQueryDto,
+} from "./dto/documentation-search-query.dto.ts";
 import { PaginatedResponseDto } from "../../common/dto/index.ts";
 import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
 import { RolesGuard } from "../../common/guards/roles.guard.ts";
@@ -162,10 +167,9 @@ export class DocumentationController {
     type: [SearchResult],
   })
   async search(
-    @Query("q") q: string,
-    @Query("componentId") componentId?: string,
+    @Query() query: DocumentationSearchQueryDto,
   ): Promise<SearchResult[]> {
-    return await this.documentationService.search(q, componentId);
+    return await this.documentationService.search(query.q, query.componentId);
   }
 
   /**
@@ -185,9 +189,9 @@ export class DocumentationController {
     type: [DocumentationTreeNode],
   })
   async getTree(
-    @Query("componentId") componentId: string,
+    @Query() query: DocumentationTreeQueryDto,
   ): Promise<DocumentationTreeNode[]> {
-    return await this.documentationService.buildTree(componentId);
+    return await this.documentationService.buildTree(query.componentId);
   }
 
   /**
@@ -200,7 +204,7 @@ export class DocumentationController {
   @ApiParam({ name: "componentId", description: "Component UUID" })
   @ApiResponse({ status: 200, type: [DocumentationBuild] })
   async getBuilds(
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
   ): Promise<DocumentationBuild[]> {
     return this.documentationBuildService.findByComponent(componentId);
   }
@@ -219,7 +223,7 @@ export class DocumentationController {
   @ApiParam({ name: "componentId", description: "Component UUID" })
   @ApiResponse({ status: 200, type: [DocumentationBuild] })
   async getVersions(
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
   ): Promise<DocumentationBuild[]> {
     return this.documentationBuildService.findVersions(componentId);
   }
@@ -243,7 +247,7 @@ export class DocumentationController {
     type: ErrorResponseDto,
   })
   async findOne(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<Documentation> {
     return await this.documentationService.findOne(id, req.organizationId);
@@ -268,7 +272,7 @@ export class DocumentationController {
     type: ErrorResponseDto,
   })
   async getContent(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<string> {
     return await this.documentationService.getContent(id, req.organizationId);
@@ -292,7 +296,9 @@ export class DocumentationController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async getRendered(@Param("id") id: string): Promise<string> {
+  async getRendered(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<string> {
     return await this.documentationService.renderContent(id);
   }
 
@@ -317,7 +323,7 @@ export class DocumentationController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() updateDocumentationDto: UpdateDocumentationDto,
     @Req() req: RequestWithOrg,
   ): Promise<Documentation> {
@@ -345,7 +351,7 @@ export class DocumentationController {
     type: ErrorResponseDto,
   })
   async remove(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<void> {
     await this.documentationService.remove(id, req.organizationId);

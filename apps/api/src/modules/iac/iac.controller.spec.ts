@@ -194,29 +194,26 @@ describe("IacController", () => {
   // ---------------------------------------------------------------------------
   describe("getStackRuns", () => {
     it("should return paginated runs for the given stack", async () => {
-      const result = await controller.getStackRuns("stack-uuid-1", 1, 20);
+      const result = await controller.getStackRuns("stack-uuid-1", {
+        page: 1,
+        limit: 20,
+      });
       expect(service.getStackRuns).toHaveBeenCalledWith("stack-uuid-1", 1, 20);
       expect(result).toEqual({ data: [mockRun], total: 1 });
     });
 
     it("should cap limit at 100", async () => {
-      await controller.getStackRuns("stack-uuid-1", 1, 500);
+      await controller.getStackRuns("stack-uuid-1", { page: 1, limit: 500 });
       expect(service.getStackRuns).toHaveBeenCalledWith("stack-uuid-1", 1, 100);
     });
 
     it("should coerce string query params to numbers", async () => {
-      await controller.getStackRuns(
-        "stack-uuid-1",
-        "2" as never,
-        "50" as never,
-      );
+      await controller.getStackRuns("stack-uuid-1", { page: 2, limit: 50 });
       expect(service.getStackRuns).toHaveBeenCalledWith("stack-uuid-1", 2, 50);
     });
 
     it("should use default page=1 and limit=20 when no params are provided", async () => {
-      await (controller.getStackRuns as (id: string) => Promise<unknown>)(
-        "stack-uuid-1",
-      );
+      await controller.getStackRuns("stack-uuid-1", {});
       expect(service.getStackRuns).toHaveBeenCalledWith("stack-uuid-1", 1, 20);
     });
   });

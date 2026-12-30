@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import {
   BadGatewayException,
+  GatewayTimeoutException,
   InternalServerErrorException,
   Logger,
   NotFoundException,
@@ -42,6 +43,28 @@ describe("translateHttpError()", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  describe("existing HTTP exceptions", () => {
+    it("passes through GatewayTimeoutException (504) without re-wrapping", () => {
+      const err = new GatewayTimeoutException({
+        errorCode: "INTEGRATION_TIMEOUT",
+      });
+
+      expect(() => translateHttpError(err, "TestService.op", logger)).toThrow(
+        GatewayTimeoutException,
+      );
+    });
+
+    it("passes through ServiceUnavailableException (503)", () => {
+      const err = new ServiceUnavailableException({
+        errorCode: "INTEGRATION_UNAVAILABLE",
+      });
+
+      expect(() => translateHttpError(err, "TestService.op", logger)).toThrow(
+        ServiceUnavailableException,
+      );
+    });
   });
 
   describe("fetch() TypeError (network failure)", () => {

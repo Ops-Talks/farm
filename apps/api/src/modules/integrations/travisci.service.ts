@@ -1,7 +1,6 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { IntegrationCredentialService } from "./integration-credential.service.ts";
 import { IntegrationType } from "./entities/integration-credential.entity.ts";
 import { translateHttpError } from "./http-error.ts";
@@ -42,9 +41,8 @@ export class TravisCIService {
   private readonly logger = new Logger(TravisCIService.name);
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly credentialService: IntegrationCredentialService,
-    private readonly cb: CircuitBreakerService,
   ) {}
 
   /**
@@ -99,12 +97,14 @@ export class TravisCIService {
     this.logger.debug(`Travis CI listBuilds: GET ${url}`);
 
     try {
-      const response = await this.cb.fire("travisci", () =>
-        firstValueFrom(
-          this.httpService.get<{ builds: TravisCIBuild[] }>(url, {
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<{ builds: TravisCIBuild[] }>(
+          "travisci",
+          url,
+          {
             headers: this.headers(token),
             timeout: 5000,
-          }),
+          },
         ),
       );
       return response.data.builds ?? [];
@@ -129,12 +129,15 @@ export class TravisCIService {
     this.logger.log(`Travis CI restartBuild: POST ${url}`);
 
     try {
-      const response = await this.cb.fire("travisci", () =>
-        firstValueFrom(
-          this.httpService.post<Record<string, unknown>>(url, null, {
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.post<Record<string, unknown>>(
+          "travisci",
+          url,
+          null,
+          {
             headers: this.headers(token),
             timeout: 5000,
-          }),
+          },
         ),
       );
       return response.data;

@@ -27,7 +27,8 @@ import {
   IntegrationType,
 } from "../integrations/entities/integration-credential.entity.ts";
 import { GitHubActionsService } from "../integrations/github-actions.service.ts";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { createHttpCircuitBreakerMock } from "../../../test/helpers/http-circuit-breaker-mock.ts";
 import { of } from "rxjs";
 import { CredentialCryptoService } from "../../common/crypto/credential-crypto.service.ts";
 
@@ -148,7 +149,7 @@ describe("PipelineProcessor", () => {
           useValue: mockEventsGateway,
         },
         {
-          provide: HttpService,
+          provide: HttpCircuitBreakerService,
           useValue: {
             post: vi
               .fn()
@@ -627,7 +628,7 @@ describe("PipelineProcessor", () => {
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -724,7 +725,7 @@ describe("PipelineProcessor", () => {
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -800,7 +801,7 @@ describe("PipelineProcessor", () => {
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -847,7 +848,7 @@ describe("PipelineProcessor", () => {
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -910,7 +911,7 @@ describe("PipelineProcessor", () => {
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -971,7 +972,7 @@ describe("PipelineProcessor", () => {
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -1033,7 +1034,7 @@ describe("PipelineProcessor", () => {
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -1090,7 +1091,7 @@ describe("PipelineProcessor", () => {
       void moduleRef;
 
       return new PipelineProcessor(
-        mockHttpService as never,
+        createHttpCircuitBreakerMock(mockHttpService),
         mockRunRepo as never,
         mockPipelineRepo as never,
         mockEventsGateway as never,
@@ -1178,7 +1179,7 @@ describe("PipelineProcessor", () => {
 
     it("resolveKeycloakSecrets replaces all keycloak:// values in the config", async () => {
       const proc = new PipelineProcessor(
-        mockHttpService as never,
+        createHttpCircuitBreakerMock(mockHttpService),
         mockRunRepo as never,
         mockPipelineRepo as never,
         mockEventsGateway as never,
@@ -1221,7 +1222,7 @@ describe("PipelineProcessor", () => {
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -1335,7 +1336,10 @@ describe("PipelineProcessor — additional branches", () => {
         { provide: getRepositoryToken(PipelineRun), useValue: mockRunRepo },
         { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
         { provide: EventsGateway, useValue: mockEventsGateway },
-        { provide: HttpService, useValue: mockHttpService },
+        {
+          provide: HttpCircuitBreakerService,
+          useValue: createHttpCircuitBreakerMock(mockHttpService),
+        },
       ],
     }).compile();
 
@@ -1372,7 +1376,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -1437,7 +1441,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -1499,7 +1503,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -1560,7 +1564,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -1621,7 +1625,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -1690,7 +1694,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -1744,7 +1748,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -1813,7 +1817,7 @@ describe("PipelineProcessor — additional branches", () => {
   describe("resolveKeycloakSecret — no credentialRepository", () => {
     it("should throw when credentialRepository is not available", async () => {
       const proc = new PipelineProcessor(
-        mockHttpService as never,
+        createHttpCircuitBreakerMock(mockHttpService),
         mockRunRepo as never,
         mockPipelineRepo as never,
         mockEventsGateway as never,
@@ -1835,7 +1839,7 @@ describe("PipelineProcessor — additional branches", () => {
     it("should throw when no Keycloak credential exists for the org", async () => {
       const credRepo = { findOne: vi.fn().mockResolvedValue(null) };
       const proc = new PipelineProcessor(
-        mockHttpService as never,
+        createHttpCircuitBreakerMock(mockHttpService),
         mockRunRepo as never,
         mockPipelineRepo as never,
         mockEventsGateway as never,
@@ -1883,7 +1887,7 @@ describe("PipelineProcessor — additional branches", () => {
       };
 
       const proc = new PipelineProcessor(
-        mockHttpService as never,
+        createHttpCircuitBreakerMock(mockHttpService),
         mockRunRepo as never,
         mockPipelineRepo as never,
         mockEventsGateway as never,
@@ -1922,7 +1926,7 @@ describe("PipelineProcessor — additional branches", () => {
       };
 
       const proc = new PipelineProcessor(
-        mockHttpService as never,
+        createHttpCircuitBreakerMock(mockHttpService),
         mockRunRepo as never,
         mockPipelineRepo as never,
         mockEventsGateway as never,
@@ -1994,7 +1998,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2050,7 +2054,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2107,7 +2111,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2182,7 +2186,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2241,7 +2245,7 @@ describe("PipelineProcessor — additional branches", () => {
           },
           { provide: EventsGateway, useValue: nullServerGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2334,7 +2338,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2381,7 +2385,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2437,7 +2441,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2495,7 +2499,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2554,7 +2558,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2607,7 +2611,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2676,7 +2680,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2728,7 +2732,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2778,7 +2782,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2830,7 +2834,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2908,7 +2912,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -2962,7 +2966,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -3009,7 +3013,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -3060,7 +3064,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -3106,7 +3110,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -3186,7 +3190,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()
@@ -3228,7 +3232,7 @@ describe("PipelineProcessor — executor branches without CloudSecretsService", 
           { provide: getRepositoryToken(Pipeline), useValue: mockPipelineRepo },
           { provide: EventsGateway, useValue: mockEventsGateway },
           {
-            provide: HttpService,
+            provide: HttpCircuitBreakerService,
             useValue: {
               post: vi
                 .fn()

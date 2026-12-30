@@ -1,5 +1,4 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
 import { SloService } from "./slo.service.ts";
@@ -8,7 +7,7 @@ import {
   SloBudgetResponseDto,
   SloBudgetStatus,
 } from "./dto/slo-budget-response.dto.ts";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { validateResponse } from "../../common/http/validate-response.ts";
 import { PrometheusApiResponse } from "../../common/http/external-response.dto.ts";
 
@@ -31,10 +30,9 @@ export class SloCalculatorService {
   private readonly prometheusUrl: string | undefined;
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly sloService: SloService,
     private readonly configService: ConfigService,
-    private readonly cb: CircuitBreakerService,
   ) {
     this.prometheusUrl = this.configService.get<string>("PROMETHEUS_URL");
   }
@@ -125,12 +123,10 @@ export class SloCalculatorService {
       const url = `${this.prometheusUrl}/api/v1/query_range?${params.toString()}`;
       this.logger.debug(`Querying Prometheus: ${url}`);
 
-      const response = await this.cb.fire("slo-calculator", () =>
-        firstValueFrom(
-          this.httpService.get<PrometheusQueryRangeResponse>(url, {
-            validateStatus: () => true,
-          }),
-        ),
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<PrometheusQueryRangeResponse>("slo", url, {
+          validateStatus: () => true,
+        }),
       );
 
       if (response.status >= 400) {

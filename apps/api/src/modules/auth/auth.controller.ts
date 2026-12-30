@@ -11,6 +11,7 @@ import {
   HttpCode,
   HttpStatus,
   Optional,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -463,7 +464,7 @@ export class AuthController {
     type: ErrorResponseDto,
   })
   async triggerKeycloakSync(
-    @Param("orgId") orgId: string,
+    @Param("orgId", new ParseUUIDPipe()) orgId: string,
   ): Promise<{ queued: boolean }> {
     await this.keycloakSyncQueue?.add("sync-org", { orgId });
     return { queued: true };

@@ -6,11 +6,14 @@ import {
 } from "@azure/arm-resources";
 import { SecretClient } from "@azure/keyvault-secrets";
 import { CostManagementClient } from "@azure/arm-costmanagement";
-import axios from "axios";
+import { firstValueFrom } from "rxjs";
 import { IntegrationCredentialService } from "../../integrations/integration-credential.service.ts";
 import { IntegrationType } from "../../integrations/entities/integration-credential.entity.ts";
 import { CloudResource } from "../interfaces/cloud-resource.interface.ts";
 import { CloudCostEntry } from "../dto/cloud-cost.dto.ts";
+import { HttpCircuitBreakerService } from "../../../common/http/http-circuit-breaker.service.ts";
+import { validateResponse } from "../../../common/http/validate-response.ts";
+import { AzureContainerAppDto } from "../../../common/http/external-response.dto.ts";
 
 /**
  * Decrypted payload stored for Azure credentials.
@@ -32,6 +35,7 @@ export class AzureService {
   private readonly logger = new Logger(AzureService.name);
 
   constructor(
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly credentialService: IntegrationCredentialService,
   ) {}
 
@@ -239,31 +243,46 @@ export class AzureService {
       const url = `https://management.azure.com/subscriptions/${subscriptionId}/resourceGroups/${config.resourceGroup}/providers/Microsoft.App/containerApps/${config.appName}?api-version=2023-05-01`;
 
       // Fetch current app definition first.
-      const getResponse = await axios.get<{
-        properties?: {
-          template?: {
-            containers?: Array<{ name?: string; image?: string }>;
-          };
-        };
-      }>(url, {
-        headers: { Authorization: `Bearer ${token.token}` },
-      });
+      const getResponse = await firstValueFrom(
+        this.httpCircuitBreaker.get<AzureContainerAppDto>("azure", url, {
+          headers: { Authorization: `Bearer ${token.token}` },
+        }),
+      );
 
-      const appDef = getResponse.data;
+      const validatedGet = validateResponse(
+        AzureContainerAppDto,
+        getResponse.data,
+        "AzureService.deployToContainerApps",
+        this.logger,
+      );
+      const appDef = validatedGet;
       const containers = appDef.properties?.template?.containers ?? [];
       if (containers.length > 0) {
         containers[0].image = config.image;
       }
 
       // PATCH the container app with updated image.
-      const patchResponse = await axios.patch<{ name?: string }>(url, appDef, {
-        headers: {
-          Authorization: `Bearer ${token.token}`,
-          "Content-Type": "application/json",
-        },
-      });
+      const patchResponse = await firstValueFrom(
+        this.httpCircuitBreaker.patch<AzureContainerAppDto>(
+          "azure",
+          url,
+          appDef,
+          {
+            headers: {
+              Authorization: `Bearer ${token.token}`,
+              "Content-Type": "application/json",
+            },
+          },
+        ),
+      );
+      const validatedPatch = validateResponse(
+        AzureContainerAppDto,
+        patchResponse.data,
+        "AzureService.deployToContainerApps",
+        this.logger,
+      );
 
-      const output = `Container App "${config.appName}" updated with image "${config.image}". Name: ${patchResponse.data.name ?? "unknown"}`;
+      const output = `Container App "${config.appName}" updated with image "${config.image}". Name: ${validatedPatch.name ?? "unknown"}`;
       this.logger.log(output);
       return { success: true, output };
     } catch (err) {

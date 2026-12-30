@@ -12,6 +12,7 @@ import {
   ClassSerializerInterceptor,
   Headers,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -38,6 +39,7 @@ import { IngestModuleDriftDto } from "./dto/ingest-module-drift.dto.ts";
 import { IngestResourcesDto } from "./dto/ingest-resources.dto.ts";
 import { ResourceMapDto } from "./dto/resource-map.dto.ts";
 import { DashboardDto } from "./dto/dashboard.dto.ts";
+import { StackRunsQueryDto } from "./dto/iac-query.dto.ts";
 import { StackListQueryDto } from "./dto/stack-list-query.dto.ts";
 import { StackDetailDto } from "./dto/stack-detail.dto.ts";
 import { IacRun } from "./entities/iac-run.entity.ts";
@@ -285,7 +287,7 @@ export class IacController {
     type: ErrorResponseDto,
   })
   async getStack(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<StackDetailDto> {
     return this.iacService.getStack(id, req.organizationId);
@@ -322,14 +324,13 @@ export class IacController {
     type: ErrorResponseDto,
   })
   async getStackRuns(
-    @Param("id") id: string,
-    @Query("page") page = 1,
-    @Query("limit") limit = 20,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Query() query: StackRunsQueryDto = {},
   ): Promise<{ data: IacRun[]; total: number }> {
     return this.iacService.getStackRuns(
       id,
-      Number(page),
-      Math.min(Number(limit), 100),
+      query.page ?? 1,
+      Math.min(query.limit ?? 20, 100),
     );
   }
 
@@ -426,7 +427,7 @@ export class IacController {
     type: ErrorResponseDto,
   })
   async ingestResources(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Headers("authorization") authorization: string | undefined,
     @Body() dto: IngestResourcesDto,
   ): Promise<void> {
@@ -469,7 +470,9 @@ export class IacController {
     description: "IacStack not found.",
     type: ErrorResponseDto,
   })
-  async getResources(@Param("id") id: string): Promise<ResourceMapDto> {
+  async getResources(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<ResourceMapDto> {
     return this.iacResourceService.getResources(id);
   }
 }

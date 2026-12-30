@@ -64,6 +64,7 @@ describe("configuration", () => {
       "SWAGGER_ENABLED",
       "SWAGGER_USER",
       "SWAGGER_PASSWORD",
+      "OPENCOST_URL",
     ];
     keysToDelete.forEach((key) => delete process.env[key]);
 
@@ -109,6 +110,7 @@ describe("configuration", () => {
     expect(config.smtp.pass).toBe("");
     expect(config.smtp.from).toBe("Farm <noreply@farm.local>");
     expect(config.grafana.url).toBe("");
+    expect(config.opencost.url).toBe("");
   });
 
   it("uses environment variables when they are set (env-var branches)", async () => {
@@ -145,6 +147,7 @@ describe("configuration", () => {
     process.env.SMTP_PASS = "smtp-pass";
     process.env.SMTP_FROM = "no-reply@example.com";
     process.env.GRAFANA_URL = "https://grafana.example.com";
+    process.env.OPENCOST_URL = "https://opencost.example.com";
     process.env.SWAGGER_ENABLED = "true";
     process.env.SWAGGER_USER = "docs-user";
     process.env.SWAGGER_PASSWORD = "docs-password";
@@ -191,6 +194,7 @@ describe("configuration", () => {
     expect(config.smtp.pass).toBe("smtp-pass");
     expect(config.smtp.from).toBe("no-reply@example.com");
     expect(config.grafana.url).toBe("https://grafana.example.com");
+    expect(config.opencost.url).toBe("https://opencost.example.com");
   });
 
   it("DATABASE_SYNC is false when not set to 'true'", async () => {
@@ -279,6 +283,23 @@ describe("validationSchema", () => {
       DATABASE_TYPE: "better-sqlite3",
     });
     expect(e2).toBeDefined();
+  });
+
+  it("allows OPENCOST_URL to be unset or empty", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    expect(validationSchema.validate({}).error).toBeUndefined();
+    expect(
+      validationSchema.validate({ OPENCOST_URL: "" }).error,
+    ).toBeUndefined();
+  });
+
+  it("rejects a non-URL OPENCOST_URL", async () => {
+    vi.resetModules();
+    const { validationSchema } = await import("./configuration.ts");
+    expect(
+      validationSchema.validate({ OPENCOST_URL: "not-a-url" }).error,
+    ).toBeDefined();
   });
 
   it("accepts a complete production configuration", async () => {

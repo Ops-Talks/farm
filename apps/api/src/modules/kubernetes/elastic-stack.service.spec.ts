@@ -2,7 +2,8 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { createHttpCircuitBreakerMock } from "../../../test/helpers/http-circuit-breaker-mock.ts";
 import { ElasticStackService } from "./elastic-stack.service.ts";
 import { KubernetesService } from "./kubernetes.service.ts";
 import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
@@ -169,8 +170,8 @@ describe("ElasticStackService", () => {
           useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
         {
-          provide: HttpService,
-          useValue: mockHttpService,
+          provide: HttpCircuitBreakerService,
+          useValue: createHttpCircuitBreakerMock(mockHttpService),
         },
       ],
     }).compile();

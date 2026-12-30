@@ -11,6 +11,7 @@ import {
   Query,
   Request,
   UseGuards,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Request as ExpressRequest } from "express";
@@ -22,6 +23,7 @@ import { InvitationPreview, InvitationService } from "./invitation.service.ts";
 import { CreateInvitationDto } from "./dto/create-invitation.dto.ts";
 import { InvitationToken } from "./entities/invitation-token.entity.ts";
 import { Public } from "../../common/decorators/public.decorator.ts";
+import { ListInvitationsQueryDto } from "./dto/list-invitations-query.dto.ts";
 
 interface AuthenticatedRequest extends ExpressRequest {
   user?: {
@@ -60,15 +62,13 @@ export class InvitationController {
   @OrgRoles(OrgRole.MEMBER)
   @ApiOperation({ summary: "List invitations for an organization" })
   async list(
-    @Query("organizationId") organizationId: string,
-    @Query("orgId") orgIdAlias?: string,
-    @Query("status") status?: "pending" | "accepted" | "revoked",
+    @Query() query: ListInvitationsQueryDto = {},
   ): Promise<InvitationToken[]> {
-    const orgId = organizationId || orgIdAlias;
+    const orgId = query.organizationId || query.orgId;
     if (!orgId) {
       return [];
     }
-    return this.invitationService.listInvitations(orgId, status);
+    return this.invitationService.listInvitations(orgId, query.status);
   }
 
   @Public()
@@ -94,7 +94,7 @@ export class InvitationController {
   @ApiBearerAuth()
   @ApiOperation({ summary: "Resend an invitation email" })
   async resend(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Request() req: AuthenticatedRequest,
   ): Promise<InvitationToken> {
     return this.invitationService.resendInvitation(id, req.user!.userId);
@@ -105,7 +105,7 @@ export class InvitationController {
   @ApiBearerAuth()
   @ApiOperation({ summary: "Revoke a pending invitation" })
   async revoke(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Request() req: AuthenticatedRequest,
   ): Promise<void> {
     await this.invitationService.revokeInvitation(id, req.user!.userId);

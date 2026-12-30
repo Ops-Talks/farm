@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { ConfigService } from "@nestjs/config";
 import { KubernetesService } from "./kubernetes.service.ts";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { ElasticStackKubernetesService } from "./elastic-stack-k8s.service.ts";
 import { ElasticStackExternalService } from "./elastic-stack-external.service.ts";
 import type {
@@ -34,16 +33,14 @@ export class ElasticStackService {
   private readonly externalService: ElasticStackExternalService;
 
   constructor(
-    httpService: HttpService,
+    httpCircuitBreaker: HttpCircuitBreakerService,
     kubernetesService: KubernetesService,
     configService: ConfigService,
-    cb: CircuitBreakerService,
   ) {
     this.k8sService = new ElasticStackKubernetesService(kubernetesService);
     this.externalService = new ElasticStackExternalService(
-      httpService,
+      httpCircuitBreaker,
       configService,
-      cb,
     );
   }
 

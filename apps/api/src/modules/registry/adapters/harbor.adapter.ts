@@ -1,8 +1,7 @@
 import { Logger } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../../common/http/http-circuit-breaker.service.ts";
 import { RegistryType } from "../enums/registry-type.enum.ts";
 import {
   IRegistryAdapter,
@@ -72,9 +71,8 @@ export class HarborAdapter implements IRegistryAdapter {
   private readonly authHeader: string;
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly config: ConfigService,
-    private readonly cb?: CircuitBreakerService,
   ) {
     this.baseUrl = (config.get<string>("registry.url") ?? "").replace(
       /\/$/,
@@ -96,20 +94,18 @@ export class HarborAdapter implements IRegistryAdapter {
   }
 
   /**
-   * Issues an HTTP GET through the circuit breaker when one is configured.
+   * Issues an HTTP GET through the circuit breaker.
    */
   private async _get<T>(
     url: string,
     headers?: Record<string, string>,
   ): Promise<{ data: T; status: number }> {
-    const request = () =>
-      firstValueFrom(
-        this.httpService.get<T>(url, { headers, validateStatus: () => true }),
-      );
-    if (this.cb) {
-      return this.cb.fire("harbor", request);
-    }
-    return request();
+    return firstValueFrom(
+      this.httpCircuitBreaker.get<T>("harbor", url, {
+        headers,
+        validateStatus: () => true,
+      }),
+    );
   }
 
   /**

@@ -1,8 +1,7 @@
 import { Logger } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { validateResponse } from "../../common/http/validate-response.ts";
 import { ElasticsearchClusterHealth } from "../../common/http/external-response.dto.ts";
 import type { ExternalElasticsearch } from "./elastic-stack.types.ts";
@@ -14,9 +13,8 @@ export class ElasticStackExternalService {
   private readonly logger = new Logger("ElasticStackService");
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly configService: ConfigService,
-    private readonly cb: CircuitBreakerService,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -44,13 +42,11 @@ export class ElasticStackExternalService {
     }
 
     try {
-      const response = await this.cb.fire("elastic-stack", () =>
-        firstValueFrom(
-          this.httpService.get(`${url}/_cluster/health`, {
-            timeout: 3000,
-            validateStatus: () => true,
-          }),
-        ),
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get("elasticsearch", `${url}/_cluster/health`, {
+          timeout: 3000,
+          validateStatus: () => true,
+        }),
       );
 
       if (response.status >= 400) {

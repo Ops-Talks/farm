@@ -6,7 +6,7 @@ import { AzureDevOpsService } from "./azure-devops.service.ts";
 import { IntegrationCredentialService } from "./integration-credential.service.ts";
 import { IntegrationType } from "./entities/integration-credential.entity.ts";
 import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { of } from "rxjs";
 
 describe("AzureDevOpsService", () => {
@@ -44,7 +44,7 @@ describe("AzureDevOpsService", () => {
           useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
         {
-          provide: HttpService,
+          provide: HttpCircuitBreakerService,
           useValue: {
             get: vi.fn(),
             post: vi.fn(),
@@ -57,7 +57,7 @@ describe("AzureDevOpsService", () => {
     }).compile();
 
     service = module.get<AzureDevOpsService>(AzureDevOpsService);
-    httpService = module.get(HttpService);
+    httpService = module.get(HttpCircuitBreakerService);
   });
 
   it("should be defined", () => {
@@ -169,6 +169,7 @@ describe("AzureDevOpsService", () => {
 
       const expectedAuth = "Basic " + Buffer.from(":my-pat").toString("base64");
       expect(httpService.get).toHaveBeenCalledWith(
+        "azure-devops",
         expect.stringContaining(
           "dev.azure.com/my-org/my-project/_apis/build/builds",
         ),

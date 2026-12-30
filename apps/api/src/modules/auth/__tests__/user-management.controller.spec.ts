@@ -92,14 +92,13 @@ describe("UserManagementController", () => {
         pageSize: 10,
       });
 
-      await controller.list(
-        mockReq,
-        "org-1",
-        "alice",
-        OrgRole.ADMIN,
-        "2",
-        "10",
-      );
+      await controller.list(mockReq, {
+        orgId: "org-1",
+        search: "alice",
+        role: OrgRole.ADMIN,
+        page: 2,
+        pageSize: 10,
+      });
 
       expect(svc.listUsers).toHaveBeenCalledWith(mockUser, {
         orgId: "org-1",

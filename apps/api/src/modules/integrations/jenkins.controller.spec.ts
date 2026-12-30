@@ -64,7 +64,7 @@ describe("JenkinsController", () => {
     it("should return builds using default limit and resolved request org", async () => {
       const result = await controller.getBuildHistory(
         "my-job",
-        undefined,
+        {},
         mockRequest,
       );
       expect(result).toEqual([mockBuild]);
@@ -75,8 +75,8 @@ describe("JenkinsController", () => {
       );
     });
 
-    it("should parse limit when provided as string", async () => {
-      await controller.getBuildHistory("my-job", "5", mockRequest);
+    it("should pass the validated limit from the query DTO", async () => {
+      await controller.getBuildHistory("my-job", { limit: 5 }, mockRequest);
       expect(jenkinsService.getBuildHistory).toHaveBeenCalledWith(
         "org-uuid-1",
         "my-job",

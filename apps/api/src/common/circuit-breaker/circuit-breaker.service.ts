@@ -1,11 +1,20 @@
 import {
   Injectable,
   Logger,
+  Optional,
   ServiceUnavailableException,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { InjectMetric } from "@willsoto/nestjs-prometheus";
 import CircuitBreaker from "opossum";
 import { Gauge } from "@prometheus-io/client";
+
+const DEFAULT_BREAKER_TIMEOUT_MS = 10_000;
+/**
+ * Buffer added to the HTTP wrapper timeout so the wrapper's AbortController
+ * deadline always fires before opossum's safety-net timeout.
+ */
+export const CIRCUIT_BREAKER_TIMEOUT_BUFFER_MS = 1_000;
 
 /**
  * Service providing per-integration circuit breakers backed by opossum.
@@ -13,10 +22,15 @@ import { Gauge } from "@prometheus-io/client";
  * Each unique integration name gets its own CircuitBreaker instance, created
  * lazily on first use and stored for the lifetime of the process. Circuit state
  * changes are reflected in the `integration_circuit_state` Prometheus gauge.
+ *
+ * The breaker timeout is configured slightly above the HTTP wrapper timeout
+ * (with a buffer) so the wrapper always aborts first and maps timeouts
+ * consistently; opossum's timeout remains only a safety net.
  */
 @Injectable()
 export class CircuitBreakerService {
   private readonly logger = new Logger(CircuitBreakerService.name);
+  private readonly breakerTimeoutMs: number;
   private readonly breakers = new Map<
     string,
     CircuitBreaker<[() => Promise<unknown>], unknown>
@@ -25,7 +39,21 @@ export class CircuitBreakerService {
   constructor(
     @InjectMetric("integration_circuit_state")
     private readonly circuitStateGauge: Gauge<string>,
-  ) {}
+    @Optional() configService?: ConfigService,
+  ) {
+    const configured = configService?.get<number>(
+      "http.timeout",
+      DEFAULT_BREAKER_TIMEOUT_MS,
+    );
+    const wrapperTimeoutMs =
+      typeof configured === "number" &&
+      Number.isFinite(configured) &&
+      configured > 0
+        ? configured
+        : DEFAULT_BREAKER_TIMEOUT_MS;
+    this.breakerTimeoutMs =
+      wrapperTimeoutMs + CIRCUIT_BREAKER_TIMEOUT_BUFFER_MS;
+  }
 
   private getBreaker(
     integration: string,
@@ -38,7 +66,7 @@ export class CircuitBreakerService {
           errorThresholdPercentage: 50,
           volumeThreshold: 10,
           resetTimeout: 30_000,
-          timeout: 10_000,
+          timeout: this.breakerTimeoutMs,
         },
       );
 

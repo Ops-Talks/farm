@@ -8,6 +8,7 @@ import {
   HttpStatus,
   UseGuards,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiBearerAuth,
@@ -27,6 +28,10 @@ import { GatewayRoute } from "./entities/gateway-route.entity.ts";
 import { ApiHealthCheck } from "./entities/api-health-check.entity.ts";
 import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import {
+  GatewayHealthQueryDto,
+  GatewayRoutesQueryDto,
+} from "./dto/gateway-query.dto.ts";
 
 /**
  * Controller exposing gateway route discovery and health check endpoints.
@@ -62,18 +67,20 @@ export class GatewayController {
   @ApiOkResponse({ type: [GatewayRoute] })
   @Get("routes")
   findAllRoutes(
-    @Query("componentId") componentId?: string,
+    @Query() query: GatewayRoutesQueryDto = {},
     @Req() req?: RequestWithOrg,
   ): Promise<GatewayRoute[]> {
     const organizationId = req?.organizationId;
-    return this.gatewayService.findAllRoutes(componentId, organizationId);
+    return this.gatewayService.findAllRoutes(query.componentId, organizationId);
   }
 
   @ApiOperation({ summary: "Get a single gateway route by ID" })
   @ApiParam({ name: "id", description: "Gateway route UUID" })
   @ApiOkResponse({ type: GatewayRoute })
   @Get("routes/:id")
-  findOneRoute(@Param("id") id: string): Promise<GatewayRoute> {
+  findOneRoute(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<GatewayRoute> {
     return this.gatewayService.findOneRoute(id);
   }
 
@@ -96,9 +103,9 @@ export class GatewayController {
   @ApiOkResponse({ type: [ApiHealthCheck] })
   @Get("health")
   findAllHealthChecks(
-    @Query("apiSpecId") apiSpecId?: string,
+    @Query() query: GatewayHealthQueryDto = {},
   ): Promise<ApiHealthCheck[]> {
-    return this.gatewayService.findAllHealthChecks(apiSpecId);
+    return this.gatewayService.findAllHealthChecks(query.apiSpecId);
   }
 
   @ApiOperation({ summary: "Trigger a manual API health check (admin only)" })

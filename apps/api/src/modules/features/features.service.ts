@@ -1,12 +1,11 @@
 import { Injectable } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
 import { KubernetesService } from "../kubernetes/kubernetes.service.ts";
 import { RegistryService } from "../registry/registry.service.ts";
 import { IstioService } from "../istio/istio.service.ts";
 import { LinkerdService } from "../linkerd/linkerd.service.ts";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 
 export interface FeatureAvailabilityMap {
   kubernetes: { available: boolean };
@@ -23,13 +22,12 @@ export interface FeatureAvailabilityMap {
 @Injectable()
 export class FeaturesService {
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly kubernetesService: KubernetesService,
     private readonly registryService: RegistryService,
     private readonly istioService: IstioService,
     private readonly linkerdService: LinkerdService,
     private readonly configService: ConfigService,
-    private readonly cb: CircuitBreakerService,
   ) {}
 
   /**
@@ -42,23 +40,20 @@ export class FeaturesService {
       kubernetesAvailable && (await this.istioService.isIstioEnabled());
     const linkerdAvailable =
       kubernetesAvailable && (await this.linkerdService.isLinkerdEnabled());
-    const opencostUrl = this.configService.get<string>(
-      "OPENCOST_URL",
-      "http://localhost:9090",
-    );
+    const opencostUrl = this.configService.get<string>("opencost.url") ?? "";
     let costAvailable = false;
-    try {
-      const res = await this.cb.fire("open-cost", () =>
-        firstValueFrom(
-          this.httpService.head(`${opencostUrl}/healthz`, {
+    if (opencostUrl) {
+      try {
+        const res = await firstValueFrom(
+          this.httpCircuitBreaker.head("open-cost", `${opencostUrl}/healthz`, {
             timeout: 3000,
             validateStatus: () => true,
           }),
-        ),
-      );
-      costAvailable = res.status >= 200 && res.status < 400;
-    } catch {
-      costAvailable = false;
+        );
+        costAvailable = res.status >= 200 && res.status < 400;
+      } catch {
+        costAvailable = false;
+      }
     }
     return {
       kubernetes: { available: kubernetesAvailable },

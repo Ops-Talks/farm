@@ -7,6 +7,7 @@ import {
   Post,
   Query,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiBearerAuth,
@@ -23,6 +24,7 @@ import {
   ScorecardOverviewDto,
   ScorecardResultDto,
 } from "./dto/scorecard-result.dto.ts";
+import { ListScorecardsQueryDto } from "./dto/list-scorecards-query.dto.ts";
 
 /**
  * REST controller for the scorecards module.
@@ -73,15 +75,13 @@ export class ScorecardsController {
   })
   async findAll(
     @Req() req: RequestWithOrg,
-    @Query("level") level?: ScorecardLevel,
-    @Query("kind") kind?: string,
-    @Query("teamId") teamId?: string,
+    @Query() query: ListScorecardsQueryDto = {},
   ): Promise<ScorecardResultDto[]> {
     const results = await this.scorecardsService.findAll({
       organizationId: req.organizationId,
-      level,
-      kind,
-      teamId,
+      level: query.level,
+      kind: query.kind,
+      teamId: query.teamId,
     });
 
     return results.map((r) => ({
@@ -154,7 +154,7 @@ export class ScorecardsController {
   })
   async findByComponent(
     @Req() req: RequestWithOrg,
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
   ): Promise<ScorecardResultDto> {
     const result = await this.scorecardsService.findByComponent(
       componentId,
@@ -210,7 +210,7 @@ export class ScorecardsController {
   })
   async refresh(
     @Req() req: RequestWithOrg,
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
   ): Promise<ScorecardResultDto> {
     const result = await this.scorecardsService.evaluateAndSave(
       componentId,

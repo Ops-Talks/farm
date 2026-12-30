@@ -1,8 +1,9 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { NotFoundException } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
+import { BadGatewayException, NotFoundException } from "@nestjs/common";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { createHttpCircuitBreakerMock } from "../../../test/helpers/http-circuit-breaker-mock.ts";
 import { of } from "rxjs";
 import { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { JenkinsService, JenkinsJob, JenkinsBuild } from "./jenkins.service.ts";
@@ -75,8 +76,11 @@ describe("JenkinsService", () => {
       providers: [
         JenkinsService,
         {
-          provide: HttpService,
-          useValue: { get: mockHttpGet, post: mockHttpPost },
+          provide: HttpCircuitBreakerService,
+          useValue: createHttpCircuitBreakerMock({
+            get: mockHttpGet,
+            post: mockHttpPost,
+          }),
         },
         {
           provide: IntegrationCredentialService,
@@ -130,6 +134,38 @@ describe("JenkinsService", () => {
       await expect(service.listJobs(ORG_ID)).rejects.toThrow(NotFoundException);
     });
 
+    it("should accept a lastBuild with null result (in-progress build)", async () => {
+      mockCredentialService.findByType.mockResolvedValue({
+        encryptedValue: "enc",
+        type: IntegrationType.JENKINS,
+      });
+      const inProgressJob = {
+        ...SAMPLE_JOB,
+        lastBuild: { ...SAMPLE_JOB.lastBuild!, result: null },
+      };
+      mockHttpGet.mockReturnValue(
+        of(makeAxiosResponse({ jobs: [inProgressJob] })),
+      );
+
+      const result = await service.listJobs(ORG_ID);
+      expect(result).toHaveLength(1);
+      expect(result[0].lastBuild?.result).toBeNull();
+    });
+
+    it("should throw BadGatewayException for an invalid jobs response", async () => {
+      mockCredentialService.findByType.mockResolvedValue({
+        encryptedValue: "enc",
+        type: IntegrationType.JENKINS,
+      });
+      mockHttpGet.mockReturnValue(
+        of(makeAxiosResponse({ jobs: [{ name: 123 }] })),
+      );
+
+      await expect(service.listJobs(ORG_ID)).rejects.toBeInstanceOf(
+        BadGatewayException,
+      );
+    });
+
     it("should return empty array when response jobs field is null", async () => {
       mockCredentialService.findByType.mockResolvedValue({
         encryptedValue: "enc",
@@ -177,6 +213,47 @@ describe("JenkinsService", () => {
 
       const [url] = mockHttpGet.mock.calls[0] as [string];
       expect(url).toContain("{0,5}");
+    });
+
+    it("should accept a build with null result (in-progress build)", async () => {
+      mockCredentialService.findByType.mockResolvedValue({
+        encryptedValue: "enc",
+        type: IntegrationType.JENKINS,
+      });
+      const inProgressBuild = { ...SAMPLE_BUILD, result: null };
+      mockHttpGet.mockReturnValue(
+        of(makeAxiosResponse({ builds: [inProgressBuild] })),
+      );
+
+      const result = await service.getBuildHistory(ORG_ID, "my-job");
+      expect(result).toHaveLength(1);
+      expect(result[0].result).toBeNull();
+    });
+
+    it("should throw BadGatewayException for an invalid builds response", async () => {
+      mockCredentialService.findByType.mockResolvedValue({
+        encryptedValue: "enc",
+        type: IntegrationType.JENKINS,
+      });
+      mockHttpGet.mockReturnValue(
+        of(makeAxiosResponse({ builds: "not-an-array" })),
+      );
+
+      await expect(
+        service.getBuildHistory(ORG_ID, "my-job"),
+      ).rejects.toBeInstanceOf(BadGatewayException);
+    });
+
+    it("should throw BadGatewayException for an invalid crumb response", async () => {
+      mockCredentialService.findByType.mockResolvedValue({
+        encryptedValue: "enc",
+        type: IntegrationType.JENKINS,
+      });
+      mockHttpGet.mockReturnValue(of(makeAxiosResponse({ crumb: 123 })));
+
+      await expect(
+        service.triggerBuild(ORG_ID, "my-job"),
+      ).rejects.toBeInstanceOf(BadGatewayException);
     });
 
     it("should return empty array when response builds field is null", async () => {

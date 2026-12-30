@@ -1,8 +1,12 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
+import { ConfigService } from "@nestjs/config";
 import { ServiceUnavailableException } from "@nestjs/common";
-import { CircuitBreakerService } from "./circuit-breaker.service.ts";
+import {
+  CIRCUIT_BREAKER_TIMEOUT_BUFFER_MS,
+  CircuitBreakerService,
+} from "./circuit-breaker.service.ts";
 
 // The @InjectMetric("integration_circuit_state") decorator resolves to the
 // token "PROM_METRIC_INTEGRATION_CIRCUIT_STATE" at runtime.
@@ -84,6 +88,36 @@ describe("CircuitBreakerService", () => {
         expect(response.errorCode).toBe("INTEGRATION_UNAVAILABLE");
         expect(response.integration).toBe("named-integration");
       }
+    });
+  });
+
+  describe("timeout alignment", () => {
+    it("configures breaker timeout above http.timeout with a buffer", async () => {
+      const module = await Test.createTestingModule({
+        providers: [
+          CircuitBreakerService,
+          { provide: CIRCUIT_STATE_TOKEN, useValue: mockGauge },
+          {
+            provide: ConfigService,
+            useValue: {
+              get: vi.fn((key: string, fallback?: unknown) =>
+                key === "http.timeout" ? 50 : fallback,
+              ),
+            },
+          },
+        ],
+      }).compile();
+      const configured = module.get<CircuitBreakerService>(
+        CircuitBreakerService,
+      );
+
+      await configured.fire("timeout-integration", () => Promise.resolve("ok"));
+      const breaker = configured.getBreakers().get("timeout-integration") as
+        { options?: { timeout?: number } } | undefined;
+      expect(breaker?.options?.timeout).toBe(
+        50 + CIRCUIT_BREAKER_TIMEOUT_BUFFER_MS,
+      );
+      expect(breaker?.options?.timeout).toBeGreaterThan(50);
     });
   });
 

@@ -12,6 +12,7 @@ import {
   Req,
   ServiceUnavailableException,
   UseGuards,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiBearerAuth,
@@ -50,6 +51,7 @@ import {
   VulnerabilitySyncJobData,
 } from "./processors/vulnerability-sync.processor.ts";
 import { Component } from "../catalog/entities/component.entity.ts";
+import { ListVulnerabilitiesQueryDto } from "./dto/list-vulnerabilities-query.dto.ts";
 
 /**
  * Controller exposing container registry query endpoints.
@@ -160,8 +162,8 @@ export class RegistryController {
   @ApiQuery({ name: "severity", enum: VulnerabilitySeverity, required: false })
   @ApiOkResponse({ type: [ContainerVulnerability] })
   async listVulnerabilities(
-    @Param("componentId") componentId: string,
-    @Query("severity") severity?: VulnerabilitySeverity,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
+    @Query() query: ListVulnerabilitiesQueryDto = {},
     @Req() req?: RequestWithOrg,
   ): Promise<ContainerVulnerability[]> {
     if (!this.vulnService) {
@@ -176,7 +178,7 @@ export class RegistryController {
       if (!component)
         throw new NotFoundException(`Component ${componentId} not found`);
     }
-    return this.vulnService.findByComponent(componentId, severity);
+    return this.vulnService.findByComponent(componentId, query.severity);
   }
 
   @Get("components/:componentId/vulnerabilities/summary")
@@ -186,7 +188,7 @@ export class RegistryController {
   @ApiParam({ name: "componentId", description: "Component UUID" })
   @ApiOkResponse({ description: "Severity counts" })
   async getVulnerabilitySummary(
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
     @Req() req?: RequestWithOrg,
   ): Promise<VulnerabilitySummary> {
     if (!this.vulnService) {
@@ -210,7 +212,7 @@ export class RegistryController {
   @ApiParam({ name: "componentId", description: "Component UUID" })
   @ApiOkResponse({ description: "Sync job enqueued or executed" })
   async syncVulnerabilities(
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
     @Req() req?: RequestWithOrg,
   ): Promise<{ queued: boolean; count?: number }> {
     if (!this.componentRepo) {

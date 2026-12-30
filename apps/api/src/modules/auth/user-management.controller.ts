@@ -6,7 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -21,6 +21,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
@@ -36,6 +37,7 @@ import { SuspendUserDto } from "./dto/suspend-user.dto.ts";
 import { AdminCreateUserDto } from "./dto/admin-create-user.dto.ts";
 import { AuditLogService } from "../audit-log/audit-log.service.ts";
 import { ErrorResponseDto } from "../../common/dto/error-response.dto.ts";
+import { ListUsersQueryDto } from "./dto/list-users-query.dto.ts";
 
 interface AuthenticatedRequest extends ExpressRequest {
   user: { userId: string; username: string; roles: string[] };
@@ -62,21 +64,45 @@ export class UserManagementController {
 
   @Get()
   @ApiOperation({ summary: "List users (platform-wide or org-scoped)" })
+  @ApiQuery({
+    name: "orgId",
+    required: false,
+    description: "Filter users by organization UUID",
+  })
+  @ApiQuery({
+    name: "search",
+    required: false,
+    description: "Search by username, email, or display name",
+  })
+  @ApiQuery({
+    name: "role",
+    required: false,
+    enum: OrgRole,
+    description: "Filter by organization role",
+  })
+  @ApiQuery({
+    name: "page",
+    required: false,
+    type: Number,
+    description: "Page number (default: 1)",
+  })
+  @ApiQuery({
+    name: "pageSize",
+    required: false,
+    type: Number,
+    description: "Page size (default: 25, max: 100)",
+  })
   @ApiOkResponse({ description: "Paginated user list." })
   async list(
     @Request() req: AuthenticatedRequest,
-    @Query("orgId") orgId?: string,
-    @Query("search") search?: string,
-    @Query("role") role?: OrgRole,
-    @Query("page") page?: string,
-    @Query("pageSize") pageSize?: string,
+    @Query() query: ListUsersQueryDto = {},
   ): Promise<UserListResult> {
     return this.userMgmt.listUsers(req.user, {
-      orgId,
-      search,
-      role,
-      page: page ? parseInt(page, 10) : undefined,
-      pageSize: pageSize ? parseInt(pageSize, 10) : undefined,
+      orgId: query.orgId,
+      search: query.search,
+      role: query.role,
+      page: query.page,
+      pageSize: query.pageSize,
     });
   }
 
@@ -105,7 +131,7 @@ export class UserManagementController {
   @ApiOperation({ summary: "Get a single managed user" })
   @ApiOkResponse({ description: "Managed user details." })
   async getOne(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Request() req: AuthenticatedRequest,
   ): Promise<ManagedUserView> {
     return this.userMgmt.getUser(req.user, id);
@@ -116,7 +142,7 @@ export class UserManagementController {
   @ApiOperation({ summary: "Change a user's org role" })
   @ApiOkResponse({ description: "Role updated." })
   async updateRole(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateUserRoleDto,
     @Request() req: AuthenticatedRequest,
   ): Promise<{ userId: string; orgId: string; role: OrgRole }> {
@@ -138,7 +164,7 @@ export class UserManagementController {
   @ApiOperation({ summary: "Suspend or unsuspend a user (platform admin)" })
   @ApiOkResponse({ description: "User suspension status updated." })
   async suspend(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: SuspendUserDto,
     @Request() req: AuthenticatedRequest,
   ): Promise<{ id: string; suspended: boolean }> {
@@ -156,7 +182,7 @@ export class UserManagementController {
     description: "Password reset, temporary password returned.",
   })
   async resetPassword(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Request() req: AuthenticatedRequest,
   ): Promise<{
     tempPasswordExpiresAt: Date;
@@ -173,9 +199,9 @@ export class UserManagementController {
   @ApiNoContentResponse({ description: "User removed." })
   @ApiResponse({ status: 204, description: "User deleted" })
   async remove(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Request() req: AuthenticatedRequest,
-    @Query("orgId") orgId?: string,
+    @Query("orgId", new ParseUUIDPipe({ optional: true })) orgId?: string,
   ): Promise<void> {
     await this.userMgmt.deleteUser(req.user, id, orgId);
   }
@@ -185,7 +211,7 @@ export class UserManagementController {
   @ApiOperation({ summary: "Audit trail for a managed user" })
   @ApiOkResponse({ description: "Audit trail entries." })
   async auditTrail(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Request() req: AuthenticatedRequest,
   ): Promise<unknown[]> {
     // Re-use the same authorization check as getUser
@@ -199,6 +225,3 @@ export class UserManagementController {
     return entries;
   }
 }
-
-// Suppress unused-pipe import warning while keeping it available for future filters.
-void ParseIntPipe;

@@ -86,7 +86,7 @@ const localPlugin = {
         },
         messages: {
           noNativeFetch:
-            'Use HttpService from @nestjs/axios instead of native fetch(). ' +
+            'Use HttpCircuitBreakerService instead of native fetch(). ' +
             'See ROADMAP.md Phase 55 FARM-S644.',
         },
         schema: [],
@@ -117,6 +117,141 @@ const localPlugin = {
               context.report({
                 node,
                 messageId: 'noNativeFetch',
+              });
+            }
+          },
+        };
+      },
+    },
+    /**
+     * Disallows direct @nestjs/axios / default axios imports in feature
+     * modules. All outbound HTTP calls must go through
+     * HttpCircuitBreakerService so timeouts, redirects, and circuit breaking
+     * are applied consistently. The named `isAxiosError` helper is allowed for
+     * error classification.
+     */
+    'no-direct-http': {
+      meta: {
+        type: 'problem',
+        docs: {
+          description:
+            'Disallow direct HttpService or default axios imports in modules; use HttpCircuitBreakerService.',
+        },
+        messages: {
+          noDirectHttp:
+            'Use HttpCircuitBreakerService instead of importing {{source}} in feature modules.',
+          noDefaultAxios:
+            'Default/namespace axios imports are forbidden in feature modules; use HttpCircuitBreakerService (only the named isAxiosError import is allowed).',
+        },
+        schema: [],
+      },
+      create(context) {
+        const checkModuleSource = (node, source) => {
+          if (source === '@nestjs/axios') {
+            context.report({
+              node,
+              messageId: 'noDirectHttp',
+              data: { source },
+            });
+            return true;
+          }
+          if (source === 'axios') {
+            context.report({
+              node,
+              messageId: 'noDefaultAxios',
+            });
+            return true;
+          }
+          return false;
+        };
+        return {
+          ImportDeclaration(node) {
+            const source = node.source.value;
+            if (source === '@nestjs/axios') {
+              context.report({
+                node,
+                messageId: 'noDirectHttp',
+                data: { source },
+              });
+              return;
+            }
+            if (source === 'axios') {
+              const invalid = node.specifiers.some(
+                (specifier) =>
+                  specifier.type !== 'ImportSpecifier' ||
+                  specifier.imported.name !== 'isAxiosError',
+              );
+              if (invalid) {
+                context.report({
+                  node,
+                  messageId: 'noDefaultAxios',
+                });
+              }
+            }
+          },
+          CallExpression(node) {
+            if (
+              node.callee.type === 'Identifier' &&
+              node.callee.name === 'require' &&
+              node.arguments.length > 0 &&
+              node.arguments[0].type === 'Literal' &&
+              typeof node.arguments[0].value === 'string'
+            ) {
+              checkModuleSource(node, node.arguments[0].value);
+            }
+          },
+          ImportExpression(node) {
+            if (
+              node.source.type === 'Literal' &&
+              typeof node.source.value === 'string'
+            ) {
+              checkModuleSource(node, node.source.value);
+            }
+          },
+        };
+      },
+    },
+    /**
+     * Warns when controllers declare primitive @Query("param") parameters or
+     * call parseInt() directly. Prefer validated query DTOs and ParseUUIDPipe /
+     * ParseIntPipe / ParseEnumPipe. Warning-level so existing endpoints can be
+     * migrated incrementally without breaking the CI baseline.
+     */
+    'no-primitive-query': {
+      meta: {
+        type: 'suggestion',
+        docs: {
+          description:
+            'Prefer validated query DTOs and pipes over primitive @Query("...") and parseInt() in controllers.',
+        },
+        messages: {
+          noPrimitiveQuery:
+            'Use a validated query DTO with @Query() instead of primitive @Query("{{name}}").',
+          noParseInt:
+            'Use a query DTO with @Type(() => Number) / @IsInt() or ParseIntPipe instead of parseInt().',
+        },
+        schema: [],
+      },
+      create(context) {
+        return {
+          CallExpression(node) {
+            if (node.callee.type !== 'Identifier') return;
+            if (
+              node.callee.name === 'Query' &&
+              node.arguments.length > 0 &&
+              node.arguments[0].type === 'Literal' &&
+              typeof node.arguments[0].value === 'string'
+            ) {
+              context.report({
+                node,
+                messageId: 'noPrimitiveQuery',
+                data: { name: node.arguments[0].value },
+              });
+            }
+            if (node.callee.name === 'parseInt') {
+              context.report({
+                node,
+                messageId: 'noParseInt',
               });
             }
           },
@@ -172,6 +307,22 @@ export default tseslint.config(
     plugins: { local: localPlugin },
     rules: {
       'local/no-native-fetch': 'error',
+    },
+  },
+  {
+    files: ['src/modules/**/*.ts'],
+    ignores: ['**/*.spec.ts', '**/*.e2e-spec.ts'],
+    plugins: { local: localPlugin },
+    rules: {
+      'local/no-direct-http': 'error',
+    },
+  },
+  {
+    files: ['src/modules/**/*.controller.ts'],
+    ignores: ['**/*.spec.ts', '**/*.e2e-spec.ts'],
+    plugins: { local: localPlugin },
+    rules: {
+      'local/no-primitive-query': 'warn',
     },
   },
 );

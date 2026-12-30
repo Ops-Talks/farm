@@ -1,11 +1,16 @@
 import { vi } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { NotFoundException, ServiceUnavailableException } from "@nestjs/common";
+import {
+  BadGatewayException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from "@nestjs/common";
 import { GitHubActionsService } from "./github-actions.service.ts";
 import { IntegrationCredentialService } from "./integration-credential.service.ts";
 import { IntegrationType } from "./entities/integration-credential.entity.ts";
 import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { createHttpCircuitBreakerMock } from "../../../test/helpers/http-circuit-breaker-mock.ts";
 import { of, throwError } from "rxjs";
 
 describe("GitHubActionsService", () => {
@@ -49,8 +54,8 @@ describe("GitHubActionsService", () => {
           useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
         {
-          provide: HttpService,
-          useValue: mockHttpService,
+          provide: HttpCircuitBreakerService,
+          useValue: createHttpCircuitBreakerMock(mockHttpService),
         },
       ],
     }).compile();
@@ -215,6 +220,26 @@ describe("GitHubActionsService", () => {
 
       expect(result).toHaveLength(1);
       expect(result[0].conclusion).toBeNull();
+    });
+
+    it("throws BadGatewayException for an invalid workflow runs response", async () => {
+      mockCredentialService.findByType.mockResolvedValue(encryptedCredential);
+      mockCredentialService.decrypt.mockReturnValue(
+        JSON.stringify({ token: "gh-token", owner: "acme", repo: "my-app" }),
+      );
+      mockHttpService.get.mockReturnValue(
+        of({
+          data: { workflow_runs: [{ id: "not-a-number" }] },
+          status: 200,
+          statusText: "OK",
+          headers: {},
+          config: {},
+        }),
+      );
+
+      await expect(service.listWorkflowRuns("org-1")).rejects.toBeInstanceOf(
+        BadGatewayException,
+      );
     });
 
     it("throws ServiceUnavailableException when fetch() raises a network TypeError", async () => {

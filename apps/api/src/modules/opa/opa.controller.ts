@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiBearerAuth,
@@ -94,7 +95,7 @@ export class OpaController {
     type: [OpaResultResponseDto],
   })
   async listResults(
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
   ): Promise<OpaResultResponseDto[]> {
     const entities = await this.opaService.listResults(componentId);
     return entities.map((entity) => OpaResultResponseDto.fromEntity(entity));

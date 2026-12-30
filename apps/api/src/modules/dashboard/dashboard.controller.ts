@@ -11,6 +11,7 @@ import {
   Query,
   UseGuards,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -151,7 +152,7 @@ export class DashboardController {
     type: ErrorResponseDto,
   })
   async findOne(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<Dashboard> {
     return await this.dashboardService.findOne(id, req.organizationId);
@@ -179,7 +180,7 @@ export class DashboardController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() updateDashboardDto: UpdateDashboardDto,
     @Req() req: RequestWithOrg,
   ): Promise<Dashboard> {
@@ -212,7 +213,7 @@ export class DashboardController {
     type: ErrorResponseDto,
   })
   async updateLayout(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() updateLayoutDto: UpdateLayoutDto,
   ): Promise<Dashboard> {
     return await this.dashboardService.updateLayout(id, updateLayoutDto);
@@ -237,7 +238,7 @@ export class DashboardController {
     type: ErrorResponseDto,
   })
   async remove(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<void> {
     await this.dashboardService.remove(id, req.organizationId);
@@ -270,7 +271,7 @@ export class DashboardController {
     type: ErrorResponseDto,
   })
   async createWidget(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() createWidgetDto: CreateWidgetDto,
   ): Promise<DashboardWidget> {
     return await this.widgetService.create(id, createWidgetDto);
@@ -301,7 +302,7 @@ export class DashboardController {
     type: ErrorResponseDto,
   })
   async getWidgetData(
-    @Param("widgetId") widgetId: string,
+    @Param("widgetId", new ParseUUIDPipe()) widgetId: string,
   ): Promise<WidgetDataResponse> {
     return await this.widgetService.getWidgetData(widgetId);
   }
@@ -333,7 +334,7 @@ export class DashboardController {
     type: ErrorResponseDto,
   })
   async updateWidget(
-    @Param("widgetId") widgetId: string,
+    @Param("widgetId", new ParseUUIDPipe()) widgetId: string,
     @Body() updateWidgetDto: UpdateWidgetDto,
   ): Promise<DashboardWidget> {
     return await this.widgetService.update(widgetId, updateWidgetDto);
@@ -362,7 +363,9 @@ export class DashboardController {
     description: "Widget not found.",
     type: ErrorResponseDto,
   })
-  async removeWidget(@Param("widgetId") widgetId: string): Promise<void> {
+  async removeWidget(
+    @Param("widgetId", new ParseUUIDPipe()) widgetId: string,
+  ): Promise<void> {
     await this.widgetService.remove(widgetId);
   }
 }

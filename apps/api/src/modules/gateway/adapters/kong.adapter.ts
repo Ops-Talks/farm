@@ -1,8 +1,7 @@
 import { Logger } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../../common/http/http-circuit-breaker.service.ts";
 import { GatewayType } from "../enums/gateway-type.enum.ts";
 import { HealthStatus } from "../enums/health-status.enum.ts";
 import {
@@ -50,7 +49,7 @@ interface KongUpstreamsPage {
  * Adapter that communicates with the Kong Admin API to retrieve routes and
  * health information.
  *
- * Uses @nestjs/axios HttpService with optional circuit breaker protection.
+ * Uses HttpCircuitBreakerService for all outbound Kong Admin API requests.
  */
 export class KongAdapter implements IGatewayAdapter {
   readonly type = GatewayType.KONG;
@@ -60,31 +59,27 @@ export class KongAdapter implements IGatewayAdapter {
   private readonly apiKey: string;
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly config: ConfigService,
-    private readonly cb?: CircuitBreakerService,
   ) {
     this.baseUrl = config.get<string>("gateway.kong.url") ?? "";
     this.apiKey = config.get<string>("gateway.kong.apiKey") ?? "";
   }
 
   /**
-   * Issues an HTTP GET, routing through the circuit breaker when one is
-   * configured. Returns { data, status } for callers that handle non-2xx
-   * status codes manually.
+   * Issues an HTTP GET through the circuit breaker. Returns { data, status }
+   * for callers that handle non-2xx status codes manually.
    */
   private async _get<T>(
     url: string,
     headers?: Record<string, string>,
   ): Promise<{ data: T; status: number }> {
-    const request = () =>
-      firstValueFrom(
-        this.httpService.get<T>(url, { headers, validateStatus: () => true }),
-      );
-    if (this.cb) {
-      return this.cb.fire("kong", request);
-    }
-    return request();
+    return firstValueFrom(
+      this.httpCircuitBreaker.get<T>("kong", url, {
+        headers,
+        validateStatus: () => true,
+      }),
+    );
   }
 
   /**

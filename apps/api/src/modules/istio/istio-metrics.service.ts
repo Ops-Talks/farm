@@ -1,6 +1,8 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { validateResponse } from "../../common/http/validate-response.ts";
+import { PrometheusApiResponse as PrometheusApiResponseDto } from "../../common/http/external-response.dto.ts";
 import {
   IstioLatency,
   PrometheusApiResponse,
@@ -27,7 +29,7 @@ export class IstioMetricsService {
   private readonly logger = new Logger(IstioMetricsService.name);
   private readonly prometheusUrl: string;
 
-  constructor(private readonly httpService: HttpService) {
+  constructor(private readonly httpCircuitBreaker: HttpCircuitBreakerService) {
     this.prometheusUrl = process.env.PROMETHEUS_URL ?? DEFAULT_PROMETHEUS_URL;
   }
 
@@ -145,22 +147,29 @@ export class IstioMetricsService {
 
     try {
       const response = await firstValueFrom(
-        this.httpService.get<PrometheusApiResponse>(url, { params }),
+        this.httpCircuitBreaker.get<PrometheusApiResponse>("istio", url, {
+          params,
+        }),
       );
 
-      const data = response.data;
+      const validated = validateResponse(
+        PrometheusApiResponseDto,
+        response.data,
+        "IstioMetricsService.executeRangeQuery",
+        this.logger,
+      );
 
-      if (data.status !== "success" || !data.data) {
+      if (validated.status !== "success" || !validated.data?.result) {
         this.logger.warn(
-          `Prometheus query returned non-success status: ${data.status} — ${data.error ?? ""}`,
+          `Prometheus query returned non-success status: ${validated.status} — ${validated.error ?? ""}`,
         );
         return { timeseries: [], query };
       }
 
-      const timeseries: PrometheusTimeseries[] = data.data.result.map(
+      const timeseries: PrometheusTimeseries[] = validated.data.result.map(
         (series) => ({
-          metric: series.metric,
-          values: series.values ?? [],
+          metric: series.metric ?? {},
+          values: (series.values ?? []) as [number, string][],
         }),
       );
 

@@ -2,7 +2,8 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { NotFoundException } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { createHttpCircuitBreakerMock } from "../../../test/helpers/http-circuit-breaker-mock.ts";
 import { of } from "rxjs";
 import { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import * as crypto from "crypto";
@@ -54,8 +55,11 @@ describe("CircleCIService", () => {
       providers: [
         CircleCIService,
         {
-          provide: HttpService,
-          useValue: { get: mockHttpGet, post: mockHttpPost },
+          provide: HttpCircuitBreakerService,
+          useValue: createHttpCircuitBreakerMock({
+            get: mockHttpGet,
+            post: mockHttpPost,
+          }),
         },
         {
           provide: IntegrationCredentialService,

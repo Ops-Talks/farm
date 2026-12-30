@@ -44,6 +44,39 @@ describe("validateResponse", () => {
     expect(result.value).toBeUndefined();
   });
 
+  it("preserves undecorated extra fields from upstream responses", () => {
+    const data = {
+      name: "test",
+      value: 42,
+      location: "eastus",
+      nested: { apiVersion: "argoproj.io/v1alpha1", kind: "Application" },
+    };
+
+    const result = validateResponse(
+      TestDto,
+      data,
+      "TestOp",
+      logger,
+    ) as TestDto & {
+      location?: string;
+      nested?: { apiVersion?: string; kind?: string };
+    };
+
+    expect(result.location).toBe("eastus");
+    expect(result.nested).toEqual({
+      apiVersion: "argoproj.io/v1alpha1",
+      kind: "Application",
+    });
+  });
+
+  it("still rejects invalid decorated fields while preserving extras", () => {
+    const data = { name: 123, location: "eastus" };
+
+    expect(() => validateResponse(TestDto, data, "TestOp", logger)).toThrow(
+      "TestOp: invalid response from upstream service",
+    );
+  });
+
   it("throws BadGatewayException when a required field is missing", () => {
     const data = { value: 42 };
 

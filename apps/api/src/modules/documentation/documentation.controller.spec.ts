@@ -190,7 +190,7 @@ describe("DocumentationController", () => {
 
   describe("getTree", () => {
     it("should return documentation navigation tree", async () => {
-      const result = await controller.getTree("comp-uuid-1");
+      const result = await controller.getTree({ componentId: "comp-uuid-1" });
       expect(result).toHaveLength(1);
       expect(Array.isArray(result[0].children)).toBe(true);
       expect(service.buildTree).toHaveBeenCalledWith("comp-uuid-1");
@@ -199,14 +199,14 @@ describe("DocumentationController", () => {
 
   describe("search", () => {
     it("should return search results", async () => {
-      const result = await controller.search("getting");
+      const result = await controller.search({ q: "getting" });
       expect(result).toHaveLength(1);
       expect(typeof result[0].score).toBe("number");
       expect(service.search).toHaveBeenCalledWith("getting", undefined);
     });
 
     it("should pass componentId to search when provided", async () => {
-      await controller.search("getting", "comp-uuid-1");
+      await controller.search({ q: "getting", componentId: "comp-uuid-1" });
       expect(service.search).toHaveBeenCalledWith("getting", "comp-uuid-1");
     });
   });

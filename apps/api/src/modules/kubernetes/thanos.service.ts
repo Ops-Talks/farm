@@ -1,9 +1,8 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
 import { KubernetesService } from "./kubernetes.service.ts";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 
 // ---------------------------------------------------------------------------
 // Public interfaces
@@ -140,10 +139,9 @@ export class ThanosService {
   ];
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly kubernetesService: KubernetesService,
     private readonly configService: ConfigService,
-    private readonly cb: CircuitBreakerService,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -439,13 +437,11 @@ export class ThanosService {
 
     try {
       // Probe /api/v1/labels to check for Thanos query-layer response headers.
-      const labelsResponse = await this.cb.fire("thanos", () =>
-        firstValueFrom(
-          this.httpService.get(`${url}/api/v1/labels`, {
-            timeout: 3000,
-            validateStatus: () => true,
-          }),
-        ),
+      const labelsResponse = await firstValueFrom(
+        this.httpCircuitBreaker.get("thanos", `${url}/api/v1/labels`, {
+          timeout: 3000,
+          validateStatus: () => true,
+        }),
       );
 
       if (labelsResponse.status >= 400) {
@@ -467,14 +463,12 @@ export class ThanosService {
 
     // No Thanos headers — probe /ready to distinguish Mimir, Cortex, Prometheus.
     try {
-      const readyResponse = await this.cb.fire("thanos", () =>
-        firstValueFrom(
-          this.httpService.get(`${url}/ready`, {
-            timeout: 3000,
-            responseType: "text",
-            validateStatus: () => true,
-          }),
-        ),
+      const readyResponse = await firstValueFrom(
+        this.httpCircuitBreaker.get("thanos", `${url}/ready`, {
+          timeout: 3000,
+          responseType: "text",
+          validateStatus: () => true,
+        }),
       );
 
       if (readyResponse.status >= 400) {

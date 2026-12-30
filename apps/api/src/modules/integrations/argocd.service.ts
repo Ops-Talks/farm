@@ -1,7 +1,12 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { validateResponse } from "../../common/http/validate-response.ts";
+import {
+  ArgoCDApplicationDto,
+  ArgoCDApplicationsResponseDto,
+  ArgoCDSyncResponseDto,
+} from "../../common/http/external-response.dto.ts";
 import { IntegrationCredentialService } from "./integration-credential.service.ts";
 import { IntegrationType } from "./entities/integration-credential.entity.ts";
 import { translateHttpError } from "./http-error.ts";
@@ -35,9 +40,8 @@ export class ArgoCDService {
   private readonly logger = new Logger(ArgoCDService.name);
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly credentialService: IntegrationCredentialService,
-    private readonly cb: CircuitBreakerService,
   ) {}
 
   /**
@@ -87,15 +91,25 @@ export class ArgoCDService {
     this.logger.debug(`ArgoCD listApplications: GET ${url}`);
 
     try {
-      const response = await this.cb.fire("argocd", () =>
-        firstValueFrom(
-          this.httpService.get<{ items: ArgoCDApplication[] }>(url, {
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<ArgoCDApplicationsResponseDto>(
+          "argocd",
+          url,
+          {
             headers: { Authorization: `Bearer ${payload.token}` },
             timeout: 5000,
-          }),
+          },
         ),
       );
-      return response.data.items ?? [];
+      const validated = validateResponse(
+        ArgoCDApplicationsResponseDto,
+        response.data,
+        "ArgoCDService.listApplications",
+        this.logger,
+      );
+      return (validated.items ?? []).map(
+        (item) => ({ ...item }) as unknown as ArgoCDApplication,
+      );
     } catch (err) {
       this.translateHttpError(err, "ArgoCDService.listApplications");
     }
@@ -118,15 +132,19 @@ export class ArgoCDService {
     this.logger.debug(`ArgoCD getApplication: GET ${url}`);
 
     try {
-      const response = await this.cb.fire("argocd", () =>
-        firstValueFrom(
-          this.httpService.get<ArgoCDApplication>(url, {
-            headers: { Authorization: `Bearer ${payload.token}` },
-            timeout: 5000,
-          }),
-        ),
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<ArgoCDApplicationDto>("argocd", url, {
+          headers: { Authorization: `Bearer ${payload.token}` },
+          timeout: 5000,
+        }),
       );
-      return response.data;
+      const validated = validateResponse(
+        ArgoCDApplicationDto,
+        response.data,
+        "ArgoCDService.getApplication",
+        this.logger,
+      );
+      return { ...validated } as unknown as ArgoCDApplication;
     } catch (err) {
       this.translateHttpError(err, "ArgoCDService.getApplication");
     }
@@ -149,19 +167,24 @@ export class ArgoCDService {
     this.logger.log(`ArgoCD syncApplication: POST ${url}`);
 
     try {
-      const response = await this.cb.fire("argocd", () =>
-        firstValueFrom(
-          this.httpService.post<Record<string, unknown>>(
-            url,
-            {},
-            {
-              headers: { Authorization: `Bearer ${payload.token}` },
-              timeout: 5000,
-            },
-          ),
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.post<ArgoCDSyncResponseDto>(
+          "argocd",
+          url,
+          {},
+          {
+            headers: { Authorization: `Bearer ${payload.token}` },
+            timeout: 5000,
+          },
         ),
       );
-      return response.data;
+      const validated = validateResponse(
+        ArgoCDSyncResponseDto,
+        response.data,
+        "ArgoCDService.syncApplication",
+        this.logger,
+      );
+      return { ...validated };
     } catch (err) {
       this.translateHttpError(err, "ArgoCDService.syncApplication");
     }

@@ -71,7 +71,7 @@ describe("IacModuleController", () => {
   });
 
   it("findAll passes search and provider filters", async () => {
-    await controller.findAll("vpc", IacProvider.AWS);
+    await controller.findAll({ search: "vpc", provider: IacProvider.AWS });
     expect(moduleService.findAll).toHaveBeenCalledWith(
       expect.objectContaining({
         search: "vpc",

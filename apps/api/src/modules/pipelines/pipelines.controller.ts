@@ -13,7 +13,7 @@ import {
   UseInterceptors,
   ClassSerializerInterceptor,
   Req,
-  BadRequestException,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -41,6 +41,7 @@ import { UpdatePipelineDto } from "./dto/update-pipeline.dto.ts";
 import { TriggerPipelineDto } from "./dto/trigger-pipeline.dto.ts";
 import { ListPipelinesQueryDto } from "./dto/list-pipelines-query.dto.ts";
 import { ListRunsQueryDto } from "./dto/list-runs-query.dto.ts";
+import { CompareRunsQueryDto } from "./dto/compare-runs-query.dto.ts";
 import { Pipeline } from "./entities/pipeline.entity.ts";
 import { PipelineRun } from "./entities/pipeline-run.entity.ts";
 
@@ -155,7 +156,7 @@ export class PipelinesController {
     type: ErrorResponseDto,
   })
   async findOne(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<Pipeline> {
     return this.pipelinesService.findOne(id, req.organizationId);
@@ -185,7 +186,7 @@ export class PipelinesController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: UpdatePipelineDto,
     @Req() req: RequestWithOrg,
   ): Promise<Pipeline> {
@@ -209,7 +210,7 @@ export class PipelinesController {
     type: ErrorResponseDto,
   })
   async remove(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<void> {
     return this.pipelinesService.remove(id, req.organizationId);
@@ -237,7 +238,7 @@ export class PipelinesController {
     type: ErrorResponseDto,
   })
   async trigger(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() _dto: TriggerPipelineDto,
     @Req() req: RequestWithOrg,
   ): Promise<PipelineRun> {
@@ -268,7 +269,7 @@ export class PipelinesController {
     type: ErrorResponseDto,
   })
   async findRuns(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Query() query: ListRunsQueryDto,
   ): Promise<{
     data: PipelineRun[];
@@ -298,7 +299,7 @@ export class PipelinesController {
     description: "Pipeline not found.",
     type: ErrorResponseDto,
   })
-  async getRunStats(@Param("id") id: string) {
+  async getRunStats(@Param("id", new ParseUUIDPipe()) id: string) {
     return this.pipelinesService.getRunStats(id);
   }
 
@@ -337,14 +338,10 @@ export class PipelinesController {
     type: ErrorResponseDto,
   })
   async compareRuns(
-    @Param("id") id: string,
-    @Query("a") runIdA: string,
-    @Query("b") runIdB: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Query() query: CompareRunsQueryDto,
   ) {
-    if (!runIdA || !runIdB) {
-      throw new BadRequestException('Query params "a" and "b" are required');
-    }
-    return this.pipelinesService.compareRuns(id, runIdA, runIdB);
+    return this.pipelinesService.compareRuns(id, query.a, query.b);
   }
 
   /**
@@ -364,8 +361,8 @@ export class PipelinesController {
     type: ErrorResponseDto,
   })
   async findRun(
-    @Param("id") id: string,
-    @Param("runId") runId: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param("runId", new ParseUUIDPipe()) runId: string,
     @Req() req: RequestWithOrg,
   ): Promise<PipelineRun> {
     return this.pipelinesService.findRun(id, runId, req.organizationId);
@@ -400,8 +397,8 @@ export class PipelinesController {
     type: ErrorResponseDto,
   })
   async approveRun(
-    @Param("id") id: string,
-    @Param("runId") runId: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param("runId", new ParseUUIDPipe()) runId: string,
     @Req() req: RequestWithOrg,
   ): Promise<PipelineRun> {
     return this.pipelinesService.approveRun(
@@ -440,8 +437,8 @@ export class PipelinesController {
     type: ErrorResponseDto,
   })
   async rejectRun(
-    @Param("id") id: string,
-    @Param("runId") runId: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param("runId", new ParseUUIDPipe()) runId: string,
     @Req() req: RequestWithOrg,
   ): Promise<PipelineRun> {
     return this.pipelinesService.rejectRun(
@@ -480,8 +477,8 @@ export class PipelinesController {
     type: ErrorResponseDto,
   })
   async cancelRun(
-    @Param("id") id: string,
-    @Param("runId") runId: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param("runId", new ParseUUIDPipe()) runId: string,
     @Req() req: RequestWithOrg,
   ): Promise<PipelineRun> {
     return this.pipelinesService.cancelRun(

@@ -113,7 +113,7 @@ describe("DeploymentsController", () => {
   });
 
   it("should return latest deployments for a component", async () => {
-    const result = await controller.findLatest("comp-uuid-1");
+    const result = await controller.findLatest({ componentId: "comp-uuid-1" });
     expect(result).toHaveLength(1);
     expect(service.findLatestByComponent).toHaveBeenCalledWith("comp-uuid-1");
   });

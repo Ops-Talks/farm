@@ -1,8 +1,9 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
 import { ConfigService } from "@nestjs/config";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { validateResponse } from "../../common/http/validate-response.ts";
+import { ElasticsearchCatIndicesEntryDto } from "../../common/http/external-response.dto.ts";
 
 /** Allowed health states reported by Elasticsearch's _cat/indices API. */
 export type IndexHealth = "green" | "yellow" | "red" | "unknown";
@@ -59,9 +60,8 @@ export class ElasticsearchIndexStatsService {
   private readonly logger = new Logger(ElasticsearchIndexStatsService.name);
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly configService: ConfigService,
-    private readonly cb: CircuitBreakerService,
   ) {}
 
   /**
@@ -270,13 +270,15 @@ export class ElasticsearchIndexStatsService {
     )}?format=json&h=index,health,status,docs.count,store.size`;
 
     try {
-      const response = await this.cb.fire("elasticsearch-index", () =>
-        firstValueFrom(
-          this.httpService.get<CatIndicesEntry[]>(url, {
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<CatIndicesEntry[]>(
+          "elasticsearch-index",
+          url,
+          {
             headers,
             timeout: REQUEST_TIMEOUT_MS,
             validateStatus: () => true,
-          }),
+          },
         ),
       );
 
@@ -305,7 +307,14 @@ export class ElasticsearchIndexStatsService {
         );
         return [];
       }
-      return body;
+      return body.map((entry) =>
+        validateResponse(
+          ElasticsearchCatIndicesEntryDto,
+          entry,
+          "ElasticsearchIndexStatsService.fetchPattern",
+          this.logger,
+        ),
+      );
     } catch (error) {
       if (
         (error as Error)?.name === "AxiosError" &&

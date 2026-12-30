@@ -141,7 +141,7 @@ describe("OPA (e2e)", () => {
       (mockOpaService.listResults as Mock).mockResolvedValueOnce([]);
 
       const res = await request(app.getHttpServer())
-        .get("/api/v1/opa/results/comp-uuid-1")
+        .get("/api/v1/opa/results/550e8400-e29b-41d4-a716-446655440000")
         .set("Authorization", `Bearer ${adminToken}`)
         .set("X-Organization-Id", adminOrganizationId)
         .expect(200);
@@ -151,7 +151,7 @@ describe("OPA (e2e)", () => {
 
     it("returns 401 without authentication", async () => {
       await request(app.getHttpServer())
-        .get("/api/v1/opa/results/comp-uuid-1")
+        .get("/api/v1/opa/results/550e8400-e29b-41d4-a716-446655440000")
         .expect(401);
     });
   });

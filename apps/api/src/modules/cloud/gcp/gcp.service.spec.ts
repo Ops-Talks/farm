@@ -26,6 +26,8 @@ vi.mock("axios", () => ({
 }));
 
 import { Test, TestingModule } from "@nestjs/testing";
+import { from } from "rxjs";
+import { HttpCircuitBreakerService } from "../../../common/http/http-circuit-breaker.service.ts";
 import { BadRequestException } from "@nestjs/common";
 import { GcpService } from "./gcp.service.ts";
 import { IntegrationCredentialService } from "../../integrations/integration-credential.service.ts";
@@ -67,6 +69,22 @@ describe("GcpService", () => {
         {
           provide: IntegrationCredentialService,
           useValue: mockCredentialService,
+        },
+        {
+          provide: HttpCircuitBreakerService,
+          useValue: {
+            get: vi.fn((_integration: string, url: string, config?: unknown) =>
+              from(mockAxiosGet(url, config)),
+            ),
+            patch: vi.fn(
+              (
+                _integration: string,
+                url: string,
+                data: unknown,
+                config?: unknown,
+              ) => from(mockAxiosPatch(url, data, config)),
+            ),
+          },
         },
       ],
     }).compile();
@@ -150,6 +168,19 @@ describe("GcpService", () => {
 
       expect(result).toEqual([]);
     });
+
+    it("should return empty array for an invalid assets response", async () => {
+      mockAxiosGet.mockResolvedValue({
+        status: 200,
+        data: {
+          assets: [{ name: 123, assetType: "run.googleapis.com/Service" }],
+        },
+      });
+
+      const result = await service.discoverResources(ORG_ID);
+
+      expect(result).toEqual([]);
+    });
   });
 
   // ---------------------------------------------------------------------------
@@ -178,6 +209,17 @@ describe("GcpService", () => {
 
     it("should return empty array when API throws", async () => {
       mockAxiosGet.mockRejectedValue(new Error("Billing API error"));
+
+      const result = await service.getMonthlyCost(ORG_ID, 30);
+
+      expect(result).toEqual([]);
+    });
+
+    it("should return empty array for an invalid services response", async () => {
+      mockAxiosGet.mockResolvedValue({
+        status: 200,
+        data: { services: [{ displayName: 42 }] },
+      });
 
       const result = await service.getMonthlyCost(ORG_ID, 30);
 
@@ -395,6 +437,22 @@ describe("GcpService — additional branches", () => {
         {
           provide: IntegrationCredentialService,
           useValue: mockCredentialService,
+        },
+        {
+          provide: HttpCircuitBreakerService,
+          useValue: {
+            get: vi.fn((_integration: string, url: string, config?: unknown) =>
+              from(mockAxiosGet(url, config)),
+            ),
+            patch: vi.fn(
+              (
+                _integration: string,
+                url: string,
+                data: unknown,
+                config?: unknown,
+              ) => from(mockAxiosPatch(url, data, config)),
+            ),
+          },
         },
       ],
     }).compile();

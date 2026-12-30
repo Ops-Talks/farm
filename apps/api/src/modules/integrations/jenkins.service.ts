@@ -1,7 +1,12 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { validateResponse } from "../../common/http/validate-response.ts";
+import {
+  JenkinsBuildsResponseDto,
+  JenkinsCrumbResponseDto,
+  JenkinsJobsResponseDto,
+} from "../../common/http/external-response.dto.ts";
 import { IntegrationCredentialService } from "./integration-credential.service.ts";
 import { IntegrationType } from "./entities/integration-credential.entity.ts";
 import { translateHttpError } from "./http-error.ts";
@@ -11,7 +16,7 @@ export interface JenkinsJob {
   color?: string;
   lastBuild?: {
     number: number;
-    result: string;
+    result: string | null;
     timestamp: number;
     duration: number;
   };
@@ -22,7 +27,7 @@ export interface JenkinsJob {
  */
 export interface JenkinsBuild {
   number: number;
-  result: string;
+  result: string | null;
   timestamp: number;
   duration: number;
   url?: string;
@@ -47,9 +52,8 @@ export class JenkinsService {
   private readonly logger = new Logger(JenkinsService.name);
 
   constructor(
-    private readonly httpService: HttpService,
+    private readonly httpCircuitBreaker: HttpCircuitBreakerService,
     private readonly credentialService: IntegrationCredentialService,
-    private readonly cb: CircuitBreakerService,
   ) {}
 
   /**
@@ -98,18 +102,18 @@ export class JenkinsService {
   ): Promise<{ crumbRequestField: string; crumb: string }> {
     const url = `${cred.url}/crumbIssuer/api/json`;
     try {
-      const response = await this.cb.fire("jenkins", () =>
-        firstValueFrom(
-          this.httpService.get<{ crumbRequestField: string; crumb: string }>(
-            url,
-            {
-              headers: { Authorization: this.basicAuth(cred) },
-              timeout: 5000,
-            },
-          ),
-        ),
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<JenkinsCrumbResponseDto>("jenkins", url, {
+          headers: { Authorization: this.basicAuth(cred) },
+          timeout: 5000,
+        }),
       );
-      return response.data;
+      return validateResponse(
+        JenkinsCrumbResponseDto,
+        response.data,
+        "JenkinsService.fetchCrumb",
+        this.logger,
+      );
     } catch (err) {
       this.translateHttpError(err, "JenkinsService.fetchCrumb");
     }
@@ -127,15 +131,19 @@ export class JenkinsService {
     this.logger.debug(`Jenkins listJobs: GET ${url}`);
 
     try {
-      const response = await this.cb.fire("jenkins", () =>
-        firstValueFrom(
-          this.httpService.get<{ jobs: JenkinsJob[] }>(url, {
-            headers: { Authorization: this.basicAuth(cred) },
-            timeout: 5000,
-          }),
-        ),
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<JenkinsJobsResponseDto>("jenkins", url, {
+          headers: { Authorization: this.basicAuth(cred) },
+          timeout: 5000,
+        }),
       );
-      return response.data.jobs ?? [];
+      const validated = validateResponse(
+        JenkinsJobsResponseDto,
+        response.data,
+        "JenkinsService.listJobs",
+        this.logger,
+      );
+      return (validated.jobs ?? []) as unknown as JenkinsJob[];
     } catch (err) {
       this.translateHttpError(err, "JenkinsService.listJobs");
     }
@@ -160,15 +168,19 @@ export class JenkinsService {
     this.logger.debug(`Jenkins getBuildHistory: GET ${url}`);
 
     try {
-      const response = await this.cb.fire("jenkins", () =>
-        firstValueFrom(
-          this.httpService.get<{ builds: JenkinsBuild[] }>(url, {
-            headers: { Authorization: this.basicAuth(cred) },
-            timeout: 5000,
-          }),
-        ),
+      const response = await firstValueFrom(
+        this.httpCircuitBreaker.get<JenkinsBuildsResponseDto>("jenkins", url, {
+          headers: { Authorization: this.basicAuth(cred) },
+          timeout: 5000,
+        }),
       );
-      return response.data.builds ?? [];
+      const validated = validateResponse(
+        JenkinsBuildsResponseDto,
+        response.data,
+        "JenkinsService.getBuildHistory",
+        this.logger,
+      );
+      return (validated.builds ?? []) as unknown as JenkinsBuild[];
     } catch (err) {
       this.translateHttpError(err, "JenkinsService.getBuildHistory");
     }
@@ -190,16 +202,14 @@ export class JenkinsService {
     this.logger.log(`Jenkins triggerBuild: POST ${url}`);
 
     try {
-      await this.cb.fire("jenkins", () =>
-        firstValueFrom(
-          this.httpService.post(url, null, {
-            headers: {
-              Authorization: this.basicAuth(cred),
-              [crumb.crumbRequestField]: crumb.crumb,
-            },
-            timeout: 5000,
-          }),
-        ),
+      await firstValueFrom(
+        this.httpCircuitBreaker.post("jenkins", url, null, {
+          headers: {
+            Authorization: this.basicAuth(cred),
+            [crumb.crumbRequestField]: crumb.crumb,
+          },
+          timeout: 5000,
+        }),
       );
     } catch (err) {
       this.translateHttpError(err, "JenkinsService.triggerBuild");

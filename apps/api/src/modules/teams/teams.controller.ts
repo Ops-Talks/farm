@@ -11,6 +11,7 @@ import {
   Query,
   UseGuards,
   Req,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -149,7 +150,7 @@ export class TeamsController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async findOne(@Param("id") id: string): Promise<Team> {
+  async findOne(@Param("id", new ParseUUIDPipe()) id: string): Promise<Team> {
     return await this.teamsService.findOne(id);
   }
 
@@ -178,7 +179,7 @@ export class TeamsController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() updateTeamDto: UpdateTeamDto,
   ): Promise<Team> {
     return await this.teamsService.update(id, updateTeamDto);
@@ -200,7 +201,7 @@ export class TeamsController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async remove(@Param("id") id: string): Promise<void> {
+  async remove(@Param("id", new ParseUUIDPipe()) id: string): Promise<void> {
     await this.teamsService.remove(id);
   }
 
@@ -221,7 +222,9 @@ export class TeamsController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async getMembers(@Param("id") id: string): Promise<User[]> {
+  async getMembers(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<User[]> {
     return await this.teamsService.getMembers(id);
   }
 
@@ -247,8 +250,8 @@ export class TeamsController {
     type: ErrorResponseDto,
   })
   async addMember(
-    @Param("id") id: string,
-    @Param("userId") userId: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param("userId", new ParseUUIDPipe()) userId: string,
   ): Promise<Team> {
     return await this.teamsService.addMember(id, userId);
   }
@@ -277,8 +280,8 @@ export class TeamsController {
     type: ErrorResponseDto,
   })
   async removeMember(
-    @Param("id") id: string,
-    @Param("userId") userId: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param("userId", new ParseUUIDPipe()) userId: string,
   ): Promise<Team> {
     return await this.teamsService.removeMember(id, userId);
   }
@@ -300,7 +303,9 @@ export class TeamsController {
     description: "Not Found.",
     type: ErrorResponseDto,
   })
-  async getComponents(@Param("id") id: string): Promise<Component[]> {
+  async getComponents(
+    @Param("id", new ParseUUIDPipe()) id: string,
+  ): Promise<Component[]> {
     return await this.teamsService.getComponents(id);
   }
 }

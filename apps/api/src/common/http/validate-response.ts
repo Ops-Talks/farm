@@ -11,8 +11,10 @@ export function validateResponse<T extends object>(
   const instance = plainToInstance(dto, data, {
     excludeExtraneousValues: false,
   });
+  // Keep undecorated fields returned by upstream APIs (e.g. Kubernetes
+  // location/id/type, ArgoCD apiVersion/kind) while validating decorated ones.
   const errors = validateSync(instance, {
-    whitelist: true,
+    whitelist: false,
     forbidNonWhitelisted: false,
   });
   if (errors.length > 0) {

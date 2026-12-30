@@ -5,7 +5,7 @@ import { ConfigService } from "@nestjs/config";
 import { ThanosService } from "./thanos.service.ts";
 import { KubernetesService } from "./kubernetes.service.ts";
 import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { of } from "rxjs";
 
 // ---------------------------------------------------------------------------
@@ -129,7 +129,7 @@ describe("ThanosService", () => {
           useValue: { fire: vi.fn((_, fn: () => unknown) => fn()) },
         },
         {
-          provide: HttpService,
+          provide: HttpCircuitBreakerService,
           useValue: {
             get: vi.fn(),
             post: vi.fn(),
@@ -142,7 +142,7 @@ describe("ThanosService", () => {
     }).compile();
 
     service = module.get<ThanosService>(ThanosService);
-    httpService = module.get(HttpService);
+    httpService = module.get(HttpCircuitBreakerService);
   });
 
   // -------------------------------------------------------------------------

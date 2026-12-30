@@ -3,7 +3,7 @@ import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { NotFoundException } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { of, throwError } from "rxjs";
 import { ConfigService } from "@nestjs/config";
 import { CostController } from "./cost.controller.ts";
@@ -13,6 +13,7 @@ import { ActualCost } from "./entities/actual-cost.entity.ts";
 import { Team } from "../teams/entities/team.entity.ts";
 import type { RequestWithOrg } from "../../common/interfaces/request-with-org.interface.ts";
 import { OrgRequiredGuard } from "../../common/guards/org-required.guard.ts";
+import { configuration } from "../../config/configuration.ts";
 
 /**
  * Unit tests for CostController.
@@ -33,6 +34,7 @@ describe("CostController", () => {
     findOne: vi.fn(),
   };
   let mockHttpService: { head: Mock };
+  let mockConfigGet: Mock;
 
   const mockOpenCostService = {
     getAllocation: vi.fn(),
@@ -40,12 +42,15 @@ describe("CostController", () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    mockConfigGet = vi.fn((key: string) =>
+      key === "opencost.url" ? "http://localhost:9090" : undefined,
+    );
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [CostController],
       providers: [
         {
-          provide: HttpService,
+          provide: HttpCircuitBreakerService,
           useValue: {
             get: vi.fn(),
             post: vi.fn(),
@@ -58,7 +63,7 @@ describe("CostController", () => {
         { provide: OpenCostService, useValue: mockOpenCostService },
         {
           provide: ConfigService,
-          useValue: { get: vi.fn().mockReturnValue("http://localhost:9090") },
+          useValue: { get: mockConfigGet },
         },
         { provide: getRepositoryToken(Component), useValue: mockComponentRepo },
         {
@@ -73,7 +78,7 @@ describe("CostController", () => {
       .compile();
 
     controller = module.get<CostController>(CostController);
-    mockHttpService = module.get(HttpService);
+    mockHttpService = module.get(HttpCircuitBreakerService);
   });
 
   // -------------------------------------------------------------------------
@@ -231,7 +236,15 @@ describe("CostController", () => {
     it("returns empty array when no actual costs exist", async () => {
       mockActualCostRepo.createQueryBuilder.mockReturnValue(buildAcQb([]));
 
-      const result = await controller.getPlatformCostSummary(10);
+      const result = await controller.getPlatformCostSummary({ limit: 10 });
+
+      expect(result).toEqual([]);
+    });
+
+    it("defaults limit to 10 when omitted", async () => {
+      mockActualCostRepo.createQueryBuilder.mockReturnValue(buildAcQb([]));
+
+      const result = await controller.getPlatformCostSummary();
 
       expect(result).toEqual([]);
     });
@@ -257,7 +270,7 @@ describe("CostController", () => {
       };
       mockComponentRepo.createQueryBuilder.mockReturnValue(mockCompQb);
 
-      const result = await controller.getPlatformCostSummary(10);
+      const result = await controller.getPlatformCostSummary({ limit: 10 });
 
       expect(result).toHaveLength(1);
       expect(result[0].budgetUsd).toBe(100);
@@ -285,7 +298,7 @@ describe("CostController", () => {
       };
       mockComponentRepo.createQueryBuilder.mockReturnValue(mockCompQb);
 
-      const result = await controller.getPlatformCostSummary(10);
+      const result = await controller.getPlatformCostSummary({ limit: 10 });
 
       expect(result[0].budgetUsd).toBeNull();
     });
@@ -319,6 +332,82 @@ describe("CostController", () => {
       const result = await controller.getAvailability();
       expect(result.available).toBe(false);
       expect(result.reason).toContain("503");
+    });
+
+    it("treats an undefined opencost.url config as unavailable", async () => {
+      mockConfigGet.mockReturnValue(undefined);
+
+      const result = await controller.getAvailability();
+
+      expect(result).toEqual({
+        available: false,
+        reason: "OpenCost URL not configured",
+      });
+    });
+
+    it("uses real configuration factory empty opencost.url without requesting", async () => {
+      const previous = process.env.OPENCOST_URL;
+      delete process.env.OPENCOST_URL;
+      try {
+        const realConfig = configuration();
+        expect(realConfig.opencost.url).toBe("");
+        const getByPath = (
+          obj: Record<string, unknown>,
+          key: string,
+        ): unknown =>
+          key.split(".").reduce<unknown>((acc, part) => {
+            if (acc && typeof acc === "object") {
+              return (acc as Record<string, unknown>)[part];
+            }
+            return undefined;
+          }, obj);
+        const module = await Test.createTestingModule({
+          controllers: [CostController],
+          providers: [
+            {
+              provide: HttpCircuitBreakerService,
+              useValue: { head: vi.fn() },
+            },
+            { provide: OpenCostService, useValue: mockOpenCostService },
+            {
+              provide: ConfigService,
+              useValue: {
+                get: (key: string) => getByPath(realConfig, key),
+              },
+            },
+            {
+              provide: getRepositoryToken(Component),
+              useValue: mockComponentRepo,
+            },
+            {
+              provide: getRepositoryToken(ActualCost),
+              useValue: mockActualCostRepo,
+            },
+            { provide: getRepositoryToken(Team), useValue: mockTeamRepo },
+          ],
+        })
+          .overrideGuard(OrgRequiredGuard)
+          .useValue({ canActivate: () => true })
+          .compile();
+        const realController = module.get(CostController);
+        const realHttp = module.get<{ head: Mock }>(HttpCircuitBreakerService);
+
+        const result = await realController.getAvailability();
+        expect(result.available).toBe(false);
+        expect(result.reason).toContain("not configured");
+        expect(realHttp.head).not.toHaveBeenCalled();
+      } finally {
+        if (previous === undefined) delete process.env.OPENCOST_URL;
+        else process.env.OPENCOST_URL = previous;
+      }
+    });
+
+    it("returns available: false without a request when opencost.url is unset", async () => {
+      mockConfigGet.mockImplementation(() => "");
+      const result = await controller.getAvailability();
+      expect(result.available).toBe(false);
+      expect(result.reason).toContain("not configured");
+      expect(mockHttpService.head).not.toHaveBeenCalled();
     });
 
     it("returns available: false with reason when OpenCost is unreachable", async () => {

@@ -10,6 +10,7 @@ import {
   Post,
   Query,
   UseGuards,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiBearerAuth,
@@ -56,7 +57,7 @@ export class ApiSpecsComponentController {
   @ApiCreatedResponse({ type: ApiSpec })
   @Post()
   create(
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
     @Body() dto: CreateApiSpecDto,
   ): Promise<ApiSpec> {
     return this.apiSpecsService.create(componentId, dto);
@@ -66,7 +67,9 @@ export class ApiSpecsComponentController {
   @ApiParam({ name: "componentId", description: "Catalog component UUID" })
   @ApiOkResponse({ type: [ApiSpec] })
   @Get()
-  findAll(@Param("componentId") componentId: string): Promise<ApiSpec[]> {
+  findAll(
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
+  ): Promise<ApiSpec[]> {
     return this.apiSpecsService.findAllByComponent(componentId);
   }
 }
@@ -94,7 +97,7 @@ export class ConsumedApisController {
   @ApiOkResponse({ type: [ApiSpec] })
   @Get()
   findConsumedApis(
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
   ): Promise<ApiSpec[]> {
     return this.apiSpecsService.findConsumedApis(componentId);
   }
@@ -123,7 +126,7 @@ export class ApiSpecsController {
   @ApiParam({ name: "id", description: "API spec UUID" })
   @ApiOkResponse({ type: ApiSpec })
   @Get(":id")
-  findOne(@Param("id") id: string): Promise<ApiSpec> {
+  findOne(@Param("id", new ParseUUIDPipe()) id: string): Promise<ApiSpec> {
     return this.apiSpecsService.findOne(id);
   }
 
@@ -133,7 +136,7 @@ export class ApiSpecsController {
   @Roles("admin")
   @Patch(":id")
   update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: UpdateApiSpecDto,
   ): Promise<ApiSpec> {
     return this.apiSpecsService.update(id, dto);
@@ -146,7 +149,7 @@ export class ApiSpecsController {
   @Roles("admin")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(":id")
-  remove(@Param("id") id: string): Promise<void> {
+  remove(@Param("id", new ParseUUIDPipe()) id: string): Promise<void> {
     return this.apiSpecsService.remove(id);
   }
 
@@ -155,7 +158,7 @@ export class ApiSpecsController {
   @ApiOkResponse({ description: "Structural diff result" })
   @Get(":id/diff")
   diff(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Query() query: DiffQueryDto,
   ): Promise<SpecDiffResult> {
     return this.apiSpecsService.diff(id, query.compareWith);
@@ -166,7 +169,7 @@ export class ApiSpecsController {
   @ApiCreatedResponse({ type: ApiConsumer })
   @Post(":id/consumers")
   addConsumer(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: AddConsumerDto,
   ): Promise<ApiConsumer> {
     return this.apiSpecsService.addConsumer(id, dto);
@@ -181,8 +184,8 @@ export class ApiSpecsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(":id/consumers/:consumerId")
   removeConsumer(
-    @Param("id") id: string,
-    @Param("consumerId") consumerId: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Param("consumerId", new ParseUUIDPipe()) consumerId: string,
   ): Promise<void> {
     return this.apiSpecsService.removeConsumer(id, consumerId);
   }

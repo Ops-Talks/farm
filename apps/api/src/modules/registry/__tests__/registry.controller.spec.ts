@@ -272,10 +272,9 @@ describe("RegistryController — additional endpoints", () => {
     it("filters by severity when provided", async () => {
       const { controller, mockVulnSvc } = await buildController();
 
-      await controller.listVulnerabilities(
-        "comp-1",
-        VulnerabilitySeverity.HIGH,
-      );
+      await controller.listVulnerabilities("comp-1", {
+        severity: VulnerabilitySeverity.HIGH,
+      });
 
       expect(mockVulnSvc!.findByComponent).toHaveBeenCalledWith(
         "comp-1",

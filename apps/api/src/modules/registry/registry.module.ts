@@ -2,7 +2,6 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { BullModule } from "@nestjs/bullmq";
 import { ConfigService } from "@nestjs/config";
-import { HttpService } from "@nestjs/axios";
 import { RegistryController } from "./registry.controller.ts";
 import { RegistryService } from "./registry.service.ts";
 import { VulnerabilityService } from "./vulnerability.service.ts";
@@ -19,7 +18,7 @@ import {
   VULNERABILITY_SYNC_QUEUE,
 } from "./processors/vulnerability-sync.processor.ts";
 import { VulnerabilitySyncScheduler } from "./processors/vulnerability-sync.scheduler.ts";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 import { backgroundJobProviders } from "../../common/background-jobs/background-jobs.config.ts";
 
@@ -35,8 +34,7 @@ const isTest = process.env.NODE_ENV === "test";
  */
 export function registryAdapterFactory(
   config: ConfigService,
-  httpService: HttpService,
-  cb: CircuitBreakerService,
+  httpCircuitBreaker: HttpCircuitBreakerService,
 ): IRegistryAdapter | null {
   const type = config.get<string>("registry.type") ?? "";
 
@@ -44,11 +42,11 @@ export function registryAdapterFactory(
     case "ecr":
       return new EcrAdapter(config);
     case "gcr":
-      return new GcrAdapter(httpService, config, cb);
+      return new GcrAdapter(httpCircuitBreaker, config);
     case "dockerhub":
-      return new DockerHubAdapter(httpService, config, cb);
+      return new DockerHubAdapter(httpCircuitBreaker, config);
     case "harbor":
-      return new HarborAdapter(httpService, config, cb);
+      return new HarborAdapter(httpCircuitBreaker, config);
     default:
       return null;
   }
@@ -74,7 +72,7 @@ export function registryAdapterFactory(
     VulnerabilityService,
     {
       provide: REGISTRY_ADAPTER,
-      inject: [ConfigService, HttpService, CircuitBreakerService],
+      inject: [ConfigService, HttpCircuitBreakerService],
       useFactory: registryAdapterFactory,
     },
     ...backgroundJobProviders([

@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
+import { createHttpCircuitBreakerMock } from "../../../../test/helpers/http-circuit-breaker-mock.ts";
 import { of } from "rxjs";
 import { DockerHubAdapter } from "../adapters/docker-hub.adapter.ts";
 import { RegistryType } from "../enums/registry-type.enum.ts";
@@ -76,7 +77,10 @@ describe("DockerHubAdapter", () => {
       }),
     } as unknown as ConfigService;
 
-    adapter = new DockerHubAdapter(httpService, configService);
+    adapter = new DockerHubAdapter(
+      createHttpCircuitBreakerMock(httpService),
+      configService,
+    );
   });
 
   afterEach(() => {
@@ -98,7 +102,10 @@ describe("DockerHubAdapter", () => {
         }),
       } as unknown as ConfigService;
 
-      const newAdapter = new DockerHubAdapter(mockHttpService(), cs);
+      const newAdapter = new DockerHubAdapter(
+        createHttpCircuitBreakerMock(mockHttpService()),
+        cs,
+      );
 
       expect(newAdapter.type).toBe(RegistryType.DOCKER_HUB);
     });
@@ -113,7 +120,10 @@ describe("DockerHubAdapter", () => {
         }),
       } as unknown as ConfigService;
 
-      const newAdapter = new DockerHubAdapter(mockHttpService(), cs);
+      const newAdapter = new DockerHubAdapter(
+        createHttpCircuitBreakerMock(mockHttpService()),
+        cs,
+      );
 
       expect(newAdapter.type).toBe(RegistryType.DOCKER_HUB);
     });

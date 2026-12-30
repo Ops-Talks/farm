@@ -1,8 +1,9 @@
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { Test, TestingModule } from "@nestjs/testing";
-import { NotFoundException } from "@nestjs/common";
-import { HttpService } from "@nestjs/axios";
+import { BadGatewayException, NotFoundException } from "@nestjs/common";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
+import { createHttpCircuitBreakerMock } from "../../../test/helpers/http-circuit-breaker-mock.ts";
 import { of } from "rxjs";
 import { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { ArgoCDService, ArgoCDApplication } from "./argocd.service.ts";
@@ -27,6 +28,8 @@ const TOKEN = "my-argocd-token";
 const CREDENTIAL_PAYLOAD = JSON.stringify({ url: ARGOCD_URL, token: TOKEN });
 
 const SAMPLE_APP: ArgoCDApplication = {
+  apiVersion: "argoproj.io/v1alpha1",
+  kind: "Application",
   metadata: { name: "my-app", namespace: "argocd" },
   status: { health: { status: "Healthy" } },
 };
@@ -52,8 +55,11 @@ describe("ArgoCDService", () => {
       providers: [
         ArgoCDService,
         {
-          provide: HttpService,
-          useValue: { get: mockHttpGet, post: mockHttpPost },
+          provide: HttpCircuitBreakerService,
+          useValue: createHttpCircuitBreakerMock({
+            get: mockHttpGet,
+            post: mockHttpPost,
+          }),
         },
         {
           provide: IntegrationCredentialService,
@@ -110,6 +116,20 @@ describe("ArgoCDService", () => {
       expect(mockHttpGet).not.toHaveBeenCalled();
     });
 
+    it("should throw BadGatewayException for an invalid applications response", async () => {
+      mockCredentialService.findByType.mockResolvedValue({
+        encryptedValue: "enc-data",
+        type: IntegrationType.ARGOCD,
+      });
+      mockHttpGet.mockReturnValue(
+        of(makeAxiosResponse({ items: "not-an-array" })),
+      );
+
+      await expect(service.listApplications(ORG_ID)).rejects.toBeInstanceOf(
+        BadGatewayException,
+      );
+    });
+
     it("should return empty array when response items field is null", async () => {
       mockCredentialService.findByType.mockResolvedValue({
         encryptedValue: "enc-data",
@@ -142,6 +162,18 @@ describe("ArgoCDService", () => {
         `${ARGOCD_URL}/api/v1/applications/my-app`,
         expect.anything(),
       );
+    });
+
+    it("should throw BadGatewayException for an invalid application response", async () => {
+      mockCredentialService.findByType.mockResolvedValue({
+        encryptedValue: "enc-data",
+        type: IntegrationType.ARGOCD,
+      });
+      mockHttpGet.mockReturnValue(of(makeAxiosResponse({})));
+
+      await expect(
+        service.getApplication(ORG_ID, "my-app"),
+      ).rejects.toBeInstanceOf(BadGatewayException);
     });
 
     it("should throw NotFoundException when no credential is configured", async () => {

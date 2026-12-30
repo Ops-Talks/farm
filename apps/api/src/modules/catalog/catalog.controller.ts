@@ -16,6 +16,7 @@ import {
   NotFoundException,
   DefaultValuePipe,
   ParseIntPipe,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -224,7 +225,6 @@ export class CatalogController {
   })
   async findAll(
     @Query() query: ListComponentsQueryDto,
-    @Query("teamId") teamId: string | undefined,
     @Req() req: RequestWithOrg,
   ): Promise<PaginatedResponseDto<Component>> {
     const [data, total] = await this.catalogService.findAll(
@@ -232,7 +232,7 @@ export class CatalogController {
       query.take,
       query.kindGroup,
       req.organizationId,
-      teamId,
+      query.teamId,
     );
     return new PaginatedResponseDto(
       data,
@@ -260,7 +260,7 @@ export class CatalogController {
     type: ErrorResponseDto,
   })
   async findOne(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: Request & RequestWithOrg,
   ): Promise<Component> {
     return await this.catalogService.findOne(id, req.organizationId);
@@ -286,7 +286,7 @@ export class CatalogController {
     type: ErrorResponseDto,
   })
   async update(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() updateComponentDto: UpdateComponentDto,
     @Req() req: Request & RequestWithOrg,
   ): Promise<Component> {
@@ -316,7 +316,7 @@ export class CatalogController {
     type: ErrorResponseDto,
   })
   async remove(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: Request & RequestWithOrg,
   ): Promise<void> {
     await this.catalogService.remove(id, req.organizationId);
@@ -345,7 +345,7 @@ export class CatalogController {
     type: ErrorResponseDto,
   })
   async setContainerImage(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Body() dto: SetContainerImageDto,
   ): Promise<Component> {
     return this.catalogService.setContainerImage(id, dto);
@@ -372,7 +372,7 @@ export class CatalogController {
     type: ErrorResponseDto,
   })
   async getCostEstimate(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
   ): Promise<CostEstimateResponseDto> {
     if (!this.finOpsService) {
       throw new NotFoundException(`Cost estimate not available`);
@@ -422,7 +422,7 @@ export class CatalogController {
   })
   @ApiResponse({ status: 404, description: "Component not found" })
   async findComponentPipelines(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Query("skip", new DefaultValuePipe(0), ParseIntPipe) skip: number,
     @Query("take", new DefaultValuePipe(10), ParseIntPipe) take: number,
     @Req() req: Request & RequestWithOrg,

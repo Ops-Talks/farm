@@ -16,7 +16,7 @@ import { ConfigService } from "@nestjs/config";
 import { gatewayAdaptersFactory } from "../gateway.module.ts";
 import { KongAdapter } from "../adapters/kong.adapter.ts";
 import { AwsApiGatewayAdapter } from "../adapters/aws-api-gateway.adapter.ts";
-import { CircuitBreakerService } from "../../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../../common/http/http-circuit-breaker.service.ts";
 
 function buildConfig(values: Record<string, boolean>): ConfigService {
   return {
@@ -26,7 +26,7 @@ function buildConfig(values: Record<string, boolean>): ConfigService {
 
 const mockCb = {
   fire: vi.fn((_, fn: () => unknown) => fn()),
-} as unknown as CircuitBreakerService;
+} as unknown as HttpCircuitBreakerService;
 
 describe("gatewayAdaptersFactory", () => {
   it("returns an empty array when neither Kong nor AWS is enabled", () => {

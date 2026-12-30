@@ -11,6 +11,7 @@ import {
   HttpCode,
   Optional,
   ServiceUnavailableException,
+  ParseUUIDPipe,
 } from "@nestjs/common";
 import {
   ApiTags,
@@ -516,7 +517,7 @@ export class KubernetesController {
     description: "Returns all operator bindings for the specified component.",
   })
   async listBindingsByComponent(
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
   ): Promise<OperatorBinding[]> {
     return this.operatorBindingService.findByComponent(componentId);
   }
@@ -643,7 +644,7 @@ export class KubernetesController {
     description: "Returns all Flux bindings for the specified component.",
   })
   listFluxBindingsByComponent(
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
     @Req() req: RequestWithOrg,
   ): Promise<FluxBinding[]> {
     if (!this.fluxBindingService) {
@@ -707,7 +708,7 @@ export class KubernetesController {
     description: "Binding not found",
   })
   removeFluxBinding(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<void> {
     if (!this.fluxBindingService) {
@@ -805,7 +806,7 @@ export class KubernetesController {
     description: "Returns all KEDA bindings for the specified component.",
   })
   listKedaBindingsByComponent(
-    @Param("componentId") componentId: string,
+    @Param("componentId", new ParseUUIDPipe()) componentId: string,
     @Req() req: RequestWithOrg,
   ): Promise<KedaBinding[]> {
     if (!this.kedaBindingService) {
@@ -869,7 +870,7 @@ export class KubernetesController {
     description: "Binding not found",
   })
   removeKedaBinding(
-    @Param("id") id: string,
+    @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: RequestWithOrg,
   ): Promise<void> {
     if (!this.kedaBindingService) {

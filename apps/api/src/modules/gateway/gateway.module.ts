@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
-import { HttpService } from "@nestjs/axios";
 import { GatewayRoute } from "./entities/gateway-route.entity.ts";
 import { ApiHealthCheck } from "./entities/api-health-check.entity.ts";
 import { GatewayService } from "./gateway.service.ts";
@@ -11,7 +10,7 @@ import { KongAdapter } from "./adapters/kong.adapter.ts";
 import { AwsApiGatewayAdapter } from "./adapters/aws-api-gateway.adapter.ts";
 import { IGatewayAdapter } from "./interfaces/gateway-adapter.interface.ts";
 import { GATEWAY_ADAPTERS } from "./gateway.constants.ts";
-import { CircuitBreakerService } from "../../common/circuit-breaker/circuit-breaker.service.ts";
+import { HttpCircuitBreakerService } from "../../common/http/http-circuit-breaker.service.ts";
 import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 import { backgroundJobProviders } from "../../common/background-jobs/background-jobs.config.ts";
 
@@ -23,12 +22,11 @@ export { GATEWAY_ADAPTERS } from "./gateway.constants.ts";
  */
 export function gatewayAdaptersFactory(
   config: ConfigService,
-  httpService: HttpService,
-  cb: CircuitBreakerService,
+  httpCircuitBreaker: HttpCircuitBreakerService,
 ): IGatewayAdapter[] {
   const adapters: IGatewayAdapter[] = [];
   if (config.get<boolean>("gateway.kong.enabled")) {
-    adapters.push(new KongAdapter(httpService, config, cb));
+    adapters.push(new KongAdapter(httpCircuitBreaker, config));
   }
   if (config.get<boolean>("gateway.aws.enabled")) {
     adapters.push(new AwsApiGatewayAdapter(config));
@@ -52,7 +50,7 @@ export function gatewayAdaptersFactory(
     ...backgroundJobProviders([GatewayScheduler]),
     {
       provide: GATEWAY_ADAPTERS,
-      inject: [ConfigService, HttpService, CircuitBreakerService],
+      inject: [ConfigService, HttpCircuitBreakerService],
       useFactory: gatewayAdaptersFactory,
     },
   ],
