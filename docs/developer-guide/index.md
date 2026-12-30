@@ -29,7 +29,7 @@ The [Backend Developer Guide](backend/index.md) covers the NestJS API server:
 |-------|-------------|
 | [Architecture](backend/architecture.md) | Module structure, request flow, data storage, and caching |
 | [Plugin System](backend/plugins.md) | Extending Farm with metadata-driven plugins |
-| [Testing](backend/testing.md) | Unit tests with Jest, E2E tests, coverage thresholds |
+| [Testing](backend/testing.md) | Unit tests with Vitest, E2E tests, coverage thresholds |
 | [Observability](backend/observability.md) | Prometheus metrics, Grafana dashboards, OpenTelemetry tracing |
 | [WebSockets](backend/websockets.md) | Real-time event streaming via Socket.IO |
 | [Queues](backend/queues.md) | Background job processing with BullMQ and Redis |
@@ -66,11 +66,12 @@ The [Frontend Developer Guide](frontend/index.md) covers the Next.js web applica
 |-------|------------|
 | Backend Framework | NestJS 11 (TypeScript) |
 | Frontend Framework | Next.js 16 (React 19) |
-| Database | PostgreSQL (SQLite for tests) |
+| Database | PostgreSQL 16 (Testcontainers for API E2E; Vitest unit tests) |
 | Cache | Redis (in-memory fallback) |
 | Queue | BullMQ with Redis |
+| Background Jobs | BullMQ worker process (`apps/api/src/worker.ts`) with Redis and distributed cron locks |
 | UI Components | Shadcn/ui + Tailwind CSS v4 |
-| Backend Tests | Jest (unit + E2E) |
+| Backend Tests | Vitest (unit + E2E) |
 | Frontend Tests | Vitest + React Testing Library |
 | Observability | Prometheus, Grafana, OpenTelemetry, Tempo |
 | Containerization | Docker + Docker Compose |

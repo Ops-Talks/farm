@@ -28,7 +28,7 @@ All endpoints are protected with JWT-based authentication. Include a Bearer toke
 Authorization: Bearer <your-jwt-token>
 ```
 
-Mutation endpoints (POST, PATCH, DELETE) require the `admin` role.
+Mutation endpoints use fine-grained RBAC permissions resolved from the organization role; org-scoped routes require `X-Organization-Id`. Global admin-only operations are explicitly marked with `@Roles('admin')`.
 
 ## Available APIs
 
@@ -109,7 +109,7 @@ The API uses URI-based versioning. All resource endpoints are prefixed with `/ap
 The full machine-readable OpenAPI 3.0 specification is available at:
 
 - **Live (requires running server):** `/api/docs-json`
-- **Repository snapshot:** `apps/api/openapi.json` (a static placeholder; CI uploads an `openapi-spec` artifact on every merge to `main` but does not commit updates to this file)
+- **Repository snapshot:** `apps/api/openapi.json` is the committed contract snapshot. CI's `OpenAPI contract drift gate` regenerates the spec and fails when the committed file differs; update it with `npm run openapi:generate -w apps/api` after controller or DTO changes.
 
 The spec is also browsable via Swagger UI at `/api/docs` when `SWAGGER_ENABLED=true` (HTTP Basic Auth protected with `SWAGGER_USER`/`SWAGGER_PASSWORD`; no default credentials are provided).
 
