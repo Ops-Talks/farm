@@ -78,6 +78,7 @@ nav:
   - Home: index.md
   - User Guide:
     - user-guide/index.md
+    - Installation: user-guide/installation.md
     - Getting Started: user-guide/getting-started.md
     - System Discovery: user-guide/system-discovery.md
     - Using the Catalog: user-guide/catalog.md
