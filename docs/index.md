@@ -46,7 +46,7 @@ If you are a developer looking to contribute to Farm or deploy it in your enviro
 
 ## Technology Stack
 
-Farm is built with modern technologies. The list below reflects the current repository stack; see `Chart.yaml` and the [releases page](https://github.com/Ops-Talks/farm/releases) for current versions:
+Farm is built with modern technologies. The list below reflects the current repository stack; see the [releases page](https://github.com/Ops-Talks/farm/releases) for application release versions and `deploy/helm/farm/Chart.yaml` for the current chart version:
 
 | Layer | Technology | Purpose |
 |---|---|---|

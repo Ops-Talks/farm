@@ -65,6 +65,11 @@ ingress:
   web:
     hostname: farm.example.com
 
+prometheusRule:
+  # Receiver defined in your Alertmanager configuration.
+  # Use "null" only in non-production for the built-in no-op receiver.
+  alertmanagerReceiverName: farm-alerts
+
 postgresql:
   enabled: false
 
@@ -81,6 +86,8 @@ externalRedis:
   host: redis.example.internal
   port: 6379
 ```
+
+The chart enables `prometheusRule` and `serviceMonitor` by default. `prometheusRule.alertmanagerReceiverName` is required while `prometheusRule.enabled=true` (validation rule `FARM-S587`). Set it to a receiver defined in your Alertmanager configuration, or set `prometheusRule.enabled: false` and `serviceMonitor.enabled: false` when Prometheus Operator CRDs are not installed.
 
 Install the chart from the published OCI registry:
 
@@ -183,7 +190,7 @@ openssl rand -hex 32   # CREDENTIAL_ENCRYPTION_KEY (32-byte key, 64-char hex or 
 openssl rand -hex 24   # GRAFANA_ADMIN_PASSWORD (only when using observability)
 ```
 
-Docker Compose refuses to start while `DATABASE_PASSWORD`, `JWT_SECRET`, or `CREDENTIAL_ENCRYPTION_KEY` is empty, and `POSTGRES_PASSWORD` must match `DATABASE_PASSWORD`.
+Docker Compose refuses to start while `POSTGRES_PASSWORD`, `DATABASE_PASSWORD`, `JWT_SECRET`, or `CREDENTIAL_ENCRYPTION_KEY` is empty, and `POSTGRES_PASSWORD` must match `DATABASE_PASSWORD`.
 
 Start the core stack:
 
@@ -241,10 +248,18 @@ npm install
 cp .env.example .env
 ```
 
-Set the required secrets in `.env` as described in the [Docker Compose](#docker-compose) section, then start the dependencies:
+Set the required secrets in `.env` as described in the [Docker Compose](#docker-compose) section. For host-run processes, also set `DATABASE_HOST=localhost` and `REDIS_HOST=localhost` in `.env`: the `.env.example` defaults use the Compose service hostname `postgres` and leave `REDIS_HOST` empty. Set `POSTGRES_PASSWORD` to the same value as `DATABASE_PASSWORD` so the Compose PostgreSQL service starts.
+
+Start the dependencies:
 
 ```bash
 docker compose up -d postgres redis
+```
+
+The TypeORM CLI reads `apps/api/.env` (or variables exported in the shell), not the repository-root `.env`. Copy the root file for migration commands, then apply the schema (keep the copy in sync if you change database values):
+
+```bash
+cp .env apps/api/.env
 npm run migration:run -w apps/api
 ```
 
@@ -268,4 +283,4 @@ After installing with any path, verify the deployment:
 - Swagger UI: `/api/docs`, disabled by default in production and protected by `SWAGGER_USER`/`SWAGGER_PASSWORD` when enabled
 - Kubernetes: `helm test farm -n farm` and `kubectl get pods,jobs -n farm`
 
-First-admin and production-hardening steps are covered in the [Production Deployment Guide](production.md). Environment variables and OAuth/LDAP configuration are documented in [Development Setup](../developer-guide/setup.md).
+On Kubernetes, the optional bootstrap Job (`bootstrap.admin.enabled=true`) can create the first admin user; seed Jobs are for development only. See [Managing users](user-management.md) for user administration, the [Production Deployment Guide](production.md) for production hardening and manual admin promotion, and [Development Setup](../developer-guide/setup.md) for environment variables and OAuth/LDAP configuration.

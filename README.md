@@ -29,14 +29,20 @@ Full documentation: **[https://ops-talks.github.io/farm/](https://ops-talks.gith
 Farm supports three installation and operating paths. See the [Installation guide](https://ops-talks.github.io/farm/user-guide/installation/) for prerequisites, secrets, and complete commands.
 
 - **Kubernetes/Helm (production and staging):** install the published OCI chart. The chart deploys the API, Web UI, dedicated worker, migration hooks, and bootstrap/seed Jobs, with external PostgreSQL 16 and Redis 7 configured for production.
-- **Docker Compose (local evaluation and demos):** copy `.env.example` to `.env`, set the required secrets, and run `make up-docker` for PostgreSQL, Redis, API, and Web; run `make up-all` to add observability and MkDocs.
-- **Local source (development and contribution):** install dependencies and run the API and Web dev servers on the host with PostgreSQL and Redis in Docker.
+- **Docker Compose (local evaluation and demos):** copy `.env.example` to `.env`, set the required secrets, and run `make up-docker` for PostgreSQL, Redis, API, and Web; run `make up-all` to add observability and MkDocs. `make down-docker` stops the core stack while keeping data, `make down-docker-clean` removes data volumes, and `make down-all` stops the full stack and removes locally built images.
+- **Local source (development and contribution):** install dependencies, configure `.env` with `DATABASE_HOST=localhost` and `REDIS_HOST=localhost`, start PostgreSQL and Redis in Docker, and run the API and Web dev servers on the host.
+
+### Local source development
+
+Copy `.env.example` to `.env`, set the required secrets and `DATABASE_HOST=localhost`/`REDIS_HOST=localhost` as described in the [Installation guide](https://ops-talks.github.io/farm/user-guide/installation/#local-development-from-source), then run:
 
 ```bash
-npm install         # install all workspace dependencies
-npm run api:dev     # API in watch mode
-npm run web:dev -- --port 3001  # web in watch mode
-make check          # lint + format + unit tests + e2e
+npm install                      # install all workspace dependencies
+docker compose up -d postgres redis
+cp .env apps/api/.env && npm run migration:run -w apps/api  # TypeORM CLI reads apps/api/.env
+npm run api:dev                  # API in watch mode
+npm run web:dev -- --port 3001   # web in watch mode
+make check                       # lint + format + unit tests + e2e
 ```
 
 API: `http://localhost:3000/api` - Swagger UI: `http://localhost:3000/api/docs` (disabled by default; set `SWAGGER_ENABLED=true` with `SWAGGER_USER` and `SWAGGER_PASSWORD`)

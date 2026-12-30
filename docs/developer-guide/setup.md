@@ -63,7 +63,7 @@ openssl rand -hex 32   # CREDENTIAL_ENCRYPTION_KEY (32-byte credential encryptio
 openssl rand -hex 24   # GRAFANA_ADMIN_PASSWORD (when using observability stack)
 ```
 
-Docker Compose refuses to start while required secrets are empty. It requires `DATABASE_PASSWORD`, `JWT_SECRET`, and `CREDENTIAL_ENCRYPTION_KEY`.
+Docker Compose refuses to start while required secrets are empty. It requires `POSTGRES_PASSWORD`, `DATABASE_PASSWORD`, `JWT_SECRET`, and `CREDENTIAL_ENCRYPTION_KEY`; `POSTGRES_PASSWORD` must match `DATABASE_PASSWORD`.
 
 ### 3. Start the Development Server
 
@@ -124,14 +124,18 @@ This starts PostgreSQL, Redis, the API, and the Web UI without the observability
 
 #### Option C: Local Development (Node.js)
 
-For local development with hot-reload, start the database with Docker and run the backend and frontend locally:
+For local development with hot-reload, start PostgreSQL and Redis with Docker and run the backend and frontend locally. For host-run processes, set `DATABASE_HOST=localhost` and `REDIS_HOST=localhost` in `.env` (the example file uses the Compose service hostname `postgres` and leaves `REDIS_HOST` empty). The TypeORM CLI reads `apps/api/.env` rather than the repository-root `.env`, so copy the file before running migrations:
 
 ```bash
 # Start PostgreSQL and Redis
 docker compose up -d postgres redis
 
+# Apply migrations (TypeORM CLI reads apps/api/.env)
+cp .env apps/api/.env
+npm run migration:run -w apps/api
+
 # Start backend (port 3000)
-npm run start:dev -w apps/api
+npm run api:dev
 
 # Start frontend (port 3001, separate terminal)
 npm run web:dev -- --port 3001

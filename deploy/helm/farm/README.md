@@ -180,6 +180,11 @@ web:
     NEXT_PUBLIC_API_URL: https://api.example.com/api
     NEXT_PUBLIC_WS_URL: https://api.example.com
 
+prometheusRule:
+  # Receiver defined in your Alertmanager configuration.
+  # Use "null" only in non-production for the built-in no-op receiver.
+  alertmanagerReceiverName: farm-alerts
+
 postgresql:
   enabled: false
 externalDatabase:
@@ -190,6 +195,13 @@ redis:
 externalRedis:
   host: redis.example.internal
 ```
+
+The chart enables `prometheusRule` and `serviceMonitor` by default.
+`prometheusRule.alertmanagerReceiverName` is required while
+`prometheusRule.enabled=true` (validation rule `FARM-S587`). Set it to a receiver
+defined in your Alertmanager configuration, or set `prometheusRule.enabled: false`
+and `serviceMonitor.enabled: false` when Prometheus Operator CRDs are not
+installed.
 
 3. Install the published chart:
 

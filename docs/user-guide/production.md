@@ -24,7 +24,7 @@ graph TB
     subgraph "Kubernetes Cluster"
         subgraph "farm Namespace"
             API_POD["farm-api<br/>NestJS · :3000"]
-            WEB_POD["farm-web<br/>Next.js · :3000"]
+            WEB_POD["farm-web<br/>Next.js · :3001"]
             WORKER_POD["farm-worker<br/>BullMQ · crons"]
             MIGRATION["migration-job<br/>pre-install/pre-upgrade hook"]
             BOOTSTRAP["bootstrap/seed jobs<br/>post-install hooks"]
@@ -243,17 +243,19 @@ are verified and skipped), supports `--dry-run`, and never logs plaintext.
 
 ## Docker Compose
 
-The repository includes a production-ready Docker Compose setup:
+Docker Compose is intended for local evaluation, demos, and development, not as the production deployment path. The [Installation guide](installation.md#docker-compose) documents the supported setup and cleanup commands. For production, deploy on Kubernetes with the Helm chart described in [Kubernetes](#kubernetes).
+
+The core Compose stack starts PostgreSQL, Redis, the API, and the Web UI:
 
 ```bash
-# Start API + PostgreSQL + Redis
-docker compose up -d
+# Start PostgreSQL, Redis, API, and Web
+make up-docker
 
-# Start full stack including Grafana, Prometheus, and Tempo
-docker compose -f docker-compose.yml -f docker-compose.observability.yml up -d
+# Start the full local stack including observability services and MkDocs
+make up-all
 ```
 
-For production, provide required secrets by creating a `.env` file at the repository root or by passing environment variables directly to your container runtime. Docker Compose requires `DATABASE_PASSWORD`, `JWT_SECRET`, and `CREDENTIAL_ENCRYPTION_KEY`; it refuses to start when any required secret is empty.
+Provide the required values in a `.env` file at the repository root or pass them directly to the container runtime. Docker Compose refuses to start when `POSTGRES_PASSWORD`, `DATABASE_PASSWORD`, `JWT_SECRET`, or `CREDENTIAL_ENCRYPTION_KEY` is empty; `POSTGRES_PASSWORD` must match `DATABASE_PASSWORD`.
 
 ### Example `.env` for Docker Compose
 
@@ -261,6 +263,7 @@ For production, provide required secrets by creating a `.env` file at the reposi
 NODE_ENV=production
 JWT_SECRET=<openssl rand -hex 32 output>
 CREDENTIAL_ENCRYPTION_KEY=<openssl rand -hex 32 output>
+POSTGRES_PASSWORD=strong_db_password
 DATABASE_PASSWORD=strong_db_password
 DATABASE_POOL_SIZE=20
 ALLOWED_ORIGINS=https://yourdomain.com
@@ -300,7 +303,7 @@ helm upgrade --install farm oci://ghcr.io/ops-talks/helm-charts/farm \
   -f farm-values.yaml
 ```
 
-The operator-created values file must configure `api.existingSecret: farm-api`, `global.imageRegistry: ghcr.io`, `postgresql.enabled: false`, `externalDatabase.host`, `redis.enabled: false`, and `externalRedis.host`. See the [Installation guide](installation.md#kubernetes-with-helm) for a complete example.
+The operator-created values file must configure `api.existingSecret: farm-api`, `global.imageRegistry: ghcr.io`, `postgresql.enabled: false`, `externalDatabase.host`, `redis.enabled: false`, and `externalRedis.host`. The chart enables `prometheusRule` and `serviceMonitor` by default, so also set `prometheusRule.alertmanagerReceiverName` to a receiver defined in your Alertmanager configuration, or disable `prometheusRule.enabled` and `serviceMonitor.enabled` when Prometheus Operator CRDs are not installed. See the [Installation guide](installation.md#kubernetes-with-helm) for a complete example.
 
 Database migrations run automatically as pre-install/pre-upgrade Helm hooks. Bootstrap and seed Jobs run as post-install hooks according to their values; review `bootstrap.*` and `seed.*` before installing in production. Verify the release with `kubectl get pods,jobs -n farm`, `helm test farm -n farm`, and `GET /api/health`.
 
@@ -334,7 +337,7 @@ Any indicator with `"status": "down"` means a dependency is unreachable. Check d
 
 ## First Admin User
 
-After the first deployment there are no admin users. The first user to register gets the `user` role. Promote them to admin directly in the database:
+On Kubernetes, the chart can create the first admin user through the optional post-install bootstrap Job (`bootstrap.admin.enabled=true`); see the [Helm Chart guide](../developer-guide/helm-chart.md#admin-bootstrap). Otherwise, after the first deployment there are no admin users. The first user to register gets the `user` role. Promote them to admin directly in the database:
 
 ```sql
 UPDATE users
@@ -342,7 +345,7 @@ SET roles = '["admin","user"]'
 WHERE username = 'your_username';
 ```
 
-All subsequent role management can be done through the API using an admin JWT.
+All subsequent role management can be done through the API or UI as described in [Managing users](user-management.md).
 
 ---
 

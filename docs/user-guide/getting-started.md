@@ -8,7 +8,7 @@ Farm supports Kubernetes/Helm for production and staging, Docker Compose for loc
 
 - **Kubernetes:** install the published OCI Helm chart with `helm install`, then optionally port-forward the API and Web services for local verification.
 - **Docker Compose:** run `make up-docker` for PostgreSQL, Redis, API, and Web, or `make up-all` to include observability and MkDocs.
-- **Local source:** run `npm run api:dev` and `npm run web:dev -- --port 3001` from the repository root after starting PostgreSQL and Redis in Docker.
+- **Local source:** configure `.env` for host processes, start PostgreSQL and Redis in Docker, apply migrations, then run `npm run api:dev` and `npm run web:dev -- --port 3001` from the repository root.
 
 ## Verifying the installation
 
