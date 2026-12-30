@@ -1,6 +1,6 @@
 # Development Setup
 
-This guide walks you through setting up a development environment for Farm.
+This guide walks you through setting up a development environment for Farm. For operator installation on Kubernetes, Docker Compose, or a workstation, see the [Installation guide](../user-guide/installation.md).
 
 ## Prerequisites
 
@@ -14,6 +14,15 @@ This guide walks you through setting up a development environment for Farm.
 | Docker Compose | 2.20+ | Multi-container orchestration |
 | Make | 4+ | Task automation and simplified commands |
 | Git | Latest | Version control |
+
+### Optional Kubernetes Tooling
+
+| Software | Version | Purpose |
+|----------|---------|---------|
+| Kubernetes | 1.26+ | Local or remote cluster for chart testing |
+| Helm | 3.10+ | Deploy the Farm Helm chart |
+| kubectl | Current stable | Inspect workloads, Jobs, and services |
+| KinD | Current stable | Local Kubernetes cluster used by the chart workflow |
 
 ### Recommended Tools
 
@@ -105,13 +114,13 @@ This creates default users and sample catalog entries. The seeder is idempotent 
 | team-lead | TeamLead1 | user |
 | viewer | Viewer1234 | user |
 
-#### Option B: Backend Only (Docker)
+#### Option B: Core Stack without Observability (Docker)
 
 ```bash
 make up-docker
 ```
 
-This starts the API and PostgreSQL database. Use when working on backend features without the full observability stack.
+This starts PostgreSQL, Redis, the API, and the Web UI without the observability stack or MkDocs profile. Use it when working on application features without the full observability stack.
 
 #### Option C: Local Development (Node.js)
 

@@ -1,6 +1,6 @@
 # Farm Helm Chart
 
-Deploy Farm (API + Web) on Kubernetes using Helm.
+Deploy Farm (API, Web, and dedicated background worker) on Kubernetes using Helm. See the [Installation guide](../../../docs/user-guide/installation.md) for the canonical installation paths and production values example.
 
 ## OCI Chart Distribution
 
@@ -9,17 +9,19 @@ on every merge to `main` that bumps the chart `version:` field.
 
 ### Quick Start
 
+Create an operator-maintained values file (for example `farm-values.yaml`) with your secrets reference, ingress, and external database/Redis settings. For production, complete the secret and values setup in [Quick Start - Production](#quick-start--production) first. Then install:
+
 ```bash
 helm install farm oci://ghcr.io/ops-talks/helm-charts/farm \
   --version <VERSION> \
   --namespace farm \
   --create-namespace \
-  -f values-production.yaml
+  -f farm-values.yaml
 ```
 
-To upgrade an existing release, use `helm upgrade` with the same arguments.
+To upgrade an existing release, use `helm upgrade` with the same arguments. The values file is operator-maintained and must not be committed to the repository.
 
-Replace `<VERSION>` with the desired chart version (e.g. `0.3.10`). Chart
+Replace `<VERSION>` with the desired chart version (e.g. `0.28.0`). Chart
 `version` follows SemVer independently from the application `appVersion`; see
 the [releases page](https://github.com/Ops-Talks/farm/releases) for the
 application release history and `Chart.yaml` for the current chart version.
@@ -147,36 +149,68 @@ Then open [http://localhost:3001](http://localhost:3001) for the web UI and
 
 ## Quick Start — Production
 
-1. Create the application secret:
+1. Create the namespace and application secret. The secret must include the
+   JWT signing key, the dedicated credential encryption key, and the external
+   database/Redis passwords:
 
 ```bash
 kubectl create namespace farm
 
 kubectl create secret generic farm-api -n farm \
   --from-literal=JWT_SECRET="<min 32 chars>" \
+  --from-literal=CREDENTIAL_ENCRYPTION_KEY="<64-char hex or base64 32-byte key>" \
   --from-literal=DATABASE_PASSWORD="<password>" \
   --from-literal=REDIS_PASSWORD="<password>"
 ```
 
-2. Create a custom values file:
+2. Create an operator-maintained values file, for example `farm-values.yaml`.
+   Start from `values.yaml` as a reference and set at least:
 
-```bash
-cp values.yaml my-values.yaml
-# Edit: image tags, existingSecret name, external database/redis, observability URLs
+```yaml
+global:
+  imageRegistry: ghcr.io
+
+api:
+  existingSecret: farm-api
+  env:
+    NODE_ENV: production
+
+web:
+  env:
+    NEXT_PUBLIC_API_URL: https://api.example.com/api
+    NEXT_PUBLIC_WS_URL: https://api.example.com
+
+postgresql:
+  enabled: false
+externalDatabase:
+  host: postgres.example.internal
+
+redis:
+  enabled: false
+externalRedis:
+  host: redis.example.internal
 ```
 
-3. Install:
+3. Install the published chart:
 
 ```bash
-cd deploy/helm/farm
-helm dependency update
-helm install farm . -f my-values.yaml -n farm --create-namespace
+helm install farm oci://ghcr.io/ops-talks/helm-charts/farm \
+  --version <VERSION> \
+  --namespace farm \
+  --create-namespace \
+  -f farm-values.yaml
 ```
+
+To install from a local checkout instead, run `helm dependency update` from
+`deploy/helm/farm` and install `.` with the same values file.
 
 4. Upgrade after a new release:
 
 ```bash
-helm upgrade farm . -f my-values.yaml -n farm
+helm upgrade farm oci://ghcr.io/ops-talks/helm-charts/farm \
+  --version <VERSION> \
+  --namespace farm \
+  -f farm-values.yaml
 ```
 
 ## Database Migrations
@@ -513,11 +547,11 @@ the `@grafana/faro-web-sdk` integration in the Next.js frontend.
 
 ## Upgrade Notes
 
-### Upgrading from < 0.26.0 — `values-production.yaml` removed
+### Upgrading from < 0.26.0 - production values reference removed
 
-The bundled `values-production.yaml` reference file has been removed. Create
-your own production override file using the following recommended settings as a
-starting point:
+The previously bundled production values reference file has been removed.
+Create your own operator-maintained production override file using the
+following recommended settings as a starting point:
 
 ```yaml
 api:

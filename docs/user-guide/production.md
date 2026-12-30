@@ -25,7 +25,9 @@ graph TB
         subgraph "farm Namespace"
             API_POD["farm-api<br/>NestJS · :3000"]
             WEB_POD["farm-web<br/>Next.js · :3000"]
-            MIGRATION["migration-job<br/>pre-install hook"]
+            WORKER_POD["farm-worker<br/>BullMQ · crons"]
+            MIGRATION["migration-job<br/>pre-install/pre-upgrade hook"]
+            BOOTSTRAP["bootstrap/seed jobs<br/>post-install hooks"]
         end
 
         subgraph "monitoring Namespace (optional)"
@@ -40,6 +42,10 @@ graph TB
 
     API_POD --> PG[("Managed PostgreSQL<br/>RDS, Cloud SQL, etc.")]
     API_POD --> REDIS[("Managed Redis<br/>ElastiCache, Memorystore, etc.")]
+    WORKER_POD --> PG
+    WORKER_POD --> REDIS
+    MIGRATION --> PG
+    BOOTSTRAP --> PG
 
     PROM -.->|scrape| API_POD
 ```
@@ -272,20 +278,31 @@ NEXT_PUBLIC_WS_URL=https://api.yourdomain.com
 
 ## Kubernetes
 
-Farm ships Helm charts under `deploy/helm/farm/`. See the [Helm Integration](helm-integration.md) guide for full deployment instructions.
+Farm ships a production Helm chart under `deploy/helm/farm/` and publishes it as an OCI artifact. See the [Installation guide](installation.md#kubernetes-with-helm) for the complete production values example and verification steps, and the [Helm Chart guide](../developer-guide/helm-chart.md) for chart development details.
 
-The chart deploys a dedicated worker Deployment by default (`worker.enabled=true`) with `RUN_BACKGROUND_JOBS=true`; the API Deployment runs with `api.env.RUN_BACKGROUND_JOBS=false`. To run background jobs inside the API instead, set `worker.enabled=false` and `api.env.RUN_BACKGROUND_JOBS=true` (the chart validates this mutual exclusion).
+The chart deploys the API, Web frontend, and a dedicated worker Deployment by default (`worker.enabled=true`) with `RUN_BACKGROUND_JOBS=true`. The API Deployment runs with `api.env.RUN_BACKGROUND_JOBS=false`. To run background jobs inside the API instead, set `worker.enabled=false` and `api.env.RUN_BACKGROUND_JOBS="true"` (the chart validates this mutual exclusion).
+
+Production defaults disable the bundled PostgreSQL and Redis subcharts. Configure an external PostgreSQL 16 database and Redis 7 instance, and store `JWT_SECRET`, `CREDENTIAL_ENCRYPTION_KEY`, `DATABASE_PASSWORD`, and `REDIS_PASSWORD` in an operator-managed Kubernetes Secret referenced by `api.existingSecret`.
 
 ```bash
-helm upgrade --install farm ./deploy/helm/farm \
-  --set api.env.NODE_ENV=production \
-  --set api.secrets.JWT_SECRET="$(openssl rand -hex 32)" \
-  --set api.secrets.CREDENTIAL_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
-  --set externalDatabase.host=postgres.namespace.svc.cluster.local \
-  --set externalDatabase.password=strongpassword \
-  --set api.env.ALLOWED_ORIGINS=https://yourdomain.com \
-  -n farm --create-namespace
+kubectl create namespace farm
+
+kubectl create secret generic farm-api -n farm \
+  --from-literal=JWT_SECRET="$(openssl rand -hex 32)" \
+  --from-literal=CREDENTIAL_ENCRYPTION_KEY="$(openssl rand -hex 32)" \
+  --from-literal=DATABASE_PASSWORD="<postgres-password>" \
+  --from-literal=REDIS_PASSWORD="<redis-password>"
+
+helm upgrade --install farm oci://ghcr.io/ops-talks/helm-charts/farm \
+  --version <VERSION> \
+  --namespace farm \
+  --create-namespace \
+  -f farm-values.yaml
 ```
+
+The operator-created values file must configure `api.existingSecret: farm-api`, `global.imageRegistry: ghcr.io`, `postgresql.enabled: false`, `externalDatabase.host`, `redis.enabled: false`, and `externalRedis.host`. See the [Installation guide](installation.md#kubernetes-with-helm) for a complete example.
+
+Database migrations run automatically as pre-install/pre-upgrade Helm hooks. Bootstrap and seed Jobs run as post-install hooks according to their values; review `bootstrap.*` and `seed.*` before installing in production. Verify the release with `kubectl get pods,jobs -n farm`, `helm test farm -n farm`, and `GET /api/health`.
 
 ---
 
