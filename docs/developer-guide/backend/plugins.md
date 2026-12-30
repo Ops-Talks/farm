@@ -1,125 +1,73 @@
 # Plugin System
 
-Farm is built with an extensible architecture that uses a Plugin System to manage features and modules. This allows for a modular and maintainable codebase.
+Farm combines static feature-module registration with metadata-only external manifest discovery. The current implementation does not dynamically load or execute plugin code at runtime.
 
-## Overview
+## Built-in Feature Modules
 
-The Plugin System is designed to:
-
-- Decouple core platform logic from specific feature modules
-- Enable dynamic registration of modules during application startup
-- Provide a discovery mechanism for both the backend and frontend
-- Facilitate the development of independent, feature-rich plugins
-
-## Core Concepts
-
-### Plugin Interface
-
-Each plugin in Farm must implement the `FarmPlugin` interface, which includes metadata and the corresponding NestJS module.
+Core feature modules are listed in `apps/api/src/feature-modules.ts` in `CORE_FEATURE_MODULES`. Each module can expose static `PLUGIN_METADATA` using the `PluginMetadata` type from `apps/api/src/modules/plugin-manager/interfaces/plugin.interface.ts`:
 
 ```typescript
-export interface PluginMetadata {
-  name: string;
-  version: string;
-  description: string;
-  author?: string;
-}
+import { Module } from "@nestjs/common";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
 
-export interface FarmPlugin {
-  metadata: PluginMetadata;
-  module: Type<any> | DynamicModule | Promise<DynamicModule> | ForwardReference;
+@Module({})
+export class MyFeatureModule {
+  static readonly PLUGIN_METADATA: PluginMetadata = {
+    name: "core-my-feature",
+    version: "1.0.0",
+    description: "Adds custom feature capabilities",
+  };
 }
 ```
 
-### Plugin Manager
+Add the module class to `CORE_FEATURE_MODULES`. `AppModule` calls `PluginManagerModule.forRootModules(CORE_FEATURE_MODULES)`, which imports the listed modules and registers their metadata in `PluginManagerService` at bootstrap. This is static registration during application startup, not runtime dynamic loading. If a module omits `PLUGIN_METADATA`, the fallback metadata is `unknown`, version `0.0.0`, and description `No metadata defined`.
 
-The `PluginManagerModule` is a global module responsible for:
+The background worker has a separate list in `WORKER_FEATURE_MODULES` and registers its metadata independently through `WorkerModule`.
 
-1.  **Registry**: Maintaining a central registry of all active plugins and their metadata.
-2.  **Dynamic Loading**: Using `forRoot` to dynamically import and configure plugin modules.
-3.  **Discovery API**: Exposing an endpoint (`GET /api/v1/plugins`) that lists all active features and their versions.
+## External Plugin Manifests
 
-## Creating a New Plugin
+`PLUGINS_DIR` defaults to `./plugins`. `PluginManagerService.scanDirectory()` runs during `AppModule.onApplicationBootstrap()` and can be triggered again through `POST /api/v1/plugins/reload` (admin only). The scanner checks immediate subdirectories for `plugin.json`:
 
-To create a new plugin for Farm, follow these steps:
-
-1.  **Create a Feature Module**: Develop a standard NestJS module (e.g., `MyFeatureModule`).
-2.  **Define Metadata**: Create a metadata object describing your plugin.
-3.  **Register in AppModule**: Add your plugin to the `PluginManagerModule.forRoot` array in `apps/api/src/app.module.ts`.
-
-### Example
-
-```typescript
-// apps/api/src/app.module.ts
-
-@Module({
-  imports: [
-    PluginManagerModule.forRoot([
-      {
-        metadata: {
-          name: 'core-auth',
-          version: '1.0.0',
-          description: 'User authentication and JWT management',
-        },
-        module: AuthModule,
-      },
-      {
-        metadata: {
-          name: 'core-catalog',
-          version: '1.0.0',
-          description: 'Software component registry',
-        },
-        module: CatalogModule,
-      },
-      {
-        metadata: {
-          name: 'core-documentation',
-          version: '1.0.0',
-          description: 'Technical documentation management',
-        },
-        module: DocumentationModule,
-      },
-      {
-        metadata: {
-          name: 'core-environments',
-          version: '1.0.0',
-          description: 'Deployment environments and tracking',
-        },
-        module: EnvironmentsModule,
-      },
-      {
-        metadata: {
-          name: 'core-teams',
-          version: '1.0.0',
-          description: 'Team ownership and membership',
-        },
-        module: TeamsModule,
-      },
-      {
-        metadata: {
-          name: 'core-audit-log',
-          version: '1.0.0',
-          description: 'Immutable audit trail for system actions',
-        },
-        module: AuditLogModule,
-      },
-      {
-        metadata: {
-          name: 'my-new-feature',
-          version: '1.0.0',
-          description: 'Adds amazing new capabilities to Farm',
-        },
-        module: MyFeatureModule,
-      },
-    ]),
-  ],
-})
-export class AppModule {}
+```text
+plugins/
+  my-plugin/
+    plugin.json
 ```
+
+Example manifest:
+
+```json
+{
+  "name": "my-plugin",
+  "version": "1.0.0",
+  "description": "Adds custom metadata",
+  "author": "Example Team"
+}
+```
+
+The scanner requires `name`, `version`, and `description`; `author` is optional. Invalid JSON or manifests missing required fields are logged and skipped without stopping the scan. Valid manifests register only `name`, `version`, `description`, and `author` in memory.
+
+Current limitations:
+
+- The scanner does not import or execute `main`/entry-point code.
+- Manifest fields such as `routes` and `menuItems` are not processed by the scanner.
+- Discovered metadata is not persisted to the database and is local to each API process.
+- Directory scanning does not create registry entries or plugin instance records.
+
+## Registry and Instance Lifecycle
+
+Registry and instance APIs manage database records separately from metadata discovery:
+
+- `plugin_registry` stores published manifest snapshots, latest version, search metadata, and install counts.
+- `plugin_instances` stores per-organization installs with lifecycle status (`installing`, `active`, `disabled`, `error`), health status (`healthy`, `degraded`, `unknown`), configuration, and a manifest snapshot.
+
+`PluginInstanceService.install()` validates the registry manifest with `PluginValidatorService`, verifies dependency instances, persists the instance, and marks it `active`. It does not register the plugin with `PluginManagerService` or load its entry point. `enable()` and `disable()` update the stored status, `uninstall()` deletes the instance record, and `getHealth()` returns the stored health status.
+
+See the [Plugins API](../../api-reference/plugins.md) for endpoint details.
 
 ## Best Practices
 
-- **Independence**: Plugins should be as independent as possible. Avoid direct dependencies between feature modules.
-- **Communication**: Use shared providers or an event-driven approach for cross-plugin communication.
-- **Metadata Accuracy**: Ensure the name and version in your plugin metadata reflect its current state.
-- **Standardization**: Follow the NestJS development best practices and the Farm directory structure for all new plugins.
+- **Metadata accuracy**: Keep `PLUGIN_METADATA` names, versions, and descriptions current. Metadata version is static and is not derived from the Farm release version.
+- **Module independence**: Avoid unnecessary direct dependencies between feature modules; use shared providers or events for cross-module communication.
+- **Do not rely on manifest execution**: Treat external `plugin.json` files as metadata discovery only until a runtime loader is implemented.
+- **Avoid secrets**: Metadata is returned by `GET /api/v1/plugins` and is visible to any authenticated user; do not put secrets or sensitive configuration in manifests.

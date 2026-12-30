@@ -175,20 +175,23 @@ apps/api/src/modules/
       new-feature.entity.ts
 ```
 
-After creating the module, register it in `apps/api/src/app.module.ts` inside `PluginManagerModule.forRoot()`:
+After creating the module, define static `PLUGIN_METADATA` on the module class and add the class to `CORE_FEATURE_MODULES` in `apps/api/src/feature-modules.ts`:
 
 ```typescript
-{
-  metadata: {
+import { Module } from "@nestjs/common";
+import { PluginMetadata } from "../plugin-manager/interfaces/plugin.interface.ts";
+
+@Module({})
+export class NewFeatureModule {
+  static readonly PLUGIN_METADATA: PluginMetadata = {
     name: "core-new-feature",
     version: "1.0.0",
     description: "Brief description of what this module does",
-  },
-  module: NewFeatureModule,
-},
+  };
+}
 ```
 
-Without this step, the module will not be loaded by the application.
+`AppModule` calls `PluginManagerModule.forRootModules(CORE_FEATURE_MODULES)`, which imports the listed modules and registers their metadata at bootstrap. Without adding the module to `CORE_FEATURE_MODULES`, it will not be loaded by the application. See [Plugin System](backend/plugins.md) for details.
 
 If the module introduces new entities, generate and run a migration:
 

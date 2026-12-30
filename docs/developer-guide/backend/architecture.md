@@ -155,7 +155,7 @@ Immutable audit trail of all resource mutations across the platform.
 
 ### Plugin Manager Module
 
-Plugin registry and discovery, including `plugin.json` manifest processing for menu and route contributions.
+Plugin metadata registry and discovery. Registers `CORE_FEATURE_MODULES` metadata at bootstrap and scans `PLUGINS_DIR` for external `plugin.json` metadata. Also exposes plugin registry and instance lifecycle APIs; external manifest scanning does not load or execute plugin code.
 
 ### Analytics Module
 
@@ -428,7 +428,7 @@ Cached endpoints:
 - `GET /api/v1/plugins/menu-items` -- plugin menu items
 - `GET /api/v1/plugins/routes` -- plugin route contributions
 
-Cache invalidation is triggered automatically on component create, update, delete, and YAML registration operations via `cacheManager.clear()`.
+Cache invalidation is triggered automatically on component create, update, delete, and YAML registration operations via `cacheManager.clear()`. `POST /api/v1/plugins/reload` does not clear the cache, so plugin discovery responses can remain stale until the cache TTL expires.
 
 ## Observability
 

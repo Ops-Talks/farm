@@ -164,7 +164,7 @@ Credentials for ArgoCD, CircleCI, Jenkins, and Travis CI are stored per-organiza
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `PLUGINS_DIR` | `./plugins` | Directory scanned at startup for external plugin modules |
+| `PLUGINS_DIR` | `./plugins` | Directory scanned at startup and on admin reload for external `plugin.json` metadata manifests (code is not loaded) |
 
 ---
 
