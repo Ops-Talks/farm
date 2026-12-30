@@ -20,7 +20,7 @@ This section covers the NestJS backend of Farm, including its architecture, modu
 |-------|-------------|
 | [Architecture](architecture.md) | Module structure, request flow, data storage, and caching |
 | [Multi-Tenancy and RBAC](multi-tenancy.md) | Organizations, org roles, OrgContextInterceptor, and query scoping |
-| [Plugin System](plugins.md) | Extending Farm with metadata-driven plugins |
+| [Plugin System](plugins.md) | Feature module metadata registration and external plugin manifest discovery |
 | [Testing](testing.md) | Unit tests with Vitest, E2E tests, coverage thresholds |
 | [Observability](observability.md) | Prometheus metrics, Grafana dashboards, OpenTelemetry tracing |
 | [WebSockets](websockets.md) | Real-time event streaming via Socket.IO |

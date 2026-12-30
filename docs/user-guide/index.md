@@ -99,11 +99,7 @@ Farm connects to a Kubernetes cluster to discover running workloads, Custom Reso
 
 ### System Discovery
 
-Farm provides a [discovery mechanism](system-discovery.md) to see which features and modules are currently active in your organization's portal. This allows users to:
-
-- Identify active plugins and their versions
-- Access a centralized list of system capabilities
-- Stay informed about platform updates
+Farm provides a [metadata discovery mechanism](system-discovery.md) for built-in feature modules and external plugin manifests. Access registered plugin metadata through **Settings -> Plugins** (`/plugins`) or `GET /api/v1/plugins`. This is separate from runtime feature availability (`GET /api/v1/features/availability`) and does not load external plugin code.
 
 ### Observability
 

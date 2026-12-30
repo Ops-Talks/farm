@@ -82,7 +82,7 @@ graph TB
 
 ## Module Design
 
-Farm is organized into 34 modules grouped by concern. The API feature modules follow the NestJS standard structure: controller, service, entities, and DTOs. In the monorepo, 33 feature plugins are registered through `PluginManagerModule.forRoot()` in `apps/api/src/app.module.ts`; the `Plugin Manager` module itself is part of the supporting infrastructure and is included in the architecture overview below rather than counted as a registered plugin.
+Farm is organized into modules grouped by concern. The API feature modules follow the NestJS standard structure: controller, service, entities, and DTOs. In the monorepo, 34 feature modules are registered through `PluginManagerModule.forRootModules(CORE_FEATURE_MODULES)` in `apps/api/src/app.module.ts`; the `Plugin Manager` module itself is part of the supporting infrastructure and is not included in that list.
 
 | Group | Modules |
 |-------|---------|
@@ -442,6 +442,6 @@ Developer Machine
 
 ## Conclusion
 
-Farm is designed as a modular, pluggable internal developer portal built on NestJS and Next.js. The platform's 33 feature modules cover the full lifecycle of software components — from catalog and documentation through observability, operations, platform integrations, and governance — with a clear path for continued expansion.
+Farm is designed as a modular internal developer portal built on NestJS and Next.js. The platform's 34 feature modules cover the full lifecycle of software components — from catalog and documentation through observability, operations, platform integrations, and governance — with a clear path for continued expansion.
 
 

@@ -44,7 +44,7 @@ Mutation endpoints use fine-grained RBAC permissions resolved from the organizat
 | [Deployments](deployments.md) | `/api/v1/deployments` | Component deployment tracking |
 | [Teams](teams.md) | `/api/v1/teams` | Team ownership and membership |
 | [Organizations](organizations.md) | `/api/v1/organizations` | Organization and member management |
-| [Plugins](plugins.md) | `/api/v1/plugins` | Plugin registry |
+| [Plugins](plugins.md) | `/api/v1/plugins`, `/api/v1/plugins/registry`, `/api/v1/plugins/instances` | Plugin metadata discovery, registry, and instance lifecycle |
 | [Audit Log](audit-log.md) | `/api/v1/audit-logs` | Immutable audit trail for system actions |
 | [Alerting Rules](observability.md) | `/api/v1/alerting-rules` | PromQL-based alerting rules linked to components or environments |
 | [Analytics](analytics.md) | `/api/v1/analytics` | Catalog health, DORA metrics, usage reports |

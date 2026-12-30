@@ -28,7 +28,7 @@ The [Backend Developer Guide](backend/index.md) covers the NestJS API server:
 | Topic | Description |
 |-------|-------------|
 | [Architecture](backend/architecture.md) | Module structure, request flow, data storage, and caching |
-| [Plugin System](backend/plugins.md) | Extending Farm with metadata-driven plugins |
+| [Plugin System](backend/plugins.md) | Feature module metadata registration and external plugin manifest discovery |
 | [Testing](backend/testing.md) | Unit tests with Vitest, E2E tests, coverage thresholds |
 | [Observability](backend/observability.md) | Prometheus metrics, Grafana dashboards, OpenTelemetry tracing |
 | [WebSockets](backend/websockets.md) | Real-time event streaming via Socket.IO |

@@ -375,7 +375,7 @@ npm run start:debug
 | `GOOGLE_CALLBACK_URL` | `http://localhost:3000/api/v1/auth/google/callback` | Google OAuth redirect URI |
 | `SLACK_WEBHOOK_URL` | *(empty)* | Slack incoming webhook URL for notifications (leave empty to disable) |
 | `TEAMS_WEBHOOK_URL` | *(empty)* | Microsoft Teams webhook URL for notifications (leave empty to disable) |
-| `PLUGINS_DIR` | `./plugins` | Directory for external runtime plugins |
+| `PLUGINS_DIR` | `./plugins` | Directory scanned for external `plugin.json` metadata manifests (code is not loaded) |
 | `KUBECONFIG_PATH` | *(empty)* | Path to a kubeconfig file; leave empty to use in-cluster config (Kubernetes, Helm, and CRD features) |
 | `OPA_URL` | `http://localhost:8181` | OPA server base URL for policy evaluation (Policy Engine module) |
 | `OPENCOST_URL` | _(unset)_ | OpenCost base URL for cost data retrieval (FinOps module); feature unavailable when unset |
