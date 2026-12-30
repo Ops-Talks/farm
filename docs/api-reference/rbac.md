@@ -50,6 +50,17 @@ Each org role implicitly grants a set of named permissions. Endpoints declare a 
 | `TEAM_MANAGE` | — | — | Yes | Yes |
 | `ORG_MANAGE` | — | — | — | Yes |
 | `IAC_WRITE` | — | Yes | Yes | Yes |
+| `CLOUD_READ` | Yes | Yes | Yes | Yes |
+| `CLOUD_MANAGE` | — | — | Yes | Yes |
+| `ALERTING_READ` | Yes | Yes | Yes | Yes |
+| `ALERTING_WRITE` | — | — | Yes | Yes |
+| `INTEGRATION_READ` | Yes | Yes | Yes | Yes |
+| `INTEGRATION_WRITE` | — | — | Yes | Yes |
+| `INTEGRATION_CREDENTIAL_READ` | Yes | Yes | Yes | Yes |
+| `INTEGRATION_CREDENTIAL_MANAGE` | — | — | Yes | Yes |
+| `KUBERNETES_READ` | Yes | Yes | Yes | Yes |
+| `KUBERNETES_MANAGE` | — | — | Yes | Yes |
+| `ANALYTICS_READ` | Yes | Yes | Yes | Yes |
 
 ### Error response when permission is denied
 
