@@ -114,9 +114,7 @@ GET /tag-policies/violations?orgId={orgId}&provider={provider}&resourceType={res
       "resolvedAt": null
     }
   ],
-  "total": 42,
-  "skip": 0,
-  "take": 20
+  "total": 42
 }
 ```
 
@@ -139,23 +137,22 @@ GET /tag-policies/compliance-summary?orgId={orgId}
 **Response:**
 ```json
 {
-  "complianceRate": 87.5,
   "totalResources": 240,
-  "openViolations": 30,
-  "resolvedToday": 5,
+  "totalViolations": 30,
+  "complianceRate": 87.5,
   "byProvider": {
-    "aws": { "total": 100, "violations": 12, "rate": 88 },
-    "gcp": { "total": 80, "violations": 8, "rate": 90 },
-    "azure": { "total": 60, "violations": 10, "rate": 83 }
+    "aws": { "total": 100, "violations": 12 },
+    "gcp": { "total": 80, "violations": 8 },
+    "azure": { "total": 60, "violations": 10 }
   },
   "byResourceType": {
-    "aws-ec2": { "total": 50, "violations": 6, "rate": 88 }
+    "aws-ec2": { "total": 50, "violations": 6 }
   }
 }
 ```
 
 ## Compliance Audit Schedule
 
-Compliance audits run automatically every 6 hours via the scheduled background job for every organization that has at least one tag policy. There is no public HTTP endpoint to trigger an audit manually; policy changes also enqueue an audit internally.
+Compliance audits run automatically every 6 hours via the scheduled background job for every organization that has at least one tag policy. There is no public HTTP endpoint to trigger an audit manually.
 
 

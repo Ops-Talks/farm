@@ -32,7 +32,14 @@ Returns:
       "suspended": false,
       "lastLogin": "2026-04-25T12:00:00.000Z",
       "createdAt": "2026-04-01T00:00:00.000Z",
-      "memberships": [{ "organizationId": "uuid", "role": "member" }]
+      "orgMemberships": [
+        {
+          "orgId": "uuid",
+          "orgSlug": "acme-platform",
+          "orgName": "Acme Platform Team",
+          "role": "member"
+        }
+      ]
     }
   ],
   "total": 42,

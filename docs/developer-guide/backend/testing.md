@@ -185,7 +185,7 @@ describe('CatalogController', () => {
 
 ## Writing End-to-End Tests
 
-E2E tests validate the API from an external perspective. Always use the `createE2EApp()` and `registerAndLogin()` helpers from `test/helpers/e2e-setup.ts` — they configure SQLite in-memory and handle admin token generation:
+E2E tests validate the API from an external perspective. Always use the `createE2EApp()` and `registerAndLogin()` helpers from `test/helpers/e2e-setup.ts` — they configure PostgreSQL 16 via Testcontainers and handle admin token generation:
 
 ```typescript
 import * as request from 'supertest';

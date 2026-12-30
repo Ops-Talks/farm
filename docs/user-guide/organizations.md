@@ -101,7 +101,8 @@ Each member of an organization is assigned exactly one of the following roles:
 |------|-------------|
 | `owner` | Full control. Assigned to the creator. Can promote other users to `owner`. |
 | `admin` | Can add members, change roles (with restrictions), and remove members. |
-| `member` | Can view organization resources. Cannot manage members. |
+| `member` | Can view organization resources and perform operational writes. Cannot manage members. |
+| `viewer` | Read-only access across organization-scoped resources. |
 
 ### Role Hierarchy Rules
 
