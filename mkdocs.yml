@@ -176,6 +176,8 @@ nav:
     - IaC Modules API: api-reference/iac-modules.md
     - Elasticsearch Indices API: api-reference/elasticsearch-indices.md
     - API Changelog: api-reference/api-changelog.md
+  - Implementation Plans:
+    - plans/2026-06-20-phase60-dev-experience-build.md
 
 extra_css:
   - stylesheets/extra.css

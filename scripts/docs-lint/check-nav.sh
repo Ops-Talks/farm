@@ -117,6 +117,9 @@ done <<< "$NAV_PATHS"
 
 # Find all .md files under DOCS_DIR and check if they're in nav
 while IFS= read -r file; do
+    if git check-ignore -q "$file"; then
+        continue
+    fi
     # Normalize
     file=$(realpath --relative-to=. "$file")
     if ! grep -Fxq "$file" "$NAV_SET"; then

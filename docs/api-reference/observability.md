@@ -1,6 +1,6 @@
 # Observability API Reference
 
-All observability endpoints require the `admin` role. Requests must include a valid JWT access token in the `Authorization: Bearer <token>` header.
+Observability proxy endpoints require the global `admin` role. Alerting rule endpoints use organization-scoped permissions: `ALERTING_READ` for list/get and `ALERTING_WRITE` for create/update/delete. All requests require `Authorization: Bearer <token>`; alerting routes also require `X-Organization-Id: <org-uuid>`.
 
 Base path: `/api/v1`
 
@@ -146,22 +146,27 @@ Returns all values for the given label name.
 
 ## Alerting Rules
 
+All alerting rule routes require `Authorization: Bearer <token>` and `X-Organization-Id: <org-uuid>`. Rules are scoped to the resolved organization; names are unique per organization (`(organizationId, name)`).
+
 ### List rules
 
 ```http
 GET /alerting-rules
+Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
 ```
+
+Requires `ALERTING_READ`.
 
 **Query parameters**:
 
 | Parameter | Description |
 |---|---|
-| `page` | Page number (default: `1`) |
-| `limit` | Page size (default: `20`, max: `100`) |
+| `skip` | Number of records to skip (default: `0`) |
+| `take` | Page size (default: `20`, max: `100`) |
 | `severity` | Filter by `critical`, `warning`, or `info` |
 | `componentId` | Filter by linked component UUID |
 | `environmentId` | Filter by linked environment UUID |
-| `organizationId` | Filter by organization UUID |
 | `enabled` | Filter by enabled state (`true` / `false`) |
 
 **Response**:
@@ -170,8 +175,8 @@ GET /alerting-rules
 {
   "data": [ { "id": "uuid", "name": "...", "severity": "critical", "enabled": true } ],
   "total": 12,
-  "page": 1,
-  "limit": 20
+  "skip": 0,
+  "take": 20
 }
 ```
 
@@ -181,7 +186,11 @@ GET /alerting-rules
 
 ```http
 POST /alerting-rules
+Authorization: Bearer <token>
+X-Organization-Id: <org-uuid>
 ```
+
+Requires `ALERTING_WRITE`.
 
 **Request body**:
 
@@ -194,12 +203,11 @@ POST /alerting-rules
   "severity": "critical",
   "componentId": "uuid",
   "environmentId": "uuid",
-  "organizationId": "uuid",
   "enabled": true
 }
 ```
 
-Returns `201 Created` with the created rule. Returns `409 Conflict` if a rule with the same name already exists.
+Returns `201 Created` with the created rule. Returns `409 Conflict` if a rule with the same name already exists in the organization.
 
 ---
 

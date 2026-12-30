@@ -66,7 +66,7 @@ graph TB
     CRC -->|"GET   /cloud/resources"| CRS
     CRC -->|"GET   /cloud/cost"| CRS
     CRC -->|"POST /cloud/secrets/resolve"| CSS
-    CRC -->|"GET   /cloud/providers/:orgId"| CRS
+    CRC -->|"GET   /cloud/providers"| CRS
 
     CRS -.->|discover| AwsProv
     CRS -.->|discover| GcpProv
@@ -80,6 +80,8 @@ graph TB
     GcpRun -.-> GcpProv
     AzContainers -.-> AzProv
 ```
+
+All Cloud routes are scoped by the `X-Organization-Id` header and enforced by `OrgRequiredGuard`; controllers never accept `orgId` from query, body, or path parameters.
 
 ## Credential Storage
 

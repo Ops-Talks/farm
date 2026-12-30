@@ -187,7 +187,7 @@ Authorization: Bearer <token>
 
 ## Automatic Annotation Sync
 
-Every 60 seconds, Farm scans catalog components with a `farm.io/kubernetes-name` annotation and updates their linked workload status automatically. This sync runs as a scheduled cron job inside `KubernetesModule` and does not require manual API calls.
+By default, Farm scans catalog components with a `farm.io/kubernetes-name` annotation every 5 minutes (`*/5 * * * *`) and updates their linked workload status automatically. This sync runs as a scheduled cron job inside `KubernetesModule` and does not require manual API calls. The interval is configurable with `KUBERNETES_ANNOTATION_SYNC_CRON`; rollout polling defaults to `*/60 * * * * *` (`KUBERNETES_ROLLOUT_POLL_CRON`) and Flux reconciliation polling defaults to `*/5 * * * *` (`KUBERNETES_FLUX_POLL_CRON`).
 
 ## Real-Time Rollout Events
 

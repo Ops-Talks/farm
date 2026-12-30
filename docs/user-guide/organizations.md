@@ -101,7 +101,8 @@ Each member of an organization is assigned exactly one of the following roles:
 |------|-------------|
 | `owner` | Full control. Assigned to the creator. Can promote other users to `owner`. |
 | `admin` | Can add members, change roles (with restrictions), and remove members. |
-| `member` | Can view organization resources. Cannot manage members. |
+| `member` | Can view organization resources and perform operational writes. Cannot manage members. |
+| `viewer` | Read-only access across organization-scoped resources. |
 
 ### Role Hierarchy Rules
 
@@ -118,15 +119,25 @@ Beyond the four org roles, Farm enforces fine-grained **named permissions** on e
 
 | Permission | `viewer` | `member` | `admin` | `owner` |
 |---|:---:|:---:|:---:|:---:|
-| `catalog:read` | Yes | Yes | Yes | Yes |
-| `catalog:write` | -- | -- | Yes | Yes |
-| `catalog:delete` | -- | -- | -- | Yes |
-| `team:read` | Yes | Yes | Yes | Yes |
-| `team:manage` | -- | -- | Yes | Yes |
-| `environment:read` | Yes | Yes | Yes | Yes |
-| `environment:write` | -- | -- | Yes | Yes |
-| `pipeline:read` | Yes | Yes | Yes | Yes |
-| `pipeline:trigger` | -- | Yes | Yes | Yes |
+| `CATALOG_WRITE` | — | Yes | Yes | Yes |
+| `CATALOG_DELETE` | — | — | Yes | Yes |
+| `PIPELINE_TRIGGER` | — | Yes | Yes | Yes |
+| `PIPELINE_DELETE` | — | — | Yes | Yes |
+| `ENVIRONMENT_WRITE` | — | Yes | Yes | Yes |
+| `TEAM_MANAGE` | — | — | Yes | Yes |
+| `ORG_MANAGE` | — | — | — | Yes |
+| `IAC_WRITE` | — | Yes | Yes | Yes |
+| `CLOUD_READ` | Yes | Yes | Yes | Yes |
+| `CLOUD_MANAGE` | — | — | Yes | Yes |
+| `ALERTING_READ` | Yes | Yes | Yes | Yes |
+| `ALERTING_WRITE` | — | — | Yes | Yes |
+| `INTEGRATION_READ` | Yes | Yes | Yes | Yes |
+| `INTEGRATION_WRITE` | — | — | Yes | Yes |
+| `INTEGRATION_CREDENTIAL_READ` | Yes | Yes | Yes | Yes |
+| `INTEGRATION_CREDENTIAL_MANAGE` | — | — | Yes | Yes |
+| `KUBERNETES_READ` | Yes | Yes | Yes | Yes |
+| `KUBERNETES_MANAGE` | — | — | Yes | Yes |
+| `ANALYTICS_READ` | Yes | Yes | Yes | Yes |
 
 If your role does not include the required permission for an endpoint, Farm returns `403 Forbidden`. The web UI automatically hides write-action buttons (register, edit, delete) based on your current permissions.
 

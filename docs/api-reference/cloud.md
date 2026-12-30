@@ -2,19 +2,20 @@
 
 Base path: `/api/v1/cloud`
 
-All endpoints require authentication via `Authorization: Bearer <token>`.
+All endpoints require authentication via `Authorization: Bearer <token>` and organization context via `X-Organization-Id: <org-uuid>`. Organization membership is validated by `OrgRequiredGuard`; authorization uses `CLOUD_READ` or `CLOUD_MANAGE` permissions.
 
 ---
 
 ## GET /resources
 
-Discover cloud resources across connected providers for an organization.
+Discover cloud resources across connected providers for the resolved organization.
+
+**Permission:** `CLOUD_READ`
 
 **Query Parameters**
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
-| `orgId` | Yes | Organization ID |
 | `provider` | No | Filter by provider: `aws`, `gcp`, or `azure` |
 
 **Response `200 OK`**
@@ -42,58 +43,54 @@ Returns an empty array when no providers are connected.
 
 ## GET /cost
 
-Get aggregated monthly cloud spend across all connected providers.
+Get aggregated cloud spend across all connected providers for the resolved organization.
+
+**Permission:** `CLOUD_READ`
 
 **Query Parameters**
 
 | Parameter | Required | Default | Description |
 |-----------|----------|---------|-------------|
-| `orgId` | Yes | — | Organization ID |
-| `days` | No | `30` | Number of days to look back |
+| `days` | No | `30` | Number of days to look back (integer, `1..365`) |
 
 **Response `200 OK`**
 
 ```json
-{
-  "total": 245.80,
-  "currency": "USD",
-  "byProvider": {
-    "aws": 180.50,
-    "gcp": 45.30,
-    "azure": 20.00
-  },
-  "entries": [
-    {
-      "provider": "aws",
-      "environment": "production",
-      "cost": 120.00,
-      "currency": "USD"
-    },
-    {
-      "provider": "aws",
-      "environment": "staging",
-      "cost": 60.50,
-      "currency": "USD",
-      "component": "my-api"
-    }
-  ]
-}
+[
+  {
+    "provider": "aws",
+    "entries": [
+      {
+        "environment": "production",
+        "component": "my-api",
+        "cost": 120.00,
+        "currency": "USD"
+      },
+      {
+        "environment": "staging",
+        "cost": 60.50,
+        "currency": "USD"
+      }
+    ]
+  }
+]
 ```
 
-Returns `{ total: 0, byProvider: {}, entries: [] }` when no providers are connected.
+Returns an empty array when no providers are connected.
 
 ---
 
 ## POST /secrets/resolve
 
-Resolve a secret reference string to its plain-text value.
+Resolve a secret reference string to its plain-text value for the resolved organization.
+
+**Permission:** `CLOUD_MANAGE`
 
 **Request Body**
 
 ```json
 {
-  "ref": "arn:aws:secretsmanager:us-east-1:123456789:secret:prod/db-password",
-  "orgId": "org-uuid"
+  "ref": "arn:aws:secretsmanager:us-east-1:123456789:secret:prod/db-password"
 }
 ```
 
@@ -124,22 +121,18 @@ Supported reference formats:
 
 ---
 
-## GET /providers/:orgId
+## GET /providers
 
-List cloud providers that have active credentials configured for an organization.
+List cloud providers that have active credentials configured for the resolved organization.
 
-**Path Parameters**
-
-| Parameter | Description |
-|-----------|-------------|
-| `orgId` | Organization ID |
+**Permission:** `CLOUD_READ`
 
 **Response `200 OK`**
 
 ```json
-["aws", "azure"]
+{
+  "providers": ["aws", "azure"]
+}
 ```
 
-Returns an empty array when no credentials are configured.
-
-
+Returns `{ "providers": [] }` when no credentials are configured.

@@ -50,10 +50,11 @@ Generate strong values and place them in `.env`:
 ```bash
 openssl rand -hex 24   # POSTGRES_PASSWORD and DATABASE_PASSWORD (must match)
 openssl rand -hex 32   # JWT_SECRET (minimum 32 characters)
+openssl rand -hex 32   # CREDENTIAL_ENCRYPTION_KEY (32-byte credential encryption key)
 openssl rand -hex 24   # GRAFANA_ADMIN_PASSWORD (when using observability stack)
 ```
 
-Docker Compose refuses to start while required secrets are empty.
+Docker Compose refuses to start while required secrets are empty. It requires `DATABASE_PASSWORD`, `JWT_SECRET`, and `CREDENTIAL_ENCRYPTION_KEY`.
 
 ### 3. Start the Development Server
 

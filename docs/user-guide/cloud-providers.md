@@ -187,11 +187,11 @@ Example pipeline stage config with secret reference:
 
 ## API Reference
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/v1/cloud/resources` | Discover resources (query: `orgId`, `provider`) |
-| `GET` | `/api/v1/cloud/cost` | Get aggregated cost (query: `orgId`, `days`) |
-| `POST` | `/api/v1/cloud/secrets/resolve` | Resolve a secret reference |
-| `GET` | `/api/v1/cloud/providers/:orgId` | List connected providers for an organization |
+| Method | Endpoint | Permission | Description |
+|--------|----------|------------|-------------|
+| `GET` | `/api/v1/cloud/resources` | `CLOUD_READ` | Discover resources (query: `provider`) |
+| `GET` | `/api/v1/cloud/cost` | `CLOUD_READ` | Get aggregated cost (query: `days`, `1..365`) |
+| `POST` | `/api/v1/cloud/secrets/resolve` | `CLOUD_MANAGE` | Resolve a secret reference (body: `ref`) |
+| `GET` | `/api/v1/cloud/providers` | `CLOUD_READ` | List connected providers for the organization |
 
-All endpoints require a valid JWT in the `Authorization: Bearer` header.
+All endpoints require `Authorization: Bearer <token>` and `X-Organization-Id: <org-uuid>`.

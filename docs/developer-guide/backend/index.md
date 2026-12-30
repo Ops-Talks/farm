@@ -8,6 +8,7 @@ This section covers the NestJS backend of Farm, including its architecture, modu
 - **TypeORM** -- Object-Relational Mapper with PostgreSQL support
 - **Passport + JWT** -- Authentication with token refresh rotation
 - **BullMQ + Redis** -- Background job processing
+- **Worker Process** -- Dedicated NestJS application context (`worker.ts`, `worker.module.ts`) with distributed cron locks
 - **Socket.IO** -- Real-time WebSocket events
 - **OpenTelemetry** -- Distributed tracing
 - **Prometheus** -- Metrics collection
@@ -32,8 +33,11 @@ This section covers the NestJS backend of Farm, including its architecture, modu
 
 ```text
 apps/api/src/
-  app.module.ts          # Root application module
-  main.ts                # Application entry point
+  app.module.ts          # API root application module
+  main.ts                # API application entry point
+  worker.ts              # Worker process entry point
+  worker.module.ts       # Worker module composition
+  feature-modules.ts     # Shared feature-module lists for API and worker
   common/                # Shared utilities (filters, health, logger, observability)
   config/                # Environment configuration
   migrations/            # TypeORM migrations

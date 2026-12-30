@@ -247,7 +247,7 @@ Each test should work in isolation. Use `beforeEach` with `vi.clearAllMocks()` t
 
 ## Current Coverage
 
-The test suite covers 114+ test files with 1700+ assertions spanning all major feature areas: catalog, authentication, teams, environments, pipelines, SLOs, incidents, alerting rules, analytics, compliance (tag policies, Kyverno), dashboards, service templates, environment requests, Istio, operators (Kubernetes), CI/CD integrations, and the API client layer. Run `make web-test` to see the current count.
+The test suite covers 203 test files spanning all major feature areas: catalog, authentication, teams, environments, pipelines, SLOs, incidents, alerting rules, analytics, compliance (tag policies, Kyverno), dashboards, service templates, environment requests, Istio, operators (Kubernetes), CI/CD integrations, and the API client layer. Run `make web-test` to see the current count.
 
 ## End-to-End Tests (Playwright)
 

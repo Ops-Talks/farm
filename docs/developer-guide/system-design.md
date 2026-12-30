@@ -370,7 +370,7 @@ Standard HTTP status codes are used for error responses:
 
 ### Current State
 
-- PostgreSQL for production, SQLite in-memory for testing
+- PostgreSQL 16 for production and API E2E tests (Testcontainers); Vitest unit tests without a database
 - Redis for BullMQ job queues and response caching
 - Single-instance deployment with Docker Compose support
 - TypeORM migrations for schema management

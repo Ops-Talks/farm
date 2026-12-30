@@ -11,8 +11,8 @@ The Farm Helm Chart:
 - **Artifact Hub**: Published as OCI artifact to GitHub Container Registry (`ghcr.io/ops-talks/helm-charts/farm`)
 - **Type**: Application chart
 - **Minimum Kubernetes**: 1.26+ (HPA autoscaling/v2 GA requirement)
-- **Current version**: 0.25.15 (chart version, bumped independently from appVersion)
-- **Current appVersion**: 0.25.14 (Farm application version)
+- **Current version**: 0.28.0 (chart version, bumped independently from appVersion)
+- **Current appVersion**: 0.28.0 (Farm application version)
 
 ## Chart Structure
 
@@ -37,6 +37,8 @@ deploy/helm/farm/
       pdb.yaml                # Pod Disruption Budget
       serviceaccount.yaml
       networkpolicy.yaml
+      clusterrole.yaml
+      clusterrolebinding.yaml
     web/                      # Farm Web (Next.js frontend)
       deployment.yaml
       service.yaml
@@ -46,20 +48,26 @@ deploy/helm/farm/
       pdb.yaml
       serviceaccount.yaml
       networkpolicy.yaml
-    migration-job.yaml        # Pre-install hook: database schema migrations
-    migration-config.yaml     # ConfigMap for migration Job
-    migration-secret.yaml     # Secret for migration Job credentials
+    worker/                   # Dedicated background-jobs worker
+      deployment.yaml
+      serviceaccount.yaml
+      hpa.yaml
+      pdb.yaml
+      networkpolicy.yaml
+    bootstrap-job.yaml        # Post-install hook: initial admin bootstrap
+    pre-upgrade-check.yaml    # Pre-upgrade validation hook
+    migration-job.yaml        # Pre-install/pre-upgrade hook: database schema migrations
     seed-job.yaml             # Post-install hook: seed demo data
     tests/
       test-api-health.yaml    # Helm test hook: API health check
       test-web-health.yaml    # Helm test hook: Web health check
       test-db-redis.yaml      # Helm test hook: Database and Redis connectivity
-    ingress-api.yaml          # API Ingress (split from unified template)
-    ingress-web.yaml          # Web Ingress
+    _helpers.tpl
+    _validate.tpl             # Secret/worker/CORS/Swagger validation helpers
+    validate.yaml             # Validation invocation template
     servicemonitor.yaml       # Prometheus Operator ServiceMonitor
     prometheusrule.yaml       # PrometheusRule: SLO and alert rules
     grafana-dashboards.yaml   # ConfigMaps for Grafana dashboard sidecar
-    observability.yaml        # Observability resources (OpenTelemetry, Pyroscope, Faro)
     NOTES.txt                 # Helm installation notes (printed to console)
   ci/
     kind-values.yaml          # Values for KinD chart-testing (disables migrations; seeding is enabled)
@@ -80,8 +88,9 @@ graph TD
     Chart --> Dashboards["dashboards/<br/>Grafana JSON"]
     Chart --> CI["ci/<br/>CI test values"]
 
-    Templates --> API["api-deployment.yaml"]
-    Templates --> Web["web-deployment.yaml"]
+    Templates --> API["api/deployment.yaml"]
+    Templates --> Web["web/deployment.yaml"]
+    Templates --> Worker["worker/deployment.yaml"]
     Templates --> Migration["migration-job.yaml"]
     Templates --> HPA["hpa.yaml"]
     Templates --> PDB["pdb.yaml"]
@@ -98,9 +107,20 @@ graph TD
 The chart version is **independent** from the application version:
 
 ```yaml
-version: 0.25.15         # Chart version — SemVer for Helm releases
-appVersion: "0.25.14"    # Farm application version
+version: 0.28.0          # Chart version — SemVer for Helm releases
+appVersion: "0.28.0"     # Farm application version
 ```
+
+### Worker Deployment
+
+The chart deploys a dedicated worker Deployment by default (`worker.enabled=true`). It runs `node dist/worker.js` with `RUN_BACKGROUND_JOBS=true`, uses the same API ConfigMap and Secret (`api.existingSecret` or the chart-managed Secret), and includes its own ServiceAccount, HPA, PDB, and egress-only NetworkPolicy templates.
+
+The API runs with `api.env.RUN_BACKGROUND_JOBS=false` by default. The chart validates that exactly one background-jobs mode is active:
+
+- `worker.enabled=true` requires `api.env.RUN_BACKGROUND_JOBS="false"`.
+- `worker.enabled=false` requires `api.env.RUN_BACKGROUND_JOBS="true"`.
+
+See `deploy/helm/farm/README.md` for the complete worker values reference.
 
 **Automated chart version bumping**:
 
@@ -505,11 +525,10 @@ make kind-clean
 
 ### Unit Tests
 
-Backend unit tests (Jest):
+Backend unit tests (Vitest):
 
 ```bash
-cd apps/api
-npm run test
+npm run test -w apps/api
 ```
 
 Frontend unit tests (Vitest):
@@ -521,11 +540,10 @@ npm run test
 
 ### E2E Tests
 
-Backend E2E tests with SQLite in-memory:
+Backend E2E tests with PostgreSQL 16 via Testcontainers:
 
 ```bash
-cd apps/api
-npm run test:e2e
+npm run test:e2e -w apps/api
 ```
 
 Frontend Playwright tests:

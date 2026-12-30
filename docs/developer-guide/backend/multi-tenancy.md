@@ -96,11 +96,11 @@ flowchart TD
     end
 
     subgraph "Tier 3: Permissions"
-        P1["Permission.CATALOG_READ"]
-        P2["Permission.CATALOG_CREATE"]
-        P3["Permission.DEPLOYMENT_CREATE"]
-        P4["Permission.TEAM_MANAGE"]
-        P5["... (36 permissions total)"]
+        P1["Permission.CATALOG_WRITE"]
+        P2["Permission.PIPELINE_TRIGGER"]
+        P3["Permission.TEAM_MANAGE"]
+        P4["Permission.CLOUD_READ"]
+        P5["... (19 permissions total)"]
     end
 
     SA -.-> Admin
@@ -116,11 +116,12 @@ Org roles are stored in the `UserOrganization` join table and resolved at reques
 
 | Role | Numeric Weight | Capabilities |
 |------|---------------|--------------|
-| `OWNER` | 3 | Full control: update org, delete org, manage all members and roles |
-| `ADMIN` | 2 | Manage members, update org settings, manage org resources |
-| `MEMBER` | 1 | Read and contribute access to org resources |
+| `OWNER` | 4 | Full control: update org, delete org, manage all members and roles |
+| `ADMIN` | 3 | Manage members, update org settings, manage org resources |
+| `MEMBER` | 2 | Read and contribute access to org resources |
+| `VIEWER` | 1 | Read-only access across organization-scoped modules |
 
-The guard performs a **minimum-weight check**: `@OrgRoles("admin")` allows both `ADMIN` (2) and `OWNER` (3).
+The guard performs a **minimum-weight check**: `@OrgRoles("admin")` allows both `ADMIN` (3) and `OWNER` (4).
 
 Example:
 
@@ -151,13 +152,27 @@ Phase 46 introduced a fine-grained permission model layered on top of org roles.
 
 **Permission enum** (defined in `@farm/types`):
 
-| Permission | Granted to |
-|---|---|
-| `CATALOG_WRITE` | `admin`, `owner` |
-| `CATALOG_DELETE` | `owner` |
-| `TEAM_MANAGE` | `admin`, `owner` |
-| `PIPELINE_TRIGGER` | `admin`, `owner` |
-| `PIPELINE_DELETE` | `owner` |
+| Permission | `viewer` | `member` | `admin` | `owner` |
+|---|:---:|:---:|:---:|:---:|
+| `CATALOG_WRITE` | — | Yes | Yes | Yes |
+| `CATALOG_DELETE` | — | — | Yes | Yes |
+| `PIPELINE_TRIGGER` | — | Yes | Yes | Yes |
+| `PIPELINE_DELETE` | — | — | Yes | Yes |
+| `ENVIRONMENT_WRITE` | — | Yes | Yes | Yes |
+| `TEAM_MANAGE` | — | — | Yes | Yes |
+| `ORG_MANAGE` | — | — | — | Yes |
+| `IAC_WRITE` | — | Yes | Yes | Yes |
+| `CLOUD_READ` | Yes | Yes | Yes | Yes |
+| `CLOUD_MANAGE` | — | — | Yes | Yes |
+| `ALERTING_READ` | Yes | Yes | Yes | Yes |
+| `ALERTING_WRITE` | — | — | Yes | Yes |
+| `INTEGRATION_READ` | Yes | Yes | Yes | Yes |
+| `INTEGRATION_WRITE` | — | — | Yes | Yes |
+| `INTEGRATION_CREDENTIAL_READ` | Yes | Yes | Yes | Yes |
+| `INTEGRATION_CREDENTIAL_MANAGE` | — | — | Yes | Yes |
+| `KUBERNETES_READ` | Yes | Yes | Yes | Yes |
+| `KUBERNETES_MANAGE` | — | — | Yes | Yes |
+| `ANALYTICS_READ` | Yes | Yes | Yes | Yes |
 
 `RolePermissions` maps each `OrgRole` to its list of granted `Permission` values. Both are exported from `@farm/types` for use in the frontend.
 
@@ -172,6 +187,8 @@ create(@Req() req: RequestWithOrg, @Body() dto: CreateComponentDto) { ... }
 
 - `OrgRequiredGuard` — reads `X-Organization-Id`, validates membership, sets `req.organizationId` and `req.orgRole`; throws 403 (`ForbiddenException`) if the header is missing or the user is not a member, with the response message and any `errorCode` coming from the thrown forbidden error
 - `PermissionGuard` — reads `@RequiresPermission()` metadata and checks `req.orgRole` against `RolePermissions`
+
+`OrgContextInterceptor` remains the global optional interceptor for endpoints without `@OrgRequired()`; `OrgRequiredGuard` enforces the required header and membership on org-scoped resource routes.
 
 **Frontend RBAC:**
 

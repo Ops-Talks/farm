@@ -32,7 +32,14 @@ Returns:
       "suspended": false,
       "lastLogin": "2026-04-25T12:00:00.000Z",
       "createdAt": "2026-04-01T00:00:00.000Z",
-      "memberships": [{ "organizationId": "uuid", "role": "MEMBER" }]
+      "orgMemberships": [
+        {
+          "orgId": "uuid",
+          "orgSlug": "acme-platform",
+          "orgName": "Acme Platform Team",
+          "role": "member"
+        }
+      ]
     }
   ],
   "total": 42,
@@ -47,8 +54,8 @@ Single user view, same shape as the list entry.
 
 ### `PATCH /api/v1/users/:id/role`
 
-Body: `{ "orgId": "uuid", "role": "ADMIN" }`. Updates the membership role
-within the given org. Demoting the last `OWNER` is rejected with `400`.
+Body: `{ "orgId": "uuid", "role": "admin" }`. Updates the membership role
+within the given org. Demoting the last `owner` is rejected with `400`.
 
 ### `PATCH /api/v1/users/:id/suspend`
 

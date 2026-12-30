@@ -19,9 +19,15 @@ graph TB
         Common["Common Layer<br/>Filters · Pipes · Guards · Logger"]
     end
 
+    subgraph "Worker Process (worker.ts)"
+        WorkerModule["WorkerModule<br/>BullMQ processors<br/>@BackgroundCron schedulers"]
+        WorkerModules["Feature Modules<br/>job-owning modules"]
+        WorkerModule --> WorkerModules
+    end
+
     subgraph "Data Layer"
         PG[("PostgreSQL 16<br/>TypeORM, UUID PKs,<br/>migrations")]
-        Redis[("Redis Cache<br/>BullMQ queues,<br/>response cache")]
+        Redis[("Redis<br/>BullMQ queues,<br/>cron locks, response cache")]
     end
 
     Client --> Middleware
@@ -29,11 +35,15 @@ graph TB
     Modules --> Common
     Common --> PG
     Common --> Redis
+    WorkerModules --> PG
+    WorkerModules --> Redis
 ```
+
+The API and worker share the same database, Redis, configuration, and domain modules. The worker runs without an HTTP listener and owns BullMQ processors and cron schedules when `RUN_BACKGROUND_JOBS=true`; the API defaults to `RUN_BACKGROUND_JOBS=false` in the Helm chart.
 
 ## Module Structure
 
-Farm consists of 34 feature modules and a shared common layer. All feature modules live under `apps/api/src/modules/`.
+Farm consists of 36 feature modules and a shared common layer. All feature modules live under `apps/api/src/modules/`.
 
 ### Common Layer
 
@@ -64,10 +74,13 @@ The root module that bootstraps the application and imports all feature modules.
 
 **Files:**
 
-- `app.module.ts` - Module definition
+- `app.module.ts` - API module definition
 - `app.controller.ts` - Root controller
 - `app.service.ts` - Root service
-- `main.ts` - Application entry point
+- `main.ts` - API application entry point
+- `worker.ts` - Worker process entry point (`NestFactory.createApplicationContext`)
+- `worker.module.ts` - Worker module composition
+- `feature-modules.ts` - Shared feature-module lists for API and worker modules
 
 ### Auth Module
 
@@ -133,7 +146,7 @@ Multi-tenant org isolation and org-level role management.
 **Responsibilities:**
 
 - Organization CRUD (name, slug, ownerId)
-- Member invite and role management (OWNER, ADMIN, MEMBER)
+- Member invite and role management (OWNER, ADMIN, MEMBER, VIEWER)
 - `OrgContextInterceptor` stamps `req.organizationId` from `X-Organization-Id` header
 
 ### Audit Log Module
@@ -273,9 +286,10 @@ Org roles are stored in the `UserOrganization` join table and resolved at reques
 
 | Role | Numeric Weight | Description |
 |------|---------------|-------------|
-| `OWNER` | 3 | Full control over the organization, including deletion and ownership transfer |
-| `ADMIN` | 2 | Can manage members and org resources |
-| `MEMBER` | 1 | Read and contribute access to org resources |
+| `OWNER` | 4 | Full control over the organization, including deletion and ownership transfer |
+| `ADMIN` | 3 | Can manage members and org resources |
+| `MEMBER` | 2 | Read and contribute access to org resources |
+| `VIEWER` | 1 | Read-only access across organization-scoped modules |
 
 #### Guard Chain for Org-Scoped Endpoints
 
@@ -337,7 +351,7 @@ Auth endpoints apply stricter per-route overrides via `@Throttle()`.
 5. **Validation**: DTOs validate incoming request data
 6. **Controller**: Controller method handles the request
 7. **Service**: Service performs business logic and interacts with repositories
-8. **Storage**: Data is persisted in a PostgreSQL database (in-memory SQLite for tests)
+8. **Storage**: Data is persisted in PostgreSQL 16 (API E2E tests use PostgreSQL 16 via Testcontainers; unit tests run with Vitest)
 9. **Response**: Result is returned to the client
 
 ## Data Storage
@@ -348,7 +362,7 @@ Farm uses **TypeORM** as its Object-Relational Mapper (ORM) to handle database i
 
 - **Migrations**: Database schema changes are managed through formal migrations, ensuring consistency across environments.
 - **Persistence**: Data survives application restarts in development and production.
-- **Environment Flexibility**: Uses SQLite in-memory for unit and E2E tests, and PostgreSQL for Docker and production deployments.
+- **Environment Flexibility**: Uses PostgreSQL 16 via Testcontainers for API E2E tests, PostgreSQL for Docker and production deployments, and Vitest unit tests without a database.
 - **Asynchronous**: All database operations are non-blocking and use `async/await`.
 
 ## Validation
