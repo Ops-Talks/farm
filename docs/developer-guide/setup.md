@@ -1,6 +1,6 @@
 # Development Setup
 
-This guide walks you through setting up a development environment for Farm.
+This guide walks you through setting up a development environment for Farm. For operator installation on Kubernetes, Docker Compose, or a workstation, see the [Installation guide](../user-guide/installation.md).
 
 ## Prerequisites
 
@@ -14,6 +14,15 @@ This guide walks you through setting up a development environment for Farm.
 | Docker Compose | 2.20+ | Multi-container orchestration |
 | Make | 4+ | Task automation and simplified commands |
 | Git | Latest | Version control |
+
+### Optional Kubernetes Tooling
+
+| Software | Version | Purpose |
+|----------|---------|---------|
+| Kubernetes | 1.26+ | Local or remote cluster for chart testing |
+| Helm | 3.10+ | Deploy the Farm Helm chart |
+| kubectl | Current stable | Inspect workloads, Jobs, and services |
+| KinD | Current stable | Local Kubernetes cluster used by the chart workflow |
 
 ### Recommended Tools
 
@@ -54,7 +63,7 @@ openssl rand -hex 32   # CREDENTIAL_ENCRYPTION_KEY (32-byte credential encryptio
 openssl rand -hex 24   # GRAFANA_ADMIN_PASSWORD (when using observability stack)
 ```
 
-Docker Compose refuses to start while required secrets are empty. It requires `DATABASE_PASSWORD`, `JWT_SECRET`, and `CREDENTIAL_ENCRYPTION_KEY`.
+Docker Compose refuses to start while required secrets are empty. It requires `POSTGRES_PASSWORD`, `DATABASE_PASSWORD`, `JWT_SECRET`, and `CREDENTIAL_ENCRYPTION_KEY`; `POSTGRES_PASSWORD` must match `DATABASE_PASSWORD`.
 
 ### 3. Start the Development Server
 
@@ -105,24 +114,28 @@ This creates default users and sample catalog entries. The seeder is idempotent 
 | team-lead | TeamLead1 | user |
 | viewer | Viewer1234 | user |
 
-#### Option B: Backend Only (Docker)
+#### Option B: Core Stack without Observability (Docker)
 
 ```bash
 make up-docker
 ```
 
-This starts the API and PostgreSQL database. Use when working on backend features without the full observability stack.
+This starts PostgreSQL, Redis, the API, and the Web UI without the observability stack or MkDocs profile. Use it when working on application features without the full observability stack.
 
 #### Option C: Local Development (Node.js)
 
-For local development with hot-reload, start the database with Docker and run the backend and frontend locally:
+For local development with hot-reload, start PostgreSQL and Redis with Docker and run the backend and frontend locally. For host-run processes, set `DATABASE_HOST=localhost` and `REDIS_HOST=localhost` in `.env` (the example file uses the Compose service hostname `postgres` and leaves `REDIS_HOST` empty). The TypeORM CLI reads `apps/api/.env` rather than the repository-root `.env`, so copy the file before running migrations:
 
 ```bash
 # Start PostgreSQL and Redis
 docker compose up -d postgres redis
 
+# Apply migrations (TypeORM CLI reads apps/api/.env)
+cp .env apps/api/.env
+npm run migration:run -w apps/api
+
 # Start backend (port 3000)
-npm run start:dev -w apps/api
+npm run api:dev
 
 # Start frontend (port 3001, separate terminal)
 npm run web:dev -- --port 3001
@@ -228,7 +241,7 @@ Run these from the monorepo root, or from within `apps/api/` directly.
 
 | Target | Description |
 |--------|-------------|
-| `make up-docker` | Build and start API and PostgreSQL database |
+| `make up-docker` | Build and start the core stack (PostgreSQL, Redis, API, Web) |
 | `make down-docker` | Stop Docker containers |
 | `make down-docker-clean` | Stop containers and remove database volumes |
 | `make up-observability` | Start API + DB + Redis + Grafana + Prometheus + Tempo |
