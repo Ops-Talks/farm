@@ -133,7 +133,7 @@ Marks a violation as resolved by setting `resolvedAt` to the current timestamp.
 ### Get Compliance Summary
 
 ```http
-GET /tag-policies/compliance/summary?orgId={orgId}
+GET /tag-policies/compliance-summary?orgId={orgId}
 ```
 
 **Response:**
@@ -154,19 +154,8 @@ GET /tag-policies/compliance/summary?orgId={orgId}
 }
 ```
 
-## Trigger Compliance Audit
+## Compliance Audit Schedule
 
-```http
-POST /tag-policies/audit/trigger
-```
-
-Requires admin role. Enqueues an immediate compliance audit job for the organization.
-
-**Body:**
-```json
-{ "orgId": "uuid" }
-```
-
-**Response:** `{ "queued": true }`
+Compliance audits run automatically every 6 hours via the scheduled background job for every organization that has at least one tag policy. There is no public HTTP endpoint to trigger an audit manually; policy changes also enqueue an audit internally.
 
 
